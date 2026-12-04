@@ -101,7 +101,7 @@ public class TeamService {
 
     public void delete(String id) {
         Team team = requireTeam(id);
-        if (size(team.getPlayerIds()) > 0 || size(team.getManagerIds()) > 0 || team.getStadiumId() != null) {
+        if (size(team.getPlayerIds()) > 0 || size(team.getManagerIds()) > 0 || size(team.getContractIds()) > 0 || size(team.getCareerIds()) > 0 || size(team.getTransferIds()) > 0 || team.getStadiumId() != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Unlink players, managers and stadium before deleting the team");
         }
         teamRepository.delete(team);
