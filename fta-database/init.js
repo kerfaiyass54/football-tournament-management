@@ -3,6 +3,7 @@
 // Safe to rerun: deterministic IDs are upserted; unrelated documents are preserved.
 const database = db.getSiblingDB("player");
 function seed(collectionName, documents) {
+  if (!database.getCollectionNames().includes(collectionName)) database.createCollection(collectionName);
   const collection = database.getCollection(collectionName);
   if (documents.length) collection.bulkWrite(documents.map(document => ({
     replaceOne: { filter: { _id: document._id }, replacement: document, upsert: true }
