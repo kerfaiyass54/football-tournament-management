@@ -1,22 +1,28 @@
 package com.kerfaiyassine.team.dto;
 
-
 import com.kerfaiyassine.team.enums.TeamStatus;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class TeamDTO {
-
+    private String id;
     private String name;
-    private int establishYear;
-    private int rank;
     private String city;
+    private Integer ranking;
+    private LocalDate creationDate;
+    private String color1;
+    private String color2;
     private TeamStatus status;
-    private int budget;
+    private Integer establishYear;
+    private BigDecimal budget;
+    private String stadiumId;
+    private List<String> playerIds;
+    private List<String> contractIds;
+    private List<String> managerIds;
+    private List<String> careerIds;
+    private List<String> transferIds;
 }
