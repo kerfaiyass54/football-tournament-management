@@ -12,7 +12,6 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
@@ -24,7 +23,6 @@ public class ResultService {
     @Qualifier("matchEventKafkaTemplate")
     private final KafkaTemplate<String, Object> kafka;
 
-    @Transactional
     public Result save(Result result) {
         Match match = mongoTemplate.findById(result.getMatchId(), Match.class);
         if (match == null) {
