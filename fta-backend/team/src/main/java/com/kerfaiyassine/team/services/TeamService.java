@@ -76,7 +76,7 @@ public class TeamService {
 
     public Page<TeamRanking> ranking(int page, int size) {
         return teamRepository.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "ranking")))
-                .map(team -> new TeamRanking(team.getName(), team.getRanking()));
+                .map(team -> new TeamRanking(team.getName(), team.getEstablishYear(), team.getRanking()));
     }
 
     public void changeStatus(String id, TeamStatus status) {
