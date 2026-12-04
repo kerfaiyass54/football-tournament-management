@@ -9,4 +9,5 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface OperationRepository extends MongoRepository<Operation, String> {
     Page<Operation> findByStadiumId(String stadiumId, Pageable pageable);
     Page<Operation> findByStadiumIdAndStatus(String stadiumId, OperationStatus status, Pageable pageable);
+    boolean existsByStadiumId(String stadiumId);
 }
