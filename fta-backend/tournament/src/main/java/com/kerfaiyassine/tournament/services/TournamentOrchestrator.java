@@ -17,6 +17,7 @@ public class TournamentOrchestrator {
   JsonNode tournament=clients.baseUrl(tournamentUrl).build().get().uri("/tournaments/{id}",tournamentId).retrieve().body(JsonNode.class);
   List<String> teamIds=new ArrayList<>();tournament.path("teamIds").forEach(n->teamIds.add(n.asText()));
   List<List<String>> distributed=distributionAgent.distribute(teamIds,groups);
+  clients.baseUrl(tournamentUrl).build().post().uri("/tournaments/{id}/groups",tournamentId).body(distributed).retrieve().toBodilessEntity();
   List<String> refs=loadReferees();LocalDate start=LocalDate.parse(tournament.path("dateStart").asText());
   List<FixtureGenerationAgent.Fixture> fixtures=new ArrayList<>(fixtureAgent.groupFixtures(distributed,start,refs,stadiumIds));
   if(knockoutQualifiers>0)fixtures.addAll(fixtureAgent.knockoutBracket(knockoutQualifiers,start,fixtures.size()+1,refs,stadiumIds));
