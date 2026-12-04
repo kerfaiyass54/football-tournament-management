@@ -1,18 +1,16 @@
 package com.kerfaiyassine.team.dto;
 
+import jakarta.validation.constraints.*;
+import lombok.*;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import java.math.BigDecimal;
 
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class TeamCreationDTO {
-
-    private String name;
-    private int establishYear;
-    private String city;
+    @NotBlank @Size(max = 100) private String name;
+    @NotBlank @Size(max = 100) private String city;
+    @NotNull @Min(1890) private Integer establishYear;
+    @NotBlank @Pattern(regexp = "#[A-Fa-f0-9]{6}") private String color1;
+    @NotBlank @Pattern(regexp = "#[A-Fa-f0-9]{6}") private String color2;
+    @NotNull @DecimalMin("0.00") private BigDecimal budget;
 }
