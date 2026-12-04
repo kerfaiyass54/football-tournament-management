@@ -1,56 +1,32 @@
 package com.kerfaiyassine.team.entities;
 
 import com.kerfaiyassine.team.enums.TeamStatus;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import lombok.Getter;
+import jakarta.validation.constraints.*;
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import java.time.LocalDate;
+import java.util.List;
 
-
-
-@NoArgsConstructor
-@AllArgsConstructor
-@Getter
-@Setter
-@ToString
+@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 @Document(collection = "teams")
 public class Team {
-
-    @Id
-    private String id;
-
-    @NotBlank
-    @Size(max = 100)
-    private String name;
-
-    @NotBlank
-    @Min(1890)
-    private int establishYear;
-
-
-    @NotBlank
-    @Min(1)
-    private int rank;
-
-    @NotBlank
-    @NotNull
-    private String city;
-
-    @NotBlank
-    @NotNull
-    @Enumerated(EnumType.STRING)
-    private TeamStatus status;
-
-    @NotBlank
-    @Min(25)
-    private int budget;
+    @Id private String id;
+    @NotBlank @Size(max=100) private String name;
+    @NotBlank @Size(max=100) private String city;
+    @NotNull @Min(1) private Integer ranking;
+    @NotNull private LocalDate creationDate;
+    @NotBlank @Pattern(regexp="#[A-Fa-f0-9]{6}") private String color1;
+    @NotBlank @Pattern(regexp="#[A-Fa-f0-9]{6}") private String color2;
+    @NotNull private TeamStatus status;
+    @NotNull @Min(1890) private Integer establishYear;
+    @NotNull @DecimalMin("0.00") private java.math.BigDecimal budget;
+    // IDs only: Stadium, Player/Contract and Manager/Career are owned by other services.
+    private String stadiumId;
+    private List<String> playerIds;
+    private List<String> contractIds;
+    private List<String> managerIds;
+    private List<String> careerIds;
+    /** Transfers involving this team; each transfer references exactly one team. */
+    private List<String> transferIds;
 }
