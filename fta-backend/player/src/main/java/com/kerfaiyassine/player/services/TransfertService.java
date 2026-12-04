@@ -13,6 +13,8 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
@@ -24,8 +26,11 @@ public class TransfertService {
     private final TransfertRepository transfertRepository;
     private final PlayerRepository playerRepository;
     private final MongoTemplate mongoTemplate;
+    private final RestClient.Builder restClientBuilder;
+    @Value("${services.team.base-url:http://localhost:8054}") private String teamBaseUrl;
 
     public Transfert create(TransfertCreateRequest request) {
+        restClientBuilder.build().get().uri(teamBaseUrl + "/team/{id}", request.teamId()).retrieve().toBodilessEntity();
         Player player = playerRepository.findById(request.playerId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
         if (request.contractId() != null && !request.contractId().isBlank()
