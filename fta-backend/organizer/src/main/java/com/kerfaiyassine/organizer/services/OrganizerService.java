@@ -12,7 +12,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Slf4j
 @Service
@@ -46,18 +47,17 @@ public class OrganizerService {
             "builders_pages"
     }, allEntries = true)
     public void updateOrganizer(Integer id, String name){
-        Optional<Organizer> organizer = organizerRepository.findById(id);
-        if(organizer.isPresent()){
-            Organizer organizer1 = organizer.get();
-            organizer1.setName(name);
-            organizerRepository.save(organizer1);
-        }
+        Organizer organizer = organizerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found"));
+        organizer.setName(name);
+        organizerRepository.save(organizer);
     }
 
     @Cacheable(value = "builders", key = "#id")
     public OrganizerDTO getOrganizerById(Integer id){
-        Optional<Organizer> organizer = organizerRepository.findById(id);
-        return organizer.map(this::mapToDTO).orElse(null);
+        Organizer organizer = organizerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found"));
+        return mapToDTO(organizer);
     }
 
     @Cacheable(value = "builders_pages", key = "#page + '-' + #size")
@@ -71,6 +71,9 @@ public class OrganizerService {
             "builders_pages"
     }, allEntries = true)
     public void deleteOrganizer(Integer id){
+        if (!organizerRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found");
+        }
         organizerRepository.deleteById(id);
     }
 }
