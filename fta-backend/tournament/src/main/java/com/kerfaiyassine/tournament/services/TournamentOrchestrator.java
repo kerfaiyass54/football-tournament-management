@@ -19,7 +19,7 @@ public class TournamentOrchestrator {
   List<List<String>> distributed=distributionAgent.distribute(teamIds,groups);
   List<String> refs=loadReferees();LocalDate start=LocalDate.parse(tournament.path("dateStart").asText());
   List<FixtureGenerationAgent.Fixture> fixtures=new ArrayList<>(fixtureAgent.groupFixtures(distributed,start,refs,stadiumIds));
-  if(knockoutQualifiers>0)fixtures.addAll(fixtureAgent.knockoutPlaceholders(knockoutQualifiers,start,fixtures.size()+1,refs,stadiumIds));
+  if(knockoutQualifiers>0)fixtures.addAll(fixtureAgent.knockoutBracket(knockoutQualifiers,start,fixtures.size()+1,refs,stadiumIds));
   List<JsonNode> saved=new ArrayList<>();
   for(var f:fixtures){Map<String,Object> body=new HashMap<>();body.put("date",f.date());body.put("time",f.time());body.put("type","OFFICIAL");body.put("tournamentId",tournamentId);body.put("homeTeamId",f.homeTeamId());body.put("awayTeamId",f.awayTeamId());body.put("refereeId",f.refereeId());body.put("stadiumId",f.stadiumId());body.put("round",f.round());body.put("matchNumber",f.matchNumber());
    JsonNode created=clients.baseUrl(matchUrl).build().post().uri("/matches").body(body).retrieve().body(JsonNode.class);saved.add(created);
