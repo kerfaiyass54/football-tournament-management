@@ -1,0 +1,101 @@
+package com.kerfaiyassine.player.services;
+
+import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.player.entities.Player;
+import com.kerfaiyassine.player.entities.Transfert;
+import com.kerfaiyassine.player.enums.TransfertStatus;
+import com.kerfaiyassine.player.repositories.PlayerRepository;
+import com.kerfaiyassine.player.repositories.TransfertRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class TransfertService {
+    private final TransfertRepository transfertRepository;
+    private final PlayerRepository playerRepository;
+    private final MongoTemplate mongoTemplate;
+
+    public Transfert create(TransfertCreateRequest request) {
+        Player player = playerRepository.findById(request.playerId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
+        if (request.contractId() != null && !request.contractId().isBlank()
+                && (player.getContractIds() == null || !player.getContractIds().contains(request.contractId()))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contract does not belong to this player");
+        }
+        Transfert transfer = Transfert.builder()
+                .playerId(request.playerId())
+                .teamId(request.teamId())
+                .contractId(request.contractId())
+                .transferDate(request.transferDate())
+                .transferFee(request.transferFee())
+                .currency(request.currency())
+                .status(TransfertStatus.OPENED)
+                .build();
+        Transfert saved = transfertRepository.save(transfer);
+        if (player.getTransferIds() == null) player.setTransferIds(new ArrayList<>());
+        player.getTransferIds().add(saved.getId());
+        playerRepository.save(player);
+        return saved;
+    }
+
+    public List<Transfert> findForPlayer(String playerId) {
+        if (!playerRepository.existsById(playerId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found");
+        return transfertRepository.findByPlayerIdOrderByTransferDateDesc(playerId);
+    }
+
+    public Page<Transfert> findForTeam(String teamId, Pageable pageable) {
+        if (teamId == null || teamId.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "teamId is required");
+        return transfertRepository.findByTeamId(teamId, pageable);
+    }
+
+    public Transfert updateStatus(String playerId, String teamId, TransfertStatus status) {
+        Transfert transfer = transfertRepository.findFirstByPlayerIdAndTeamIdOrderByTransferDateDesc(playerId, teamId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player and team"));
+        if (transfer.getStatus() == TransfertStatus.CANCELLED || transfer.getStatus() == TransfertStatus.COMPLETED
+                || transfer.getStatus() == TransfertStatus.REJECTED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A final transfer cannot be changed");
+        }
+        transfer.setStatus(status);
+        return transfertRepository.save(transfer);
+    }
+
+    public void cancel(String playerId, String transferId) {
+        Transfert transfer = transfertRepository.findByIdAndPlayerId(transferId, playerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player"));
+        if (transfer.getStatus() == TransfertStatus.COMPLETED || transfer.getStatus() == TransfertStatus.REJECTED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Completed or rejected transfers cannot be cancelled");
+        }
+        transfer.setStatus(TransfertStatus.CANCELLED);
+        transfertRepository.save(transfer);
+    }
+
+    public Page<Player> searchPlayers(String name, String nationality, String position,
+                                      Integer minAbility, Integer maxAbility, Pageable pageable) {
+        List<Criteria> filters = new ArrayList<>();
+        if (name != null && !name.isBlank()) filters.add(Criteria.where("name").regex(name.trim(), "i"));
+        if (nationality != null && !nationality.isBlank()) filters.add(Criteria.where("nationality").regex("^" + java.util.regex.Pattern.quote(nationality.trim()) + "$", "i"));
+        if (position != null && !position.isBlank()) filters.add(Criteria.where("position").is(position.trim().toUpperCase()));
+        if (minAbility != null || maxAbility != null) {
+            Criteria ability = Criteria.where("ability");
+            if (minAbility != null && maxAbility != null) ability.gte(minAbility).lte(maxAbility);
+            else if (minAbility != null) ability.gte(minAbility);
+            else ability.lte(maxAbility);
+            filters.add(ability);
+        }
+        Query query = new Query();
+        if (!filters.isEmpty()) query.addCriteria(new Criteria().andOperator(filters.toArray(Criteria[]::new)));
+        long total = mongoTemplate.count(query, Player.class);
+        query.with(pageable);
+        return new PageImpl<>(mongoTemplate.find(query, Player.class), pageable, total);
+    }
+}
