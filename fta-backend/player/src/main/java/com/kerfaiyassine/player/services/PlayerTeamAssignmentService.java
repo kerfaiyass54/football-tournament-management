@@ -14,6 +14,9 @@ public class PlayerTeamAssignmentService {
 
     public Player assign(String playerId, String teamId) {
         Player player = requirePlayer(playerId);
+        if (player.getTeamId() != null && !player.getTeamId().equals(teamId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Player is already assigned to another team");
+        }
         player.setTeamId(teamId);
         return mongoTemplate.save(player);
     }
