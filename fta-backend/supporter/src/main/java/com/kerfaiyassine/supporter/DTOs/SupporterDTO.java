@@ -1,20 +1,10 @@
 package com.kerfaiyassine.supporter.DTOs;
-
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
-@Getter
-@Setter
+import lombok.*;
+@AllArgsConstructor @NoArgsConstructor @Builder @Getter @Setter
 public class SupporterDTO {
-
-    private String id;
-    private String name;
-    private String nationality;
-    private String locationId;
+ private String id;
+ private String name;
+ private Integer age;
+ private String nationality;
+ private String locationId;
 }
