@@ -18,7 +18,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Contract {
 
     @Id
-    private long id;
+    private String id;
 
     @NotNull
     @Min(6)
