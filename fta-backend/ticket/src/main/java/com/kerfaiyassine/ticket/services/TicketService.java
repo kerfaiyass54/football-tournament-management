@@ -24,9 +24,10 @@ public class TicketService {
  public Ticket update(String id,Ticket r){Ticket c=get(id);if(!Objects.equals(c.getMatchId(),r.getMatchId()))validateMatch(r.getMatchId());int sold=Optional.ofNullable(c.getSoldQuantity()).orElse(0);if(r.getQuantity()==null||r.getQuantity()<sold)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Total quantity cannot be lower than tickets already sold");c.setPrice(r.getPrice());c.setQuantity(r.getQuantity());c.setMatchId(r.getMatchId());return tickets.save(c);}
  public Buying buy(String id,BuyTicketRequest r){
   Ticket current=get(id);int sold=Optional.ofNullable(current.getSoldQuantity()).orElse(0);
+  if(current.getQuantity()-sold<r.quantity())throw new ResponseStatusException(HttpStatus.CONFLICT,"Not enough tickets available");
   Query reserveQuery=Query.query(Criteria.where("_id").is(id).and("quantity").is(current.getQuantity()).and("soldQuantity").is(sold));
   Ticket reserved=mongo.findAndModify(reserveQuery,new Update().inc("soldQuantity",r.quantity()),FindAndModifyOptions.options().returnNew(true),Ticket.class);
-  if(reserved==null||reserved.getSoldQuantity()>reserved.getQuantity())throw new ResponseStatusException(HttpStatus.CONFLICT,"Not enough tickets available");
+  if(reserved==null)throw new ResponseStatusException(HttpStatus.CONFLICT,"Ticket inventory changed; retry the purchase");
   Buying buying=null;
   try {
    buying=buyings.save(Buying.builder().date(r.date()).supporterId(r.supporterId()).ticketId(id).build());
