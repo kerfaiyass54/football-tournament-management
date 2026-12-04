@@ -45,14 +45,14 @@ public class PlayerController {
         return new ResponseEntity<>(playerDTO, HttpStatus.OK);
     }
 
-    @GetMapping("/")
+    @GetMapping("/search/name")
     @Operation(summary = "Find player by name")
     public ResponseEntity<PlayerDTO> findPlayerByName(@RequestParam String name) {
         PlayerDTO playerDTO = playerService.getPlayerByName(name);
         return new ResponseEntity<>(playerDTO, HttpStatus.OK);
     }
 
-    @GetMapping("/")
+    @GetMapping("/search/nationality")
     @Operation(summary = "Find plaers by nationality")
     public ResponseEntity<List<PlayerDTO>> findAllPlayersByNationality(@RequestParam String nationality, @RequestParam int size, @RequestParam int page) {
         List<PlayerDTO> players = playerService.getAllPlayersByNationality(nationality, size, page);
