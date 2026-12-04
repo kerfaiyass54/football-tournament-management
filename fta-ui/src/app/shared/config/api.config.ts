@@ -1,3 +1,5 @@
+import { ApiConfig } from '../models/api-config.model';
+
 export const API_CONFIG = {
   baseUrl: '/api',
   services: {
@@ -11,4 +13,4 @@ export const API_CONFIG = {
     location: '/locations',
     analytics: '/analytics'
   }
-} as const;
+} as const satisfies ApiConfig;
