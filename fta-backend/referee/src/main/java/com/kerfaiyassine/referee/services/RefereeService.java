@@ -11,7 +11,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class RefereeService {
@@ -46,19 +47,24 @@ public class RefereeService {
     @Cacheable(value = "referees_name", key = "#name")
     public RefereeDTO getRefereeByName(String name) {
         Referee referee = refereeRepository.findRefereeByName(name);
+        if (referee == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found");
         return mapToDTO(referee);
     }
 
     @Cacheable(value = "referees", key = "#id")
-    public RefereeDTO getReferee(Integer id){
-        RefereeDTO refereeDTO = new RefereeDTO();
-        Optional<Referee> referee = refereeRepository.findById(id);
-        if(referee.isPresent()){
-            refereeDTO.setId(referee.get().getId());
-            refereeDTO.setName(referee.get().getName());
-            refereeDTO.setNationality(referee.get().getNationality());
-        }
-        return refereeDTO;
+    public RefereeDTO getReferee(Integer id) {
+        Referee referee = refereeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found"));
+        return mapToDTO(referee);
+    }
+
+    @CacheEvict(value = {"referees", "referees_pages", "referees_name"}, allEntries = true)
+    public RefereeDTO updateReferee(Integer id, RefereeDTO request) {
+        Referee referee = refereeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found"));
+        referee.setName(request.getName());
+        referee.setNationality(request.getNationality());
+        return mapToDTO(refereeRepository.save(referee));
     }
 
 
@@ -68,6 +74,7 @@ public class RefereeService {
             "referees_name"
     }, allEntries = true)
     public void deleteReferee(Integer id) {
+        if (!refereeRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found");
         refereeRepository.deleteById(id);
     }
 
