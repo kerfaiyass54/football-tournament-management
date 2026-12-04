@@ -12,6 +12,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Objects;
@@ -77,13 +79,15 @@ public class PlayerService {
     @Cacheable(value = "players", key = "#id")
     public PlayerDTO getPlayerById(String id) {
         log.info("Fetching player from DB by id: {}", id);
-        return mapToDTO(playerRepository.findPlayerById(id));
+        return mapToDTO(requirePlayer(id));
     }
 
     @Cacheable(value = "players", key = "'name_' + #name")
     public PlayerDTO getPlayerByName(String name) {
         log.info("Fetching player from DB by name: {}", name);
-        return mapToDTO(playerRepository.findPlayerByName(name));
+        Player player = playerRepository.findPlayerByName(name);
+        if (player == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found");
+        return mapToDTO(player);
     }
 
     @Cacheable(value = "players_nationality",
@@ -132,7 +136,7 @@ public class PlayerService {
     }, allEntries = true)
     public Player updatePlayer(PlayerDTO playerDTO, String id) {
 
-        Player player = playerRepository.findPlayerById(id);
+        Player player = requirePlayer(id);
 
         player.setName(playerDTO.getName());
         player.setNationality(playerDTO.getNationality());
@@ -156,6 +160,6 @@ public class PlayerService {
             "players_highest_price"
     }, allEntries = true)
     public void deletePlayer(String id) {
-        playerRepository.delete(playerRepository.findPlayerById(id));
+        playerRepository.delete(requirePlayer(id));
     }
 }
