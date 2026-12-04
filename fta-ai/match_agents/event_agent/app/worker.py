@@ -60,6 +60,9 @@ class AgentWorker:
                         break
                     raw = message.value
                     event = MatchEvent.model_validate(raw)
+                    if self.inbox.find_one({"agent": self.group_id, "eventId": event.eventId}):
+                        consumer.commit()
+                        continue
                     try:
                         self.process(event)
                         self.inbox.update_one(
