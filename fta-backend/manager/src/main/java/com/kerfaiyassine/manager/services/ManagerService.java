@@ -6,94 +6,53 @@ import com.kerfaiyassine.manager.dtos.ManagerStatusDTO;
 import com.kerfaiyassine.manager.entities.Manager;
 import com.kerfaiyassine.manager.enums.ManagerStatus;
 import com.kerfaiyassine.manager.repositories.ManagerRepository;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
-@Slf4j
+@RequiredArgsConstructor
 public class ManagerService {
-
     private final ManagerRepository managerRepository;
 
-    public ManagerService(ManagerRepository managerRepository) {
-        this.managerRepository = managerRepository;
+    private ManagerDTO mapToDTO(Manager manager) {
+        return new ManagerDTO(manager.getId(), manager.getName(),
+                manager.getYearOfBirth() == null ? 0 : manager.getYearOfBirth(),
+                manager.getStatus(), manager.getNationality());
     }
 
-    public ManagerDTO mapToDTO(Manager manager) {
-        ManagerDTO managerDTO = new ManagerDTO();
-        managerDTO.setId(manager.getId());
-        managerDTO.setName(manager.getName());
-        managerDTO.setStatus(manager.getStatus());
-        managerDTO.setNationality(manager.getNationality());
-        managerDTO.setYearOfBirth(manager.getYearOfBirth());
-        return managerDTO;
+    private ManagerStatusDTO mapToStatusDTO(Manager manager) {
+        return new ManagerStatusDTO(manager.getStatus(), manager.getName());
     }
 
-    public Manager mapToCreation(ManagerCreationDTO managerCreationDTO) {
-        Manager manager = new Manager();
-        manager.setName(managerCreationDTO.getName());
-        manager.setNationality(managerCreationDTO.getNationality());
-        manager.setYearOfBirth(managerCreationDTO.getYearOfBirth());
-        manager.setStatus(ManagerStatus.FREE);
-        return manager;
+    @CacheEvict(value = {"managers", "managers_pages", "managers_by_nationality", "managers_status", "managers_count"}, allEntries = true)
+    public ManagerDTO addManager(ManagerCreationDTO request) {
+        Manager manager = Manager.builder().name(request.getName()).yearOfBirth(request.getYearOfBirth())
+                .nationality(request.getNationality()).status(ManagerStatus.FREE).careerStatus("AVAILABLE").build();
+        return mapToDTO(managerRepository.save(manager));
     }
-
-    public ManagerStatusDTO mapToStatusDTO(Manager manager) {
-        ManagerStatusDTO managerStatusDTO = new ManagerStatusDTO();
-        managerStatusDTO.setName(manager.getName());
-        managerStatusDTO.setStatus(manager.getStatus());
-        return managerStatusDTO;
-    }
-
-    // ================= CREATE =================
-
-    @CacheEvict(value = {
-            "managers",
-            "managers_pages",
-            "managers_by_nationality",
-            "managers_status",
-            "managers_count"
-    }, allEntries = true)
-    public ManagerDTO addManager(ManagerCreationDTO managerCreationDTO) {
-        Manager manager = managerRepository.save(mapToCreation(managerCreationDTO));
-        return mapToDTO(manager);
-    }
-
-    // ================= READ =================
 
     @Cacheable(value = "managers", key = "#id")
     public ManagerDTO getManager(String id) {
-        Optional<Manager> manager = managerRepository.findById(Long.valueOf(id));
-        return manager.map(this::mapToDTO).orElse(null);
+        return managerRepository.findById(id).map(this::mapToDTO).orElse(null);
     }
 
     @Cacheable(value = "managers_pages", key = "#page + '-' + #size")
     public Page<ManagerDTO> getManagers(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        return managerRepository.findAll(pageable).map(this::mapToDTO);
+        return managerRepository.findAll(PageRequest.of(page, size)).map(this::mapToDTO);
     }
 
-    @Cacheable(value = "managers_by_nationality",
-            key = "#nationality + '-' + #page + '-' + #size")
-    public Page<ManagerDTO> getManagersByNationality(String nationality, int size, int page) {
-        Pageable pageable = PageRequest.of(page, size);
-        return managerRepository
-                .findManagersByNationality(nationality, pageable)
-                .map(this::mapToDTO);
+    @Cacheable(value = "managers_by_nationality", key = "#nationality + '-' + #page + '-' + #size")
+    public Page<ManagerDTO> getManagersByNationality(String nationality, int page, int size) {
+        return managerRepository.findManagersByNationality(nationality, PageRequest.of(page, size)).map(this::mapToDTO);
     }
 
-    @Cacheable(value = "managers_status",
-            key = "#page + '-' + #size")
-    public Page<ManagerStatusDTO> getManagersWithStatus(int size, int page) {
-        Pageable pageable = PageRequest.of(page, size);
-        return managerRepository.findAll(pageable).map(this::mapToStatusDTO);
+    @Cacheable(value = "managers_status", key = "#page + '-' + #size")
+    public Page<ManagerStatusDTO> getManagersWithStatus(int page, int size) {
+        return managerRepository.findAll(PageRequest.of(page, size)).map(this::mapToStatusDTO);
     }
 
     @Cacheable(value = "managers_count", key = "#managerStatus")
@@ -101,22 +60,11 @@ public class ManagerService {
         return managerRepository.findManagersByStatus(managerStatus).size();
     }
 
-    // ================= UPDATE =================
-
-    @CacheEvict(value = {
-            "managers",
-            "managers_pages",
-            "managers_by_nationality",
-            "managers_status",
-            "managers_count"
-    }, allEntries = true)
-    public void changeStatus(String id, ManagerStatus managerStatus) {
-        Optional<Manager> manager = managerRepository.findById(Long.valueOf(id));
-        if (manager.isPresent()) {
-            Manager managerObj = manager.get();
-            managerObj.setStatus(managerStatus);
-            managerRepository.save(managerObj);
-        }
+    @CacheEvict(value = {"managers", "managers_pages", "managers_by_nationality", "managers_status", "managers_count"}, allEntries = true)
+    public void changeStatus(String id, ManagerStatus status) {
+        Manager manager = managerRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Manager not found"));
+        manager.setStatus(status);
+        managerRepository.save(manager);
     }
-
 }
