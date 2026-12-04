@@ -4,7 +4,7 @@ from typing import Any
 import httpx
 
 from .config import settings
-from .schemas import ServiceMetric
+from .schemas import EntityPage, ServiceMetric
 
 
 SERVICE_URLS = {
