@@ -14,7 +14,7 @@ public class Team {
     @Id private String id;
     @NotBlank @Size(max=100) private String name;
     @NotBlank @Size(max=100) private String city;
-    @NotNull @Min(1) private Integer ranking;
+    @NotNull @Min(0) private Integer ranking;
     @NotNull private LocalDate creationDate;
     @NotBlank @Pattern(regexp="#[A-Fa-f0-9]{6}") private String color1;
     @NotBlank @Pattern(regexp="#[A-Fa-f0-9]{6}") private String color2;
