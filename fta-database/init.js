@@ -1,5 +1,5 @@
 // Tournament service: 4 tournaments, 8 groups and 32 team group entries; organizerId references Organizer PostgreSQL IDs.
-// Run: mongosh "mongodb://localhost:27017/tournament" --file fta-database/init.js
+// Run: mongosh "$MONGO_URI" --file fta-database/init.js (MONGO_URI must match this service's config-server MongoDB URI).
 // Safe to rerun: deterministic IDs are upserted; unrelated documents are preserved.
 const database = db.getSiblingDB("tournament");
 function seed(collectionName, documents) { const collection=database.getCollection(collectionName); if(documents.length) collection.bulkWrite(documents.map(document=>({replaceOne:{filter:{_id:document._id},replacement:document,upsert:true}})),{ordered:true}); }
