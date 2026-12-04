@@ -6,6 +6,10 @@ import com.kerfaiyassine.match.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -39,7 +43,13 @@ public class MatchEventService {
   String type=request.type().toUpperCase(Locale.ROOT);
   String period=request.period().toUpperCase(Locale.ROOT);
   String id=UUID.randomUUID().toString();
-  long sequence=events.countByMatchId(matchId)+1;
+  MatchEventSequence counter=mongo.findAndModify(
+   Query.query(Criteria.where("_id").is(matchId)),
+   new Update().inc("sequence",1),
+   FindAndModifyOptions.options().upsert(true).returnNew(true),
+   MatchEventSequence.class
+  );
+  long sequence=counter.getSequence();
   Instant now=Instant.now();
   MatchEvent event=MatchEvent.builder().eventId(id).sequence(sequence).matchId(matchId).tournamentId(match.getTournamentId())
    .homeTeamId(match.getHomeTeamId()).awayTeamId(match.getAwayTeamId()).teamId(request.teamId())
