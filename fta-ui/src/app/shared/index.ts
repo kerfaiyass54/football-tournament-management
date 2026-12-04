@@ -1,4 +1,5 @@
 export * from './models/actor.model';
+export * from './models/api-config.model';
 export * from './models/page.model';
 export * from './config/api.config';
 export * from './components/data-card/data-card.component';
