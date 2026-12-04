@@ -1,0 +1,12 @@
+package com.kerfaiyassine.match.entities;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+@Document(collection="results")
+public class Result {
+ @Id private String id;
+ @NotNull @Min(0) private Integer goals;
+ private String matchId;
+}
