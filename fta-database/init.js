@@ -1,5 +1,5 @@
 // Player service database: 40 players, 16 contracts and 8 completed transfers. IDs match Team and Match databases.
-// Run: mongosh "mongodb://localhost:27017/player" --file fta-database/init.js
+// Run: mongosh "$MONGO_URI" --file fta-database/init.js (MONGO_URI must match this service's config-server MongoDB URI).
 // Safe to rerun: deterministic IDs are upserted; unrelated documents are preserved.
 const database = db.getSiblingDB("player");
 function seed(collectionName, documents) {
