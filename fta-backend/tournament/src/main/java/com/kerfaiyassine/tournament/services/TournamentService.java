@@ -39,11 +39,12 @@ public class TournamentService {
   return restClientBuilder.baseUrl(teamServiceUrl).build().get().uri(uri->{var b=uri.path("/team/search").queryParam("page",page).queryParam("size",size);if(city!=null&&!city.isBlank())b.queryParam("city",city);if(year!=null)b.queryParam("year",year);if(status!=null&&!status.isBlank())b.queryParam("status",status);return b.build();}).retrieve().body(JsonNode.class);
  }
  public Tournament saveGroups(String id,List<List<String>> groups){
-  Tournament t=get(id);if(t.getStatus()!=TournamentStatus.DRAFT&&t.getStatus()!=TournamentStatus.REGISTRATION)throw new ResponseStatusException(HttpStatus.CONFLICT,"Groups cannot change after tournament starts");
+  Tournament t=get(id);if(t.getStatus()!=TournamentStatus.DRAFT&&t.getStatus()!=TournamentStatus.REGISTRATION)throw new ResponseStatusException(HttpStatus.CONFLICT,"Groups cannot change after tournament starts");if(t.getGroupIds()!=null&&!t.getGroupIds().isEmpty())throw new ResponseStatusException(HttpStatus.CONFLICT,"Groups have already been generated");
   Set<String> assigned=new HashSet<>();groups.forEach(g->g.forEach(team->{if(!t.getTeamIds().contains(team))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Team is not registered: "+team);if(!assigned.add(team))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Team appears in more than one group: "+team);}));
   if(!assigned.equals(new HashSet<>(t.getTeamIds())))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Every registered team must belong to exactly one group");
   List<String> ids=new ArrayList<>();for(List<String> teamGroup:groups){com.kerfaiyassine.tournament.entities.Group group=groupRepository.save(com.kerfaiyassine.tournament.entities.Group.builder().nbrTeams(teamGroup.size()).groupIncludeIds(new ArrayList<>()).build());List<String> inclusionIds=new ArrayList<>();int rank=1;for(String team:teamGroup){GroupInclude inclusion=groupIncludeRepository.save(GroupInclude.builder().groupId(group.getId()).teamId(team).points(0).ranking(rank++).build());inclusionIds.add(inclusion.getId());}group.setGroupIncludeIds(inclusionIds);groupRepository.save(group);ids.add(group.getId());}
   t.setGroupIds(ids);return repository.save(t);
  }
+ public List<GroupInclude> standings(String id){Tournament t=get(id);return t.getGroupIds()==null||t.getGroupIds().isEmpty()?List.of():groupIncludeRepository.findByGroupIdIn(t.getGroupIds());}
  public Tournament publish(String id){Tournament t=get(id);if(t.getTeamIds().size()!=t.getNbrTeams())throw new ResponseStatusException(HttpStatus.CONFLICT,"All tournament places must be filled");t.setStatus(TournamentStatus.REGISTRATION);return repository.save(t);}
 }
