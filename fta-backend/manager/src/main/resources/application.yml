@@ -3,7 +3,6 @@ spring:
     import: optional:configserver:http://localhost:8888
   application:
     name: manager-service
-spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
