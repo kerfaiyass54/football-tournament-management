@@ -19,7 +19,8 @@ public class StadiumService {
     private final StadiumRepository stadiumRepository;
     private final OperationRepository operationRepository;
     public Stadium create(StadiumRequest request) {
-        return stadiumRepository.save(Stadium.builder().name(request.name()).city(request.city()).capacity(request.capacity()).builderId(request.builderId()).build());
+        return stadiumRepository.save(Stadium.builder().name(request.name()).city(request.city()).capacity(request.capacity())
+                .builderId(request.builderId()).teamId(request.teamId()).build());
     }
     public Stadium get(String id) {
         return stadiumRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Stadium not found"));
@@ -31,7 +32,8 @@ public class StadiumService {
     }
     public Stadium update(String id, StadiumRequest request) {
         Stadium stadium = get(id);
-        stadium.setName(request.name()); stadium.setCity(request.city()); stadium.setCapacity(request.capacity()); stadium.setBuilderId(request.builderId());
+        stadium.setName(request.name()); stadium.setCity(request.city()); stadium.setCapacity(request.capacity());
+        stadium.setBuilderId(request.builderId()); stadium.setTeamId(request.teamId());
         return stadiumRepository.save(stadium);
     }
     public void delete(String id) {
@@ -57,5 +59,29 @@ public class StadiumService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Final operations cannot be changed");
         operation.setStatus(status);
         return operationRepository.save(operation);
+    }
+    public Stadium assignBuilder(String stadiumId, String builderId) {
+        Stadium stadium = get(stadiumId);
+        if (stadium.getBuilderId() != null && !stadium.getBuilderId().equals(builderId))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Stadium is already assigned to another builder");
+        stadium.setBuilderId(builderId);
+        return stadiumRepository.save(stadium);
+    }
+    public Stadium unassignBuilder(String stadiumId, String builderId) {
+        Stadium stadium = get(stadiumId);
+        if (builderId.equals(stadium.getBuilderId())) stadium.setBuilderId(null);
+        return stadiumRepository.save(stadium);
+    }
+    public Stadium assignTeam(String stadiumId, String teamId) {
+        Stadium stadium = get(stadiumId);
+        if (stadium.getTeamId() != null && !stadium.getTeamId().equals(teamId))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Stadium is already assigned to another team");
+        stadium.setTeamId(teamId);
+        return stadiumRepository.save(stadium);
+    }
+    public Stadium unassignTeam(String stadiumId, String teamId) {
+        Stadium stadium = get(stadiumId);
+        if (teamId.equals(stadium.getTeamId())) stadium.setTeamId(null);
+        return stadiumRepository.save(stadium);
     }
 }

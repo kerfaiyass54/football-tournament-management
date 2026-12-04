@@ -12,6 +12,7 @@ public class Stadium {
     @NotBlank @Size(max = 100) private String name;
     @NotBlank @Size(max = 100) private String city;
     @NotNull @Min(1) private Integer capacity;
-    // Builder belongs to another service; keep only its identifier.
+    // Cross-service references are stored as IDs only.
     private String builderId;
+    private String teamId;
 }
