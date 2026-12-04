@@ -1,39 +1,14 @@
 package com.kerfaiyassine.supporter.entities;
-
-
-
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Setter;
-import lombok.Getter;
-import lombok.Builder;
+import jakarta.validation.constraints.*;
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-
-
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
-@Getter
-@Setter
-@Document(collection = "supporters")
+@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+@Document(collection="supporters")
 public class Supporter {
-
-    @Id
-    private String id;
-
-    @NotBlank
-    @Size(min = 1, max = 25)
-    private String name;
-
-    @NotBlank
-    @Size(min = 1, max = 25)
-    private String nationality;
-
-    private String locationId;
-
+ @Id private String id;
+ @NotBlank @Size(max=100) private String name;
+ @NotNull @Min(0) @Max(120) private Integer age;
+ @NotBlank @Size(max=100) private String nationality;
+ private String locationId;
 }
