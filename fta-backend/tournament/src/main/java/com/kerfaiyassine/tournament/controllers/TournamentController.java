@@ -16,6 +16,7 @@ public class TournamentController {
  @GetMapping("/{id}") public Tournament get(@PathVariable String id){return service.get(id);}
  @PostMapping("/{id}/teams/{teamId}") public Tournament assign(@PathVariable String id,@PathVariable String teamId){return service.assignTeam(id,teamId);}
  @PostMapping("/{id}/groups") public Tournament groups(@PathVariable String id,@RequestBody List<List<String>> groups){return service.saveGroups(id,groups);}
+ @GetMapping("/{id}/standings") public List<com.kerfaiyassine.tournament.entities.GroupInclude> standings(@PathVariable String id){return service.standings(id);}
  @PostMapping("/{id}/publish") public Tournament publish(@PathVariable String id){return service.publish(id);}
  @GetMapping("/teams/search") public JsonNode searchTeams(@RequestParam(required=false) String city,@RequestParam(required=false) Integer year,@RequestParam(required=false) String status,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return service.searchTeams(city,year,status,page,size);}
 }
