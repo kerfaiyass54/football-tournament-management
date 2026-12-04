@@ -134,7 +134,7 @@ public class PlayerService {
             "players_nationality",
             "players_highest_price"
     }, allEntries = true)
-    public Player updatePlayer(PlayerDTO playerDTO, String id) {
+    public PlayerDTO updatePlayer(PlayerDTO playerDTO, String id) {
 
         Player player = requirePlayer(id);
 
@@ -148,7 +148,7 @@ public class PlayerService {
         player.setMarketValue(playerDTO.getMarketValue());
         player.setHeight(playerDTO.getHeight());
 
-        return playerRepository.save(player);
+        return mapToDTO(playerRepository.save(player));
     }
 
     // ------------------ DELETE ------------------
