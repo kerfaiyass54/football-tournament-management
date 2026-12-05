@@ -1,16 +1,11 @@
-import { Routes } from '@angular/router';
-import { TeamShellComponent } from './layout/team-shell.component';
-import { TeamDashboardComponent } from './pages/dashboard/team-dashboard.component';
-import { TeamPlayersComponent } from './pages/players/team-players.component';
-import { TeamManagerComponent } from './pages/manager/team-manager.component';
-import { TeamPlaceholderComponent } from './pages/team-placeholder.component';
+import {Routes} from '@angular/router';
+import {TeamShellComponent} from './layout/team-shell.component';
+import {TeamDashboardComponent} from './pages/dashboard/team-dashboard.component';
+import {TeamPlayersComponent} from './pages/players/team-players.component';
+import {TeamManagerComponent} from './pages/manager/team-manager.component';
+import {TeamTransfersComponent} from './pages/transfers/team-transfers.component';
+import {TeamPlaceholderComponent} from './pages/team-placeholder.component';
 export const TEAM_ROUTES:Routes=[{path:'',component:TeamShellComponent,children:[
- {path:'',component:TeamDashboardComponent,pathMatch:'full'},
- {path:'players',component:TeamPlayersComponent},
- {path:'manager',component:TeamManagerComponent},
- {path:'transfers',component:TeamPlaceholderComponent,data:{title:'Transfers',eyebrow:'Squad planning',icon:'bi-arrow-left-right'}},
- {path:'tournaments',component:TeamPlaceholderComponent,data:{title:'Tournaments',eyebrow:'Competition centre',icon:'bi-trophy'}},
- {path:'schedule',component:TeamPlaceholderComponent,data:{title:'Schedule',eyebrow:'Fixtures & calendar',icon:'bi-calendar3'}},
- {path:'trainings',component:TeamPlaceholderComponent,data:{title:'Trainings',eyebrow:'Performance & preparation',icon:'bi-activity'}},
- {path:'buildings',component:TeamPlaceholderComponent,data:{title:'Facilities',eyebrow:'Stadium & training grounds',icon:'bi-buildings'}}
+{path:'',component:TeamDashboardComponent,pathMatch:'full'},{path:'players',component:TeamPlayersComponent},{path:'manager',component:TeamManagerComponent},{path:'transfers',component:TeamTransfersComponent},
+{path:'tournaments',component:TeamPlaceholderComponent,data:{title:'Tournaments',eyebrow:'Competition centre',icon:'bi-trophy'}},{path:'schedule',component:TeamPlaceholderComponent,data:{title:'Schedule',eyebrow:'Fixtures & calendar',icon:'bi-calendar3'}},{path:'trainings',component:TeamPlaceholderComponent,data:{title:'Trainings',eyebrow:'Performance & preparation',icon:'bi-activity'}},{path:'buildings',component:TeamPlaceholderComponent,data:{title:'Facilities',eyebrow:'Stadium & training grounds',icon:'bi-buildings'}}
 ]}];
