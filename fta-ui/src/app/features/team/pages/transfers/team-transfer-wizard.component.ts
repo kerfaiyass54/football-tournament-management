@@ -114,15 +114,23 @@ export class TeamTransferWizardComponent implements OnInit {
     );
     forkJoin(requests).subscribe({
       next: (results) => {
-        const created = results.filter((result) => result !== null).length;
+        const successfulIds = new Set(
+          results.flatMap((result, index) => result ? [this.selectedPlayers[index].id] : []),
+        );
+        const created = successfulIds.size;
+        const failed = this.selectedPlayers.filter((player) => !successfulIds.has(player.id));
         this.submitting = false;
         this.confirmOpen = false;
-        if (created !== this.selectedPlayers.length) {
-          this.error = `${created} of ${this.selectedPlayers.length} transfer offers were created. Review the transfer desk for the successful offers.`;
+        for (const playerId of successfulIds) delete this.terms[playerId];
+        this.selectedPlayers = failed;
+        if (failed.length) {
+          this.step = 1;
+          this.error = `${created} offer(s) were created. ${failed.length} failed; review the remaining players and retry.`;
+          this.searchPlayers();
         } else {
           this.successMessage = `${created} transfer offer${created === 1 ? "" : "s"} sent to players.`;
+          this.submitted.emit();
         }
-        this.submitted.emit();
       },
       error: () => {
         this.submitting = false;
