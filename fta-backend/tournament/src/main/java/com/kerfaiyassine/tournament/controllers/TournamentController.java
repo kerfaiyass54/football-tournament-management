@@ -3,6 +3,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.kerfaiyassine.tournament.dtos.TournamentRequest;
 import com.kerfaiyassine.tournament.entities.Tournament;
 import com.kerfaiyassine.tournament.services.TournamentService;
+import com.kerfaiyassine.tournament.services.TournamentDashboardService;
+import com.kerfaiyassine.tournament.dtos.TournamentDashboardResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,8 +13,10 @@ import java.util.List;
 @RestController @RequestMapping("/tournaments") @RequiredArgsConstructor
 public class TournamentController {
  private final TournamentService service;
+ private final TournamentDashboardService dashboardService;
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public Tournament create(@Valid @RequestBody TournamentRequest r){return service.create(r);}
  @GetMapping public List<Tournament> all(){return service.all();}
+ @GetMapping("/dashboard") public TournamentDashboardResponse dashboard(){return dashboardService.getDashboard();}
  @GetMapping("/{id}") public Tournament get(@PathVariable String id){return service.get(id);}
  @PostMapping("/{id}/teams/{teamId}") public Tournament assign(@PathVariable String id,@PathVariable String teamId){return service.assignTeam(id,teamId);}
  @PostMapping("/{id}/groups") public Tournament groups(@PathVariable String id,@RequestBody List<List<String>> groups){return service.saveGroups(id,groups);}
