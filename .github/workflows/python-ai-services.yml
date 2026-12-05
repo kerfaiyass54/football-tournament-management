@@ -21,6 +21,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - service: ai-explainer
+            working-directory: fta-ai/ai_explainer
           - service: event-agent
             working-directory: fta-ai/match_agents/event_agent
           - service: player-rating-agent
@@ -58,4 +60,4 @@ jobs:
       - name: Validate compose configuration
         run: |
           docker compose -f fta-environment/docker-compose.yml config --quiet
-          docker compose -f fta-environment/docker-compose.yml build event-agent player-rating-agent team-statistics-agent tournament-statistics-agent tournament-draw-agent platform-analytics
+          docker compose -f fta-environment/docker-compose.yml build ai-explainer event-agent player-rating-agent team-statistics-agent tournament-statistics-agent tournament-draw-agent platform-analytics
