@@ -4,7 +4,7 @@ Consumes the authoritative `match.events.raw` topic, validates each event agains
 
 - Input topic: `match.events.raw`
 - Output topic: `match.events.enriched`
-- Consumer group: `match-event-agent-v2`
+- Consumer group: `match-event-agent-v3`
 - Mongo collections: `match_event_analysis`, `processed_events`, and `match_event_outbox`
 - Health endpoint: `GET /health`
 - Match history: `GET /matches/{match_id}/events`
