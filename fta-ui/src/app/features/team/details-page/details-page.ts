@@ -41,15 +41,17 @@ export class DetailsPage implements OnInit {
       next: (page) => {
         this.teams = page.content ?? [];
         this.loadingTeams = false;
-        const requested = routeTeamId && this.teams.some((team) => team.id === routeTeamId)
-          ? routeTeamId
-          : this.teams[0]?.id ?? "";
+        const requested =
+          routeTeamId && this.teams.some((team) => team.id === routeTeamId)
+            ? routeTeamId
+            : (this.teams[0]?.id ?? "");
         if (requested) this.selectTeam(requested);
         else this.error = "No teams are available yet.";
       },
       error: () => {
         this.loadingTeams = false;
-        this.error = "Unable to load teams. Check that the Team service is running.";
+        this.error =
+          "Unable to load teams. Check that the Team service is running.";
       },
     });
   }
@@ -78,22 +80,37 @@ export class DetailsPage implements OnInit {
 
   get winRate(): number {
     const stats = this.performance;
-    if (stats?.matchesPlayed) return Math.round((stats.wins / stats.matchesPlayed) * 100);
+    if (stats?.matchesPlayed)
+      return Math.round((stats.wins / stats.matchesPlayed) * 100);
     const results = this.details?.matchResults ?? [];
-    const wins = results.filter((result) => this.resultLabel(result) === "Win").length;
+    const wins = results.filter(
+      (result) => this.resultLabel(result) === "Win",
+    ).length;
     return results.length ? Math.round((wins / results.length) * 100) : 0;
   }
 
   get goalsFor(): number {
     if (this.performance?.matchesPlayed) return this.performance.goalsFor;
-    return (this.details?.matchResults ?? []).reduce((total, result) =>
-      total + (result.homeTeamId === this.details?.team.id ? result.homeGoals : result.awayGoals), 0);
+    return (this.details?.matchResults ?? []).reduce(
+      (total, result) =>
+        total +
+        (result.homeTeamId === this.details?.team.id
+          ? result.homeGoals
+          : result.awayGoals),
+      0,
+    );
   }
 
   get goalsAgainst(): number {
     if (this.performance?.matchesPlayed) return this.performance.goalsAgainst;
-    return (this.details?.matchResults ?? []).reduce((total, result) =>
-      total + (result.homeTeamId === this.details?.team.id ? result.awayGoals : result.homeGoals), 0);
+    return (this.details?.matchResults ?? []).reduce(
+      (total, result) =>
+        total +
+        (result.homeTeamId === this.details?.team.id
+          ? result.awayGoals
+          : result.homeGoals),
+      0,
+    );
   }
 
   get playerRows(): PlayerPerformanceSummary[] {
@@ -139,11 +156,15 @@ export class DetailsPage implements OnInit {
   scoreForTeam(result: MatchResultSummary): string {
     if (!this.details) return "—";
     const isHome = result.homeTeamId === this.details.team.id;
-    return isHome ? `${result.homeGoals} – ${result.awayGoals}` : `${result.awayGoals} – ${result.homeGoals}`;
+    return isHome
+      ? `${result.homeGoals} – ${result.awayGoals}`
+      : `${result.awayGoals} – ${result.homeGoals}`;
   }
 
   opponentId(result: MatchResultSummary): string {
     if (!this.details) return "Opponent";
-    return result.homeTeamId === this.details.team.id ? result.awayTeamId : result.homeTeamId;
+    return result.homeTeamId === this.details.team.id
+      ? result.awayTeamId
+      : result.homeTeamId;
   }
 }

@@ -4,7 +4,11 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { RevealDirective } from "../../shared/reveal.directive";
 import { TeamRosterService } from "../../core/team-roster.service";
-import { PlayerRosterItem, TeamRosterResponse, TeamOption } from "../../core/team-roster.models";
+import {
+  PlayerRosterItem,
+  TeamRosterResponse,
+  TeamOption,
+} from "../../core/team-roster.models";
 
 @Component({
   selector: "app-team-players",
@@ -40,9 +44,10 @@ export class TeamPlayersComponent implements OnInit {
       next: (response) => {
         this.teams = response.content ?? [];
         this.loading = false;
-        const requested = routeTeamId && this.teams.some((team) => team.id === routeTeamId)
-          ? routeTeamId
-          : this.teams[0]?.id ?? "";
+        const requested =
+          routeTeamId && this.teams.some((team) => team.id === routeTeamId)
+            ? routeTeamId
+            : (this.teams[0]?.id ?? "");
         if (requested) this.selectTeam(requested);
         else this.error = "No teams are available yet.";
       },
@@ -74,11 +79,18 @@ export class TeamPlayersComponent implements OnInit {
   get filteredPlayers(): PlayerRosterItem[] {
     const query = this.search.trim().toLowerCase();
     return (this.roster?.players ?? []).filter((player) => {
-      const isInjured = (this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0;
-      const matchesSearch = !query || player.name.toLowerCase().includes(query) ||
-        player.nationality.toLowerCase().includes(query) || player.id.toLowerCase().includes(query);
-      const matchesPosition = this.positionFilter === "ALL" || player.position === this.positionFilter;
-      const matchesAvailability = this.availabilityFilter === "ALL" ||
+      const isInjured =
+        (this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0;
+      const matchesSearch =
+        !query ||
+        player.name.toLowerCase().includes(query) ||
+        player.nationality.toLowerCase().includes(query) ||
+        player.id.toLowerCase().includes(query);
+      const matchesPosition =
+        this.positionFilter === "ALL" ||
+        player.position === this.positionFilter;
+      const matchesAvailability =
+        this.availabilityFilter === "ALL" ||
         (this.availabilityFilter === "INJURED" && isInjured) ||
         (this.availabilityFilter === "AVAILABLE" && !isInjured);
       return matchesSearch && matchesPosition && matchesAvailability;
@@ -97,12 +109,17 @@ export class TeamPlayersComponent implements OnInit {
   get averageAbility(): number {
     const players = this.roster?.players ?? [];
     return players.length
-      ? Math.round(players.reduce((sum, player) => sum + (player.ability ?? 0), 0) / players.length)
+      ? Math.round(
+          players.reduce((sum, player) => sum + (player.ability ?? 0), 0) /
+            players.length,
+        )
       : 0;
   }
 
   get playingCount(): number {
-    return (this.roster?.players ?? []).filter((player) => player.status === "PLAYING").length;
+    return (this.roster?.players ?? []).filter(
+      (player) => player.status === "PLAYING",
+    ).length;
   }
 
   changePage(next: number): void {
@@ -110,29 +127,48 @@ export class TeamPlayersComponent implements OnInit {
   }
 
   availability(player: PlayerRosterItem): string {
-    return (this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0 ? "INJURED" : player.status;
+    return (this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0
+      ? "INJURED"
+      : player.status;
   }
 
   positionLabel(position: string): string {
     const labels: Record<string, string> = {
-      GK: "Goalkeeper", RB: "Right back", LB: "Left back", CB: "Centre back",
-      SW: "Sweeper", CM: "Central midfield", CDM: "Defensive midfield",
-      CAM: "Attacking midfield", LMF: "Left midfield", RMF: "Right midfield",
-      ST: "Striker", CF: "Centre forward", SS: "Second striker",
-      LWF: "Left wing", RWF: "Right wing",
+      GK: "Goalkeeper",
+      RB: "Right back",
+      LB: "Left back",
+      CB: "Centre back",
+      SW: "Sweeper",
+      CM: "Central midfield",
+      CDM: "Defensive midfield",
+      CAM: "Attacking midfield",
+      LMF: "Left midfield",
+      RMF: "Right midfield",
+      ST: "Striker",
+      CF: "Centre forward",
+      SS: "Second striker",
+      LWF: "Left wing",
+      RWF: "Right wing",
     };
     return labels[position] ?? position;
   }
 
   initials(name: string): string {
-    return name.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
   }
 
   injurySummary(player: PlayerRosterItem): string {
     const injuries = this.roster?.injuriesByPlayer[player.id] ?? [];
     if (!injuries.length) return "No active injury report";
     const latest = [...injuries].sort((a, b) =>
-      (b.dateOfInjury ?? "").localeCompare(a.dateOfInjury ?? ""))[0];
+      (b.dateOfInjury ?? "").localeCompare(a.dateOfInjury ?? ""),
+    )[0];
     return `${latest.injuryType} · ${latest.duration} days`;
   }
 }

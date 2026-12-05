@@ -1,11 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
-import {
-  TeamOption,
-  TeamPage,
-  TeamRosterResponse,
-} from "./team-roster.models";
+import { TeamOption, TeamPage, TeamRosterResponse } from "./team-roster.models";
 
 @Injectable({ providedIn: "root" })
 export class TeamRosterService {

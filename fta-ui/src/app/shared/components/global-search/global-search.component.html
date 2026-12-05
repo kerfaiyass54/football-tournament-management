@@ -66,8 +66,9 @@
           <div class="global-search-metrics">
             @for (metric of record.metrics; track metric.label) {
               <article>
-                <small>{{ metric.label }}</small
-                ><strong>{{ metric.value }}</strong
+                <small>{{ metric.label }}</small><strong>{{
+                  metric.value
+                }}</strong
                 ><span>{{ metric.note }}</span>
               </article>
             }
@@ -81,8 +82,9 @@
               track attribute.key
             ) {
               <div class="global-search-attribute">
-                <span>{{ attribute.key }}</span
-                ><b>{{ formatValue(attribute.value) }}</b>
+                <span>{{ attribute.key }}</span><b>{{
+                  formatValue(attribute.value)
+                }}</b>
               </div>
             }
           </div>
