@@ -174,7 +174,7 @@ services:
       kafka-init:
         condition: service_completed_successfully
       mongodb:
-        condition: service_started
+        condition: service_healthy
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -205,7 +205,7 @@ services:
       kafka-init:
         condition: service_completed_successfully
       mongodb:
-        condition: service_started
+        condition: service_healthy
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -250,6 +250,7 @@ services:
       TOURNAMENT_SERVICE_URL: ${TOURNAMENT_SERVICE_URL:-http://host.docker.internal:8056}
       TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
       STADIUM_SERVICE_URL: ${STADIUM_SERVICE_URL:-http://host.docker.internal:8059}
+      ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -268,15 +269,14 @@ services:
       context: ../fta-ai/platform_analytics
     environment:
       USERS_SERVICE_URL: ${USERS_SERVICE_URL:-}
-      BUILDER_SERVICE_URL: ${BUILDER_SERVICE_URL:-}
-      TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-}
-      PLAYER_SERVICE_URL: ${PLAYER_SERVICE_URL:-}
-      ORGANIZER_SERVICE_URL: ${ORGANIZER_SERVICE_URL:-}
-      REFEREE_SERVICE_URL: ${REFEREE_SERVICE_URL:-}
-      MANAGER_SERVICE_URL: ${MANAGER_SERVICE_URL:-}
-      SUPPORTER_SERVICE_URL: ${SUPPORTER_SERVICE_URL:-}
+      BUILDER_SERVICE_URL: ${BUILDER_SERVICE_URL:-http://host.docker.internal:8053}
+      TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
+      PLAYER_SERVICE_URL: ${PLAYER_SERVICE_URL:-http://host.docker.internal:8051}
+      ORGANIZER_SERVICE_URL: ${ORGANIZER_SERVICE_URL:-http://host.docker.internal:8084}
+      REFEREE_SERVICE_URL: ${REFEREE_SERVICE_URL:-http://host.docker.internal:8100}
+      MANAGER_SERVICE_URL: ${MANAGER_SERVICE_URL:-http://host.docker.internal:8052}
+      SUPPORTER_SERVICE_URL: ${SUPPORTER_SERVICE_URL:-http://host.docker.internal:8091}
       LOCATION_SERVICE_URL: ${LOCATION_SERVICE_URL:-http://host.docker.internal:8091}
-      ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:-}
       TOURNAMENT_SERVICE_URL: ${TOURNAMENT_SERVICE_URL:-http://host.docker.internal:8056}
       MATCH_SERVICE_URL: ${MATCH_SERVICE_URL:-http://host.docker.internal:8057}
       STADIUM_SERVICE_URL: ${STADIUM_SERVICE_URL:-http://host.docker.internal:8059}
@@ -285,6 +285,11 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - "8020:8020"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8020/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - env_network
     restart: unless-stopped
