@@ -25,6 +25,7 @@ public class TrainingScheduleEventKafkaListener {
             if (trainingId.isBlank()) return;
             Document snapshot = Document.parse(payload);
             snapshot.put("_id", trainingId);
+            snapshot.put("id", trainingId);
             mongoTemplate.save(snapshot, COLLECTION);
         } catch (Exception exception) {
             log.error("Could not persist training schedule event: {}", exception.getMessage());
