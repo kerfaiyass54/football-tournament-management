@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
-import { Observable } from "rxjs";
+import { Observable, switchMap } from "rxjs";
 export interface SupporterDetailsResponse { id: string; name: string; age: number; nationality: string; locationId: string | null; locationName: string; locationStreet: string; }
 export interface SupporterLocation { id: string; city: string; street: string; number: number; continent: string; }
 @Injectable({ providedIn: "root" })
@@ -13,5 +13,5 @@ export class SupporterWorkspaceApi {
   tournaments(): Observable<unknown> { return this.http.get(`${this.baseUrl}/tournaments`); }
   teams(page = 0, size = 20): Observable<unknown> { return this.http.get(`${this.baseUrl}/teams`, { params: new HttpParams().set("page", page).set("size", size) }); }
   purchase(supporterId: string, ticketId: string, date: string, quantity: number): Observable<unknown> { return this.http.post(`${this.baseUrl}/${encodeURIComponent(supporterId)}/tickets/${encodeURIComponent(ticketId)}/purchase`, { date, quantity }); }
-  updateLocation(supporterId: string, locationId: string): Observable<SupporterDetailsResponse> { return this.http.patch<SupporterDetailsResponse>(`${this.baseUrl}/${encodeURIComponent(supporterId)}/location`, { locationId }); }
+  updateLocation(supporterId: string, locationId: string): Observable<SupporterDetailsResponse> { return this.http.patch(`${this.baseUrl}/${encodeURIComponent(supporterId)}/location`, { locationId }).pipe(switchMap(() => this.details(supporterId))); }
 }
