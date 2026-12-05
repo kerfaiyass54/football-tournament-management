@@ -88,7 +88,7 @@ export class TeamDashboardComponent implements OnInit {
 
   get winRate(): number {
     const stats = this.performance;
-    if (stats?.matchesPlayed) return Math.round((stats.wins / stats.matchesPlayed) * 100);
+    if (stats?.matchesPlayed) return Math.round(((stats.wins ?? 0) / stats.matchesPlayed) * 100);
     const results = this.details?.matchResults ?? [];
     const wins = results.filter((result) => this.resultLabel(result) === "Win").length;
     return results.length ? Math.round((wins / results.length) * 100) : 0;
