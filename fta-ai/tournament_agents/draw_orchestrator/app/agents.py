@@ -54,24 +54,33 @@ class FixtureAgent:
 
 class RefereeAssignmentAgent:
     name = "referee-assignment-agent"
+    TIME_SLOTS = ("12:00", "15:00", "18:00", "20:00")
+
     def assign(self, rounds: list[dict], request: DrawRequest) -> list[Fixture]:
         fixtures: list[Fixture] = []
-        referee_cursor = 0
-        stadium_cursor = 0
         match_number = 1
-        for round_row in sorted(rounds, key=lambda item: (item["date"], item["groupName"])):
+        used_slots: dict[date, int] = defaultdict(int)
+        per_slot_capacity = min(len(request.refereeIds), len(request.stadiumIds))
+        daily_capacity = per_slot_capacity * len(self.TIME_SLOTS)
+        for round_row in sorted(rounds, key=lambda item: (item["date"], item["roundNumber"], item["groupName"])):
             for home, away in round_row["pairings"]:
-                referee_id = request.refereeIds[referee_cursor % len(request.refereeIds)]
-                stadium_id = request.stadiumIds[stadium_cursor % len(request.stadiumIds)]
+                slot_index = used_slots[round_row["date"]]
+                used_slots[round_row["date"]] += 1
+                scheduled_date = round_row["date"] + timedelta(days=slot_index // daily_capacity)
+                daily_slot = slot_index % daily_capacity
+                time_index = daily_slot // per_slot_capacity
+                referee_index = daily_slot % len(request.refereeIds)
+                stadium_index = daily_slot % len(request.stadiumIds)
                 fixtures.append(Fixture(
                     roundNumber=round_row["roundNumber"], matchNumber=match_number,
-                    date=round_row["date"], homeTeamId=home.id, awayTeamId=away.id,
+                    date=scheduled_date, kickoffTime=self.TIME_SLOTS[time_index],
+                    homeTeamId=home.id, awayTeamId=away.id,
                     homeTeamName=home.name, awayTeamName=away.name,
-                    groupName=round_row["groupName"], stadiumId=stadium_id, refereeId=referee_id,
+                    groupName=round_row["groupName"],
+                    stadiumId=request.stadiumIds[stadium_index],
+                    refereeId=request.refereeIds[referee_index],
                 ))
                 match_number += 1
-                referee_cursor += 1
-                stadium_cursor += 1
         return fixtures
 
 class ValidationAgent:
@@ -86,8 +95,14 @@ class ValidationAgent:
             issues.append("A fixture pairing is duplicated")
         if any(home == away for home, away in pairings):
             issues.append("A fixture contains the same team twice")
-        if any(not fixture.refereeId or not fixture.stadiumId for fixture in fixtures):
-            issues.append("A fixture is missing a referee or stadium")
+        if any(not fixture.refereeId or not fixture.stadiumId or not fixture.kickoffTime for fixture in fixtures):
+            issues.append("A fixture is missing a referee, stadium or kickoff slot")
+        referee_slots = {(fixture.date, fixture.kickoffTime, fixture.refereeId) for fixture in fixtures}
+        stadium_slots = {(fixture.date, fixture.kickoffTime, fixture.stadiumId) for fixture in fixtures}
+        if len(referee_slots) != len(fixtures):
+            issues.append("A referee is double-booked in the same kickoff slot")
+        if len(stadium_slots) != len(fixtures):
+            issues.append("A stadium is double-booked in the same kickoff slot")
         return {
             "valid": not issues,
             "teamCount": len(group_team_ids),
