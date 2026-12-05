@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { ManagerShellComponent } from './layout/manager-shell.component';
 import { ManagerDetailsComponent } from './pages/details/manager-details.component';
 import { ManagerTeamComponent } from './pages/team/manager-team.component';
+import { ManagerCareerOffersComponent } from './pages/career-offers/manager-career-offers.component';
 export const MANAGER_ROUTES: Routes = [{path:'',component:ManagerShellComponent,children:[
- {path:'',component:ManagerDetailsComponent,pathMatch:'full'},{path:'details',component:ManagerDetailsComponent},{path:'team',component:ManagerTeamComponent}
+ {path:'',component:ManagerDetailsComponent,pathMatch:'full'},{path:'details',component:ManagerDetailsComponent},{path:'team',component:ManagerTeamComponent},{path:'career',component:ManagerCareerOffersComponent}
 ]}];
