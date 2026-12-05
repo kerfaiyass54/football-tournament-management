@@ -2,7 +2,6 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
-import { forkJoin } from "rxjs";
 import { RefereeMatchDetails, RefereeWorkspaceApi } from "../../core/referee-workspace.api";
 
 interface PlayerOption { id: string; name: string; number: number | null; position: string; teamId: string; teamName: string; }
@@ -124,16 +123,17 @@ export class RefereeMatchdayComponent implements OnInit {
     this.actionPending = true; this.error = ""; this.success = "";
     const requests = selected.map((player) => {
       const draft = this.participationDrafts[player.id];
-      return this.api.saveParticipation(match.id, {
+      return {
         refereeId: this.refereeId, playerId: player.id, minutesPlayed: draft.minutesPlayed,
         rating: draft.rating, goals: draft.goals, assists: draft.assists,
         cards: draft.cards.split(",").map((card) => card.trim()).filter(Boolean),
-      });
+      };
     });
-    forkJoin(requests).subscribe({
+    this.api.saveParticipations(match.id, requests).subscribe({
       next: () => { this.actionPending = false; this.success = "Player participations and ratings saved."; },
-      error: () => { this.actionPending = false; this.error = "Some participation records could not be saved."; },
+      error: () => { this.actionPending = false; this.error = "Participation batch could not be saved. Check that the selected players belong to the match teams."; },
     });
+
   }
 
   submitFullTime(): void {
