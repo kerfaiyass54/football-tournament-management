@@ -25,6 +25,9 @@ export class OrganizerWorkspaceApi {
   cancelTournament(id: string): Observable<unknown> {
     return this.http.patch(`${this.tournamentUrl}/${encodeURIComponent(id)}/cancel`, {});
   }
+  stadiums(): Observable<any> {
+    return this.http.get("http://localhost:8059/stadiums", { params: { page: 0, size: 100 } });
+  }
   referees(): Observable<any> {
     return this.http.get("http://localhost:8100/referee", { params: { page: 0, size: 100 } });
   }
