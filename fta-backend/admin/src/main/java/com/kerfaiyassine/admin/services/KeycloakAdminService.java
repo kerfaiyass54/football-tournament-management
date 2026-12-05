@@ -67,16 +67,29 @@ public class KeycloakAdminService {
     public void replaceRealmRoles(String userId, List<String> roleNames) {
         JsonNode current = admin().get().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
                 .retrieve().body(JsonNode.class);
-        if (current != null && current.isArray() && !current.isEmpty()) {
-            admin().method(HttpMethod.DELETE).uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
-                    .body(current).retrieve().toBodilessEntity();
+        List<JsonNode> remove = new java.util.ArrayList<>();
+        java.util.Set<String> currentNames = new java.util.HashSet<>();
+        if (current != null && current.isArray()) {
+            for (JsonNode role : current) {
+                String name = role.path("name").asText();
+                currentNames.add(name);
+                boolean builtIn = name.equals("offline_access") || name.equals("uma_authorization")
+                        || name.startsWith("default-roles-");
+                if (!builtIn && !roleNames.contains(name)) remove.add(role);
+            }
         }
-        if (roleNames == null || roleNames.isEmpty()) return;
-        List<JsonNode> roles = roleNames.stream().map(name -> admin().get()
-                .uri("/admin/realms/{realm}/roles/{name}", realm, name)
-                .retrieve().body(JsonNode.class)).toList();
-        admin().post().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
-                .contentType(MediaType.APPLICATION_JSON).body(roles).retrieve().toBodilessEntity();
+        if (!remove.isEmpty()) {
+            admin().method(HttpMethod.DELETE)
+                    .uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
+                    .contentType(MediaType.APPLICATION_JSON).body(remove).retrieve().toBodilessEntity();
+        }
+        List<JsonNode> add = roleNames.stream().filter(name -> !currentNames.contains(name))
+                .map(name -> admin().get().uri("/admin/realms/{realm}/roles/{name}", realm, name)
+                        .retrieve().body(JsonNode.class)).toList();
+        if (!add.isEmpty()) {
+            admin().post().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
+                    .contentType(MediaType.APPLICATION_JSON).body(add).retrieve().toBodilessEntity();
+        }
     }
 
     private RestClient admin() {
