@@ -2,7 +2,7 @@ package com.kerfaiyassine.team.controllers;
 
 import com.kerfaiyassine.team.dto.*;
 import com.kerfaiyassine.team.enums.TeamStatus;
-import com.kerfaiyassine.team.services.TeamService;
+import com.kerfaiyassine.team.services.TeamService;\nimport com.kerfaiyassine.team.services.TeamDetailsService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 @CrossOrigin
 @Validated
 public class TeamController {
-    private final TeamService teamService;
+    private final TeamService teamService;\n    private final TeamDetailsService teamDetailsService;
 
     @GetMapping
     public Page<TeamDTO> getAll(@RequestParam(defaultValue = "0") @Min(0) int page,
