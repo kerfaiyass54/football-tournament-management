@@ -24,7 +24,7 @@ python -m pip install -r requirements.txt
 python -m ml.train --dataset data/reviewed-player-match-ratings.csv --output artifacts
 ```
 
-The offline trainer and `/models/train` API use the same RatingModel, feature order and Joblib artifact structure. The artifact is saved as `artifacts/player-rating.joblib` with `model-metadata.json` containing the dataset name, feature contract, timestamp and holdout metrics.
+The offline trainer and `/models/train` API use the same RatingModel, feature order and Joblib artifact structure. The artifact is saved as `artifacts/player-rating.joblib` with `model-metadata.json` containing the dataset name and SHA-256, feature contract, timestamp and holdout metrics.
 
 ## Run locally
 
@@ -34,6 +34,8 @@ export MATCH_EVENTS_TOPIC=match.events.raw
 export MATCH_PARTICIPATIONS_TOPIC=match.participations.recorded
 export MONGODB_URI=mongodb://localhost:27017
 export MONGODB_DATABASE=football_match_ai
+export MODEL_TRAINING_TOKEN=replace-with-a-secret
+export INTERNAL_SERVICE_TOKEN=replace-with-a-different-secret
 uvicorn app.main:app --host 0.0.0.0 --port 8031
 ```
 
@@ -42,7 +44,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8031
 - `GET /health` and `GET /worker/status` report service and consumer state.
 - `GET /matches/{matchId}/ratings` returns predicted and official ratings for a match.
 - `GET /players/{playerId}/ratings` returns a player's match-rating history.
-- `POST /models/train` trains from aggregates containing official ratings.
+- `POST /models/train` trains from aggregates containing official ratings; it requires `X-Model-Training-Token` and `MODEL_TRAINING_TOKEN`.
+- The legacy actual-rating write endpoint requires `X-Internal-Service-Token` and `INTERNAL_SERVICE_TOKEN`; normal referee data arrives through Kafka.
 - `GET /models/status` reports model version and metrics.
 
 Malformed or repeatedly failing Kafka messages are written to `player.rating.dlq` before their source offset is committed.
