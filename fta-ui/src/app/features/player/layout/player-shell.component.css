@@ -182,26 +182,287 @@
 }
 
 /* Ultra-modern workspace refinement */
-:host{background:#090f12;color:#f3f6f1}.player-shell{background:radial-gradient(ellipse at 82% -8%,rgba(184,245,106,.1),transparent 30%),#090f12;color:#f3f6f1}.player-topbar{background:rgba(9,15,18,.84);border-color:rgba(230,242,235,.09);backdrop-filter:blur(22px)}.player-sidebar{background:rgba(12,20,22,.78);border-color:rgba(230,242,235,.08)}.player-nav-label{color:#819087}.player-sidebar nav a{border:1px solid transparent;border-radius:12px;color:#a6b2aa}.player-sidebar nav a:hover,.player-sidebar nav a.active{background:rgba(184,245,106,.09);border-color:rgba(184,245,106,.16);color:#d9ff91}.player-sidebar nav a.active{box-shadow:inset 3px 0 #b8f56a}.player-main{max-width:none;padding:clamp(24px,3.5vw,48px) clamp(18px,4vw,64px)}.player-sidebar-note{border-color:rgba(230,242,235,.1);border-radius:16px;background:linear-gradient(145deg,rgba(29,43,39,.88),rgba(15,24,25,.92))}.player-mark{background:linear-gradient(145deg,#dcff8a,#83d34f);box-shadow:0 8px 26px rgba(184,245,106,.2)}.player-season{border-color:rgba(230,242,235,.12);background:rgba(255,255,255,.035)}@media(max-width:850px){.player-sidebar{background:rgba(12,20,22,.9);border-bottom-color:rgba(230,242,235,.08)}.player-main{padding:24px 18px}}
+:host {
+  background: #090f12;
+  color: #f3f6f1;
+}
+.player-shell {
+  background:
+    radial-gradient(
+      ellipse at 82% -8%,
+      rgba(184, 245, 106, 0.1),
+      transparent 30%
+    ),
+    #090f12;
+  color: #f3f6f1;
+}
+.player-topbar {
+  background: rgba(9, 15, 18, 0.84);
+  border-color: rgba(230, 242, 235, 0.09);
+  backdrop-filter: blur(22px);
+}
+.player-sidebar {
+  background: rgba(12, 20, 22, 0.78);
+  border-color: rgba(230, 242, 235, 0.08);
+}
+.player-nav-label {
+  color: #819087;
+}
+.player-sidebar nav a {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #a6b2aa;
+}
+.player-sidebar nav a:hover,
+.player-sidebar nav a.active {
+  background: rgba(184, 245, 106, 0.09);
+  border-color: rgba(184, 245, 106, 0.16);
+  color: #d9ff91;
+}
+.player-sidebar nav a.active {
+  box-shadow: inset 3px 0 #b8f56a;
+}
+.player-main {
+  max-width: none;
+  padding: clamp(24px, 3.5vw, 48px) clamp(18px, 4vw, 64px);
+}
+.player-sidebar-note {
+  border-color: rgba(230, 242, 235, 0.1);
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(29, 43, 39, 0.88),
+    rgba(15, 24, 25, 0.92)
+  );
+}
+.player-mark {
+  background: linear-gradient(145deg, #dcff8a, #83d34f);
+  box-shadow: 0 8px 26px rgba(184, 245, 106, 0.2);
+}
+.player-season {
+  border-color: rgba(230, 242, 235, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+@media (max-width: 850px) {
+  .player-sidebar {
+    background: rgba(12, 20, 22, 0.9);
+    border-bottom-color: rgba(230, 242, 235, 0.08);
+  }
+  .player-main {
+    padding: 24px 18px;
+  }
+}
 /* FTA visual system — component-level interaction and motion layer */
-:host{font-family:"Manrope",sans-serif;color:var(--ink,#f3f6f1)}
-:host :is(h1,h2,h3,h4){font-family:"Space Grotesk","Manrope",sans-serif;letter-spacing:-.045em}
-:host :is(.stat-card,.manager-stat,.stat-item,.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card,.data-card,.quick-grid a,.player-event,.manager-event,.fixture-row,.session-card){transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s ease,background .25s ease,box-shadow .28s ease;will-change:transform}
-:host :is(.stat-card,.manager-stat,.stat-item,.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card,.data-card,.quick-grid a):hover{transform:translateY(-5px);border-color:rgba(184,245,106,.38);box-shadow:0 22px 52px rgba(0,0,0,.3),0 0 0 1px rgba(184,245,106,.035)}
-:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn,.calendar-day){transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease}
-:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn,.calendar-day):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 22px rgba(0,0,0,.2)}
-:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn):active:not(:disabled){transform:translateY(0) scale(.98)}
-:host :is(.team-nav a,.manager-nav a,.player-sidebar nav a,.supporter-sidebar nav a):hover{transform:translateX(4px)}
-:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select){font-family:"Manrope",sans-serif;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
-:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select):hover{border-color:rgba(184,245,106,.3)}
-:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select):focus{border-color:#b8f56a;box-shadow:0 0 0 4px rgba(184,245,106,.11);outline:0}
-:host table tbody tr{transition:background .2s ease,transform .2s ease}
-:host table tbody tr:hover{background:rgba(184,245,106,.055)}
-:host :is(.dialog-backdrop,.manager-dialog-backdrop){animation:fta-overlay-in .2s ease both}
-:host :is(.team-dialog,.manager-dialog){animation:fta-dialog-in .28s cubic-bezier(.2,.8,.2,1) both}
-:host a{transition:color .2s ease}
-:host a:hover{color:#c9ff83}
-@keyframes fta-component-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fta-overlay-in{from{opacity:0}to{opacity:1}}
-@keyframes fta-dialog-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){:host,:host *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:host {
+  font-family: "Manrope", sans-serif;
+  color: var(--ink, #f3f6f1);
+}
+:host :is(h1, h2, h3, h4) {
+  font-family: "Space Grotesk", "Manrope", sans-serif;
+  letter-spacing: -0.045em;
+}
+:host
+  :is(
+    .stat-card,
+    .manager-stat,
+    .stat-item,
+    .panel-card,
+    .manager-card,
+    .supporter-card,
+    .player-card,
+    .entity-card,
+    .manager-tournament-card,
+    .data-card,
+    .quick-grid a,
+    .player-event,
+    .manager-event,
+    .fixture-row,
+    .session-card
+  ) {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.28s ease;
+  will-change: transform;
+}
+:host
+  :is(
+    .stat-card,
+    .manager-stat,
+    .stat-item,
+    .panel-card,
+    .manager-card,
+    .supporter-card,
+    .player-card,
+    .entity-card,
+    .manager-tournament-card,
+    .data-card,
+    .quick-grid a
+  ):hover {
+  transform: translateY(-5px);
+  border-color: rgba(184, 245, 106, 0.38);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(184, 245, 106, 0.035);
+}
+:host
+  :is(
+    button,
+    .btn,
+    .btn-accent,
+    .btn-quiet,
+    .manager-btn,
+    .supporter-btn,
+    .row-action,
+    .page-btn,
+    .manager-icon-btn,
+    .calendar-day
+  ) {
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+:host
+  :is(
+    button,
+    .btn,
+    .btn-accent,
+    .btn-quiet,
+    .manager-btn,
+    .supporter-btn,
+    .row-action,
+    .page-btn,
+    .manager-icon-btn,
+    .calendar-day
+  ):hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.2);
+}
+:host
+  :is(
+    button,
+    .btn,
+    .btn-accent,
+    .btn-quiet,
+    .manager-btn,
+    .supporter-btn,
+    .row-action,
+    .page-btn,
+    .manager-icon-btn
+  ):active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+:host
+  :is(
+    .team-nav a,
+    .manager-nav a,
+    .player-sidebar nav a,
+    .supporter-sidebar nav a
+  ):hover {
+  transform: translateX(4px);
+}
+:host
+  :is(
+    input,
+    select,
+    textarea,
+    .filter-control,
+    .manager-input,
+    .manager-select,
+    .form-control,
+    .form-select
+  ) {
+  font-family: "Manrope", sans-serif;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+:host
+  :is(
+    input,
+    select,
+    textarea,
+    .filter-control,
+    .manager-input,
+    .manager-select,
+    .form-control,
+    .form-select
+  ):hover {
+  border-color: rgba(184, 245, 106, 0.3);
+}
+:host
+  :is(
+    input,
+    select,
+    textarea,
+    .filter-control,
+    .manager-input,
+    .manager-select,
+    .form-control,
+    .form-select
+  ):focus {
+  border-color: #b8f56a;
+  box-shadow: 0 0 0 4px rgba(184, 245, 106, 0.11);
+  outline: 0;
+}
+:host table tbody tr {
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+:host table tbody tr:hover {
+  background: rgba(184, 245, 106, 0.055);
+}
+:host :is(.dialog-backdrop, .manager-dialog-backdrop) {
+  animation: fta-overlay-in 0.2s ease both;
+}
+:host :is(.team-dialog, .manager-dialog) {
+  animation: fta-dialog-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+:host a {
+  transition: color 0.2s ease;
+}
+:host a:hover {
+  color: #c9ff83;
+}
+@keyframes fta-component-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fta-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fta-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  :host * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

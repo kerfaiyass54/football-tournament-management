@@ -19,24 +19,21 @@
         Upcoming fixtures
         <span class="stat-icon lime"><i class="bi bi-calendar-event"></i></span>
       </div>
-      <strong>{{ count("Upcoming") }}</strong
-      ><small>Ready to prepare</small>
+      <strong>{{ count("Upcoming") }}</strong><small>Ready to prepare</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Completed
         <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span>
       </div>
-      <strong>{{ count("Completed") }}</strong
-      ><small>Season fixtures</small>
+      <strong>{{ count("Completed") }}</strong><small>Season fixtures</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Home matches
         <span class="stat-icon violet"><i class="bi bi-house"></i></span>
       </div>
-      <strong>{{ homeCount }}</strong
-      ><small>At your stadium</small>
+      <strong>{{ homeCount }}</strong><small>At your stadium</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
@@ -71,8 +68,7 @@
           [class.selected]="selectedDate === day.date"
           (click)="selectedDate = selectedDate === day.date ? '' : day.date"
         >
-          <small>{{ day.weekday }}</small
-          ><b>{{ day.day }}</b
+          <small>{{ day.weekday }}</small><b>{{ day.day }}</b
           ><i [class.has-fixture]="hasFixture(day.date)"></i>
         </button>
       }

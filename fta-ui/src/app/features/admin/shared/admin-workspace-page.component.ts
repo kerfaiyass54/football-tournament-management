@@ -28,8 +28,7 @@ import { ActivatedRoute } from "@angular/router";
               ><i class="bi" [ngClass]="metric.icon"></i
             ></span>
           </div>
-          <strong>{{ metric.value }}</strong
-          ><small>{{ metric.note }}</small>
+          <strong>{{ metric.value }}</strong><small>{{ metric.note }}</small>
         </article>
       }
     </section>
@@ -76,8 +75,7 @@ import { ActivatedRoute } from "@angular/router";
         <div class="detail-grid">
           @for (field of data.profile.fields; track field.label) {
             <div class="detail-tile">
-              <small>{{ field.label }}</small
-              ><b>{{ field.value }}</b>
+              <small>{{ field.label }}</small><b>{{ field.value }}</b>
             </div>
           }
         </div>

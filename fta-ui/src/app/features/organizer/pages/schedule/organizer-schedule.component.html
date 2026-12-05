@@ -21,24 +21,21 @@
         Total fixtures
         <span class="stat-icon lime"><i class="bi bi-calendar3"></i></span>
       </div>
-      <strong>{{ items.length }}</strong
-      ><small>In current schedule</small>
+      <strong>{{ items.length }}</strong><small>In current schedule</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Scheduled
         <span class="stat-icon violet"><i class="bi bi-clock"></i></span>
       </div>
-      <strong>{{ count("Scheduled") }}</strong
-      ><small>Awaiting kick-off</small>
+      <strong>{{ count("Scheduled") }}</strong><small>Awaiting kick-off</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Completed
         <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span>
       </div>
-      <strong>{{ count("Completed") }}</strong
-      ><small>Results recorded</small>
+      <strong>{{ count("Completed") }}</strong><small>Results recorded</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
@@ -47,8 +44,9 @@
           ><i class="bi bi-exclamation-circle"></i
         ></span>
       </div>
-      <strong>{{ count("Postponed") + count("Cancelled") }}</strong
-      ><small>Postponed or cancelled</small>
+      <strong>{{ count("Postponed") + count("Cancelled") }}</strong><small
+        >Postponed or cancelled</small
+      >
     </article>
   </section>
   <section class="panel-card">
@@ -85,8 +83,7 @@
       @for (m of filtered; track m.id) {
         <article class="fixture-row">
           <div class="fixture-date">
-            <b>{{ dateLabel(m.date) }}</b
-            ><small>{{ m.time }}</small>
+            <b>{{ dateLabel(m.date) }}</b><small>{{ m.time }}</small>
           </div>
           <div>
             <b
@@ -106,8 +103,7 @@
               [class.status-cancelled]="
                 m.status === 'Cancelled' || m.status === 'Postponed'
               "
-              >{{ m.status }}</span
-            ><button
+              >{{ m.status }}</span><button
               class="row-action"
               (click)="edit(m)"
               aria-label="Edit match"

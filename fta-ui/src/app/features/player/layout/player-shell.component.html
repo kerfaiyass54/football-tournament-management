@@ -1,13 +1,42 @@
-
- <div class="player-shell">
-  <header class="player-topbar"><a class="player-brand" routerLink="/player"><span class="player-mark">P</span><span>TOUCHLINE <small>PLAYER HUB</small></span></a><div class="player-top-meta"><span class="player-season">SEASON 26/27</span><span class="player-avatar">AM</span></div></header>
-  <div class="player-layout"><aside class="player-sidebar"><div class="player-nav-label">PLAYER SPACE</div><nav>
-   <a routerLink="/player/details" routerLinkActive="active"><i class="bi bi-person-badge"></i> Details</a>
-   <a routerLink="/player/transfers" routerLinkActive="active"><i class="bi bi-arrow-left-right"></i> Transfers</a>
-   <a routerLink="/player/contracts" routerLinkActive="active"><i class="bi bi-file-earmark-text"></i> Contracts</a>
-   <a routerLink="/player/training" routerLinkActive="active"><i class="bi bi-activity"></i> Training sessions</a>
-   <a routerLink="/player/performance" routerLinkActive="active"><i class="bi bi-graph-up-arrow"></i> Performance</a>
-   <a routerLink="/player/calendar" routerLinkActive="active"><i class="bi bi-calendar3"></i> Calendar</a>
-  </nav><div class="player-sidebar-note"><span class="player-live-dot"></span> Season workspace <small>All your football activity in one place</small></div></aside>
-  <main class="player-main" appOrganizerReveal><router-outlet /></main></div>
- </div>
+<div class="player-shell">
+  <header class="player-topbar">
+    <a class="player-brand" routerLink="/player"
+      ><span class="player-mark">P</span
+      ><span>TOUCHLINE <small>PLAYER HUB</small></span></a
+    >
+    <div class="player-top-meta">
+      <span class="player-season">SEASON 26/27</span
+      ><span class="player-avatar">AM</span>
+    </div>
+  </header>
+  <div class="player-layout">
+    <aside class="player-sidebar">
+      <div class="player-nav-label">PLAYER SPACE</div>
+      <nav>
+        <a routerLink="/player/details" routerLinkActive="active"
+          ><i class="bi bi-person-badge"></i> Details</a
+        >
+        <a routerLink="/player/transfers" routerLinkActive="active"
+          ><i class="bi bi-arrow-left-right"></i> Transfers</a
+        >
+        <a routerLink="/player/contracts" routerLinkActive="active"
+          ><i class="bi bi-file-earmark-text"></i> Contracts</a
+        >
+        <a routerLink="/player/training" routerLinkActive="active"
+          ><i class="bi bi-activity"></i> Training sessions</a
+        >
+        <a routerLink="/player/performance" routerLinkActive="active"
+          ><i class="bi bi-graph-up-arrow"></i> Performance</a
+        >
+        <a routerLink="/player/calendar" routerLinkActive="active"
+          ><i class="bi bi-calendar3"></i> Calendar</a
+        >
+      </nav>
+      <div class="player-sidebar-note">
+        <span class="player-live-dot"></span> Season workspace
+        <small>All your football activity in one place</small>
+      </div>
+    </aside>
+    <main class="player-main" appOrganizerReveal><router-outlet /></main>
+  </div>
+</div>

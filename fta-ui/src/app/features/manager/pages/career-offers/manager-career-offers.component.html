@@ -56,8 +56,7 @@
         </div>
         <div class="flex-grow-1">
           <div class="d-flex justify-content-between gap-2 flex-wrap">
-            <b>{{ c.teamName }}</b
-            ><span class="manager-pill"
+            <b>{{ c.teamName }}</b><span class="manager-pill"
               >{{ c.startDate }} — {{ c.endDate || "Present" }}</span
             >
           </div>
@@ -118,8 +117,9 @@
         @for (o of filteredOffers; track o.id) {
           <tr>
             <td>
-              <b>{{ o.teamName }}</b
-              ><small class="d-block manager-muted">{{ o.competition }}</small>
+              <b>{{ o.teamName }}</b><small class="d-block manager-muted">{{
+                o.competition
+              }}</small>
             </td>
             <td>{{ o.role }}</td>
             <td>

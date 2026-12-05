@@ -19,16 +19,16 @@
         Sessions this week
         <span class="stat-icon lime"><i class="bi bi-calendar-week"></i></span>
       </div>
-      <strong>{{ trainings.length }}</strong
-      ><small>Planned team activities</small>
+      <strong>{{ trainings.length }}</strong><small
+        >Planned team activities</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Completed
         <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span>
       </div>
-      <strong>{{ count("Completed") }}</strong
-      ><small>Delivered sessions</small>
+      <strong>{{ count("Completed") }}</strong><small>Delivered sessions</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
@@ -65,12 +65,11 @@
     @for (t of filtered; track t.id) {
       <article class="session-card">
         <div class="session-date">
-          <b>{{ day(t.date) }}</b
-          ><small>{{ month(t.date) }}</small>
+          <b>{{ day(t.date) }}</b><small>{{ month(t.date) }}</small>
         </div>
         <div class="session-copy">
-          <b>{{ t.title }}</b
-          ><small>{{ t.focus }} · {{ t.time }} · {{ t.location }}</small
+          <b>{{ t.title }}</b><small
+            >{{ t.focus }} · {{ t.time }} · {{ t.location }}</small
           ><small style="margin-top: 7px"
             ><i class="bi bi-people"></i> {{ t.attendance }} players
             expected</small

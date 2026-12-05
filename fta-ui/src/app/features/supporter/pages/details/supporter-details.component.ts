@@ -131,8 +131,7 @@ import { SupporterProfile } from "../../shared/supporter.models";
             <i class="bi bi-geo-alt-fill"></i>
           </div>
           <div class="supporter-map-label">
-            <b>{{ profile.homeVenue }}</b
-            ><small>{{ profile.homeCity }}</small>
+            <b>{{ profile.homeVenue }}</b><small>{{ profile.homeCity }}</small>
           </div>
         </div>
         <div class="d-flex justify-content-between align-items-center mt-3">

@@ -21,16 +21,18 @@
         Registered officials
         <span class="stat-icon lime"><i class="bi bi-people"></i></span>
       </div>
-      <strong>{{ items.length }}</strong
-      ><small>In the organizer directory</small>
+      <strong>{{ items.length }}</strong><small
+        >In the organizer directory</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Active
         <span class="stat-icon violet"><i class="bi bi-patch-check"></i></span>
       </div>
-      <strong>{{ count("Active") }}</strong
-      ><small>Eligible for assignments</small>
+      <strong>{{ count("Active") }}</strong><small
+        >Eligible for assignments</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
@@ -39,16 +41,16 @@
           ><i class="bi bi-hourglass-split"></i
         ></span>
       </div>
-      <strong>{{ count("Pending") }}</strong
-      ><small>Credential validation</small>
+      <strong>{{ count("Pending") }}</strong><small
+        >Credential validation</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Matches officiated
         <span class="stat-icon blue"><i class="bi bi-whistle"></i></span>
       </div>
-      <strong>{{ totalMatches }}</strong
-      ><small>Recorded assignments</small>
+      <strong>{{ totalMatches }}</strong><small>Recorded assignments</small>
     </article>
   </section>
   <section class="panel-card">
@@ -99,16 +101,16 @@
                 <div class="table-person">
                   <span class="table-avatar">{{ initials(r.name) }}</span>
                   <div>
-                    <b>{{ r.name }}</b
-                    ><small>{{ r.id }}</small>
+                    <b>{{ r.name }}</b><small>{{ r.id }}</small>
                   </div>
                 </div>
               </td>
               <td>{{ r.license }}</td>
               <td>{{ r.level }}</td>
               <td>
-                <b>{{ r.email }}</b
-                ><small class="d-block text-secondary">{{ r.phone }}</small>
+                <b>{{ r.email }}</b><small class="d-block text-secondary">{{
+                  r.phone
+                }}</small>
               </td>
               <td>{{ r.matches }}</td>
               <td>

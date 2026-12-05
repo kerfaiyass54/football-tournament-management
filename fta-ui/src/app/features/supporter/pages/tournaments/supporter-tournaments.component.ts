@@ -54,8 +54,10 @@ import { SupporterTournament } from "../../shared/supporter.models";
         @for (t of filtered; track t.id) {
           <article class="supporter-tournament">
             <div class="supporter-tournament-top">
-              <span class="supporter-pill">{{ t.status }}</span
-              ><span class="supporter-muted small">{{ t.season }}</span>
+              <span class="supporter-pill">{{ t.status }}</span><span
+                class="supporter-muted small"
+                >{{ t.season }}</span
+              >
             </div>
             <div class="supporter-trophy">
               <i class="bi bi-trophy-fill"></i>
@@ -99,8 +101,7 @@ import { SupporterTournament } from "../../shared/supporter.models";
       @for (t of followed; track t.id) {
         <div class="supporter-follow-row">
           <div>
-            <b>{{ t.name }}</b
-            ><small class="d-block supporter-muted"
+            <b>{{ t.name }}</b><small class="d-block supporter-muted"
               >{{ t.location }} · {{ t.season }}</small
             >
           </div>

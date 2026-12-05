@@ -19,32 +19,28 @@
         Registered players
         <span class="stat-icon lime"><i class="bi bi-people"></i></span>
       </div>
-      <strong>{{ players.length }}</strong
-      ><small>First team roster</small>
+      <strong>{{ players.length }}</strong><small>First team roster</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Available
         <span class="stat-icon blue"><i class="bi bi-check-circle"></i></span>
       </div>
-      <strong>{{ availableCount }}</strong
-      ><small>Ready for selection</small>
+      <strong>{{ availableCount }}</strong><small>Ready for selection</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
         In recovery
         <span class="stat-icon orange"><i class="bi bi-heart-pulse"></i></span>
       </div>
-      <strong>{{ injuredCount }}</strong
-      ><small>Medical / rehabilitation</small>
+      <strong>{{ injuredCount }}</strong><small>Medical / rehabilitation</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Squad goals
         <span class="stat-icon violet"><i class="bi bi-bullseye"></i></span>
       </div>
-      <strong>{{ goalCount }}</strong
-      ><small>This season</small>
+      <strong>{{ goalCount }}</strong><small>This season</small>
     </article>
   </div>
   <div class="section-toolbar">
@@ -91,8 +87,9 @@
           <tr>
             <td>
               <div class="table-person">
-                <span class="table-avatar">{{ initials(player.name) }}</span
-                ><span
+                <span class="table-avatar">{{
+                  initials(player.name)
+                }}</span><span
                   ><b>{{ player.name }}</b
                   ><small>{{ player.nationality }}</small></span
                 >

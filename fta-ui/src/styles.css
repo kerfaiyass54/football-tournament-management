@@ -2100,7 +2100,6 @@ p {
   }
 }
 
-
 /* Global foundation: the page and actor visuals live in their own component stylesheets. */
 :root {
   --ink: #f3f6f1;
@@ -2108,7 +2107,7 @@ p {
   --canvas: #090f12;
   --surface: #111b1d;
   --surface-2: #182528;
-  --line: rgba(230, 242, 235, .09);
+  --line: rgba(230, 242, 235, 0.09);
   --lime: #b8f56a;
   --lime-dark: #83d34f;
   --violet: #b3a5ff;
@@ -2117,84 +2116,211 @@ p {
   --radius: 20px;
   color-scheme: dark;
 }
-html { scroll-behavior: smooth; background: var(--canvas); }
+html {
+  scroll-behavior: smooth;
+  background: var(--canvas);
+}
 body {
   background:
-    radial-gradient(ellipse at 82% -8%, rgba(184,245,106,.075), transparent 30%),
+    radial-gradient(
+      ellipse at 82% -8%,
+      rgba(184, 245, 106, 0.075),
+      transparent 30%
+    ),
     var(--canvas);
 }
-.app-shell { background: var(--canvas); color: var(--ink); }
-::selection { color: #10170c; background: var(--lime); }
-:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #0a1113; }
-::-webkit-scrollbar-thumb { border: 2px solid #0a1113; border-radius: 20px; background: #34443c; }
-::-webkit-scrollbar-thumb:hover { background: #718b4a; }
+.app-shell {
+  background: var(--canvas);
+  color: var(--ink);
+}
+::selection {
+  color: #10170c;
+  background: var(--lime);
+}
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0a1113;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid #0a1113;
+  border-radius: 20px;
+  background: #34443c;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #718b4a;
+}
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* Tournament HQ — refreshed global design tokens */
-:root{
-  --ink:#f2f7f6;--muted:#9aadb0;--canvas:#08121c;--surface:#111f2e;--surface-2:#17283a;
-  --line:rgba(195,218,232,.11);--lime:#b8f56a;--lime-dark:#83d34f;--violet:#b6a4ff;
-  --blue:#79c7ff;--orange:#ffb86b;--radius:20px;--fta-teal:#6de3d1;--fta-cyan:#8df0df;
-  color-scheme:dark;
+:root {
+  --ink: #f2f7f6;
+  --muted: #9aadb0;
+  --canvas: #08121c;
+  --surface: #111f2e;
+  --surface-2: #17283a;
+  --line: rgba(195, 218, 232, 0.11);
+  --lime: #b8f56a;
+  --lime-dark: #83d34f;
+  --violet: #b6a4ff;
+  --blue: #79c7ff;
+  --orange: #ffb86b;
+  --radius: 20px;
+  --fta-teal: #6de3d1;
+  --fta-cyan: #8df0df;
+  color-scheme: dark;
 }
-html,body{font-family:"Manrope",sans-serif;background-color:var(--canvas);color:var(--ink)}
-body{
+html,
+body {
+  font-family: "Manrope", sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+}
+body {
   background:
-    radial-gradient(ellipse at 82% -8%,rgba(109,227,209,.10),transparent 30%),
-    radial-gradient(ellipse at 4% 92%,rgba(184,245,106,.055),transparent 26%),
+    radial-gradient(
+      ellipse at 82% -8%,
+      rgba(109, 227, 209, 0.1),
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 4% 92%,
+      rgba(184, 245, 106, 0.055),
+      transparent 26%
+    ),
     var(--canvas);
 }
-:where(button,a,input,select,textarea){font-family:"Manrope",sans-serif}
-:where(button,a){-webkit-tap-highlight-color:transparent}
-:where(button:not(:disabled),a){transition:transform .2s cubic-bezier(.2,.8,.2,1),color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
-:where(button:not(:disabled),a):focus-visible{outline:2px solid var(--fta-teal);outline-offset:3px}
-::selection{background:var(--fta-teal);color:#07141a}
-.team-app,.manager-shell,.player-shell,.supporter-shell{
-  background-color:var(--canvas);
-  background-image:radial-gradient(ellipse at 78% -10%,rgba(109,227,209,.075),transparent 32%);
+:where(button, a, input, select, textarea) {
+  font-family: "Manrope", sans-serif;
 }
-.team-topbar,.manager-topbar,.player-topbar,.supporter-topbar{
-  border-color:var(--line);
-  background:rgba(8,18,28,.84);
-  backdrop-filter:blur(22px) saturate(155%);
+:where(button, a) {
+  -webkit-tap-highlight-color: transparent;
 }
-.team-sidebar,.manager-sidebar,.player-sidebar,.supporter-sidebar{
-  border-color:var(--line);
-  background:rgba(10,21,33,.88);
+:where(button:not(:disabled), a) {
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-:where(.brand-mark,.manager-brand-mark,.player-mark,.supporter-mark){
-  background:linear-gradient(145deg,#e1ff9d,#83d34f);
-  box-shadow:0 10px 28px rgba(184,245,106,.2);
+:where(button:not(:disabled), a):focus-visible {
+  outline: 2px solid var(--fta-teal);
+  outline-offset: 3px;
 }
-:where(.team-nav a,.manager-nav a,.player-sidebar nav a,.supporter-sidebar nav a){
-  transition:transform .2s ease,background .2s ease,border-color .2s ease,color .2s ease;
+::selection {
+  background: var(--fta-teal);
+  color: #07141a;
 }
-:where(.team-nav a,.manager-nav a,.player-sidebar nav a,.supporter-sidebar nav a):hover{
-  transform:translateX(4px);
+.team-app,
+.manager-shell,
+.player-shell,
+.supporter-shell {
+  background-color: var(--canvas);
+  background-image: radial-gradient(
+    ellipse at 78% -10%,
+    rgba(109, 227, 209, 0.075),
+    transparent 32%
+  );
 }
-:where(.stat-card,.manager-stat,.supporter-stat,.panel-card,.manager-card,.supporter-card,.manager-tournament-card,.player-card){
-  transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .28s ease;
+.team-topbar,
+.manager-topbar,
+.player-topbar,
+.supporter-topbar {
+  border-color: var(--line);
+  background: rgba(8, 18, 28, 0.84);
+  backdrop-filter: blur(22px) saturate(155%);
 }
-:where(.stat-card,.manager-stat,.supporter-stat,.panel-card,.manager-card,.supporter-card,.manager-tournament-card,.player-card):hover{
-  transform:translateY(-5px);
-  border-color:rgba(109,227,209,.32);
-  box-shadow:0 22px 54px rgba(0,0,0,.3),0 0 28px rgba(109,227,209,.045);
+.team-sidebar,
+.manager-sidebar,
+.player-sidebar,
+.supporter-sidebar {
+  border-color: var(--line);
+  background: rgba(10, 21, 33, 0.88);
 }
-:where(.btn-accent,.manager-btn,.supporter-btn.primary){
-  background:linear-gradient(135deg,#dfff9b,#9be75d);
-  border-color:#b8f56a;
-  color:#10200f;
-  box-shadow:0 8px 24px rgba(184,245,106,.13);
+:where(.brand-mark, .manager-brand-mark, .player-mark, .supporter-mark) {
+  background: linear-gradient(145deg, #e1ff9d, #83d34f);
+  box-shadow: 0 10px 28px rgba(184, 245, 106, 0.2);
 }
-:where(.btn-accent,.manager-btn,.supporter-btn.primary):hover:not(:disabled){
-  transform:translateY(-3px);
-  box-shadow:0 14px 30px rgba(184,245,106,.2);
+:where(
+  .team-nav a,
+  .manager-nav a,
+  .player-sidebar nav a,
+  .supporter-sidebar nav a
+) {
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+:where(
+  .team-nav a,
+  .manager-nav a,
+  .player-sidebar nav a,
+  .supporter-sidebar nav a
+):hover {
+  transform: translateX(4px);
+}
+:where(
+  .stat-card,
+  .manager-stat,
+  .supporter-stat,
+  .panel-card,
+  .manager-card,
+  .supporter-card,
+  .manager-tournament-card,
+  .player-card
+) {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
+}
+:where(
+  .stat-card,
+  .manager-stat,
+  .supporter-stat,
+  .panel-card,
+  .manager-card,
+  .supporter-card,
+  .manager-tournament-card,
+  .player-card
+):hover {
+  transform: translateY(-5px);
+  border-color: rgba(109, 227, 209, 0.32);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.3),
+    0 0 28px rgba(109, 227, 209, 0.045);
+}
+:where(.btn-accent, .manager-btn, .supporter-btn.primary) {
+  background: linear-gradient(135deg, #dfff9b, #9be75d);
+  border-color: #b8f56a;
+  color: #10200f;
+  box-shadow: 0 8px 24px rgba(184, 245, 106, 0.13);
+}
+:where(.btn-accent, .manager-btn, .supporter-btn.primary):hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(184, 245, 106, 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

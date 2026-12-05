@@ -20,24 +20,27 @@
         Open requests
         <span class="stat-icon lime"><i class="bi bi-inbox"></i></span>
       </div>
-      <strong>{{ count("Opened") }}</strong
-      ><small>Awaiting first response</small>
+      <strong>{{ count("Opened") }}</strong><small
+        >Awaiting first response</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Negotiating
         <span class="stat-icon violet"><i class="bi bi-chat-dots"></i></span>
       </div>
-      <strong>{{ count("Negotiating") }}</strong
-      ><small>In active discussions</small>
+      <strong>{{ count("Negotiating") }}</strong><small
+        >In active discussions</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Completed
         <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span>
       </div>
-      <strong>{{ count("Completed") }}</strong
-      ><small>Finalized movements</small>
+      <strong>{{ count("Completed") }}</strong><small
+        >Finalized movements</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
@@ -88,8 +91,9 @@
           <tr>
             <td>
               <div class="table-person">
-                <span class="table-avatar">{{ initials(t.playerName) }}</span
-                ><span
+                <span class="table-avatar">{{
+                  initials(t.playerName)
+                }}</span><span
                   ><b>{{ t.playerName }}</b
                   ><small>Transfer ref. {{ t.id }}</small></span
                 >
