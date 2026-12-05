@@ -7,3 +7,7 @@ spring:
 gemini:
   api-key: ${GEMINI_API_KEY}
 
+
+services:
+  train:
+    base-url: ${TRAIN_SERVICE_URL:http://localhost:8040}
