@@ -37,8 +37,8 @@ public class BuilderDetailsQueryService {
         for (String id : ids) {
             try {
                 JsonNode entity = clients.build().get().uri(baseUrl + path, id).retrieve().body(JsonNode.class);
-                String name = entity == null ? "" : entity.path("name").asText();
-                names.add(name.isBlank() ? "Unavailable facility" : name);
+                String name = entity == null ? "" : entity.path("city").asText();
+                names.add(name.isBlank() ? "Unavailable facility" : "Field in " + name);
             } catch (Exception exception) {
                 names.add("Unavailable facility");
             }
