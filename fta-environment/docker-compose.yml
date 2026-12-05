@@ -184,6 +184,8 @@ services:
       MONGODB_URI: mongodb://admin:admin@mongodb:27017/football_match_ai?authSource=admin
       MONGODB_DATABASE: football_match_ai
       RATING_MODEL_PATH: /models/player-rating.joblib
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
+      MODEL_TRAINING_TOKEN: ${MODEL_TRAINING_TOKEN:-}
       KAFKA_CONSUMER_ENABLED: "true"
       KAFKA_MAX_PROCESS_ATTEMPTS: 3
     volumes:
