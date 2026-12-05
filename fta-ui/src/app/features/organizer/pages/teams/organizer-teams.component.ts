@@ -36,7 +36,7 @@ export class OrganizerTeamsComponent implements OnInit {
     this.api.tournaments().subscribe({
       next: (rows) => {
         this.tournaments = (rows as any[] ?? []).filter((row) => String(row.organizerId) === this.organizerId).map((row) => ({
-          id: String(row.id), name: row.name, teamIds: row.teamIds ?? [], status: row.status, capacity: Number(row.nbrTeams ?? 0),
+          id: String(row.id), name: row.name, teamIds: row.teamIds ?? [], status: row.status, capacity: Number(row.nbrTeams ?? 0), capacity: Number(row.nbrTeams ?? 0),
         }));
         this.selectedTournamentId = this.tournaments[0]?.id ?? "";
         this.loadTeams();
@@ -61,7 +61,7 @@ export class OrganizerTeamsComponent implements OnInit {
         const rows = Array.isArray(response) ? response : response?.content ?? [];
         this.items = rows.map((row: any) => ({
           id: String(row.id), name: row.name ?? "Unnamed team", city: row.city ?? "—",
-          playerCount: Number(row.playerCount ?? row.players?.length ?? 0), status: row.status ?? "Registered",
+          playerCount: Number(row.playerCount ?? row.playerIds?.length ?? row.players?.length ?? 0), status: row.status ?? "Registered",
         }));
         this.assignedIds = new Set(this.selectedTournament?.teamIds ?? []);
         this.loading = false;
