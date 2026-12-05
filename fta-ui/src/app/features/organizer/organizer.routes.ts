@@ -11,8 +11,4 @@ export const ORGANIZER_ROUTES: Routes = [{ path: '', component: OrganizerShellCo
  { path: 'tournaments', component: OrganizerTournamentsComponent }, { path: 'referees', component: OrganizerRefereesComponent },
  { path: 'schedule', component: OrganizerScheduleComponent }, { path: 'teams', component: OrganizerTeamsComponent },
  { path: 'matches-tickets', component: OrganizerMatchesTicketingComponent }
-export const ORGANIZER_ROUTES: Routes = [{ path: '', component: OrganizerShellComponent, children: [
- { path: '', component: OrganizerDetailsComponent, pathMatch: 'full' },
- { path: 'details', component: OrganizerDetailsComponent },
- { path: 'tournaments', component: OrganizerTournamentsComponent }
 ]}];

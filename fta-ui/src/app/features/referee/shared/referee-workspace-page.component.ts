@@ -12,7 +12,7 @@ import { ActivatedRoute } from '@angular/router';
 </div>`}) export class RefereeWorkspacePageComponent {
  data:any; search=''; statusFilter='All'; selected:any=null;
  constructor(route:ActivatedRoute){this.data=route.snapshot.data;}
- get statuses():string[]{return [...new Set((this.data.rows||[]).map((r:any)=>r.status).filter(Boolean))];}
+ get statuses():string[]{return [...new Set<string>((this.data.rows||[]).map((r:any):string=>r.status).filter((status:string)=>Boolean(status)))];}
  get filtered():any[]{return (this.data.rows||[]).filter((r:any)=>{const text=r.cells.join(' ').toLowerCase();return text.includes(this.search.toLowerCase())&&(this.statusFilter==='All'||r.status===this.statusFilter);});}
  select(row:any):void{this.selected=row;}
 }
