@@ -7,6 +7,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -18,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class MatchParticipationOutboxPublisher {
     private final ParticipationRepository participations;
+    private final MongoTemplate mongoTemplate;
     private final KafkaTemplate<String, Object> kafka;
 
     @Value("${app.kafka.topics.match-participations:match.participations.recorded}")
@@ -39,9 +44,12 @@ public class MatchParticipationOutboxPublisher {
                         participation.getUpdatedAt() == null ? Instant.now() : participation.getUpdatedAt()
                 );
                 kafka.send(topic, participation.getMatchId(), event).get(10, TimeUnit.SECONDS);
-                participation.setEventPublished(true);
-                participation.setEventPublishedAt(Instant.now());
-                participations.save(participation);
+                mongoTemplate.updateFirst(
+                        Query.query(Criteria.where("_id").is(participation.getId())
+                                .and("eventVersion").is(version).and("eventPublished").is(false)),
+                        new Update().set("eventPublished", true).set("eventPublishedAt", Instant.now()),
+                        Participation.class
+                );
             } catch (Exception exception) {
                 log.warn("Participation event remains pending for record {}", participation.getId(), exception);
                 break;
