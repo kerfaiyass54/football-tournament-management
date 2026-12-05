@@ -4,7 +4,7 @@ import { ManagerDetailsComponent } from "./pages/details/manager-details.compone
 import { ManagerTeamComponent } from "./pages/team/manager-team.component";
 import { ManagerCareerOffersComponent } from "./pages/career-offers/manager-career-offers.component";
 import { ManagerSquadLiveComponent } from "./pages/squad-live/manager-squad-live.component";
-import { ManagerCalendarComponent } from "./pages/calendar/manager-calendar.component";
+import { ManagerCalendarLiveComponent } from "./pages/calendar-live/manager-calendar-live.component";
 import { ManagerTournamentsComponent } from "./pages/tournaments/manager-tournaments.component";
 export const MANAGER_ROUTES: Routes = [
   {
@@ -16,7 +16,7 @@ export const MANAGER_ROUTES: Routes = [
       { path: "team", component: ManagerTeamComponent },
       { path: "career", component: ManagerCareerOffersComponent },
       { path: "squad", component: ManagerSquadLiveComponent },
-      { path: "calendar", component: ManagerCalendarComponent },
+      { path: "calendar", component: ManagerCalendarLiveComponent },
       { path: "tournaments", component: ManagerTournamentsComponent },
     ],
   },
