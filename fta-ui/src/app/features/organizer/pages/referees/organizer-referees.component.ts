@@ -22,4 +22,6 @@ export class OrganizerRefereesComponent implements OnInit {
  });}
  get filtered():RefereeRow[]{return this.items.filter(ref=>(ref.name+" "+ref.nationality).toLowerCase().includes(this.search.toLowerCase()));}
  get assignedCount():number{return this.items.reduce((sum,ref)=>sum+ref.assignedMatches,0);}
+ get unassignedCount():number{return this.items.filter(ref=>ref.assignedMatches===0).length;}
+ initials(name:string):string{return name.split(" ").map(part=>part[0]??"").join("").slice(0,2).toUpperCase();}
 }
