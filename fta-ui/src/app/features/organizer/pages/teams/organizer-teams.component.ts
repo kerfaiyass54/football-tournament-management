@@ -36,7 +36,7 @@ export class OrganizerTeamsComponent implements OnInit {
     this.api.tournaments().subscribe({
       next: (rows) => {
         this.tournaments = (rows as any[] ?? []).filter((row) => String(row.organizerId) === this.organizerId).map((row) => ({
-          id: String(row.id), name: row.name, teamIds: row.teamIds ?? [], status: row.status, capacity: Number(row.nbrTeams ?? 0), capacity: Number(row.nbrTeams ?? 0),
+          id: String(row.id), name: row.name, teamIds: row.teamIds ?? [], status: row.status, capacity: Number(row.nbrTeams ?? 0),
         }));
         this.selectedTournamentId = this.tournaments[0]?.id ?? "";
         this.loadTeams();
