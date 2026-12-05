@@ -90,8 +90,9 @@ class PlayerRatingWorker:
             player_id=event.playerId,
             team_id=event.teamId,
             event_id=event.eventId,
-            increments={"minutesPlayed": event.minutesPlayed},
+            increments={},
             set_fields={
+                "minutesPlayed": event.minutesPlayed,
                 "actualRating": event.rating,
                 "officialParticipationRecordedAt": event.recordedAt or datetime.now(timezone.utc),
                 "officialCards": event.cards,
