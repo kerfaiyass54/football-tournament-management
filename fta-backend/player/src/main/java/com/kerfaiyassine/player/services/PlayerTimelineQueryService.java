@@ -43,7 +43,7 @@ public class PlayerTimelineQueryService {
         }
         JsonNode trainings = get(trainUrl, "/trainings/teams/" + player.getTeamId());
         if (trainings != null && trainings.isArray()) for (JsonNode training : trainings) {
-            String field = name(trainUrl, "/fields/{id}", training.path("fieldId").asText(), "Field unavailable");
+            String field = fieldCity(training.path("fieldId").asText());
             entries.add(new PlayerTimelineEntry(training.path("id").asText(), "TRAINING",
                     training.path("date").asText(), training.path("time").asText(),
                     training.path("exerciseType").asText("Training session"),
@@ -82,6 +82,12 @@ public class PlayerTimelineQueryService {
     private JsonNode get(String baseUrl, String path) {
         try { return clients.baseUrl(baseUrl).build().get().uri(path).retrieve().body(JsonNode.class); }
         catch (Exception exception) { throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "A required schedule or match service is unavailable", exception); }
+    }
+
+    private String fieldCity(String id) {
+        if (id == null || id.isBlank()) return "Field not assigned";
+        try { JsonNode field = clients.build().get().uri(trainUrl + "/fields/{id}", id).retrieve().body(JsonNode.class); String city = field == null ? "" : field.path("city").asText(); return city.isBlank() ? "Field unavailable" : "Training field in " + city; }
+        catch (Exception exception) { return "Field unavailable"; }
     }
 
     private String name(String baseUrl, String path, String id, String fallback) {
