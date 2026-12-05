@@ -6,6 +6,7 @@ The Player Rating service builds one feature aggregate per player and match, pre
 
 - `match.events.raw` supplies confirmed match actions (goals, shots, passes, tackles, cards and assists).
 - `match.participations.recorded` supplies official minutes played and the referee's final rating.
+- `player.ratings.calculated` publishes the correlated actual/predicted rating result after each official participation record is processed.
 - Kafka event IDs are stored with each aggregate so replayed messages do not increment the same feature twice.
 - Referee participation data is authoritative for `actualRating`, the model's training target.
 - Until a trained artifact is available, the API returns `predictedRating: null` and identifies the model as not trained; it does not disguise a hand-written heuristic as an ML prediction.
