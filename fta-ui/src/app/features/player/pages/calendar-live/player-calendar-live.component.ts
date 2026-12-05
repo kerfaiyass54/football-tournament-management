@@ -1,4 +1,5 @@
 import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { PlayerTimelineEntry, PlayerWorkspaceApi } from "../../core/player-workspace.api";
@@ -6,7 +7,7 @@ import { PlayerTimelineEntry, PlayerWorkspaceApi } from "../../core/player-works
 @Component({
   selector: "app-player-calendar-live",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: "./player-calendar-live.component.html",
   styleUrl: "./player-calendar-live.component.css",
 })
