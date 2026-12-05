@@ -1,6 +1,7 @@
 package com.kerfaiyassine.stadium.services;
 
 import com.kerfaiyassine.stadium.dtos.OperationRequest;
+import com.kerfaiyassine.stadium.dtos.OperationVerification;
 import com.kerfaiyassine.stadium.dtos.StadiumRequest;
 import com.kerfaiyassine.stadium.entities.Operation;
 import com.kerfaiyassine.stadium.entities.Stadium;
@@ -12,6 +13,8 @@ import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -51,6 +54,35 @@ public class StadiumService {
         get(stadiumId);
         return status == null ? operationRepository.findByStadiumId(stadiumId, pageable) : operationRepository.findByStadiumIdAndStatus(stadiumId, status, pageable);
     }
+    public OperationVerification verifyOperations(String stadiumId) {
+        get(stadiumId);
+        List<Operation> operations = operationRepository.findByStadiumIdOrderByStartTimeAsc(stadiumId);
+        List<String> overlappingIds = new ArrayList<>();
+        for (int i = 0; i < operations.size(); i++) {
+            Operation current = operations.get(i);
+            if (current.getStatus() == OperationStatus.CANCELLED) continue;
+            for (int j = i + 1; j < operations.size(); j++) {
+                Operation next = operations.get(j);
+                if (next.getStatus() == OperationStatus.CANCELLED) continue;
+                if (next.getStartTime().isBefore(current.getEndTime())) {
+                    overlappingIds.add(current.getId());
+                    overlappingIds.add(next.getId());
+                } else {
+                    break;
+                }
+            }
+        }
+        List<String> uniqueConflicts = overlappingIds.stream().distinct().toList();
+        long planned = operations.stream().filter(item -> item.getStatus() == OperationStatus.PLANNED).count();
+        long inProgress = operations.stream().filter(item -> item.getStatus() == OperationStatus.IN_PROGRESS).count();
+        long completed = operations.stream().filter(item -> item.getStatus() == OperationStatus.COMPLETED).count();
+        long cancelled = operations.stream().filter(item -> item.getStatus() == OperationStatus.CANCELLED).count();
+        boolean ready = uniqueConflicts.isEmpty() && inProgress == 0;
+        return new OperationVerification(stadiumId, operations.size(), planned, inProgress, completed, cancelled,
+                uniqueConflicts, ready, ready ? "No scheduling conflicts or active operations detected"
+                        : "Resolve overlapping operations and finish active work before declaring the stadium ready");
+    }
+
     public Operation changeOperationStatus(String stadiumId, String operationId, OperationStatus status) {
         get(stadiumId);
         Operation operation = operationRepository.findById(operationId).filter(item -> stadiumId.equals(item.getStadiumId()))
