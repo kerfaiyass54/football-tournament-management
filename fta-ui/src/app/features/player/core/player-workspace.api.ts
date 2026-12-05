@@ -4,61 +4,33 @@ import { Observable } from "rxjs";
 import { PlayerTransferRecord } from "./player-transfer.models";
 
 export interface PlayerDetailsResponse {
-  id: string;
-  name: string;
-  number: number;
-  age: number;
-  nationality: string;
-  position: string;
-  ability: number;
-  situation: string;
-  marketValue: number;
-  height: number;
-  weight: number;
-  status: string;
-  teamName: string;
+  id: string; name: string; number: number; age: number; nationality: string;
+  position: string; ability: number; situation: string; marketValue: number;
+  height: number; weight: number; status: string; teamName: string;
 }
-
 @Injectable({ providedIn: "root" })
 export class PlayerWorkspaceApi {
   private readonly http = inject(HttpClient);
   private readonly playerUrl = "http://localhost:8051/player";
   private readonly matchUrl = "http://localhost:8057";
-  private readonly injuryUrl = "http://localhost:8085/injuries";
+  private readonly injuryUrl = "http://localhost:8090/injuries";
   private readonly trainingUrl = "http://localhost:8040";
-
-  details(playerId: string): Observable<PlayerDetailsResponse> {
-    return this.http.get<PlayerDetailsResponse>(
-      `${this.playerUrl}/${encodeURIComponent(playerId)}/details`,
-    );
+  details(id: string): Observable<PlayerDetailsResponse> {
+    return this.http.get<PlayerDetailsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/details`);
   }
-
-  offers(playerId: string): Observable<PlayerTransferRecord[]> {
-    return this.http.get<PlayerTransferRecord[]>(
-      `http://localhost:8051/transfers/players/${encodeURIComponent(playerId)}`,
-    );
+  offers(id: string): Observable<PlayerTransferRecord[]> {
+    return this.http.get<PlayerTransferRecord[]>(`http://localhost:8051/transfers/players/${encodeURIComponent(id)}`);
   }
-
-  participations(playerId: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(
-      `${this.matchUrl}/participations/player/${encodeURIComponent(playerId)}`,
-    );
+  participations(id: string): Observable<unknown[]> {
+    return this.http.get<unknown[]>(`${this.matchUrl}/participations/player/${encodeURIComponent(id)}`);
   }
-
-  injuries(playerId: string): Observable<unknown[]> {
-    const params = new HttpParams().set("playerId", playerId);
-    return this.http.get<unknown[]>(this.injuryUrl, { params });
+  injuries(id: string): Observable<unknown[]> {
+    return this.http.get<unknown[]>(this.injuryUrl, { params: new HttpParams().set("playerId", id) });
   }
-
   trainings(teamId: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(
-      `${this.trainingUrl}/trainings/teams/${encodeURIComponent(teamId)}`,
-    );
+    return this.http.get<unknown[]>(`${this.trainingUrl}/trainings/teams/${encodeURIComponent(teamId)}`);
   }
-
   matches(teamId: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(
-      `${this.matchUrl}/matches/teams/${encodeURIComponent(teamId)}`,
-    );
+    return this.http.get<unknown[]>(`${this.matchUrl}/matches/team/${encodeURIComponent(teamId)}`);
   }
 }
