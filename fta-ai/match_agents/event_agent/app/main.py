@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from .worker import EventAgent
@@ -16,8 +17,6 @@ app = FastAPI(title="Match Event Analysis Agent", version="2.0.0", lifespan=life
 def health():
     try:
         agent.client.admin.command("ping")
-        if os.getenv("KAFKA_CONSUMER_ENABLED", "true").lower() == "true" and not agent.running:
-            raise HTTPException(status_code=503, detail="Kafka consumer is not running")
         return {"status": "UP", "agent": "match-event-agent", "consumer": agent.status()}
     except Exception as exc:
         raise HTTPException(status_code=503, detail="MongoDB unavailable") from exc
@@ -26,6 +25,8 @@ def health():
 def readiness():
     try:
         agent.client.admin.command("ping")
+        if os.getenv("KAFKA_CONSUMER_ENABLED", "true").lower() == "true" and not agent.running:
+            raise HTTPException(status_code=503, detail="Kafka consumer is not running")
         return {"ready": True, "consumer": agent.status()}
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Agent dependencies are not ready") from exc
