@@ -30,6 +30,11 @@ public class TransfertController {
         return ResponseEntity.status(HttpStatus.CREATED).body(transfertService.create(request));
     }
 
+    @GetMapping("/{transferId}")
+    public Transfert findById(@PathVariable String transferId) {
+        return transfertService.findById(transferId);
+    }
+
     @GetMapping("/players/{playerId}")
     public List<Transfert> findByPlayer(@PathVariable String playerId) {
         return transfertService.findForPlayer(playerId);
