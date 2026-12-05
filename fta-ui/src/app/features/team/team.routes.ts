@@ -16,7 +16,7 @@ export const TEAM_ROUTES: Routes = [
       { path: "", component: TeamDashboardComponent, pathMatch: "full" },
       { path: "players", component: TeamPlayersComponent },
       { path: "manager", component: TeamManagerComponent },
-      { path: "transfers", component: TeamTransfersComponent },
+      { path: "transfers", component: TeamTransfersComponent, pathMatch: "full" },
       { path: "transfers/:id", component: TeamTransfersComponent },
       { path: "tournaments", component: TeamTournamentsComponent },
       { path: "schedule", component: TeamScheduleComponent },
