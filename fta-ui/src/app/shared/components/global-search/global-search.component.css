@@ -1,7 +1,7 @@
 :host{position:relative;z-index:1200}
 .global-search-launch{position:fixed;right:26px;bottom:24px;z-index:1050;display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid rgba(200,241,105,.25);border-radius:14px;background:rgba(18,27,28,.94);color:#eaf1e9;box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(16px);font-size:11px;font-weight:700;transition:transform .2s,border-color .2s,box-shadow .2s}
 .global-search-launch:hover{transform:translateY(-3px);border-color:#c8f169;box-shadow:0 16px 42px rgba(0,0,0,.4),0 0 22px rgba(200,241,105,.1)}
-.global-search-launch>i{color:#c8f169;font-size:14px}.global-search-launch kbd,.global-search-input-wrap kbd,.global-search-footer kbd{padding:4px 6px;border:1px solid rgba(220,239,231,.14);border-radius:6px;background:#1a2526;color:#aab8ae;font:600 9px 'DM Sans',sans-serif}
+.global-search-launch>i{color:#c8f169;font-size:14px}.global-search-launch kbd,.global-search-input-wrap kbd,.global-search-footer kbd{padding:4px 6px;border:1px solid rgba(220,239,231,.14);border-radius:6px;background:#1a2526;color:#aab8ae;font:600 9px 'Manrope',sans-serif}
 .global-search-backdrop{position:fixed;inset:0;z-index:1300;display:grid;place-items:start center;padding:9vh 18px 24px;background:rgba(2,7,7,.78);backdrop-filter:blur(9px);animation:globalSearchFade .18s ease-out}
 .global-search-dialog{width:min(720px,100%);max-height:82vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(200,241,105,.19);border-radius:20px;background:#10191a;box-shadow:0 32px 100px rgba(0,0,0,.58);animation:globalSearchEnter .24s cubic-bezier(.2,.8,.2,1)}
 .global-search-header{display:flex;align-items:center;gap:10px;padding:17px 18px;border-bottom:1px solid rgba(220,239,231,.09)}
@@ -24,3 +24,31 @@
 .global-search-footer{display:flex;align-items:center;gap:16px;padding:11px 18px;border-top:1px solid rgba(220,239,231,.08);color:#829087;font-size:9px}.global-search-footer span{display:flex;align-items:center;gap:6px}.global-search-footer small{margin-left:auto;color:#66736b;font-size:8px}
 @keyframes globalSearchFade{from{opacity:0}to{opacity:1}}@keyframes globalSearchEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.global-search-launch{right:14px;bottom:14px}.global-search-launch span{display:none}.global-search-launch{padding:13px}.global-search-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.global-search-backdrop{padding:4vh 10px}.global-search-dialog{max-height:90vh}.global-search-footer small{display:none}}
+
+/* FTA visual system — component-level interaction and motion layer */
+:host{font-family:"Manrope",sans-serif;color:var(--ink,#f3f6f1)}
+:host :is(h1,h2,h3,h4){font-family:"Space Grotesk","Manrope",sans-serif;letter-spacing:-.045em}
+:host :is(.stat-card,.manager-stat,.stat-item,.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card,.data-card,.quick-grid a,.player-event,.manager-event,.fixture-row,.session-card){transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s ease,background .25s ease,box-shadow .28s ease;will-change:transform}
+:host :is(.stat-card,.manager-stat,.stat-item,.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card,.data-card,.quick-grid a):hover{transform:translateY(-5px);border-color:rgba(184,245,106,.38);box-shadow:0 22px 52px rgba(0,0,0,.3),0 0 0 1px rgba(184,245,106,.035)}
+:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn,.calendar-day){transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease}
+:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn,.calendar-day):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 22px rgba(0,0,0,.2)}
+:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn):active:not(:disabled){transform:translateY(0) scale(.98)}
+:host :is(.team-nav a,.manager-nav a,.player-sidebar nav a,.supporter-sidebar nav a):hover{transform:translateX(4px)}
+:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select){font-family:"Manrope",sans-serif;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
+:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select):hover{border-color:rgba(184,245,106,.3)}
+:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select):focus{border-color:#b8f56a;box-shadow:0 0 0 4px rgba(184,245,106,.11);outline:0}
+:host table tbody tr{transition:background .2s ease,transform .2s ease}
+:host table tbody tr:hover{background:rgba(184,245,106,.055)}
+:host :is(.dialog-backdrop,.manager-dialog-backdrop){animation:fta-overlay-in .2s ease both}
+:host :is(.team-dialog,.manager-dialog){animation:fta-dialog-in .28s cubic-bezier(.2,.8,.2,1) both}
+:host a{transition:color .2s ease}
+:host a:hover{color:#c9ff83}
+@keyframes fta-component-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fta-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes fta-dialog-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){:host,:host *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+:host .global-search-launch{font-family:"Manrope",sans-serif}
+:host .global-search-result{transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+:host .global-search-result:hover{transform:translateX(5px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+:host .global-search-dialog{border-color:rgba(184,245,106,.25);box-shadow:0 36px 110px rgba(0,0,0,.62),0 0 50px rgba(109,227,209,.045)}

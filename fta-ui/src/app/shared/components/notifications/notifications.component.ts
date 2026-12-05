@@ -30,46 +30,6 @@ export interface NotificationItem {
     </section>
   `,
   styleUrl: "./notifications.component.css",
-  styles: [
-    `
-      .notifications {
-        display: grid;
-        gap: 0.75rem;
-      }
-      h2 {
-        display: flex;
-        gap: 0.6rem;
-        align-items: center;
-        margin: 0;
-        font-size: 1rem;
-      }
-      h2 span {
-        padding: 0.15rem 0.45rem;
-        border-radius: 999px;
-        background: #f3f4f6;
-        color: #374151;
-        font-size: 0.75rem;
-      }
-      article {
-        padding: 0.85rem;
-        border: 1px solid #e5e7eb;
-        border-radius: 0.7rem;
-      }
-      article.unread {
-        border-left: 3px solid #16a34a;
-      }
-      p {
-        margin: 0.3rem 0;
-        color: #4b5563;
-        font-size: 0.875rem;
-      }
-      time,
-      .empty {
-        color: #9ca3af;
-        font-size: 0.75rem;
-      }
-    `,
-  ],
 })
 export class NotificationsComponent {
   @Input() items: NotificationItem[] = [];

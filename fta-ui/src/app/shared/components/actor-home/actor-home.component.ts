@@ -34,37 +34,6 @@ import { DataCardComponent } from "../data-card/data-card.component";
     </section>
   `,
   styleUrl: "./actor-home.component.css",
-  styles: [
-    `
-      .workspace {
-        max-width: 70rem;
-        margin: 0 auto;
-        padding: 2rem;
-      }
-      .eyebrow {
-        color: #15803d;
-        font-size: 0.7rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-      }
-      h1 {
-        margin: 0.5rem 0;
-        color: #111827;
-        font-size: clamp(1.7rem, 4vw, 2.4rem);
-      }
-      .intro {
-        max-width: 42rem;
-        color: #6b7280;
-        line-height: 1.6;
-      }
-      .cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-        gap: 1rem;
-        margin-top: 2rem;
-      }
-    `,
-  ],
 })
 export class ActorHomeComponent {
   private readonly route = inject(ActivatedRoute);

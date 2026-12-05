@@ -24,47 +24,6 @@ export interface ChartDatum {
     </div>
   `,
   styleUrl: "./chart-widget.component.css",
-  styles: [
-    `
-      .chart {
-        display: grid;
-        gap: 0.85rem;
-      }
-      .bar-row {
-        display: grid;
-        grid-template-columns: minmax(5rem, 7rem) 1fr 2.5rem;
-        align-items: center;
-        gap: 0.75rem;
-      }
-      .bar-label {
-        overflow: hidden;
-        color: #4b5563;
-        font-size: 0.8rem;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .bar-track {
-        height: 0.65rem;
-        overflow: hidden;
-        border-radius: 999px;
-        background: #eef2f7;
-      }
-      .bar {
-        height: 100%;
-        border-radius: inherit;
-        background: #16a34a;
-        transition: width 0.25s ease;
-      }
-      strong {
-        color: #111827;
-        font-size: 0.8rem;
-        text-align: right;
-      }
-      .empty {
-        color: #6b7280;
-      }
-    `,
-  ],
 })
 export class ChartWidgetComponent {
   @Input() title = "Statistics";
