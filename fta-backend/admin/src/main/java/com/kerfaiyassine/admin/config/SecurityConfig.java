@@ -1,6 +1,5 @@
 package com.kerfaiyassine.admin.config;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
@@ -14,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 @Configuration
 public class SecurityConfig {
@@ -36,10 +36,12 @@ public class SecurityConfig {
 
     private Collection<GrantedAuthority> realmRoles(Jwt jwt) {
         List<GrantedAuthority> authorities = new ArrayList<>();
-        JsonNode access = jwt.getClaim("realm_access");
-        JsonNode roles = access == null ? null : access.get("roles");
-        if (roles != null && roles.isArray()) {
-            roles.forEach(role -> authorities.add(new SimpleGrantedAuthority("ROLE_" + role.asText().toUpperCase())));
+        Map<String, Object> access = jwt.getClaim("realm_access");
+        Object roles = access == null ? null : access.get("roles");
+        if (roles instanceof Collection<?> roleNames) {
+            roleNames.stream().filter(String.class::isInstance).map(String.class::cast)
+                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
+                    .forEach(authorities::add);
         }
         return authorities;
     }
