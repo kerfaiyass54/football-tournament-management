@@ -1,0 +1,98 @@
+package com.kerfaiyassine.admin.services;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.kerfaiyassine.admin.dtos.CreateAdminUserRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestClient;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@RequiredArgsConstructor
+public class KeycloakAdminService {
+    private final RestClient.Builder clients;
+    @Value("${keycloak.server-url}") private String serverUrl;
+    @Value("${keycloak.realm}") private String realm;
+    @Value("${keycloak.admin-client-id}") private String clientId;
+    @Value("${keycloak.admin-client-secret}") private String clientSecret;
+
+    public JsonNode users(int first, int max, String search) {
+        return admin().get().uri(uri -> {
+            var builder = uri.path("/admin/realms/{realm}/users").queryParam("first", first).queryParam("max", max);
+            if (search != null && !search.isBlank()) builder.queryParam("search", search);
+            return builder.build(realm);
+        }).retrieve().body(JsonNode.class);
+    }
+
+    public JsonNode createUser(CreateAdminUserRequest request) {
+        Map<String, Object> payload = Map.of(
+                "username", request.username(), "email", request.email(),
+                "firstName", request.firstName(), "lastName", request.lastName(),
+                "enabled", request.enabled(),
+                "credentials", List.of(Map.of("type", "password", "value", request.password(), "temporary", true))
+        );
+        admin().post().uri("/admin/realms/{realm}/users", realm).contentType(MediaType.APPLICATION_JSON)
+                .body(payload).retrieve().toBodilessEntity();
+        JsonNode matches = users(0, 100, request.username());
+        if (matches != null && matches.isArray()) {
+            for (JsonNode user : matches) if (request.username().equals(user.path("username").asText())) return user;
+        }
+        return null;
+    }
+
+    public JsonNode user(String userId) {
+        return admin().get().uri("/admin/realms/{realm}/users/{id}", realm, userId).retrieve().body(JsonNode.class);
+    }
+
+    public JsonNode updateEnabled(String userId, boolean enabled) {
+        JsonNode current = user(userId);
+        var payload = new java.util.LinkedHashMap<String, Object>();
+        current.fields().forEachRemaining(entry -> payload.put(entry.getKey(), entry.getValue()));
+        payload.put("enabled", enabled);
+        admin().put().uri("/admin/realms/{realm}/users/{id}", realm, userId)
+                .contentType(MediaType.APPLICATION_JSON).body(payload).retrieve().toBodilessEntity();
+        return user(userId);
+    }
+
+    public void deleteUser(String userId) {
+        admin().delete().uri("/admin/realms/{realm}/users/{id}", realm, userId).retrieve().toBodilessEntity();
+    }
+
+    public void replaceRealmRoles(String userId, List<String> roleNames) {
+        JsonNode current = admin().get().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
+                .retrieve().body(JsonNode.class);
+        if (current != null && current.isArray() && !current.isEmpty()) {
+            admin().delete().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
+                    .body(current).retrieve().toBodilessEntity();
+        }
+        if (roleNames == null || roleNames.isEmpty()) return;
+        List<JsonNode> roles = roleNames.stream().map(name -> admin().get()
+                .uri("/admin/realms/{realm}/roles/{name}", realm, name)
+                .retrieve().body(JsonNode.class)).toList();
+        admin().post().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
+                .contentType(MediaType.APPLICATION_JSON).body(roles).retrieve().toBodilessEntity();
+    }
+
+    private RestClient admin() {
+        return clients.baseUrl(serverUrl).defaultHeader("Authorization", "Bearer " + accessToken()).build();
+    }
+
+    private String accessToken() {
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("grant_type", "client_credentials");
+        form.add("client_id", clientId);
+        form.add("client_secret", clientSecret);
+        JsonNode token = clients.build().post()
+                .uri(serverUrl + "/realms/{realm}/protocol/openid-connect/token", realm)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form)
+                .retrieve().body(JsonNode.class);
+        if (token == null || token.path("access_token").asText().isBlank())
+            throw new IllegalStateException("Keycloak admin service account did not return an access token");
+        return token.path("access_token").asText();
+    }
+}
