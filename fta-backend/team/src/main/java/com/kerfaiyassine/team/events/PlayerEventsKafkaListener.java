@@ -42,6 +42,7 @@ public class PlayerEventsKafkaListener {
             snapshot.remove("eventType");
             snapshot.put("_id", playerId);
             snapshot.put("playerId", playerId);
+            snapshot.put("id", playerId);
             mongoTemplate.save(snapshot, COLLECTION);
         } catch (Exception exception) {
             throw new IllegalArgumentException("Could not process player event", exception);
