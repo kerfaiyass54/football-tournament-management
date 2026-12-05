@@ -1,7 +1,12 @@
-# Match Event Analysis Agent
+# Match event analysis agent
 
-Consumes **every** referee-recorded message from `match.events.raw`, classifies the event (scoring, discipline, attack, restart, possession, build-up, match flow), stores an idempotent analysis record, and publishes an enriched copy to `match.events.enriched`.
+Consumes the authoritative `match.events.raw` topic, validates each event against the shared event schema, classifies it, persists the analysis in MongoDB and publishes an enriched event to `match.events.enriched`.
 
-It never makes referee decisions. `decision` remains the authoritative referee field. Kafka key is `matchId` so records for one match remain ordered within a partition. Configure `KAFKA_BOOTSTRAP_SERVERS`, `MONGODB_URI`, `MONGODB_DATABASE`, and optionally `MATCH_EVENTS_TOPIC` / `KAFKA_CONSUMER_ENABLED`.
+- Input topic: `match.events.raw`
+- Output topic: `match.events.enriched`
+- Consumer group: `match-event-agent-v2`
+- Mongo collection: `match_event_analysis`
+- Health endpoint: `GET /health`
+- Match history: `GET /matches/{match_id}/events`
 
-Run: `pip install -r requirements.txt && uvicorn app.main:app --host 0.0.0.0 --port 8111` from this directory.
+The agent enriches referee decisions; it does not create, modify or override official match decisions.
