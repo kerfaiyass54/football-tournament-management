@@ -22,7 +22,8 @@ export class ManagerWorkspaceApi {
   squad(id: string): Observable<unknown> { return this.http.get<unknown>(`${this.teamUrl}/${encodeURIComponent(id)}/roster`); }
   tournaments(): Observable<unknown[]> { return this.http.get<unknown[]>(this.tournamentUrl); }
   trainings(teamId: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.trainUrl}/trainings/teams/${encodeURIComponent(teamId)}`); }
-  schedule(teamId: string): Observable<any[]> { return this.http.get<any[]>(`${this.matchUrl}/matches/team/${encodeURIComponent(teamId)}`); }
+  schedule(teamId: string): Observable<any[]> { return this.http.get<any[]>(`${this.matchUrl}/matches/team/${encodeURIComponent(teamId)}/details`); }
+  fields(): Observable<any[]> { return this.http.get<any[]>("http://localhost:8040/fields"); }
   lineup(teamId: string, matchId: string): Observable<TeamLineupResponse> { return this.http.get<TeamLineupResponse>(`http://localhost:8054/team/${encodeURIComponent(teamId)}/matches/${encodeURIComponent(matchId)}/lineup`); }
   saveLineup(teamId: string, matchId: string, request: { formation: string; startingPlayerIds: string[]; benchPlayerIds: string[] }): Observable<TeamLineupResponse> { return this.http.put<TeamLineupResponse>(`http://localhost:8054/team/${encodeURIComponent(teamId)}/matches/${encodeURIComponent(matchId)}/lineup`, request); }
   releasePlayer(playerId: string): Observable<void> { return this.http.patch<void>(`http://localhost:8051/player/${encodeURIComponent(playerId)}/release`, {}); }
