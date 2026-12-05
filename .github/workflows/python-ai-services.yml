@@ -40,11 +40,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: ${{ matrix.working-directory }}/requirements.txt
+          cache-dependency-path: ${{ matrix.working-directory }}/requirements-dev.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
       - name: Run unit tests
         run: python -m pytest -q
 
