@@ -48,7 +48,7 @@ public class MatchEventService {
         }
         try {
             RestClient.create().get()
-                    .uri(refereeUrl + "/referee/integrations/" + match.getRefereeId())
+                    .uri(refereeUrl + "/referee/" + match.getRefereeId())
                     .retrieve().toBodilessEntity();
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
