@@ -52,7 +52,7 @@ public class TeamDetailsService {
             List<MatchResultConsumer.TeamMatchResult> cachedResults = mongoTemplate.find(
                     cachedResultsQuery, MatchResultConsumer.TeamMatchResult.class, "team_match_results");
             if (!cachedResults.isEmpty()) {
-                results = cachedResults.stream().map(objectMapper::valueToTree).toList();
+                results = cachedResults.stream().map(result -> objectMapper.<JsonNode>valueToTree(result)).toList();
                 unavailable.remove("match-results");
             }
         }
