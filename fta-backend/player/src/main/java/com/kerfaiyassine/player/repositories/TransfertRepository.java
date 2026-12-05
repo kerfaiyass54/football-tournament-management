@@ -13,4 +13,5 @@ public interface TransfertRepository extends MongoRepository<Transfert, String> 
     Page<Transfert> findByTeamId(String teamId, Pageable pageable);
     Optional<Transfert> findFirstByPlayerIdAndTeamIdOrderByTransferDateDesc(String playerId, String teamId);
     Optional<Transfert> findByIdAndPlayerId(String id, String playerId);
+    Optional<Transfert> findByIdAndTeamId(String id, String teamId);
 }

@@ -1,9 +1,9 @@
 package com.kerfaiyassine.player.controllers;
 
 import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.player.dtos.TeamTransferDecisionRequest;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.entities.Transfert;
-import com.kerfaiyassine.player.enums.TransfertStatus;
 import com.kerfaiyassine.player.services.TransfertService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -30,6 +30,11 @@ public class TransfertController {
         return ResponseEntity.status(HttpStatus.CREATED).body(transfertService.create(request));
     }
 
+    @GetMapping("/{transferId}")
+    public Transfert findById(@PathVariable String transferId) {
+        return transfertService.findById(transferId);
+    }
+
     @GetMapping("/players/{playerId}")
     public List<Transfert> findByPlayer(@PathVariable String playerId) {
         return transfertService.findForPlayer(playerId);
@@ -47,10 +52,16 @@ public class TransfertController {
         return transfertService.findForTeam(teamId, PageRequest.of(page, size, sorting));
     }
 
-    @PatchMapping("/players/{playerId}/teams/{teamId}/status")
-    public Transfert changeStatus(@PathVariable String playerId, @PathVariable String teamId,
-                                  @RequestParam TransfertStatus status) {
-        return transfertService.updateStatus(playerId, teamId, status);
+    @PatchMapping("/{transferId}/players/{playerId}/decision")
+    public Transfert playerDecision(@PathVariable String transferId, @PathVariable String playerId,
+                                    @RequestParam boolean accepted) {
+        return transfertService.decideByPlayer(transferId, playerId, accepted);
+    }
+
+    @PatchMapping("/{transferId}/team-decision")
+    public Transfert teamDecision(@PathVariable String transferId,
+                                  @Valid @RequestBody TeamTransferDecisionRequest request) {
+        return transfertService.decideByTeam(transferId, request.teamId(), request.action());
     }
 
     @DeleteMapping("/players/{playerId}/{transferId}")
@@ -66,6 +77,7 @@ public class TransfertController {
             @RequestParam(required = false) String position,
             @RequestParam(required = false) @Min(0) Integer minAbility,
             @RequestParam(required = false) @Min(0) Integer maxAbility,
+            @RequestParam(required = false) String excludeTeamId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "marketValue,desc") String[] sort) {
@@ -76,6 +88,6 @@ public class TransfertController {
             String[] parts = value.split(",", 2);
             return new Sort.Order(parts.length > 1 && "desc".equalsIgnoreCase(parts[1]) ? Sort.Direction.DESC : Sort.Direction.ASC, parts[0]);
         }).toList());
-        return transfertService.searchPlayers(name, nationality, position, minAbility, maxAbility, PageRequest.of(page, size, sorting));
+        return transfertService.searchPlayers(name, nationality, position, minAbility, maxAbility, excludeTeamId, PageRequest.of(page, size, sorting));
     }
 }
