@@ -6,6 +6,7 @@ import { OrganizerRefereesComponent } from "./pages/referees/organizer-referees.
 import { OrganizerScheduleComponent } from "./pages/schedule/organizer-schedule.component";
 import { OrganizerTeamsComponent } from "./pages/teams/organizer-teams.component";
 import { OrganizerMatchesTicketingComponent } from "./pages/matches-ticketing/organizer-matches-ticketing.component";
+import { OrganizerRefereeAssignmentsComponent } from "./pages/referee-assignments/organizer-referee-assignments.component";
 export const ORGANIZER_ROUTES: Routes = [
   {
     path: "",
@@ -15,6 +16,7 @@ export const ORGANIZER_ROUTES: Routes = [
       { path: "details", component: OrganizerDetailsComponent },
       { path: "tournaments", component: OrganizerTournamentsComponent },
       { path: "referees", component: OrganizerRefereesComponent },
+      { path: "referee-assignments", component: OrganizerRefereeAssignmentsComponent },
       { path: "schedule", component: OrganizerScheduleComponent },
       { path: "teams", component: OrganizerTeamsComponent },
       {
