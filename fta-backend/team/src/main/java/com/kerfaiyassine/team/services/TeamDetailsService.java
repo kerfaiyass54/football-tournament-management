@@ -86,9 +86,10 @@ public class TeamDetailsService {
         node.remove("teamIds"); node.set("teamNames", objectMapper.valueToTree(names)); return node;
     }
     private JsonNode enrichParticipation(JsonNode value) {
-        if (value instanceof ObjectNode node) replaceReference(node, "playerId", "playerName", playerServiceUrl, "/player/{id}");
+        if (!(value instanceof ObjectNode node)) return value;
+        replaceReference(node, "playerId", "playerName", playerServiceUrl, "/player/{id}");
         replaceMatchReference(node);
-        return value;
+        return node;
     }
     private void replaceMatchReference(ObjectNode node) {
         JsonNode matchId = node.get("matchId");
