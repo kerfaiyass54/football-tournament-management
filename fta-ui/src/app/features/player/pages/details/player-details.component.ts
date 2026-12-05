@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
+import { forkJoin } from "rxjs";
 import { PlayerWorkspaceApi } from "../../core/player-workspace.api";
 
 @Component({
@@ -11,64 +12,39 @@ import { PlayerWorkspaceApi } from "../../core/player-workspace.api";
 export class PlayerDetailsComponent implements OnInit {
   private readonly api = inject(PlayerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
-
   loading = false;
   error = "";
   profile = {
-    id: "",
-    name: "",
-    shirtNumber: 0,
-    position: "",
-    nationality: "",
-    dateOfBirth: "",
-    heightCm: 0,
-    preferredFoot: "Not provided",
-    currentTeam: "",
-    joinedAt: "Not provided",
-    appearances: 0,
-    goals: 0,
-    assists: 0,
-    status: "Unknown",
+    id: "", name: "", shirtNumber: 0, position: "", nationality: "",
+    dateOfBirth: "", heightCm: 0, preferredFoot: "Not provided",
+    currentTeam: "", joinedAt: "Not provided", appearances: 0, goals: 0,
+    assists: 0, status: "Unknown", averageRating: 0, minutesPlayed: 0,
   };
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const playerId = params.get("id") ?? this.route.snapshot.queryParamMap.get("playerId");
-      if (!playerId) {
-        this.error = "Open this page with a player ID to load the real player record.";
-        return;
-      }
+      if (!playerId) { this.error = "Open this page with a playerId query parameter to load the real player record."; return; }
       this.load(playerId);
     });
   }
 
   private load(playerId: string): void {
-    this.loading = true;
-    this.error = "";
-    this.api.details(playerId).subscribe({
-      next: (player) => {
+    this.loading = true; this.error = "";
+    forkJoin({ player: this.api.details(playerId), stats: this.api.statistics(playerId) }).subscribe({
+      next: ({ player, stats }) => {
         this.profile = {
-          id: player.id,
-          name: player.name,
-          shirtNumber: player.number,
-          position: player.position,
-          nationality: player.nationality,
+          id: player.id, name: player.name, shirtNumber: player.number,
+          position: player.position, nationality: player.nationality,
           dateOfBirth: player.age ? `${player.age} years old` : "Not provided",
-          heightCm: player.height,
-          preferredFoot: "Not provided",
-          currentTeam: player.teamName,
-          joinedAt: "Not provided",
-          appearances: 0,
-          goals: 0,
-          assists: 0,
-          status: player.status,
+          heightCm: player.height, preferredFoot: "Not provided",
+          currentTeam: player.teamName, joinedAt: "Not provided",
+          appearances: stats.appearances, goals: stats.goals, assists: stats.assists,
+          status: player.status, averageRating: stats.averageRating, minutesPlayed: stats.minutesPlayed,
         };
         this.loading = false;
       },
-      error: () => {
-        this.loading = false;
-        this.error = "The player record could not be loaded from the Player service.";
-      },
+      error: () => { this.loading = false; this.error = "Player details or match statistics could not be loaded."; },
     });
   }
 }
