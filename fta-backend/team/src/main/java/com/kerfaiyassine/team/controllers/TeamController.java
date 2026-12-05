@@ -3,6 +3,7 @@ package com.kerfaiyassine.team.controllers;
 import com.kerfaiyassine.team.dto.*;
 import com.kerfaiyassine.team.enums.TeamStatus;
 import com.kerfaiyassine.team.services.TeamService;
+import com.kerfaiyassine.team.services.TeamManagerInfoService;
 import com.kerfaiyassine.team.services.TeamRosterService;
 import com.kerfaiyassine.team.services.TeamDetailsService;
 import jakarta.validation.Valid;
@@ -23,6 +24,7 @@ import java.math.BigDecimal;
 @Validated
 public class TeamController {
     private final TeamService teamService;
+    private final TeamManagerInfoService teamManagerInfoService;
     private final TeamRosterService teamRosterService;
     private final TeamDetailsService teamDetailsService;
 
@@ -76,6 +78,8 @@ public class TeamController {
         teamService.updateBudget(id, budget);
     }
 
+    @GetMapping("/{id}/managers")
+    public TeamManagerInfoResponse managers(@PathVariable String id) { return teamManagerInfoService.getManagers(id); }
     @GetMapping("/{id}/roster")
     public TeamRosterResponse roster(@PathVariable String id) { return teamRosterService.getRoster(id); }
 

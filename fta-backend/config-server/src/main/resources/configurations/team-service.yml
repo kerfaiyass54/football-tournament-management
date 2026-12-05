@@ -8,6 +8,8 @@ gemini:
   api-key: ${GEMINI_API_KEY}
 
 services:
+  manager:
+    url: ${MANAGER_SERVICE_URL:http://localhost:8052}
   player:
     url: ${PLAYER_SERVICE_URL:http://localhost:8051}
 
