@@ -54,4 +54,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate compose configuration
-        run: docker compose -f fta-environment/docker-compose.yml config --quiet
+        run: |
+          docker compose -f fta-environment/docker-compose.yml config --quiet
+          docker compose -f fta-environment/docker-compose.yml build event-agent player-rating-agent team-statistics-agent tournament-draw-agent platform-analytics
