@@ -1,8 +1,9 @@
 from __future__ import annotations
 import os
+import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends, Header
 from pymongo import MongoClient, DESCENDING
 from .model import RatingModel
 from .schemas import ActualRatingRequest
@@ -13,6 +14,21 @@ db = mongo[os.getenv("MONGODB_DATABASE", "football_match_ai")]
 features = db["player_match_features"]
 model = RatingModel(os.getenv("RATING_MODEL_PATH", "/models/player-rating.joblib"))
 worker = PlayerRatingWorker(model)
+
+def require_internal_service_token(x_internal_service_token: str | None = Header(default=None)) -> None:
+    expected = os.getenv("INTERNAL_SERVICE_TOKEN")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Internal write API is disabled until INTERNAL_SERVICE_TOKEN is configured")
+    if not x_internal_service_token or not secrets.compare_digest(x_internal_service_token, expected):
+        raise HTTPException(status_code=403, detail="Invalid internal service token")
+
+
+def require_model_training_token(x_model_training_token: str | None = Header(default=None)) -> None:
+    expected = os.getenv("MODEL_TRAINING_TOKEN")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Model training API is disabled until MODEL_TRAINING_TOKEN is configured")
+    if not x_model_training_token or not secrets.compare_digest(x_model_training_token, expected):
+        raise HTTPException(status_code=403, detail="Invalid model training token")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -59,7 +75,7 @@ def player_ratings(player_id: str):
     return [{**row, "predictedRating": model.predict(row)[0], "modelVersion": model.version} for row in rows]
 
 @app.post("/matches/{match_id}/players/{player_id}/actual-rating")
-def record_actual_rating(match_id: str, player_id: str, request: ActualRatingRequest):
+def record_actual_rating(match_id: str, player_id: str, request: ActualRatingRequest, _: None = Depends(require_internal_service_token)):
     result = features.update_one(
         {"matchId": match_id, "playerId": player_id},
         {"$set": {"actualRating": request.rating, "minutesPlayed": request.minutesPlayed,
@@ -71,7 +87,7 @@ def record_actual_rating(match_id: str, player_id: str, request: ActualRatingReq
     return {"saved": True, "actualRating": request.rating}
 
 @app.post("/models/train")
-def train_model():
+def train_model(_: None = Depends(require_model_training_token)):
     samples = list(features.find({"actualRating": {"$exists": True}}, {"_id": 0}))
     try:
         result = model.train(samples)
