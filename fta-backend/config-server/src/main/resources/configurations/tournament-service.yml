@@ -8,3 +8,6 @@ spring:
       host: localhost
       port: 27017
       database: tournament
+services:
+  tournament-statistics:
+    url: ${TOURNAMENT_STATISTICS_URL:http://localhost:8120}
