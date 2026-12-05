@@ -28,6 +28,7 @@ public class MatchEventService {
     private final MongoTemplate mongo;
     private final KafkaTemplate<String, Object> kafka;
     private final ResultService resultService;
+    private final MatchScheduleEventPublisher scheduleEvents;
 
     @Value("${referee.service.url:http://localhost:8084}")
     private String refereeUrl;
@@ -49,7 +50,9 @@ public class MatchEventService {
                     "Assigned referee could not be verified by Referee service", ex);
         }
         match.setStatus(MatchStatus.IN_PROGRESS);
-        return matches.save(match);
+        Match saved = matches.save(match);
+        scheduleEvents.publish("MATCH_STARTED", saved);
+        return saved;
     }
 
     public MatchEvent record(String matchId, RecordMatchEventRequest request) {
@@ -134,6 +137,9 @@ public class MatchEventService {
                 .build();
         try {
             resultService.save(finalResult);
+            match.setStatus(MatchStatus.COMPLETED);
+            Match saved = matches.save(match);
+            scheduleEvents.publish("MATCH_FINISHED", saved);
         } catch (IllegalStateException alreadySaved) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, alreadySaved.getMessage(), alreadySaved);
         }
