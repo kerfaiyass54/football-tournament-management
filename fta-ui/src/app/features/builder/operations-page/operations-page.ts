@@ -93,5 +93,5 @@ export class OperationsPage implements OnInit {
     if (operation.status === "IN_PROGRESS") return "COMPLETED";
     return null;
   }
-  statusLabel(status: string): string { return status.replace("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+  statusLabel(status: string): string { return status.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 }
