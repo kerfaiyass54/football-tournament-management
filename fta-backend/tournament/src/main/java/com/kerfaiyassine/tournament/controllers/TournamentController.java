@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-@RestController @RequestMapping("/tournaments") @RequiredArgsConstructor
+@RestController @RequestMapping("/tournaments") @RequiredArgsConstructor @CrossOrigin
 public class TournamentController {
  private final TournamentService service;
  private final TournamentDashboardService dashboardService;
