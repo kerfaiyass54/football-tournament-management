@@ -6,5 +6,9 @@ spring:
       username: admin
       password: admin
       host: localhost
-      port: 27017
+      port: 27018
       database: tournament
+      authentication-database: admin
+services:
+  tournament-statistics:
+    url: ${TOURNAMENT_STATISTICS_URL:http://localhost:8120}

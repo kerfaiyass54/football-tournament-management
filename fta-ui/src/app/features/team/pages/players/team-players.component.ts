@@ -1,245 +1,174 @@
-import { Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { TeamPlayer } from "../../models/team.models";
-import { TeamDialogComponent } from "../../shared/team-dialog.component";
+import { ActivatedRoute } from "@angular/router";
+import { RevealDirective } from "../../shared/reveal.directive";
+import { TeamRosterService } from "../../core/team-roster.service";
+import {
+  PlayerRosterItem,
+  TeamRosterResponse,
+  TeamOption,
+} from "../../core/team-roster.models";
 
 @Component({
   selector: "app-team-players",
   standalone: true,
-  imports: [FormsModule, TeamDialogComponent],
+  imports: [CommonModule, FormsModule, RevealDirective],
   templateUrl: "./team-players.component.html",
   styleUrl: "./team-players.component.css",
 })
-export class TeamPlayersComponent {
-  players: TeamPlayer[] = [
-    {
-      id: "p1",
-      name: "Alex Morgan",
-      number: 9,
-      position: "Forward",
-      age: 25,
-      nationality: "England",
-      appearances: 21,
-      goals: 14,
-      assists: 5,
-      status: "Available",
-    },
-    {
-      id: "p2",
-      name: "Jordan Mitchell",
-      number: 8,
-      position: "Midfielder",
-      age: 27,
-      nationality: "Scotland",
-      appearances: 23,
-      goals: 6,
-      assists: 9,
-      status: "Available",
-    },
-    {
-      id: "p3",
-      name: "Daniel Lewis",
-      number: 4,
-      position: "Defender",
-      age: 29,
-      nationality: "Wales",
-      appearances: 19,
-      goals: 2,
-      assists: 1,
-      status: "Available",
-    },
-    {
-      id: "p4",
-      name: "Lucas Bennett",
-      number: 1,
-      position: "Goalkeeper",
-      age: 26,
-      nationality: "England",
-      appearances: 22,
-      goals: 0,
-      assists: 0,
-      status: "Available",
-    },
-    {
-      id: "p5",
-      name: "Ethan Clarke",
-      number: 11,
-      position: "Forward",
-      age: 23,
-      nationality: "Ireland",
-      appearances: 17,
-      goals: 8,
-      assists: 4,
-      status: "Injured",
-    },
-    {
-      id: "p6",
-      name: "Noah Williams",
-      number: 6,
-      position: "Midfielder",
-      age: 24,
-      nationality: "England",
-      appearances: 20,
-      goals: 3,
-      assists: 7,
-      status: "Available",
-    },
-    {
-      id: "p7",
-      name: "Oliver Reed",
-      number: 5,
-      position: "Defender",
-      age: 30,
-      nationality: "France",
-      appearances: 18,
-      goals: 1,
-      assists: 2,
-      status: "Suspended",
-    },
-    {
-      id: "p8",
-      name: "Mason Taylor",
-      number: 7,
-      position: "Forward",
-      age: 22,
-      nationality: "England",
-      appearances: 15,
-      goals: 7,
-      assists: 3,
-      status: "Available",
-    },
-    {
-      id: "p9",
-      name: "Leo Foster",
-      number: 2,
-      position: "Defender",
-      age: 28,
-      nationality: "Portugal",
-      appearances: 16,
-      goals: 0,
-      assists: 2,
-      status: "Available",
-    },
-    {
-      id: "p10",
-      name: "Ryan Cooper",
-      number: 10,
-      position: "Midfielder",
-      age: 26,
-      nationality: "England",
-      appearances: 21,
-      goals: 5,
-      assists: 8,
-      status: "Available",
-    },
-    {
-      id: "p11",
-      name: "Adam Brooks",
-      number: 13,
-      position: "Goalkeeper",
-      age: 21,
-      nationality: "England",
-      appearances: 2,
-      goals: 0,
-      assists: 0,
-      status: "Available",
-    },
-    {
-      id: "p12",
-      name: "Finn Murphy",
-      number: 3,
-      position: "Defender",
-      age: 24,
-      nationality: "Ireland",
-      appearances: 12,
-      goals: 1,
-      assists: 1,
-      status: "Injured",
-    },
-  ];
+export class TeamPlayersComponent implements OnInit {
+  private readonly rosterService = inject(TeamRosterService);
+  private readonly route = inject(ActivatedRoute);
+
+  teams: TeamOption[] = [];
+  selectedTeamId = "";
+  roster: TeamRosterResponse | null = null;
+  loading = true;
+  loadingRoster = false;
+  error = "";
   search = "";
-  positionFilter = "All";
-  statusFilter = "All";
+  positionFilter = "ALL";
+  availabilityFilter = "ALL";
   page = 1;
-  pageSize = 8;
-  dialogOpen = false;
-  editing = false;
-  draft: Partial<TeamPlayer> = {};
-  get filteredPlayers() {
-    const q = this.search.toLowerCase();
-    return this.players.filter(
-      (p) =>
-        (p.name.toLowerCase().includes(q) ||
-          p.nationality.toLowerCase().includes(q)) &&
-        (this.positionFilter === "All" || p.position === this.positionFilter) &&
-        (this.statusFilter === "All" || p.status === this.statusFilter),
-    );
+  readonly pageSize = 10;
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => this.loadTeams(params.get("id")));
   }
-  get totalPages() {
+
+  private loadTeams(routeTeamId: string | null): void {
+    this.loading = true;
+    this.error = "";
+    this.rosterService.getTeams().subscribe({
+      next: (response) => {
+        this.teams = response.content ?? [];
+        this.loading = false;
+        const requested =
+          routeTeamId && this.teams.some((team) => team.id === routeTeamId)
+            ? routeTeamId
+            : (this.teams[0]?.id ?? "");
+        if (requested) this.selectTeam(requested);
+        else this.error = "No teams are available yet.";
+      },
+      error: () => {
+        this.loading = false;
+        this.error = "Unable to load teams. Check the Team service connection.";
+      },
+    });
+  }
+
+  selectTeam(teamId: string): void {
+    if (!teamId) return;
+    this.selectedTeamId = teamId;
+    this.page = 1;
+    this.loadingRoster = true;
+    this.error = "";
+    this.rosterService.getRoster(teamId).subscribe({
+      next: (roster) => {
+        this.roster = roster;
+        this.loadingRoster = false;
+      },
+      error: () => {
+        this.loadingRoster = false;
+        this.error = "Unable to load this squad.";
+      },
+    });
+  }
+
+  get filteredPlayers(): PlayerRosterItem[] {
+    const query = this.search.trim().toLowerCase();
+    return (this.roster?.players ?? []).filter((player) => {
+      const isInjured =
+        (this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0;
+      const matchesSearch =
+        !query ||
+        player.name.toLowerCase().includes(query) ||
+        player.nationality.toLowerCase().includes(query) ||
+        player.id.toLowerCase().includes(query);
+      const matchesPosition =
+        this.positionFilter === "ALL" ||
+        player.position === this.positionFilter;
+      const matchesAvailability =
+        this.availabilityFilter === "ALL" ||
+        (this.availabilityFilter === "INJURED" && isInjured) ||
+        (this.availabilityFilter === "AVAILABLE" && !isInjured);
+      return matchesSearch && matchesPosition && matchesAvailability;
+    });
+  }
+
+  get pagePlayers(): PlayerRosterItem[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.filteredPlayers.slice(start, start + this.pageSize);
+  }
+
+  get totalPages(): number {
     return Math.max(1, Math.ceil(this.filteredPlayers.length / this.pageSize));
   }
-  get pagePlayers() {
-    return this.filteredPlayers.slice(
-      (this.page - 1) * this.pageSize,
-      this.page * this.pageSize,
-    );
+
+  get averageAbility(): number {
+    const players = this.roster?.players ?? [];
+    return players.length
+      ? Math.round(
+          players.reduce((sum, player) => sum + (player.ability ?? 0), 0) /
+            players.length,
+        )
+      : 0;
   }
-  get pages() {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+
+  get playingCount(): number {
+    return (this.roster?.players ?? []).filter(
+      (player) => player.status === "PLAYING",
+    ).length;
   }
-  get availableCount() {
-    return this.players.filter((p) => p.status === "Available").length;
+
+  changePage(next: number): void {
+    this.page = Math.max(1, Math.min(this.totalPages, next));
   }
-  get injuredCount() {
-    return this.players.filter((p) => p.status === "Injured").length;
+
+  availability(player: PlayerRosterItem): string {
+    return (this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0
+      ? "INJURED"
+      : player.status;
   }
-  get goalCount() {
-    return this.players.reduce((sum, p) => sum + p.goals, 0);
+
+  positionLabel(position: string): string {
+    const labels: Record<string, string> = {
+      GK: "Goalkeeper",
+      RB: "Right back",
+      LB: "Left back",
+      CB: "Centre back",
+      SW: "Sweeper",
+      CM: "Central midfield",
+      CDM: "Defensive midfield",
+      CAM: "Attacking midfield",
+      LMF: "Left midfield",
+      RMF: "Right midfield",
+      ST: "Striker",
+      CF: "Centre forward",
+      SS: "Second striker",
+      LWF: "Left wing",
+      RWF: "Right wing",
+    };
+    return labels[position] ?? position;
   }
-  initials(name: string) {
+
+  initials(name: string): string {
     return name
       .split(" ")
-      .map((v) => v[0])
+      .filter(Boolean)
+      .map((part) => part[0])
       .join("")
       .slice(0, 2)
       .toUpperCase();
   }
-  changePage(page: number) {
-    this.page = Math.min(this.totalPages, Math.max(1, page));
-  }
-  createPlayer() {
-    this.editing = false;
-    this.draft = {
-      position: "Midfielder",
-      status: "Available",
-      age: 22,
-      number: 20,
-      nationality: "",
-    };
-    this.dialogOpen = true;
-  }
-  editPlayer(player: TeamPlayer) {
-    this.editing = true;
-    this.draft = { ...player };
-    this.dialogOpen = true;
-  }
-  savePlayer() {
-    if (!this.draft.name?.trim()) return;
-    const item = {
-      ...this.draft,
-      id: this.draft.id ?? "p" + Date.now(),
-      appearances: this.draft.appearances ?? 0,
-      goals: this.draft.goals ?? 0,
-      assists: this.draft.assists ?? 0,
-    } as TeamPlayer;
-    if (this.editing)
-      this.players = this.players.map((p) => (p.id === item.id ? item : p));
-    else this.players = [item, ...this.players];
-    this.dialogOpen = false;
-    this.page = 1;
-  }
-  removePlayer(id: string) {
-    this.players = this.players.filter((p) => p.id !== id);
-    this.changePage(this.page);
+
+  injurySummary(player: PlayerRosterItem): string {
+    const injuries = this.roster?.injuriesByPlayer[player.id] ?? [];
+    if (!injuries.length) return "No active injury report";
+    const latest = [...injuries].sort((a, b) =>
+      (b.dateOfInjury ?? "").localeCompare(a.dateOfInjury ?? ""),
+    )[0];
+    return `${latest.injuryType} · ${latest.duration} days`;
   }
 }

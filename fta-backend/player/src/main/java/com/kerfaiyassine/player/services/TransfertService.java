@@ -11,6 +11,7 @@ import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,7 @@ public class TransfertService {
     private final TransfertRepository transfertRepository;
     private final PlayerRepository playerRepository;
     private final MongoTemplate mongoTemplate;
+    private final CacheManager cacheManager;
     private final RestClient.Builder restClientBuilder;
     @Value("${services.team.base-url:http://localhost:8054}") private String teamBaseUrl;
 
@@ -33,6 +35,15 @@ public class TransfertService {
         restClientBuilder.build().get().uri(teamBaseUrl + "/team/{id}", request.teamId()).retrieve().toBodilessEntity();
         Player player = playerRepository.findById(request.playerId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
+        if (request.teamId().equals(player.getTeamId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Player already belongs to this team");
+        }
+        boolean pendingOfferExists = transfertRepository.findFirstByPlayerIdAndTeamIdOrderByTransferDateDesc(
+                request.playerId(), request.teamId()).filter(existing -> existing.getStatus() == TransfertStatus.OPENED
+                        || existing.getStatus() == TransfertStatus.PROPOSED
+                        || existing.getStatus() == TransfertStatus.NEGOTIATING
+                        || existing.getStatus() == TransfertStatus.ACCEPTED).isPresent();
+        if (pendingOfferExists) throw new ResponseStatusException(HttpStatus.CONFLICT, "An active offer already exists for this player and team");
         if (request.contractId() != null && !request.contractId().isBlank()
                 && (player.getContractIds() == null || !player.getContractIds().contains(request.contractId()))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contract does not belong to this player");
@@ -53,6 +64,11 @@ public class TransfertService {
         return saved;
     }
 
+    public Transfert findById(String transferId) {
+        return transfertRepository.findById(transferId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found"));
+    }
+
     public List<Transfert> findForPlayer(String playerId) {
         if (!playerRepository.existsById(playerId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found");
         return transfertRepository.findByPlayerIdOrderByTransferDateDesc(playerId);
@@ -63,31 +79,62 @@ public class TransfertService {
         return transfertRepository.findByTeamId(teamId, pageable);
     }
 
-    public Transfert updateStatus(String playerId, String teamId, TransfertStatus status) {
-        Transfert transfer = transfertRepository.findFirstByPlayerIdAndTeamIdOrderByTransferDateDesc(playerId, teamId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player and team"));
-        if (transfer.getStatus() == TransfertStatus.CANCELLED || transfer.getStatus() == TransfertStatus.COMPLETED
-                || transfer.getStatus() == TransfertStatus.REJECTED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "A final transfer cannot be changed");
+    public Transfert decideByPlayer(String transferId, String playerId, boolean accepted) {
+        Transfert transfer = transfertRepository.findByIdAndPlayerId(transferId, playerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player"));
+        if (transfer.getStatus() != TransfertStatus.OPENED
+                && transfer.getStatus() != TransfertStatus.PROPOSED
+                && transfer.getStatus() != TransfertStatus.NEGOTIATING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This transfer is not awaiting a player decision");
         }
-        transfer.setStatus(status);
+        transfer.setStatus(accepted ? TransfertStatus.ACCEPTED : TransfertStatus.REFUSED);
+        return transfertRepository.save(transfer);
+    }
+
+    public Transfert decideByTeam(String transferId, String teamId,
+                                  com.kerfaiyassine.player.enums.TeamTransferDecision action) {
+        Transfert transfer = transfertRepository.findByIdAndTeamId(transferId, teamId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for team"));
+        if (transfer.getStatus() != TransfertStatus.ACCEPTED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only accepted transfers can be paid or closed");
+        }
+        if (action == com.kerfaiyassine.player.enums.TeamTransferDecision.PAY) {
+            Player player = playerRepository.findById(transfer.getPlayerId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
+            player.setTeamId(teamId);
+            playerRepository.save(player);
+            var cachedPlayer = cacheManager.getCache("players");
+            if (cachedPlayer != null) cachedPlayer.evict(player.getId());
+            var cachedPages = cacheManager.getCache("players_pages");
+            if (cachedPages != null) cachedPages.clear();
+            var cachedNationality = cacheManager.getCache("players_nationality");
+            if (cachedNationality != null) cachedNationality.clear();
+            transfer.setStatus(TransfertStatus.COMPLETED);
+        } else {
+            transfer.setStatus(TransfertStatus.CANCELLED);
+        }
         return transfertRepository.save(transfer);
     }
 
     public void cancel(String playerId, String transferId) {
         Transfert transfer = transfertRepository.findByIdAndPlayerId(transferId, playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player"));
-        if (transfer.getStatus() == TransfertStatus.COMPLETED || transfer.getStatus() == TransfertStatus.REJECTED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Completed or rejected transfers cannot be cancelled");
+        if (transfer.getStatus() != TransfertStatus.OPENED
+                && transfer.getStatus() != TransfertStatus.PROPOSED
+                && transfer.getStatus() != TransfertStatus.NEGOTIATING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only pending offers can be cancelled by the player");
         }
         transfer.setStatus(TransfertStatus.CANCELLED);
         transfertRepository.save(transfer);
     }
 
     public Page<Player> searchPlayers(String name, String nationality, String position,
-                                      Integer minAbility, Integer maxAbility, Pageable pageable) {
+                                      Integer minAbility, Integer maxAbility, String excludeTeamId, Pageable pageable) {
         List<Criteria> filters = new ArrayList<>();
-        if (name != null && !name.isBlank()) filters.add(Criteria.where("name").regex(name.trim(), "i"));
+        if (name != null && !name.isBlank()) filters.add(Criteria.where("name").regex(java.util.regex.Pattern.quote(name.trim()), "i"));
+        if (excludeTeamId != null && !excludeTeamId.isBlank()) {
+            filters.add(new Criteria().orOperator(Criteria.where("teamId").exists(false), Criteria.where("teamId").is(null), Criteria.where("teamId").ne(excludeTeamId)));
+        }
         if (nationality != null && !nationality.isBlank()) filters.add(Criteria.where("nationality").regex("^" + java.util.regex.Pattern.quote(nationality.trim()) + "$", "i"));
         if (position != null && !position.isBlank()) filters.add(Criteria.where("position").is(position.trim().toUpperCase()));
         if (minAbility != null || maxAbility != null) {

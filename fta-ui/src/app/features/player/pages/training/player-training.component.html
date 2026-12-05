@@ -81,20 +81,17 @@
   @for (s of filtered; track s.id) {
     <article class="player-session">
       <div class="player-session-date">
-        <b>{{ s.date.slice(8, 10) }}</b
-        ><small>{{ month(s.date) }}</small>
+        <b>{{ s.date.slice(8, 10) }}</b><small>{{ month(s.date) }}</small>
       </div>
       <div class="flex-grow-1">
-        <b>{{ s.title }}</b
-        ><small class="d-block manager-muted"
+        <b>{{ s.title }}</b><small class="d-block manager-muted"
           >{{ s.category }} · {{ s.startTime }} · {{ s.duration }} min ·
           {{ s.location }}</small
         >
       </div>
       <span class="player-intensity" [class]="s.intensity.toLowerCase()">{{
         s.intensity
-      }}</span
-      ><span class="manager-pill">{{ s.status }}</span
+      }}</span><span class="manager-pill">{{ s.status }}</span
       ><button class="manager-btn secondary btn-sm" (click)="toggle(s)">
         {{ s.status === "Completed" ? "Undo" : "Complete" }}
       </button>

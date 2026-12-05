@@ -1,154 +1,205 @@
-import { Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { TeamFixture } from "../../models/team.models";
-import { TeamDialogComponent } from "../../shared/team-dialog.component";
+import { ActivatedRoute } from "@angular/router";
+import { RevealDirective } from "../../shared/reveal.directive";
+import { TeamScheduleService } from "../../core/team-schedule.service";
+import {
+  CalendarDay,
+  FinishedMatchEvent,
+  MatchScheduleItem,
+  TeamOption,
+  TeamScheduleResponse,
+  TrainingScheduleItem,
+} from "../../core/team-schedule.models";
+
 @Component({
   selector: "app-team-schedule",
   standalone: true,
-  imports: [FormsModule, TeamDialogComponent],
+  imports: [CommonModule, FormsModule, RevealDirective],
   templateUrl: "./team-schedule.component.html",
   styleUrl: "./team-schedule.component.css",
 })
-export class TeamScheduleComponent {
-  fixtures: TeamFixture[] = [
-    {
-      id: "f1",
-      opponent: "Riverside FC",
-      competition: "National Premier League",
-      date: "2026-12-12",
-      time: "18:30",
-      venue: "Riverside Arena",
-      home: false,
-      status: "Upcoming",
-    },
-    {
-      id: "f2",
-      opponent: "Northport FC",
-      competition: "National Premier League",
-      date: "2026-12-19",
-      time: "15:00",
-      venue: "Club Stadium",
-      home: true,
-      status: "Upcoming",
-    },
-    {
-      id: "f3",
-      opponent: "Capital Athletic",
-      competition: "National Cup",
-      date: "2026-12-23",
-      time: "20:00",
-      venue: "Club Stadium",
-      home: true,
-      status: "Upcoming",
-    },
-    {
-      id: "f4",
-      opponent: "Westbridge United",
-      competition: "National Premier League",
-      date: "2026-11-29",
-      time: "16:00",
-      venue: "Club Stadium",
-      home: true,
-      status: "Completed",
-    },
-    {
-      id: "f5",
-      opponent: "Harbor Town",
-      competition: "National Premier League",
-      date: "2026-12-27",
-      time: "14:00",
-      venue: "Harbor Park",
-      home: false,
-      status: "Postponed",
-    },
-  ];
-  search = "";
-  statusFilter = "All statuses";
-  venueFilter = "All venues";
-  selectedDate = "";
-  dialogOpen = false;
-  editing = false;
-  monthOffset = 0;
-  draft: Partial<TeamFixture> = {};
-  get filtered() {
-    const q = this.search.toLowerCase();
-    return this.fixtures.filter(
-      (f) =>
-        (f.opponent.toLowerCase().includes(q) ||
-          f.competition.toLowerCase().includes(q)) &&
-        (this.statusFilter === "All statuses" ||
-          f.status === this.statusFilter) &&
-        (this.venueFilter === "All venues" ||
-          (this.venueFilter === "Home" ? f.home : !f.home)) &&
-        (!this.selectedDate || f.date === this.selectedDate),
-    );
+export class TeamScheduleComponent implements OnInit {
+  private readonly scheduleService = inject(TeamScheduleService);
+  private readonly route = inject(ActivatedRoute);
+  teams: TeamOption[] = [];
+  selectedTeamId = "";
+  data: TeamScheduleResponse | null = null;
+  currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  selectedDate = new Date();
+  loading = true;
+  loadingSchedule = false;
+  error = "";
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => this.loadTeams(params.get("id")));
   }
-  get calendarDays() {
-    const base = new Date(2026, 11 + this.monthOffset, 1);
-    const start = new Date(base);
-    start.setDate(1);
-    return Array.from({ length: 14 }, (_, i) => {
-      const d = new Date(start);
-      d.setDate(i + 1);
+
+  private loadTeams(routeTeamId: string | null): void {
+    this.loading = true;
+    this.scheduleService.getTeams().subscribe({
+      next: (page) => {
+        this.teams = page.content ?? [];
+        this.loading = false;
+        const selected =
+          routeTeamId && this.teams.some((team) => team.id === routeTeamId)
+            ? routeTeamId
+            : (this.teams[0]?.id ?? "");
+        if (selected) this.selectTeam(selected);
+        else this.error = "No teams are available yet.";
+      },
+      error: () => {
+        this.loading = false;
+        this.error = "Unable to load teams.";
+      },
+    });
+  }
+
+  selectTeam(teamId: string): void {
+    if (!teamId) return;
+    this.selectedTeamId = teamId;
+    this.loadSchedule();
+  }
+
+  loadSchedule(): void {
+    if (!this.selectedTeamId) return;
+    this.loadingSchedule = true;
+    this.error = "";
+    const from = this.dateKey(
+      new Date(
+        this.currentMonth.getFullYear(),
+        this.currentMonth.getMonth(),
+        1,
+      ),
+    );
+    const to = this.dateKey(
+      new Date(
+        this.currentMonth.getFullYear(),
+        this.currentMonth.getMonth() + 1,
+        0,
+      ),
+    );
+    this.scheduleService.getSchedule(this.selectedTeamId, from, to).subscribe({
+      next: (data) => {
+        this.data = data;
+        this.loadingSchedule = false;
+      },
+      error: () => {
+        this.loadingSchedule = false;
+        this.error = "Unable to load the team schedule.";
+      },
+    });
+  }
+
+  get monthLabel(): string {
+    return this.currentMonth.toLocaleDateString(undefined, {
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  get calendarDays(): CalendarDay[] {
+    const year = this.currentMonth.getFullYear();
+    const month = this.currentMonth.getMonth();
+    const first = new Date(year, month, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const start = new Date(year, month, 1 - offset);
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + index);
+      const key = this.dateKey(date);
+      const matches = this.matchesForDate(key);
+      const trainings = this.trainingsForDate(key);
+      const matchIds = new Set(
+        matches
+          .filter((match) => match.status === "COMPLETED")
+          .map((match) => match.id),
+      );
+      const finishedCount = (this.data?.finishedEvents ?? []).filter((event) =>
+        matchIds.has(event.matchId),
+      ).length;
       return {
-        date: this.iso(d),
-        day: d.getDate(),
-        weekday: d.toLocaleDateString("en", { weekday: "short" }).toUpperCase(),
+        date,
+        key,
+        inCurrentMonth: date.getMonth() === month,
+        matchCount: matches.length,
+        trainingCount: trainings.length,
+        finishedCount,
       };
     });
   }
-  get homeCount() {
-    return this.fixtures.filter((f) => f.home).length;
+
+  get selectedMatches(): MatchScheduleItem[] {
+    return this.matchesForDate(this.dateKey(this.selectedDate));
   }
-  count(status: TeamFixture["status"]) {
-    return this.fixtures.filter((f) => f.status === status).length;
+  get selectedTrainings(): TrainingScheduleItem[] {
+    return this.trainingsForDate(this.dateKey(this.selectedDate));
   }
-  iso(d: Date) {
-    return (
-      d.getFullYear() +
-      "-" +
-      String(d.getMonth() + 1).padStart(2, "0") +
-      "-" +
-      String(d.getDate()).padStart(2, "0")
+  get selectedFinishedEvents(): FinishedMatchEvent[] {
+    const matchIds = new Set(
+      this.selectedMatches
+        .filter((match) => match.status === "COMPLETED")
+        .map((match) => match.id),
+    );
+    return (this.data?.finishedEvents ?? [])
+      .filter((event) => matchIds.has(event.matchId))
+      .sort((a, b) => a.sequence - b.sequence);
+  }
+  get selectedEventCount(): number {
+    return this.selectedMatches.length + this.selectedTrainings.length;
+  }
+
+  changeMonth(offset: number): void {
+    this.currentMonth = new Date(
+      this.currentMonth.getFullYear(),
+      this.currentMonth.getMonth() + offset,
+      1,
+    );
+    this.selectedDate = new Date(this.currentMonth);
+    this.loadSchedule();
+  }
+  selectDay(day: CalendarDay): void {
+    this.selectedDate = new Date(day.date);
+  }
+  isSelected(day: CalendarDay): boolean {
+    return day.key === this.dateKey(this.selectedDate);
+  }
+  dateKey(date: Date): string {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  }
+  matchesForDate(key: string): MatchScheduleItem[] {
+    return (this.data?.matches ?? []).filter(
+      (match) => match.date?.slice(0, 10) === key,
     );
   }
-  hasFixture(date: string) {
-    return this.fixtures.some((f) => f.date === date);
+  trainingsForDate(key: string): TrainingScheduleItem[] {
+    return (this.data?.trainings ?? []).filter(
+      (training) => training.date?.slice(0, 10) === key,
+    );
   }
-  shortDate(date: string) {
-    return new Date(date + "T12:00:00").toLocaleDateString("en", {
-      day: "2-digit",
-      month: "short",
-    });
+  opponent(match: MatchScheduleItem): string {
+    return match.homeTeamId === this.selectedTeamId
+      ? match.awayTeamId
+      : match.homeTeamId;
   }
-  openCreate() {
-    this.editing = false;
-    this.draft = {
-      date: "2026-12-12",
-      time: "18:30",
-      home: true,
-      status: "Upcoming",
-      competition: "National Premier League",
-    };
-    this.dialogOpen = true;
+  matchTitle(match: MatchScheduleItem): string {
+    return match.homeTeamId === this.selectedTeamId
+      ? `Home vs ${this.opponent(match)}`
+      : `Away at ${this.opponent(match)}`;
   }
-  edit(f: TeamFixture) {
-    this.editing = true;
-    this.draft = { ...f };
-    this.dialogOpen = true;
+  timeLabel(time: string): string {
+    return time?.slice(0, 5) || "Time TBC";
   }
-  save() {
-    if (!this.draft.opponent?.trim()) return;
-    const item = {
-      ...this.draft,
-      id: this.draft.id ?? "f" + Date.now(),
-    } as TeamFixture;
-    if (this.editing)
-      this.fixtures = this.fixtures.map((f) => (f.id === item.id ? item : f));
-    else this.fixtures = [item, ...this.fixtures];
-    this.dialogOpen = false;
+  label(value: string): string {
+    return (value ?? "")
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
-  remove(id: string) {
-    this.fixtures = this.fixtures.filter((f) => f.id !== id);
+  eventTime(event: FinishedMatchEvent): string {
+    return event.addedTime
+      ? `${event.minute}'+${event.addedTime}`
+      : `${event.minute}'`;
   }
 }

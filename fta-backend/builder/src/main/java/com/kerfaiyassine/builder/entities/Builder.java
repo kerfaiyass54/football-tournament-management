@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
-@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+@Getter @Setter @lombok.Builder @NoArgsConstructor @AllArgsConstructor
 @Entity
 @Table(name = "builders")
 public class Builder {
@@ -35,12 +35,12 @@ public class Builder {
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "builder_stadium_links", joinColumns = @JoinColumn(name = "builder_id"))
     @Column(name = "stadium_id", nullable = false)
-    @Builder.Default
+    @lombok.Builder.Default
     private Set<String> stadiumIds = new HashSet<>();
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "builder_field_links", joinColumns = @JoinColumn(name = "builder_id"))
     @Column(name = "field_id", nullable = false)
-    @Builder.Default
+    @lombok.Builder.Default
     private Set<String> fieldIds = new HashSet<>();
 }

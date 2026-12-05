@@ -10,14 +10,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 import java.util.List;
 
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 @Document(collection = "players")
 public class Player {
-    @Id private String id;
+    @MongoId(FieldType.STRING) private String id;
     @NotBlank @Size(max = 100) private String name;
     @NotBlank @Size(max = 50) private String nationality;
     @NotNull @Enumerated(EnumType.STRING) private PlayerPosition position;

@@ -40,6 +40,11 @@ public class SupporterService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
     }
 
+    public SupporterDTO getByName(String name) {
+        return supporterRepository.findByName(name).map(this::toDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
+    }
+
     public Page<SupporterDTO> getPage(int page, int size) {
         validatePage(page, size);
         return supporterRepository.findAll(PageRequest.of(page, size)).map(this::toDto);
@@ -71,6 +76,15 @@ public class SupporterService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
         if (!locationRepository.existsById(locationId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found");
         supporter.setLocationId(locationId);
+        return toDto(supporterRepository.save(supporter));
+    }
+
+    public SupporterDTO assignLocationByNames(String locationName, String supporterName) {
+        Location location = locationRepository.findByCity(locationName)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
+        Supporter supporter = supporterRepository.findByName(supporterName)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
+        supporter.setLocationId(location.getId());
         return toDto(supporterRepository.save(supporter));
     }
 

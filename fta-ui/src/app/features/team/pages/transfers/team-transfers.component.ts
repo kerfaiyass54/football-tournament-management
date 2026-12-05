@@ -1,150 +1,168 @@
-import { Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { TeamTransfer } from "../../models/team.models";
-import { TeamDialogComponent } from "../../shared/team-dialog.component";
+import { ActivatedRoute } from "@angular/router";
+import { RevealDirective } from "../../shared/reveal.directive";
+import { TeamTransferService } from "../../core/team-transfer.service";
+import {
+  TeamOption,
+  TeamTransferRecord,
+  TransferStatus,
+} from "../../core/team-transfer.models";
+import { TeamTransferWizardComponent } from "./team-transfer-wizard.component";
+
 @Component({
   selector: "app-team-transfers",
   standalone: true,
-  imports: [FormsModule, TeamDialogComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RevealDirective,
+    TeamTransferWizardComponent,
+  ],
   templateUrl: "./team-transfers.component.html",
   styleUrl: "./team-transfers.component.css",
 })
-export class TeamTransfersComponent {
-  readonly Math = Math;
-  transfers: TeamTransfer[] = [
-    {
-      id: "TR-104",
-      playerName: "Ethan Clarke",
-      direction: "Outgoing",
-      club: "Westbridge United",
-      fee: 4.2,
-      status: "Negotiating",
-      date: "2026-12-01",
-    },
-    {
-      id: "TR-103",
-      playerName: "Samuel Price",
-      direction: "Incoming",
-      club: "Northport FC",
-      fee: 2.8,
-      status: "Opened",
-      date: "2026-11-28",
-    },
-    {
-      id: "TR-102",
-      playerName: "Oliver Reed",
-      direction: "Outgoing",
-      club: "Capital Athletic",
-      fee: 3.5,
-      status: "Completed",
-      date: "2026-11-20",
-    },
-    {
-      id: "TR-101",
-      playerName: "Theo James",
-      direction: "Incoming",
-      club: "Lakeside Rovers",
-      fee: 1.9,
-      status: "Opened",
-      date: "2026-11-18",
-    },
-    {
-      id: "TR-100",
-      playerName: "Mason Taylor",
-      direction: "Outgoing",
-      club: "Eastvale City",
-      fee: 5.1,
-      status: "Cancelled",
-      date: "2026-11-10",
-    },
-    {
-      id: "TR-099",
-      playerName: "Ben Carter",
-      direction: "Incoming",
-      club: "Harbor Town",
-      fee: 2.4,
-      status: "Negotiating",
-      date: "2026-11-04",
-    },
-  ];
+export class TeamTransfersComponent implements OnInit {
+  private readonly transferService = inject(TeamTransferService);
+  private readonly route = inject(ActivatedRoute);
+  teams: TeamOption[] = [];
+  selectedTeamId = "";
+  transfers: TeamTransferRecord[] = [];
+  loading = true;
+  loadingTransfers = false;
+  wizardOpen = false;
+  error = "";
   search = "";
-  statusFilter = "All statuses";
-  directionFilter = "All directions";
+  statusFilter = "ALL";
   page = 1;
-  dialogOpen = false;
-  editing = false;
-  draft: Partial<TeamTransfer> = {};
-  get filtered() {
-    const q = this.search.toLowerCase();
+  readonly pageSize = 10;
+  decidingId = "";
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => this.loadTeams(params.get("id")));
+  }
+
+  private loadTeams(routeTeamId: string | null): void {
+    this.loading = true;
+    this.error = "";
+    this.transferService.getTeams().subscribe({
+      next: (response) => {
+        this.teams = response.content ?? [];
+        this.loading = false;
+        const selected =
+          routeTeamId && this.teams.some((team) => team.id === routeTeamId)
+            ? routeTeamId
+            : (this.teams[0]?.id ?? "");
+        if (selected) this.selectTeam(selected);
+        else this.error = "No teams are available yet.";
+      },
+      error: () => {
+        this.loading = false;
+        this.error = "Unable to load teams. Check the Team service connection.";
+      },
+    });
+  }
+
+  selectTeam(teamId: string): void {
+    if (!teamId) return;
+    this.selectedTeamId = teamId;
+    this.loadingTransfers = true;
+    this.error = "";
+    this.page = 1;
+    this.transferService.getTransfers(teamId).subscribe({
+      next: (response) => {
+        this.transfers = response.content ?? [];
+        this.loadingTransfers = false;
+      },
+      error: () => {
+        this.loadingTransfers = false;
+        this.error = "Unable to load transfer records.";
+      },
+    });
+  }
+
+  get filteredTransfers(): TeamTransferRecord[] {
+    const query = this.search.trim().toLowerCase();
     return this.transfers.filter(
-      (t) =>
-        (t.playerName.toLowerCase().includes(q) ||
-          t.club.toLowerCase().includes(q)) &&
-        (this.statusFilter === "All statuses" ||
-          t.status === this.statusFilter) &&
-        (this.directionFilter === "All directions" ||
-          t.direction === this.directionFilter),
+      (transfer) =>
+        (!query ||
+          transfer.playerName.toLowerCase().includes(query) ||
+          transfer.playerId.toLowerCase().includes(query)) &&
+        (this.statusFilter === "ALL" || transfer.status === this.statusFilter),
     );
   }
-  get totalPages() {
-    return Math.max(1, Math.ceil(this.filtered.length / 5));
+
+  get pageItems(): TeamTransferRecord[] {
+    const start = (this.page - 1) * this.pageSize;
+    return this.filteredTransfers.slice(start, start + this.pageSize);
   }
-  get pageItems() {
-    return this.filtered.slice((this.page - 1) * 5, this.page * 5);
+
+  get totalPages(): number {
+    return Math.max(
+      1,
+      Math.ceil(this.filteredTransfers.length / this.pageSize),
+    );
   }
-  get totalValue() {
+  get openCount(): number {
+    return this.transfers.filter((item) =>
+      ["OPENED", "PROPOSED", "NEGOTIATING"].includes(item.status),
+    ).length;
+  }
+  get acceptedCount(): number {
+    return this.transfers.filter((item) => item.status === "ACCEPTED").length;
+  }
+  get completedCount(): number {
+    return this.transfers.filter((item) => item.status === "COMPLETED").length;
+  }
+  get totalValue(): number {
     return this.transfers
-      .filter((t) => t.status !== "Cancelled")
-      .reduce((s, t) => s + t.fee, 0);
+      .filter(
+        (item) =>
+          item.currency === "EUR" &&
+          !["CANCELLED", "REFUSED", "REJECTED"].includes(item.status),
+      )
+      .reduce((sum, item) => sum + Number(item.transferFee || 0), 0);
   }
-  count(status: TeamTransfer["status"]) {
-    return this.transfers.filter((t) => t.status === status).length;
-  }
-  initials(name: string) {
+
+  initials(name: string): string {
     return name
       .split(" ")
-      .map((x) => x[0])
+      .filter(Boolean)
+      .map((part) => part[0])
       .join("")
+      .slice(0, 2)
       .toUpperCase();
   }
-  openCreate() {
-    this.editing = false;
-    this.draft = {
-      direction: "Incoming",
-      status: "Opened",
-      fee: 0,
-      date: "2026-12-05",
-    };
-    this.dialogOpen = true;
+
+  statusLabel(status: TransferStatus): string {
+    return status.charAt(0) + status.slice(1).toLowerCase();
   }
-  edit(t: TeamTransfer) {
-    this.editing = true;
-    this.draft = { ...t };
-    this.dialogOpen = true;
+
+  decide(transfer: TeamTransferRecord, action: "PAY" | "CLOSE"): void {
+    if (transfer.status !== "ACCEPTED" || this.decidingId) return;
+    this.decidingId = transfer.id;
+    this.error = "";
+    this.transferService
+      .decide(this.selectedTeamId, transfer.id, action)
+      .subscribe({
+        next: () => {
+          this.decidingId = "";
+          this.selectTeam(this.selectedTeamId);
+        },
+        error: () => {
+          this.decidingId = "";
+          this.error =
+            "The transfer decision could not be completed. Only accepted offers can be paid or closed.";
+        },
+      });
   }
-  save() {
-    if (!this.draft.playerName?.trim()) return;
-    const item = {
-      ...this.draft,
-      id: this.draft.id ?? "TR-" + Date.now().toString().slice(-4),
-      fee: Number(this.draft.fee ?? 0),
-    } as TeamTransfer;
-    if (this.editing)
-      this.transfers = this.transfers.map((t) => (t.id === item.id ? item : t));
-    else this.transfers = [item, ...this.transfers];
-    this.dialogOpen = false;
-    this.page = 1;
+
+  onWizardSubmitted(): void {
+    this.wizardOpen = false;
+    this.selectTeam(this.selectedTeamId);
   }
-  advance(t: TeamTransfer) {
-    const next: TeamTransfer["status"] =
-      t.status === "Opened" ? "Negotiating" : "Completed";
-    this.transfers = this.transfers.map((x) =>
-      x.id === t.id ? { ...x, status: next } : x,
-    );
-  }
-  cancel(t: TeamTransfer) {
-    this.transfers = this.transfers.map((x) =>
-      x.id === t.id ? { ...x, status: "Cancelled" } : x,
-    );
+  changePage(next: number): void {
+    this.page = Math.max(1, Math.min(this.totalPages, next));
   }
 }

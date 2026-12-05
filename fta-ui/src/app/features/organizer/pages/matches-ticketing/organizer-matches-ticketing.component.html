@@ -25,16 +25,16 @@
         Upcoming matches
         <span class="stat-icon lime"><i class="bi bi-calendar-event"></i></span>
       </div>
-      <strong>{{ countMatches("Scheduled") }}</strong
-      ><small>Fixtures not yet kicked off</small>
+      <strong>{{ countMatches("Scheduled") }}</strong><small
+        >Fixtures not yet kicked off</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
         Live now
         <span class="stat-icon violet"><i class="bi bi-broadcast"></i></span>
       </div>
-      <strong>{{ countMatches("Live") }}</strong
-      ><small>In progress</small>
+      <strong>{{ countMatches("Live") }}</strong><small>In progress</small>
     </article>
     <article class="stat-card">
       <div class="stat-top">
@@ -43,8 +43,9 @@
           ><i class="bi bi-ticket-perforated"></i
         ></span>
       </div>
-      <strong>{{ ticketsSold }}</strong
-      ><small>Across listed match batches</small>
+      <strong>{{ ticketsSold }}</strong><small
+        >Across listed match batches</small
+      >
     </article>
     <article class="stat-card">
       <div class="stat-top">
@@ -176,8 +177,7 @@
                       ><i class="bi bi-ticket-perforated"></i
                     ></span>
                     <div>
-                      <b>{{ t.category }}</b
-                      ><small>{{ t.id }}</small>
+                      <b>{{ t.category }}</b><small>{{ t.id }}</small>
                     </div>
                   </div>
                 </td>

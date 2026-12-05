@@ -11,6 +11,9 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: false
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
 
 eureka:
   client:
@@ -23,4 +26,3 @@ gemini:
 springdoc:
   api-docs:
     path: /api-docs
-

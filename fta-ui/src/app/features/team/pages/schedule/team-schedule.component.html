@@ -1,211 +1,209 @@
-<div class="team-page">
-  <section class="page-heading">
+<div class="schedule-page">
+  <header class="schedule-heading" appReveal>
     <div>
-      <div class="eyebrow">
-        <span class="eyebrow-line"></span> FIXTURES & CALENDAR
-      </div>
-      <h1>Match <span>schedule.</span></h1>
-      <p class="page-subtitle">
-        A clear view of upcoming fixtures, matchdays and recent results.
+      <span class="eyebrow"
+        ><i class="bi bi-calendar3"></i> TEAM OPERATIONS</span
+      >
+      <h1>Matchday <span>planner.</span></h1>
+      <p>
+        Full monthly calendar with fixtures, training and completed match
+        events.
       </p>
     </div>
-    <button class="btn-accent" (click)="openCreate()">
-      <i class="bi bi-plus-lg"></i> Add fixture
-    </button>
-  </section>
-  <div class="stats-grid">
-    <article class="stat-card">
-      <div class="stat-top">
-        Upcoming fixtures
-        <span class="stat-icon lime"><i class="bi bi-calendar-event"></i></span>
-      </div>
-      <strong>{{ count("Upcoming") }}</strong
-      ><small>Ready to prepare</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Completed
-        <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span>
-      </div>
-      <strong>{{ count("Completed") }}</strong
-      ><small>Season fixtures</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Home matches
-        <span class="stat-icon violet"><i class="bi bi-house"></i></span>
-      </div>
-      <strong>{{ homeCount }}</strong
-      ><small>At your stadium</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Next match
-        <span class="stat-icon orange"
-          ><i class="bi bi-clock-history"></i
-        ></span>
-      </div>
-      <strong>7 days</strong><small>Until matchday</small>
-    </article>
-  </div>
-  <div class="panel-card" style="margin-bottom: 15px">
-    <div class="panel-heading">
+    <label class="team-picker"
+      ><span>TEAM</span
+      ><select
+        [ngModel]="selectedTeamId"
+        (ngModelChange)="selectTeam($event)"
+        [disabled]="loading || !teams.length"
+        aria-label="Select team"
+      >
+        @for (team of teams; track team.id) {
+          <option [value]="team.id">{{ team.name }} · {{ team.city }}</option>
+        }
+      </select></label
+    >
+  </header>
+  @if (loading || loadingSchedule) {
+    <section class="loading-panel">
+      <span class="loader"></span
+      ><span>{{
+        loading
+          ? "Loading teams…"
+          : "Aggregating fixtures and training sessions…"
+      }}</span>
+    </section>
+  } @else if (error) {
+    <section class="empty-panel" appReveal>
+      <i class="bi bi-cloud-slash"></i>
+      <h2>Schedule unavailable</h2>
+      <p>{{ error }}</p>
+    </section>
+  } @else if (data; as schedule) {
+    <section class="schedule-summary" appReveal>
       <div>
-        <span class="eyebrow">DECEMBER 2026</span>
-        <h3>Matchday calendar</h3>
+        <span class="summary-icon match"><i class="bi bi-dribbble"></i></span
+        ><small>MATCHES THIS MONTH</small
+        ><strong>{{ schedule.matches.length }}</strong>
       </div>
-      <div class="toolbar-filters">
-        <button class="row-action" (click)="monthOffset = monthOffset - 1">
-          <i class="bi bi-chevron-left"></i></button
-        ><button class="row-action" (click)="monthOffset = 0">
-          <i class="bi bi-calendar2-week"></i></button
-        ><button class="row-action" (click)="monthOffset = monthOffset + 1">
-          <i class="bi bi-chevron-right"></i>
-        </button>
+      <div>
+        <span class="summary-icon training"
+          ><i class="bi bi-lightning-charge"></i></span
+        ><small>TRAINING SESSIONS</small
+        ><strong>{{ schedule.trainings.length }}</strong>
       </div>
-    </div>
-    <div class="calendar-strip">
-      @for (day of calendarDays; track day.date) {
-        <button
-          class="day-cell"
-          [class.selected]="selectedDate === day.date"
-          (click)="selectedDate = selectedDate === day.date ? '' : day.date"
-        >
-          <small>{{ day.weekday }}</small
-          ><b>{{ day.day }}</b
-          ><i [class.has-fixture]="hasFixture(day.date)"></i>
-        </button>
-      }
-    </div>
-  </div>
-  <div class="section-toolbar">
-    <div class="toolbar-filters">
-      <input
-        class="filter-control filter-search"
-        [(ngModel)]="search"
-        placeholder="Search opponent or competition..."
-      /><select class="filter-control" [(ngModel)]="statusFilter">
-        <option>All statuses</option>
-        <option>Upcoming</option>
-        <option>Completed</option>
-        <option>Postponed</option></select
-      ><select class="filter-control" [(ngModel)]="venueFilter">
-        <option>All venues</option>
-        <option>Home</option>
-        <option>Away</option>
-      </select>
-    </div>
-    <span class="subtle-count">{{ filtered.length }} fixtures</span>
-  </div>
-  <div class="schedule-list">
-    @for (f of filtered; track f.id) {
-      <article class="fixture-row">
-        <div class="fixture-date">
-          {{ shortDate(f.date)
-          }}<small
-            style="
-              display: block;
-              color: #819088;
-              font: 9px &quot;DM Sans&quot;;
-              margin-top: 4px;
-            "
-            >{{ f.time }}</small
-          >
-        </div>
-        <div>
-          <b
-            >{{ f.home ? "Your Club" : "Your Club" }}
-            <span style="color: #819088; font-weight: 400">vs</span>
-            {{ f.opponent }}</b
-          ><small
-            >{{ f.competition }} · {{ f.venue }} ·
-            {{ f.home ? "Home" : "Away" }}</small
-          >
-        </div>
-        <span
-          class="status-pill"
-          [class.status-upcoming]="f.status === 'Upcoming'"
-          [class.status-completed]="f.status === 'Completed'"
-          [class.status-postponed]="f.status === 'Postponed'"
-          >{{ f.status }}</span
-        >
-        <div class="row-actions">
-          <button class="row-action" title="Edit fixture" (click)="edit(f)">
-            <i class="bi bi-pencil"></i></button
-          ><button
-            class="row-action"
-            title="Remove fixture"
-            (click)="remove(f.id)"
-          >
-            <i class="bi bi-trash3"></i>
-          </button>
-        </div>
-      </article>
-    } @empty {
-      <div class="panel-card empty-state">
-        <i class="bi bi-calendar-x"></i>No fixtures found for this view.
+      <div>
+        <span class="summary-icon finished"><i class="bi bi-flag"></i></span
+        ><small>FINISHED MATCH EVENTS</small
+        ><strong>{{ schedule.finishedEvents.length }}</strong>
       </div>
+    </section>
+    <section class="calendar-layout">
+      <div class="calendar-panel" appReveal>
+        <header class="calendar-toolbar">
+          <div>
+            <span class="eyebrow">MONTH VIEW</span>
+            <h2>{{ monthLabel }}</h2>
+          </div>
+          <div class="month-controls">
+            <button
+              type="button"
+              (click)="changeMonth(-1)"
+              aria-label="Previous month"
+            >
+              <i class="bi bi-chevron-left"></i></button
+            ><button
+              type="button"
+              (click)="changeMonth(1)"
+              aria-label="Next month"
+            >
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </header>
+        <div class="weekday-grid">
+          <span>MON</span><span>TUE</span><span>WED</span><span>THU</span
+          ><span>FRI</span><span>SAT</span><span>SUN</span>
+        </div>
+        <div class="calendar-grid">
+          @for (day of calendarDays; track day.key) {
+            <button
+              type="button"
+              class="calendar-day"
+              [class.outside]="!day.inCurrentMonth"
+              [class.selected]="isSelected(day)"
+              [class.has-events]="day.matchCount + day.trainingCount > 0"
+              (click)="selectDay(day)"
+            >
+              <span class="day-number">{{ day.date.getDate() }}</span>
+              @if (day.matchCount + day.trainingCount > 0) {
+                <span class="day-dots">
+                  @if (day.matchCount) {
+                    <i class="match-dot"></i>
+                  }
+                  @if (day.trainingCount) {
+                    <i class="training-dot"></i>
+                  }
+                </span>
+              }
+              @if (day.finishedCount) {
+                <span class="finished-marker"
+                  ><i class="bi bi-check2"></i
+                ></span>
+              }
+            </button>
+          }
+        </div>
+        <footer class="calendar-legend">
+          <span><i class="match-dot"></i> Match</span
+          ><span><i class="training-dot"></i> Training</span
+          ><span><i class="finished-dot"></i> Completed match</span>
+        </footer>
+      </div>
+      <aside class="day-panel" appReveal>
+        <header class="day-panel-heading">
+          <span class="eyebrow">DAILY AGENDA</span>
+          <h2>{{ selectedDate | date: "EEEE, d MMMM" }}</h2>
+          <p>
+            {{ selectedEventCount }} scheduled item{{
+              selectedEventCount === 1 ? "" : "s"
+            }}
+          </p>
+        </header>
+        @if (selectedMatches.length || selectedTrainings.length) {
+          <div class="daily-events">
+            @for (match of selectedMatches; track match.id) {
+              <article class="daily-event match-event">
+                <div class="event-time">{{ timeLabel(match.time) }}</div>
+                <div class="event-content">
+                  <span class="event-kind"
+                    ><i class="bi bi-dribbble"></i> MATCH</span
+                  >
+                  <h3>{{ matchTitle(match) }}</h3>
+                  <p>{{ label(match.type) }} · {{ label(match.status) }}</p>
+                  @if (match.stadiumId) {
+                    <small
+                      ><i class="bi bi-geo-alt"></i> Stadium
+                      {{ match.stadiumId }}</small
+                    >
+                  }
+                  @if (match.delayReason) {
+                    <small class="delay-note">{{ match.delayReason }}</small>
+                  }
+                </div>
+              </article>
+            }
+            @for (training of selectedTrainings; track training.id) {
+              <article class="daily-event training-event">
+                <div class="event-time">TRAIN</div>
+                <div class="event-content">
+                  <span class="event-kind"
+                    ><i class="bi bi-lightning-charge"></i> TRAINING</span
+                  >
+                  <h3>{{ label(training.exerciseType) }}</h3>
+                  <p>
+                    {{ training.duration }} minutes · Field
+                    {{ training.fieldId }}
+                  </p>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="day-empty">
+            <i class="bi bi-calendar2-check"></i
+            ><strong>No scheduled activities</strong
+            ><small>Select another date to inspect its agenda.</small>
+          </div>
+        }
+        @if (selectedFinishedEvents.length) {
+          <section class="finished-timeline">
+            <div class="timeline-heading">
+              <span class="eyebrow">MATCH REPORT</span
+              ><span>{{ selectedFinishedEvents.length }} events</span>
+            </div>
+            @for (event of selectedFinishedEvents; track event.eventId) {
+              <div class="timeline-event">
+                <span class="timeline-minute">{{ eventTime(event) }}</span><span
+                  class="timeline-dot"
+                ></span>
+                <div>
+                  <strong>{{ label(event.type) }}</strong><small>{{
+                    event.description
+                  }}</small>
+                </div>
+              </div>
+            }
+          </section>
+        }
+      </aside>
+    </section>
+    @if (schedule.unavailableSources.length) {
+      <p class="source-warning">
+        <i class="bi bi-info-circle"></i> Live data unavailable from
+        {{ schedule.unavailableSources.join(", ") }}. The calendar is using the
+        latest Kafka schedule snapshots where available.
+      </p>
     }
-  </div>
+  }
 </div>
-<app-team-dialog
-  [open]="dialogOpen"
-  [title]="editing ? 'Edit fixture' : 'Add fixture'"
-  description="Set up the match details for your team calendar."
-  (closed)="dialogOpen = false"
->
-  <form (ngSubmit)="save()">
-    <div class="form-grid">
-      <div class="form-field full">
-        <label>OPPONENT</label
-        ><input
-          name="opponent"
-          [(ngModel)]="draft.opponent"
-          required
-          placeholder="Opponent club"
-        />
-      </div>
-      <div class="form-field">
-        <label>COMPETITION</label
-        ><input
-          name="competition"
-          [(ngModel)]="draft.competition"
-          required
-          placeholder="League"
-        />
-      </div>
-      <div class="form-field">
-        <label>DATE</label
-        ><input name="date" type="date" [(ngModel)]="draft.date" required />
-      </div>
-      <div class="form-field">
-        <label>KICK-OFF</label
-        ><input name="time" type="time" [(ngModel)]="draft.time" required />
-      </div>
-      <div class="form-field">
-        <label>VENUE</label
-        ><input name="venue" [(ngModel)]="draft.venue" required />
-      </div>
-      <div class="form-field">
-        <label>LOCATION</label
-        ><select name="home" [(ngModel)]="draft.home">
-          <option [ngValue]="true">Home</option>
-          <option [ngValue]="false">Away</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label>STATUS</label
-        ><select name="status" [(ngModel)]="draft.status">
-          <option>Upcoming</option>
-          <option>Completed</option>
-          <option>Postponed</option>
-        </select>
-      </div>
-    </div>
-    <div class="dialog-actions">
-      <button type="button" class="btn-quiet" (click)="dialogOpen = false">
-        Cancel</button
-      ><button class="btn-accent" type="submit">Save fixture</button>
-    </div>
-  </form>
-</app-team-dialog>

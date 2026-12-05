@@ -1,98 +1,97 @@
-import { Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { TeamTournament } from "../../models/team.models";
-import { TeamDialogComponent } from "../../shared/team-dialog.component";
+import { RevealDirective } from "../../shared/reveal.directive";
+import { TeamTournamentService } from "../../core/team-tournament.service";
+import {
+  TournamentDashboardItem,
+  TournamentDashboardResponse,
+  TournamentTeamStatistics,
+} from "../../core/team-tournament.models";
+
 @Component({
   selector: "app-team-tournaments",
   standalone: true,
-  imports: [FormsModule, TeamDialogComponent],
+  imports: [CommonModule, FormsModule, RevealDirective],
   templateUrl: "./team-tournaments.component.html",
   styleUrl: "./team-tournaments.component.css",
 })
-export class TeamTournamentsComponent {
-  tournaments: TeamTournament[] = [
-    {
-      id: "c1",
-      name: "National Premier League",
-      season: "2026/27",
-      stage: "League",
-      position: "3rd",
-      played: 15,
-      points: 31,
-    },
-    {
-      id: "c2",
-      name: "National Cup",
-      season: "2026/27",
-      stage: "Quarter-final",
-      position: "Top 8",
-      played: 3,
-      points: 0,
-    },
-    {
-      id: "c3",
-      name: "Continental Champions Cup",
-      season: "2026/27",
-      stage: "Group stage",
-      position: "2nd",
-      played: 5,
-      points: 10,
-    },
-    {
-      id: "c4",
-      name: "Regional Super Cup",
-      season: "2026/27",
-      stage: "Final",
-      position: "Finalist",
-      played: 1,
-      points: 0,
-    },
-  ];
+export class TeamTournamentsComponent implements OnInit {
+  private readonly tournamentService = inject(TeamTournamentService);
+  data: TournamentDashboardResponse | null = null;
+  loading = true;
+  error = "";
   search = "";
-  stageFilter = "All stages";
-  dialogOpen = false;
-  editing = false;
-  draft: Partial<TeamTournament> = {};
-  get filtered() {
-    const q = this.search.toLowerCase();
-    return this.tournaments.filter(
-      (t) =>
-        (t.name.toLowerCase().includes(q) || t.season.includes(q)) &&
-        (this.stageFilter === "All stages" || t.stage === this.stageFilter),
+
+  ngOnInit(): void {
+    this.loadDashboard();
+  }
+
+  loadDashboard(): void {
+    this.loading = true;
+    this.error = "";
+    this.tournamentService.getDashboard().subscribe({
+      next: (data) => {
+        this.data = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.error =
+          "Unable to load tournament data. Check Tournament service and statistics agent.";
+      },
+    });
+  }
+
+  matchesSearch(tournament: TournamentDashboardItem): boolean {
+    const query = this.search.trim().toLowerCase();
+    return (
+      !query ||
+      tournament.name.toLowerCase().includes(query) ||
+      tournament.type.toLowerCase().includes(query) ||
+      tournament.format.toLowerCase().includes(query)
     );
   }
-  openCreate() {
-    this.editing = false;
-    this.draft = {
-      season: "2026/27",
-      stage: "League",
-      position: "—",
-      played: 0,
-      points: 0,
-    };
-    this.dialogOpen = true;
+
+  get running(): TournamentDashboardItem[] {
+    return (this.data?.running ?? []).filter((item) =>
+      this.matchesSearch(item),
+    );
   }
-  edit(t: TeamTournament) {
-    this.editing = true;
-    this.draft = { ...t };
-    this.dialogOpen = true;
+  get upcoming(): TournamentDashboardItem[] {
+    return (this.data?.upcoming ?? []).filter((item) =>
+      this.matchesSearch(item),
+    );
   }
-  save() {
-    if (!this.draft.name?.trim()) return;
-    const item = {
-      ...this.draft,
-      id: this.draft.id ?? "c" + Date.now(),
-      played: Number(this.draft.played ?? 0),
-      points: Number(this.draft.points ?? 0),
-    } as TeamTournament;
-    if (this.editing)
-      this.tournaments = this.tournaments.map((t) =>
-        t.id === item.id ? item : t,
-      );
-    else this.tournaments = [item, ...this.tournaments];
-    this.dialogOpen = false;
+  get finished(): TournamentDashboardItem[] {
+    return (this.data?.finished ?? []).filter((item) =>
+      this.matchesSearch(item),
+    );
   }
-  remove(id: string) {
-    this.tournaments = this.tournaments.filter((t) => t.id !== id);
+  get cancelled(): TournamentDashboardItem[] {
+    return (this.data?.cancelled ?? []).filter((item) =>
+      this.matchesSearch(item),
+    );
+  }
+  get totalCount(): number {
+    return (
+      (this.data?.running.length ?? 0) +
+      (this.data?.upcoming.length ?? 0) +
+      (this.data?.finished.length ?? 0) +
+      (this.data?.cancelled.length ?? 0)
+    );
+  }
+
+  formatLabel(value: string): string {
+    return value
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  }
+
+  topTeam(
+    tournament: TournamentDashboardItem,
+  ): TournamentTeamStatistics | null {
+    return tournament.teams?.[0] ?? null;
   }
 }

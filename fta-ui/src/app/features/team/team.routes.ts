@@ -7,7 +7,6 @@ import { TeamTransfersComponent } from "./pages/transfers/team-transfers.compone
 import { TeamTournamentsComponent } from "./pages/tournaments/team-tournaments.component";
 import { TeamScheduleComponent } from "./pages/schedule/team-schedule.component";
 import { TeamTrainingsComponent } from "./pages/trainings/team-trainings.component";
-import { TeamFacilitiesComponent } from "./pages/facilities/team-facilities.component";
 export const TEAM_ROUTES: Routes = [
   {
     path: "",
@@ -15,12 +14,23 @@ export const TEAM_ROUTES: Routes = [
     children: [
       { path: "", component: TeamDashboardComponent, pathMatch: "full" },
       { path: "players", component: TeamPlayersComponent },
+      { path: "players/:id", component: TeamPlayersComponent },
       { path: "manager", component: TeamManagerComponent },
-      { path: "transfers", component: TeamTransfersComponent },
+      {
+        path: "transfers",
+        component: TeamTransfersComponent,
+        pathMatch: "full",
+      },
+      { path: "transfers/:id", component: TeamTransfersComponent },
+      { path: "manager/:id", component: TeamManagerComponent },
       { path: "tournaments", component: TeamTournamentsComponent },
       { path: "schedule", component: TeamScheduleComponent },
-      { path: "trainings", component: TeamTrainingsComponent },
-      { path: "buildings", component: TeamFacilitiesComponent },
+      {
+        path: "trainings",
+        component: TeamTrainingsComponent,
+        pathMatch: "full",
+      },
+      { path: "trainings/:id", component: TeamTrainingsComponent },
     ],
   },
 ];

@@ -13,6 +13,7 @@ public class MatchController {
  private final MatchService service;
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public Match create(@Valid @RequestBody Match m){return service.create(m);}
  @GetMapping public List<Match> all(){return service.all();}
+ @GetMapping("/team/{teamId}") public List<Match> teamMatches(@PathVariable String teamId){return service.teamMatches(teamId); }
  @GetMapping("/{id}") public Match get(@PathVariable String id){return service.get(id);}
  @GetMapping("/{id}/tickets") public JsonNode tickets(@PathVariable String id){return service.tickets(id);}
  @GetMapping("/tournament/{id}") public List<Match> tournament(@PathVariable String id){return service.tournament(id);}

@@ -1,5 +1,6 @@
 package com.kerfaiyassine.team.controllers;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import com.kerfaiyassine.team.services.GeminiService;
 import com.kerfaiyassine.team.services.QueryService;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/chat")
+@CrossOrigin
 public class ChatController {
 
     private final GeminiService geminiService;

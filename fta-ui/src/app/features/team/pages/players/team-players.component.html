@@ -1,248 +1,222 @@
-<div class="team-page">
-  <section class="page-heading">
+<div class="players-page">
+  <header class="players-heading" appReveal>
     <div>
-      <div class="eyebrow">
-        <span class="eyebrow-line"></span> SQUAD MANAGEMENT
-      </div>
+      <span class="eyebrow"
+        ><i class="bi bi-people"></i> SQUAD INTELLIGENCE</span
+      >
       <h1>The <span>squad.</span></h1>
-      <p class="page-subtitle">
-        Your first team roster, player availability and performance at a glance.
-      </p>
+      <p>Player profiles, availability and squad composition.</p>
     </div>
-    <button class="btn-accent" (click)="createPlayer()">
-      <i class="bi bi-plus-lg"></i> Add player
-    </button>
-  </section>
-  <div class="stats-grid">
-    <article class="stat-card">
-      <div class="stat-top">
-        Registered players
-        <span class="stat-icon lime"><i class="bi bi-people"></i></span>
-      </div>
-      <strong>{{ players.length }}</strong
-      ><small>First team roster</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Available
-        <span class="stat-icon blue"><i class="bi bi-check-circle"></i></span>
-      </div>
-      <strong>{{ availableCount }}</strong
-      ><small>Ready for selection</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        In recovery
-        <span class="stat-icon orange"><i class="bi bi-heart-pulse"></i></span>
-      </div>
-      <strong>{{ injuredCount }}</strong
-      ><small>Medical / rehabilitation</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Squad goals
-        <span class="stat-icon violet"><i class="bi bi-bullseye"></i></span>
-      </div>
-      <strong>{{ goalCount }}</strong
-      ><small>This season</small>
-    </article>
-  </div>
-  <div class="section-toolbar">
-    <div class="toolbar-filters">
-      <input
-        class="filter-control filter-search"
-        [(ngModel)]="search"
-        placeholder="Search player or nationality..."
-        aria-label="Search players"
-      /><select class="filter-control" [(ngModel)]="positionFilter">
-        <option value="All">All positions</option>
-        <option>Goalkeeper</option>
-        <option>Defender</option>
-        <option>Midfielder</option>
-        <option>Forward</option></select
-      ><select class="filter-control" [(ngModel)]="statusFilter">
-        <option value="All">All availability</option>
-        <option>Available</option>
-        <option>Injured</option>
-        <option>Suspended</option>
-      </select>
-    </div>
-    <span class="subtle-count"
-      >Showing {{ pagePlayers.length }} of
-      {{ filteredPlayers.length }} players</span
+    <label class="team-picker"
+      ><span>TEAM</span
+      ><select
+        [ngModel]="selectedTeamId"
+        (ngModelChange)="selectTeam($event)"
+        [disabled]="loading || !teams.length"
+        aria-label="Select team"
+      >
+        @for (team of teams; track team.id) {
+          <option [value]="team.id">{{ team.name }} · {{ team.city }}</option>
+        }
+      </select></label
     >
-  </div>
-  <div class="table-wrap">
-    <table class="team-table">
-      <thead>
-        <tr>
-          <th>PLAYER</th>
-          <th>NUMBER</th>
-          <th>POSITION</th>
-          <th>AGE</th>
-          <th>APPS</th>
-          <th>G / A</th>
-          <th>STATUS</th>
-          <th>ACTIONS</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (player of pagePlayers; track player.id) {
-          <tr>
-            <td>
-              <div class="table-person">
-                <span class="table-avatar">{{ initials(player.name) }}</span
-                ><span
-                  ><b>{{ player.name }}</b
-                  ><small>{{ player.nationality }}</small></span
-                >
-              </div>
-            </td>
-            <td>#{{ player.number }}</td>
-            <td>{{ player.position }}</td>
-            <td>{{ player.age }}</td>
-            <td>{{ player.appearances }}</td>
-            <td>{{ player.goals }} / {{ player.assists }}</td>
-            <td>
-              <span
-                class="status-pill"
-                [class.status-available]="player.status === 'Available'"
-                [class.status-injured]="player.status === 'Injured'"
-                [class.status-suspended]="player.status === 'Suspended'"
-                >{{ player.status }}</span
-              >
-            </td>
-            <td>
-              <div class="row-actions">
-                <button
-                  class="row-action"
-                  title="Edit player"
-                  (click)="editPlayer(player)"
-                >
-                  <i class="bi bi-pencil"></i></button
-                ><button
-                  class="row-action"
-                  title="Remove player"
-                  (click)="removePlayer(player.id)"
-                >
-                  <i class="bi bi-trash3"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="8">
-              <div class="empty-state">
-                <i class="bi bi-person-exclamation"></i>No players match your
-                filters.
-              </div>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <div class="pagination-bar">
-      <span>Page {{ page }} of {{ totalPages }}</span>
-      <div class="pagination-controls">
-        <button
-          class="page-btn"
-          (click)="changePage(page - 1)"
-          [disabled]="page === 1"
+  </header>
+
+  @if (loading || loadingRoster) {
+    <section class="loading-panel">
+      <span class="loader"></span
+      ><span>{{ loading ? "Loading teams…" : "Loading squad data…" }}</span>
+    </section>
+  } @else if (error) {
+    <section class="empty-panel" appReveal>
+      <i class="bi bi-cloud-slash"></i>
+      <h2>Squad unavailable</h2>
+      <p>{{ error }}</p>
+    </section>
+  } @else if (roster; as data) {
+    <section class="squad-banner" appReveal>
+      <div class="squad-crest"><i class="bi bi-shield-fill"></i></div>
+      <div class="squad-copy">
+        <span class="eyebrow">FIRST TEAM ROSTER</span>
+        <h2>{{ data.team.name }}</h2>
+        <p>
+          {{ data.team.city }} <span>·</span> {{ data.totalPlayers }} registered
+          players
+        </p>
+      </div>
+      <div class="squad-summary">
+        <strong>{{ data.totalPlayers }}</strong><small>PLAYERS</small>
+      </div>
+    </section>
+
+    <section class="stats-grid" appReveal>
+      <article class="stat-card">
+        <span class="stat-icon lime"><i class="bi bi-people"></i></span
+        ><small>Registered players</small
+        ><strong>{{ data.totalPlayers }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon cyan"><i class="bi bi-activity"></i></span
+        ><small>Playing status</small><strong>{{ playingCount }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon orange"><i class="bi bi-heart-pulse"></i></span
+        ><small>Injury reports</small><strong>{{ data.injuredPlayers }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon violet"><i class="bi bi-stars"></i></span
+        ><small>Average ability</small
+        ><strong>{{ averageAbility }}<em>/100</em></strong>
+      </article>
+    </section>
+
+    <section class="roster-panel" appReveal>
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">PLAYER DIRECTORY</span>
+          <h2>Squad members</h2>
+        </div>
+        <span class="record-count">{{ filteredPlayers.length }} players</span>
+      </div>
+      <div class="toolbar">
+        <label class="search-box"
+          ><i class="bi bi-search"></i
+          ><input
+            [(ngModel)]="search"
+            (ngModelChange)="page = 1"
+            placeholder="Search name, nationality or ID…"
+            aria-label="Search players"
+        /></label>
+        <select
+          [(ngModel)]="positionFilter"
+          (ngModelChange)="page = 1"
+          aria-label="Filter by position"
         >
-          <i class="bi bi-chevron-left"></i>
-        </button>
-        @for (p of pages; track p) {
+          <option value="ALL">All positions</option>
+          <option value="GK">Goalkeeper</option>
+          <option value="RB">Right back</option>
+          <option value="LB">Left back</option>
+          <option value="CB">Centre back</option>
+          <option value="SW">Sweeper</option>
+          <option value="CM">Central midfield</option>
+          <option value="CDM">Defensive midfield</option>
+          <option value="CAM">Attacking midfield</option>
+          <option value="LMF">Left midfield</option>
+          <option value="RMF">Right midfield</option>
+          <option value="ST">Striker</option>
+          <option value="CF">Centre forward</option>
+          <option value="SS">Second striker</option>
+          <option value="LWF">Left wing</option>
+          <option value="RWF">Right wing</option>
+        </select>
+        <select
+          [(ngModel)]="availabilityFilter"
+          (ngModelChange)="page = 1"
+          aria-label="Filter by availability"
+        >
+          <option value="ALL">All availability</option>
+          <option value="AVAILABLE">No active injury</option>
+          <option value="INJURED">Injury report</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>PLAYER</th>
+              <th>POSITION</th>
+              <th>AGE</th>
+              <th>ABILITY</th>
+              <th>STATUS</th>
+              <th>MEDICAL OVERVIEW</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (player of pagePlayers; track player.id) {
+              <tr appReveal>
+                <td>
+                  <div class="player-cell">
+                    <span class="player-avatar">{{
+                      initials(player.name)
+                    }}</span><span
+                      ><strong>{{ player.name }}</strong
+                      ><small
+                        >#{{ player.number || "—" }} ·
+                        {{ player.nationality }}</small
+                      ></span
+                    >
+                  </div>
+                </td>
+                <td>
+                  <span class="position-chip">{{
+                    positionLabel(player.position)
+                  }}</span>
+                </td>
+                <td>{{ player.age }}</td>
+                <td>
+                  <div class="ability-cell">
+                    <strong>{{ player.ability ?? "—" }}</strong><span
+                      class="ability-track"
+                      ><i [style.width.%]="player.ability ?? 0"></i
+                    ></span>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    class="status-chip"
+                    [class.injured]="availability(player) === 'INJURED'"
+                    [class.playing]="availability(player) === 'PLAYING'"
+                    >{{ availability(player) }}</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="medical-note"
+                    [class.has-injury]="availability(player) === 'INJURED'"
+                    >{{ injurySummary(player) }}</span
+                  >
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  <div class="empty-row">
+                    <i class="bi bi-search"></i><strong>No players found</strong
+                    ><small>Try adjusting your search or filters.</small>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="pagination">
+        <span
+          >Page {{ page }} of {{ totalPages }}
+          <small>· {{ filteredPlayers.length }} results</small></span
+        >
+        <div>
           <button
-            class="page-btn"
-            [class.active]="p === page"
-            (click)="changePage(p)"
+            (click)="changePage(page - 1)"
+            [disabled]="page <= 1"
+            aria-label="Previous page"
           >
-            {{ p }}
+            <i class="bi bi-chevron-left"></i></button
+          ><button
+            (click)="changePage(page + 1)"
+            [disabled]="page >= totalPages"
+            aria-label="Next page"
+          >
+            <i class="bi bi-chevron-right"></i>
           </button>
-        }
-        <button
-          class="page-btn"
-          (click)="changePage(page + 1)"
-          [disabled]="page === totalPages"
-        >
-          <i class="bi bi-chevron-right"></i>
-        </button>
-      </div>
-    </div>
-  </div>
+        </div>
+      </footer>
+    </section>
+    @if (data.unavailableSources.length) {
+      <p class="source-warning">
+        <i class="bi bi-info-circle"></i> Live player service unavailable.
+        Showing the latest player snapshots received through Kafka.
+      </p>
+    }
+  }
 </div>
-<app-team-dialog
-  [open]="dialogOpen"
-  [title]="editing ? 'Edit player' : 'Add player'"
-  [description]="
-    editing
-      ? 'Update squad information.'
-      : 'Add a player to your first team roster.'
-  "
-  (closed)="dialogOpen = false"
->
-  <form (ngSubmit)="savePlayer()">
-    <div class="form-grid">
-      <div class="form-field full">
-        <label>PLAYER NAME</label
-        ><input
-          name="name"
-          [(ngModel)]="draft.name"
-          required
-          placeholder="e.g. Alex Morgan"
-        />
-      </div>
-      <div class="form-field">
-        <label>SHIRT NUMBER</label
-        ><input
-          name="number"
-          type="number"
-          min="1"
-          max="99"
-          [(ngModel)]="draft.number"
-          required
-        />
-      </div>
-      <div class="form-field">
-        <label>POSITION</label
-        ><select name="position" [(ngModel)]="draft.position">
-          <option>Goalkeeper</option>
-          <option>Defender</option>
-          <option>Midfielder</option>
-          <option>Forward</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label>AGE</label
-        ><input
-          name="age"
-          type="number"
-          min="15"
-          max="50"
-          [(ngModel)]="draft.age"
-          required
-        />
-      </div>
-      <div class="form-field">
-        <label>NATIONALITY</label
-        ><input name="nationality" [(ngModel)]="draft.nationality" required />
-      </div>
-      <div class="form-field full">
-        <label>AVAILABILITY</label
-        ><select name="status" [(ngModel)]="draft.status">
-          <option>Available</option>
-          <option>Injured</option>
-          <option>Suspended</option>
-        </select>
-      </div>
-    </div>
-    <div class="dialog-actions">
-      <button type="button" class="btn-quiet" (click)="dialogOpen = false">
-        Cancel</button
-      ><button class="btn-accent" type="submit">
-        {{ editing ? "Save changes" : "Add to squad" }}
-      </button>
-    </div>
-  </form>
-</app-team-dialog>
