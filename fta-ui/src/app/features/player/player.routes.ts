@@ -14,6 +14,7 @@ export const PLAYER_ROUTES: Routes = [
       { path: "", pathMatch: "full", redirectTo: "details" },
       { path: "details", component: PlayerDetailsComponent },
       { path: "transfers", component: PlayerTransfersComponent },
+      { path: "transfers/:id", component: PlayerTransfersComponent },
       { path: "contracts", component: PlayerContractsComponent },
       { path: "training", component: PlayerTrainingComponent },
       { path: "performance", component: PlayerPerformanceComponent },
