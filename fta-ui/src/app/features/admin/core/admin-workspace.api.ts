@@ -12,6 +12,7 @@ export class AdminWorkspaceApi {
     if (search.trim()) params = params.set("search", search.trim());
     return this.http.get<AdminUser[]>(`${this.baseUrl}/users`, { params });
   }
+  userCount(): Observable<number> { return this.http.get<number>(`${this.baseUrl}/users/count`); }
   createUser(request: { username: string; email: string; firstName: string; lastName: string; password: string; enabled: boolean }): Observable<AdminUser> { return this.http.post<AdminUser>(`${this.baseUrl}/users`, request); }
   setEnabled(id: string, value: boolean): Observable<AdminUser> { return this.http.patch<AdminUser>(`${this.baseUrl}/users/${encodeURIComponent(id)}/enabled`, {}, { params: new HttpParams().set("value", value) }); }
   setRoles(id: string, roles: string[]): Observable<void> { return this.http.put<void>(`${this.baseUrl}/users/${encodeURIComponent(id)}/roles`, { roles }); }
