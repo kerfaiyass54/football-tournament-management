@@ -1,0 +1,64 @@
+<div class="wizard-backdrop">
+  <section class="wizard-panel">
+    <header class="wizard-header">
+      <div><span class="eyebrow">TRANSFER WORKFLOW</span><h2>New transfer offers</h2><p>Choose players, define individual terms and review before sending.</p></div>
+      <button class="close-button" type="button" (click)="cancelled.emit()" aria-label="Close transfer wizard"><i class="bi bi-x-lg"></i></button>
+    </header>
+    <div class="stepper">
+      @for (label of ["Select players", "Set terms", "Review"]; track label; let i = $index) {
+        <div class="step" [class.active]="step === i + 1" [class.done]="step > i + 1"><span>{{ i + 1 }}</span><small>{{ label }}</small></div>
+      }
+    </div>
+    @if (step === 1) {
+      <div class="wizard-body">
+        <div class="search-row"><label><span>SEARCH PLAYERS</span><input [(ngModel)]="search" (keyup.enter)="searchPlayers()" placeholder="Name, nationality or position"></label><button type="button" (click)="searchPlayers()" [disabled]="loadingSearch"><i class="bi bi-search"></i> Search</button></div>
+        <div class="selection-summary">{{ selectedPlayers.length }} selected</div>
+        <div class="candidate-list">
+          @for (player of candidates; track player.id) {
+            <label class="candidate" [class.selected]="isSelected(player.id)">
+              <input type="checkbox" [checked]="isSelected(player.id)" (change)="togglePlayer(player)">
+              <span class="candidate-avatar">{{ player.name.split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase() }}</span>
+              <span class="candidate-info"><strong>{{ player.name }}</strong><small>{{ player.nationality }} · {{ player.position }} · Ability {{ player.ability }}</small></span>
+              <span class="candidate-value">{{ player.marketValue | currency:"EUR":"symbol":"1.0-0" }}</span>
+            </label>
+          } @empty {
+            <div class="empty-candidates">{{ loadingSearch ? "Searching players…" : "No players found. Try another search." }}</div>
+          }
+        </div>
+      </div>
+    }
+    @if (step === 2) {
+      <div class="wizard-body terms-body">
+        @for (player of selectedPlayers; track player.id) {
+          <article class="terms-card">
+            <div class="terms-player"><span class="candidate-avatar">{{ player.name.split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase() }}</span><div><strong>{{ player.name }}</strong><small>{{ player.position }} · {{ player.nationality }}</small></div></div>
+            <div class="terms-fields">
+              <label><span>TRANSFER FEE</span><input type="number" min="0" step="1000" [ngModel]="terms[player.id].transferFee" (ngModelChange)="updateTerm(player.id, 'transferFee', +$event)"></label>
+              <label><span>CURRENCY</span><select [ngModel]="terms[player.id].currency" (ngModelChange)="updateTerm(player.id, 'currency', $event)"><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+              <label><span>TRANSFER DATE</span><input type="date" [ngModel]="terms[player.id].transferDate" (ngModelChange)="updateTerm(player.id, 'transferDate', $event)"></label>
+              <label><span>CONTRACT ID (OPTIONAL)</span><input [ngModel]="terms[player.id].contractId" (ngModelChange)="updateTerm(player.id, 'contractId', $event)" placeholder="Existing player contract ID"></label>
+            </div>
+          </article>
+        }
+      </div>
+    }
+    @if (step === 3) {
+      <div class="wizard-body review-body">
+        <div class="review-intro"><i class="bi bi-clipboard-check"></i><div><strong>Ready to send</strong><small>Each player will receive a separate offer with the terms below.</small></div></div>
+        @for (player of selectedPlayers; track player.id) {
+          <div class="review-row"><div><strong>{{ player.name }}</strong><small>{{ player.position }} · {{ player.id }}</small></div><div><strong>{{ terms[player.id].transferFee | currency:terms[player.id].currency }}</strong><small>{{ terms[player.id].transferDate | date:"mediumDate" }}</small></div></div>
+        }
+      </div>
+    }
+    @if (error) { <p class="wizard-error"><i class="bi bi-exclamation-circle"></i>{{ error }}</p> }
+    @if (successMessage) { <p class="wizard-success"><i class="bi bi-check-circle"></i>{{ successMessage }}</p> }
+    <footer class="wizard-footer">
+      <button class="quiet-button" type="button" (click)="step === 1 ? cancelled.emit() : previousStep()">{{ step === 1 ? "Cancel" : "Back" }}</button>
+      @if (step < 3) { <button class="primary-button" type="button" (click)="nextStep()">Continue <i class="bi bi-arrow-right"></i></button> }
+      @else { <button class="primary-button" type="button" (click)="confirm()" [disabled]="submitting">Review & send <i class="bi bi-send"></i></button> }
+    </footer>
+  </section>
+</div>
+@if (confirmOpen) {
+  <div class="confirm-backdrop"><section class="confirm-dialog"><span class="confirm-icon"><i class="bi bi-send-check"></i></span><h3>Send transfer offers?</h3><p>This will create {{ selectedPlayers.length }} offer records and notify the Player workflow. You can’t edit the terms after sending.</p><div><button class="quiet-button" type="button" (click)="confirmOpen = false">Go back</button><button class="primary-button" type="button" (click)="submitTransfers()" [disabled]="submitting">{{ submitting ? "Sending…" : "Confirm offers" }}</button></div></section></div>
+}
