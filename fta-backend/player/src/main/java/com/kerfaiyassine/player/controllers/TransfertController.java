@@ -72,6 +72,7 @@ public class TransfertController {
             @RequestParam(required = false) String position,
             @RequestParam(required = false) @Min(0) Integer minAbility,
             @RequestParam(required = false) @Min(0) Integer maxAbility,
+            @RequestParam(required = false) String excludeTeamId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "marketValue,desc") String[] sort) {
@@ -82,6 +83,6 @@ public class TransfertController {
             String[] parts = value.split(",", 2);
             return new Sort.Order(parts.length > 1 && "desc".equalsIgnoreCase(parts[1]) ? Sort.Direction.DESC : Sort.Direction.ASC, parts[0]);
         }).toList());
-        return transfertService.searchPlayers(name, nationality, position, minAbility, maxAbility, PageRequest.of(page, size, sorting));
+        return transfertService.searchPlayers(name, nationality, position, minAbility, maxAbility, excludeTeamId, PageRequest.of(page, size, sorting));
     }
 }
