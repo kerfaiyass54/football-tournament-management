@@ -1,0 +1,17 @@
+package com.kerfaiyassine.match.controllers;
+import com.kerfaiyassine.match.dtos.RecordMatchEventRequest;
+import com.kerfaiyassine.match.entities.*;
+import com.kerfaiyassine.match.services.MatchEventService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+@RestController @RequestMapping("/matches/{matchId}") @RequiredArgsConstructor
+public class MatchEventController {
+ private final MatchEventService service;
+ @PostMapping("/start") public Match start(@PathVariable String matchId){return service.start(matchId);}
+ @PostMapping("/events") @ResponseStatus(HttpStatus.CREATED)
+ public MatchEvent record(@PathVariable String matchId,@Valid @RequestBody RecordMatchEventRequest request){return service.record(matchId,request);}
+ @GetMapping("/events") public List<MatchEvent> events(@PathVariable String matchId){return service.events(matchId);}
+}
