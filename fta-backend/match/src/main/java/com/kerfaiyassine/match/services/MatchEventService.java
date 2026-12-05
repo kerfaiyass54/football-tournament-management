@@ -2,7 +2,6 @@ package com.kerfaiyassine.match.services;
 
 import com.kerfaiyassine.match.dtos.RecordMatchEventRequest;
 import com.kerfaiyassine.match.entities.*;
-import com.kerfaiyassine.match.events.MatchEventMessage;
 import com.kerfaiyassine.match.repositories.MatchEventRepository;
 import com.kerfaiyassine.match.repositories.MatchRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +12,6 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,7 +24,6 @@ public class MatchEventService {
     private final MatchRepository matches;
     private final MatchEventRepository events;
     private final MongoTemplate mongo;
-    private final KafkaTemplate<String, Object> kafka;
     private final ResultService resultService;
     private final MatchScheduleEventPublisher scheduleEvents;
 
@@ -92,13 +89,7 @@ public class MatchEventService {
                 .build();
 
         events.save(event);
-        MatchEventMessage message = new MatchEventMessage(
-                id, sequence, matchId, match.getTournamentId(), match.getHomeTeamId(), match.getAwayTeamId(),
-                event.getTeamId(), event.getPlayerId(), event.getRelatedPlayerId(), type, period,
-                event.getMinute(), event.getAddedTime(), event.getDescription(), event.getRefereeId(),
-                decision, now, event.getMetadata()
-        );
-        kafka.send("match.events.raw", matchId, message);
+
 
         if ("FULL_TIME".equals(type) && "CONFIRMED".equals(decision)) {
             complete(match);
