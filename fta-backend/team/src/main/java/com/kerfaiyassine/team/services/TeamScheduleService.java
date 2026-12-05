@@ -13,6 +13,8 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -42,7 +44,7 @@ public class TeamScheduleService {
         TeamDTO team = teamService.get(teamId);
         LocalDate rangeStart = from == null ? LocalDate.now().withDayOfMonth(1) : from;
         LocalDate rangeEnd = to == null ? rangeStart.withDayOfMonth(rangeStart.lengthOfMonth()) : to;
-        if (rangeEnd.isBefore(rangeStart)) throw new IllegalArgumentException("Schedule end date must not be before start date");
+        if (rangeEnd.isBefore(rangeStart)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Schedule end date must not be before start date");
 
         List<String> unavailable = new ArrayList<>();
         List<JsonNode> matches = fetchMatches(teamId, unavailable).stream()
