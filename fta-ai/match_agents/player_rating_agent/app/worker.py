@@ -40,24 +40,32 @@ class PlayerRatingWorker:
         self.client.close()
 
     def apply_event(self, event: MatchEvent) -> None:
-        if not event.playerId or event.decision != "CONFIRMED":
+        if event.decision != "CONFIRMED":
             return
-        increment = event_increment(event.model_dump())
+        if event.playerId:
+            self._apply_player_event(event.matchId, event.playerId, event.teamId, event.eventId, event.model_dump())
+        if event.type == "GOAL" and event.relatedPlayerId:
+            assist_event = event.model_dump()
+            assist_event["role"] = "ASSIST"
+            self._apply_player_event(event.matchId, event.relatedPlayerId, event.teamId, f"{event.eventId}:assist", assist_event)
+
+    def _apply_player_event(self, match_id: str, player_id: str, team_id: str | None, event_id: str, event_data: dict) -> None:
+        increment = event_increment(event_data)
         now = datetime.now(timezone.utc)
-        key = {"matchId": event.matchId, "playerId": event.playerId}
+        key = {"matchId": match_id, "playerId": player_id}
         update = {
             "$inc": increment,
-            "$addToSet": {"processedEventIds": event.eventId},
-            "$set": {"teamId": event.teamId, "updatedAt": now},
-            "$setOnInsert": {"matchId": event.matchId, "playerId": event.playerId, "createdAt": now},
+            "$addToSet": {"processedEventIds": event_id},
+            "$set": {"teamId": team_id, "updatedAt": now},
+            "$setOnInsert": {"matchId": match_id, "playerId": player_id, "createdAt": now},
         }
         result = self.features.update_one(
-            {**key, "processedEventIds": {"$ne": event.eventId}}, update, upsert=False
+            {**key, "processedEventIds": {"$ne": event_id}}, update, upsert=False
         )
         if result.matched_count:
             return
-        document = {**empty_features(), **key, "teamId": event.teamId,
-                    "processedEventIds": [event.eventId], "createdAt": now, "updatedAt": now}
+        document = {**empty_features(), **key, "teamId": team_id,
+                    "processedEventIds": [event_id], "createdAt": now, "updatedAt": now}
         for field, value in increment.items():
             document[field] = value
         try:
