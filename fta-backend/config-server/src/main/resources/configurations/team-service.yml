@@ -10,3 +10,13 @@ gemini:
 services:
   manager:
     url: ${MANAGER_SERVICE_URL:http://localhost:8052}
+  player:
+    url: ${PLAYER_SERVICE_URL:http://localhost:8051}
+
+services:
+  match:
+    url: ${MATCH_SERVICE_URL:http://localhost:8057}
+  tournament:
+    url: ${TOURNAMENT_SERVICE_URL:http://localhost:8056}
+  team-statistics:
+    url: ${TEAM_STATISTICS_URL:http://localhost:8113}
