@@ -25,7 +25,7 @@ Match event and participation records retain publication state in MongoDB until 
 
 ## Player rating model
 
-Confirmed events build match feature counters. Referee participation events provide authoritative minutes and `actualRating`, the supervised label. Training requires at least 20 real referee-rated rows. The live API and offline trainer share one feature order and Joblib artifact format. Until a trained artifact exists, the API reports a versioned baseline estimate.
+Confirmed events build match feature counters. Referee participation events provide authoritative minutes and `actualRating`, the supervised label. The offline trainer requires at least 30 real referee-rated rows and the service training API requires at least 20. The live API and offline trainer share one feature order and Joblib artifact format. Until a trained artifact exists, `predictedRating` is null; the service never presents a heuristic as a trained ML prediction.
 
 ## Local deployment
 
