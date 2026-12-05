@@ -28,7 +28,7 @@ export class TeamTransferService {
   }
 
   searchPlayers(teamId: string, name: string): Observable<TeamPage<PlayerCandidate>> {
-    const params = new URLSearchParams({ name, page: "0", size: "50" });
+    const params = new URLSearchParams({ name, excludeTeamId: teamId, page: "0", size: "50" });
     return this.http.get<TeamPage<PlayerCandidate>>(
       `${this.teamUrl}/${encodeURIComponent(teamId)}/transfers/players/search?${params.toString()}`,
     );
