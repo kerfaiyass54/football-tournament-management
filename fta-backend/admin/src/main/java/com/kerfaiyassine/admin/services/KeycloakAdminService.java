@@ -12,6 +12,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import java.util.List;
 import java.util.Map;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +22,8 @@ public class KeycloakAdminService {
     @Value("${keycloak.realm}") private String realm;
     @Value("${keycloak.admin-client-id}") private String clientId;
     @Value("${keycloak.admin-client-secret}") private String clientSecret;
+    private volatile String cachedAccessToken;
+    private volatile Instant accessTokenExpiresAt = Instant.EPOCH;
 
     public JsonNode users(int first, int max, String search) {
         return admin().get().uri(uri -> {
@@ -28,6 +31,11 @@ public class KeycloakAdminService {
             if (search != null && !search.isBlank()) builder.queryParam("search", search);
             return builder.build(realm);
         }).retrieve().body(JsonNode.class);
+    }
+
+    public long countUsers() {
+        JsonNode count = admin().get().uri("/admin/realms/{realm}/users/count", realm).retrieve().body(JsonNode.class);
+        return count == null ? -1 : count.asLong(-1);
     }
 
     public JsonNode createUser(CreateAdminUserRequest request) {
@@ -96,7 +104,9 @@ public class KeycloakAdminService {
         return clients.baseUrl(serverUrl).defaultHeader("Authorization", "Bearer " + accessToken()).build();
     }
 
-    private String accessToken() {
+    private synchronized String accessToken() {
+        Instant now = Instant.now();
+        if (cachedAccessToken != null && now.plusSeconds(30).isBefore(accessTokenExpiresAt)) return cachedAccessToken;
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("grant_type", "client_credentials");
         form.add("client_id", clientId);
@@ -107,6 +117,8 @@ public class KeycloakAdminService {
                 .retrieve().body(JsonNode.class);
         if (token == null || token.path("access_token").asText().isBlank())
             throw new IllegalStateException("Keycloak admin service account did not return an access token");
-        return token.path("access_token").asText();
+        cachedAccessToken = token.path("access_token").asText();
+        accessTokenExpiresAt = now.plusSeconds(Math.max(30, token.path("expires_in").asLong(60)));
+        return cachedAccessToken;
     }
 }
