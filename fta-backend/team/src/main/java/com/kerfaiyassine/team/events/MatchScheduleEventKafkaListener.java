@@ -26,6 +26,7 @@ public class MatchScheduleEventKafkaListener {
             if (matchId.isBlank()) return;
             Document snapshot = Document.parse(payload);
             snapshot.put("_id", matchId);
+            snapshot.put("id", matchId);
             mongoTemplate.save(snapshot, COLLECTION);
         } catch (Exception exception) {
             log.error("Could not persist match schedule event: {}", exception.getMessage());
