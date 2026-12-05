@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -66,6 +68,19 @@ public class ManagerController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(managerDTO);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Replace manager details")
+    public ResponseEntity<ManagerDTO> updateManager(@PathVariable String id, @Valid @RequestBody ManagerCreationDTO request) {
+        return ResponseEntity.ok(managerService.updateManager(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete manager")
+    public ResponseEntity<Void> deleteManager(@PathVariable String id) {
+        managerService.deleteManager(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/")

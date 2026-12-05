@@ -2,7 +2,6 @@ package com.kerfaiyassine.player.controllers;
 
 
 import com.kerfaiyassine.player.dtos.PlayerDTO;
-import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.services.PlayerService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.data.domain.Page;
@@ -61,8 +60,8 @@ public class PlayerController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update players")
-    public ResponseEntity<Player> updatePlayer(@PathVariable String id, @RequestBody PlayerDTO playerDTO) {
-        Player player = playerService.updatePlayer(playerDTO, id);
+    public ResponseEntity<PlayerDTO> updatePlayer(@PathVariable String id, @RequestBody PlayerDTO playerDTO) {
+        PlayerDTO player = playerService.updatePlayer(playerDTO, id);
         return new ResponseEntity<>(player, HttpStatus.OK);
     }
 

@@ -1,14 +1,15 @@
 package com.kerfaiyassine.supporter.DTOs;
-import com.kerfaiyassine.supporter.enums.Continent;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.*;
+
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class LocationDTO {
- private String id;
- // name is retained as a compatibility alias for city.
- private String name;
- private String country;
- private Continent continent;
- private String city;
- private String street;
- private Integer number;
+    private String id;
+    @NotBlank @Size(max = 100) private String city;
+    @NotNull @PositiveOrZero private Integer number;
+    @NotBlank @Size(max = 150) private String street;
 }

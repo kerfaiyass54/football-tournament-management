@@ -49,6 +49,19 @@ public class BuilderService {
         return mapToDTO(builderRepository.save(builder));
     }
 
+    @CacheEvict(value = {"builders", "builders_pages", "builders_by_nationality", "builders_by_expertise",
+            "builders_stats", "builders_years", "builders_nationality"}, allEntries = true)
+    public BuilderDTO updateBuilder(Integer id, BuilderDTO request) {
+        Builder builder = builderRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Builder not found"));
+        builder.setName(request.getName());
+        builder.setNationality(request.getNationality());
+        builder.setExpertise(request.getExpertise());
+        builder.setYearEstablished(request.getYearEstablished());
+        builder.setPrice(request.getPrice());
+        return mapToDTO(builderRepository.save(builder));
+    }
+
     @Cacheable(value = "builders", key = "#id")
     public BuilderDTO getBuilderById(Integer id) {
         return builderRepository.findById(id).map(this::mapToDTO)

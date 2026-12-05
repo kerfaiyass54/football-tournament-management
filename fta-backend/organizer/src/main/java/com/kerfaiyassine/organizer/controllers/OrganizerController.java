@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -36,11 +39,18 @@ public class OrganizerController {
         return new ResponseEntity<>(organizer, HttpStatus.CREATED);
     }
 
+    @PutMapping("/{id}")
+    @Operation(summary = "Replace organizer details")
+    public ResponseEntity<Void> updateOrganizer(@PathVariable Integer id, @Valid @RequestBody OrganizerDTO request) {
+        organizerService.updateOrganizer(id, request.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("")
-    @Operation(summary = "Update organizer")
-    public ResponseEntity<Void>  updateOrganizer(@RequestParam Integer id, @RequestParam String name){
+    @Operation(summary = "Update organizer name (legacy)")
+    public ResponseEntity<Void> updateOrganizerName(@RequestParam Integer id, @RequestParam String name) {
         organizerService.updateOrganizer(id, name);
-        return new ResponseEntity<>(HttpStatus.OK);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
