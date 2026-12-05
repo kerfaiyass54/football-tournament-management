@@ -97,17 +97,12 @@ public class TeamTransferService {
         }
         try {
             JsonNode transfer = restClientBuilder.baseUrl(playerServiceUrl).build()
-                    .get().uri("/transfers/teams/{teamId}?page=0&size=100", teamId)
+                    .get().uri("/transfers/{transferId}", transferId)
                     .retrieve().body(JsonNode.class);
-            String playerId = null;
-            if (transfer != null && transfer.path("content").isArray()) {
-                for (JsonNode item : transfer.path("content")) {
-                    if (transferId.equals(item.path("id").asText())) {
-                        playerId = item.path("playerId").asText();
-                        break;
-                    }
-                }
+            if (transfer == null || !teamId.equals(transfer.path("teamId").asText())) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for team");
             }
+            String playerId = transfer.path("playerId").asText(null);
             JsonNode previousPlayer = playerId == null ? null : restClientBuilder.baseUrl(playerServiceUrl).build()
                     .get().uri("/player/{playerId}", playerId).retrieve().body(JsonNode.class);
             JsonNode result = restClientBuilder.baseUrl(playerServiceUrl).build()
