@@ -5,4 +5,5 @@ import java.util.List;
 public interface MatchEventRepository extends MongoRepository<MatchEvent,String> {
  List<MatchEvent> findByMatchIdOrderBySequenceAsc(String matchId);
  long countByMatchId(String matchId);
+ List<MatchEvent> findTop100ByEventPublishedFalseOrderByOccurredAtAsc();
 }
