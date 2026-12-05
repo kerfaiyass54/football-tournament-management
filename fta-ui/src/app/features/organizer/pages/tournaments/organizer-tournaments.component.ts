@@ -31,7 +31,7 @@ export class OrganizerTournamentsComponent implements OnInit {
   stadiums: { id: string; name: string; city: string }[] = [];
   selectedStadiumIds: string[] = [];
   groupsCount = 4;
-  knockoutQualifiers = 8;
+  knockoutQualifiers = 0;
   drawing = false;
   drawError = "";
   drawSuccess = "";
@@ -146,6 +146,8 @@ export class OrganizerTournamentsComponent implements OnInit {
   openDraw(tournament: OrganizerTournament): void {
     if (this.drawnTournamentIds.has(tournament.id)) { this.drawError = "A draw already exists for this tournament."; return; }
     this.drawTournament = tournament;
+    this.groupsCount = Math.min(4, Math.max(1, Math.floor(tournament.teams / 2)));
+    this.knockoutQualifiers = 0;
     this.drawError = ""; this.drawSuccess = ""; this.selectedStadiumIds = [];
     this.api.stadiums().subscribe({
       next: (response: any) => {
