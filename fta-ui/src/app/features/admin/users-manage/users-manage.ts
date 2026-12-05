@@ -20,13 +20,14 @@ export class UsersManage implements OnInit {
   size = 25;
   showCreate = false;
   saving = false;
-  draft = { username: "", email: "", firstName: "", lastName: "", password: "", enabled: true };
+  roleDrafts: Record<string, string> = {};
+  draft = { username: "", email: "", firstName: "", lastName: "", password: "", roles: "PLAYER", enabled: true };
 
   ngOnInit(): void { this.load(); }
   load(): void {
     this.loading = true; this.error = "";
     this.api.users(this.page, this.size, this.search).subscribe({
-      next: (users) => { this.users = users ?? []; this.loading = false; },
+      next: (users) => { this.users = users ?? []; for (const user of this.users) this.roleDrafts[user.id] ??= ""; this.loading = false; },
       error: () => { this.error = "Users could not be loaded. Check Admin service and Keycloak service-account configuration."; this.loading = false; },
     });
   }
@@ -34,7 +35,12 @@ export class UsersManage implements OnInit {
     if (this.saving) return;
     this.saving = true;
     this.api.createUser(this.draft).subscribe({
-      next: () => { this.saving = false; this.showCreate = false; this.draft = { username: "", email: "", firstName: "", lastName: "", password: "", enabled: true }; this.load(); },
+      next: (created) => {
+        const roles = this.draft.roles.split(",").map((role) => role.trim()).filter(Boolean);
+        const finish = () => { this.saving = false; this.showCreate = false; this.draft = { username: "", email: "", firstName: "", lastName: "", password: "", roles: "PLAYER", enabled: true }; this.load(); };
+        if (created?.id && roles.length) this.api.setRoles(created.id, roles).subscribe({ next: finish, error: () => { this.saving = false; this.error = "Account created, but role assignment failed."; } });
+        else finish();
+      },
       error: () => { this.saving = false; this.error = "User creation failed. Check username, email and password requirements."; },
     });
   }
@@ -43,6 +49,11 @@ export class UsersManage implements OnInit {
       next: (updated) => this.users = this.users.map((item) => item.id === user.id ? updated : item),
       error: () => this.error = "Could not update user status.",
     });
+  }
+  saveRoles(user: AdminUser): void {
+    const roles = (this.roleDrafts[user.id] ?? "").split(",").map((role) => role.trim()).filter(Boolean);
+    if (!roles.length) { this.error = "Enter at least one realm role."; return; }
+    this.api.setRoles(user.id, roles).subscribe({ next: () => this.error = "", error: () => this.error = "Role assignment failed. Check the role names and admin permissions." });
   }
   remove(user: AdminUser): void {
     if (!confirm(`Delete account ${user.username}?`)) return;
