@@ -11,6 +11,7 @@ import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,7 @@ public class TransfertService {
     private final TransfertRepository transfertRepository;
     private final PlayerRepository playerRepository;
     private final MongoTemplate mongoTemplate;
+    private final CacheManager cacheManager;
     private final RestClient.Builder restClientBuilder;
     @Value("${services.team.base-url:http://localhost:8054}") private String teamBaseUrl;
 
@@ -33,6 +35,15 @@ public class TransfertService {
         restClientBuilder.build().get().uri(teamBaseUrl + "/team/{id}", request.teamId()).retrieve().toBodilessEntity();
         Player player = playerRepository.findById(request.playerId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
+        if (request.teamId().equals(player.getTeamId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Player already belongs to this team");
+        }
+        boolean pendingOfferExists = transfertRepository.findFirstByPlayerIdAndTeamIdOrderByTransferDateDesc(
+                request.playerId(), request.teamId()).filter(existing -> existing.getStatus() == TransfertStatus.OPENED
+                        || existing.getStatus() == TransfertStatus.PROPOSED
+                        || existing.getStatus() == TransfertStatus.NEGOTIATING
+                        || existing.getStatus() == TransfertStatus.ACCEPTED).isPresent();
+        if (pendingOfferExists) throw new ResponseStatusException(HttpStatus.CONFLICT, "An active offer already exists for this player and team");
         if (request.contractId() != null && !request.contractId().isBlank()
                 && (player.getContractIds() == null || !player.getContractIds().contains(request.contractId()))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contract does not belong to this player");
@@ -82,8 +93,17 @@ public class TransfertService {
         if (transfer.getStatus() != TransfertStatus.ACCEPTED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only accepted transfers can be paid or closed");
         }
-        transfer.setStatus(action == com.kerfaiyassine.player.enums.TeamTransferDecision.PAY
-                ? TransfertStatus.COMPLETED : TransfertStatus.CANCELLED);
+        if (action == com.kerfaiyassine.player.enums.TeamTransferDecision.PAY) {
+            Player player = playerRepository.findById(transfer.getPlayerId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
+            player.setTeamId(teamId);
+            playerRepository.save(player);
+            var cachedPlayer = cacheManager.getCache("players");
+            if (cachedPlayer != null) cachedPlayer.evict(player.getId());
+            transfer.setStatus(TransfertStatus.COMPLETED);
+        } else {
+            transfer.setStatus(TransfertStatus.CANCELLED);
+        }
         return transfertRepository.save(transfer);
     }
 
@@ -100,9 +120,12 @@ public class TransfertService {
     }
 
     public Page<Player> searchPlayers(String name, String nationality, String position,
-                                      Integer minAbility, Integer maxAbility, Pageable pageable) {
+                                      Integer minAbility, Integer maxAbility, String excludeTeamId, Pageable pageable) {
         List<Criteria> filters = new ArrayList<>();
-        if (name != null && !name.isBlank()) filters.add(Criteria.where("name").regex(name.trim(), "i"));
+        if (name != null && !name.isBlank()) filters.add(Criteria.where("name").regex(java.util.regex.Pattern.quote(name.trim()), "i"));
+        if (excludeTeamId != null && !excludeTeamId.isBlank()) {
+            filters.add(new Criteria().orOperator(Criteria.where("teamId").exists(false), Criteria.where("teamId").is(null), Criteria.where("teamId").ne(excludeTeamId)));
+        }
         if (nationality != null && !nationality.isBlank()) filters.add(Criteria.where("nationality").regex("^" + java.util.regex.Pattern.quote(nationality.trim()) + "$", "i"));
         if (position != null && !position.isBlank()) filters.add(Criteria.where("position").is(position.trim().toUpperCase()));
         if (minAbility != null || maxAbility != null) {
