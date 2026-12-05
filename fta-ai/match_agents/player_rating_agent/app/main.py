@@ -12,7 +12,7 @@ mongo = MongoClient(os.getenv("MONGODB_URI", "mongodb://localhost:27017"), serve
 db = mongo[os.getenv("MONGODB_DATABASE", "football_match_ai")]
 features = db["player_match_features"]
 model = RatingModel(os.getenv("RATING_MODEL_PATH", "/models/player-rating.joblib"))
-worker = PlayerRatingWorker()
+worker = PlayerRatingWorker(model)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
