@@ -43,7 +43,7 @@
         Next session
         <span class="stat-icon orange"><i class="bi bi-stopwatch"></i></span>
       </div>
-      <strong>09:30</strong><small>Tomorrow · Main pitch</small>
+      <strong>{{ nextTraining?.time ?? "—" }}</strong><small>{{ nextTraining ? (shortDate(nextTraining.date) + " · " + nextTraining.location) : "No upcoming session" }}</small>
     </article>
   </div>
   <section class="training-insights">
