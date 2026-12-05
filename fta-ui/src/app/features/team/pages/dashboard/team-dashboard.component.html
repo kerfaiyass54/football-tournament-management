@@ -74,7 +74,7 @@
             <div class="possession-track"><span [style.width.%]="stats.possessionPercent ?? 0"></span></div>
           </div>
           <div class="analytics-grid">
-            <div><small>GOAL DIFFERENCE</small><strong>{{ stats.goalDifference > 0 ? "+" : "" }}{{ stats.goalDifference }}</strong></div>
+            <div><small>GOAL DIFFERENCE</small><strong>{{ (stats.goalDifference ?? 0) > 0 ? "+" : "" }}{{ stats.goalDifference ?? 0 }}</strong></div>
             <div><small>AVERAGE GOALS</small><strong>{{ stats.averageGoalsFor ?? 0 }}</strong></div>
             <div><small>LOSSES</small><strong>{{ stats.losses ?? 0 }}</strong></div>
             <div><small>SHOTS ON TARGET</small><strong>{{ stats.totals?.["shotsOnTarget"] ?? 0 }}</strong></div>
