@@ -28,7 +28,9 @@ public class SupporterDetailsController {
                 supporter.getId(), supporter.getName(), supporter.getAge(), supporter.getNationality(),
                 supporter.getLocationId(),
                 location == null ? "Location not assigned" : location.getCity(),
-                location == null ? "" : location.getStreet(),\n                location == null ? null : location.getNumber(),\n                location == null ? "" : location.getContinent()
+                location == null ? "" : location.getStreet(),
+                location == null ? null : location.getNumber(),
+                location == null ? "" : location.getContinent()
         );
     }
 }
