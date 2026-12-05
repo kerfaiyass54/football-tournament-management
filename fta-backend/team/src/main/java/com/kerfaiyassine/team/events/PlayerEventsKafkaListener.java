@@ -34,6 +34,7 @@ public class PlayerEventsKafkaListener {
                 return;
             }
             if (!event.hasNonNull("teamId")) {
+                mongoTemplate.remove(Query.query(Criteria.where("_id").is(playerId)), COLLECTION);
                 return;
             }
             Document snapshot = Document.parse(event.toString());
