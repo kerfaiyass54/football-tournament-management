@@ -70,7 +70,7 @@ export class TeamTransfersComponent implements OnInit {
   get acceptedCount(): number { return this.transfers.filter((item) => item.status === "ACCEPTED").length; }
   get completedCount(): number { return this.transfers.filter((item) => item.status === "COMPLETED").length; }
   get totalValue(): number {
-    return this.transfers.filter((item) => !["CANCELLED", "REFUSED", "REJECTED"].includes(item.status))
+    return this.transfers.filter((item) => item.currency === "EUR" && !["CANCELLED", "REFUSED", "REJECTED"].includes(item.status))
       .reduce((sum, item) => sum + Number(item.transferFee || 0), 0);
   }
 
