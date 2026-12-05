@@ -56,6 +56,9 @@ public class TournamentOrchestrator {
         if (existingMatches != null && existingMatches.isArray() && !existingMatches.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Fixtures already exist for this tournament");
         }
+        if (groupCount < 1 || groupCount > teamIds.size() / 2) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each group must contain at least two registered teams");
+        }
         if (knockoutQualifiers != 0 && (knockoutQualifiers < 2
                 || (knockoutQualifiers & (knockoutQualifiers - 1)) != 0
                 || knockoutQualifiers > teamIds.size()
