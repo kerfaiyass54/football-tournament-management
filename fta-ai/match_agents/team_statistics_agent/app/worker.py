@@ -12,7 +12,7 @@ from kafka.structs import OffsetAndMetadata, TopicPartition
 from pymongo import ASCENDING, MongoClient
 from pymongo.errors import DuplicateKeyError
 
-from .aggregation import empty_team_match, event_update
+from .aggregation import build_team_summary, empty_team_match, event_update
 
 log = logging.getLogger(__name__)
 
@@ -21,6 +21,7 @@ class TeamStatisticsWorker:
     def __init__(self):
         self.bootstrap = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
         self.topic = os.getenv("MATCH_EVENTS_TOPIC", "match.events.raw")
+        self.output_topic = os.getenv("MATCH_STATISTICS_TOPIC", "match.statistics.calculated")
         self.dlq_topic = os.getenv("TEAM_STATISTICS_DLQ_TOPIC", "team.statistics.dlq")
         self.group = os.getenv("KAFKA_GROUP_ID", "team-statistics-agent-v3")
         self.max_attempts = max(1, int(os.getenv("KAFKA_MAX_PROCESS_ATTEMPTS", "3")))
@@ -63,6 +64,7 @@ class TeamStatisticsWorker:
             "running": self.running,
             "groupId": self.group,
             "topic": self.topic,
+            "outputTopic": self.output_topic,
             "processedCount": self.processed_count,
             "deadLetterCount": self.dead_letter_count,
             "lastProcessedAt": self.last_processed_at,
@@ -82,6 +84,7 @@ class TeamStatisticsWorker:
                 raise ValueError("FULL_TIME event must contain both team identifiers")
             for team_id in team_ids:
                 self.mark_completed(match_id, str(team_id), event_id)
+            self.publish_match_summary(match_id, str(event_id), event.get("tournamentId"), team_ids)
             return
         team_id = event.get("teamId")
         if not team_id:
@@ -126,6 +129,24 @@ class TeamStatisticsWorker:
             self.statistics.insert_one(document)
         except DuplicateKeyError:
             self.statistics.update_one({**key, "processedEventIds": {"$ne": event_id}}, update, upsert=False)
+
+    def publish_match_summary(self, match_id: str, event_id: str, tournament_id: str | None, team_ids: set):
+        rows = list(self.statistics.find(
+            {"matchId": match_id, "matchCompleted": True},
+            {"_id": 0, "processedEventIds": 0},
+        ))
+        summaries = [build_team_summary(rows, str(team_id)) for team_id in sorted(team_ids)]
+        payload = {
+            "eventId": f"{event_id}:team-statistics",
+            "schemaVersion": 1,
+            "matchId": match_id,
+            "tournamentId": tournament_id,
+            "teams": summaries,
+            "calculatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        self._get_producer().send(
+            self.output_topic, key=match_id, value=payload
+        ).get(timeout=10)
 
     def _get_producer(self) -> KafkaProducer:
         if self.producer is None:
