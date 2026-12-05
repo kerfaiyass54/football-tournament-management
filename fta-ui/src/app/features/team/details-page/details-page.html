@@ -31,9 +31,9 @@
     </section>
 
     <section class="metrics-grid" appReveal>
-      <article class="metric-card accent-lime"><span><i class="bi bi-calendar2-check"></i> Matches</span><strong>{{ performance?.matchesPlayed ?? data.matchResults.length }}</strong><small>Recorded fixtures</small></article>
+      <article class="metric-card accent-lime"><span><i class="bi bi-calendar2-check"></i> Matches</span><strong>{{ performance?.matchesPlayed || data.matchResults.length }}</strong><small>Recorded fixtures</small></article>
       <article class="metric-card accent-cyan"><span><i class="bi bi-trophy"></i> Win rate</span><strong>{{ winRate }}<em>%</em></strong><small>{{ performance?.wins ?? 0 }} wins · {{ performance?.draws ?? 0 }} draws</small></article>
-      <article class="metric-card accent-violet"><span><i class="bi bi-bullseye"></i> Goals scored</span><strong>{{ performance?.goalsFor ?? 0 }}</strong><small>{{ performance?.goalsAgainst ?? 0 }} conceded</small></article>
+      <article class="metric-card accent-violet"><span><i class="bi bi-bullseye"></i> Goals scored</span><strong>{{ goalsFor }}</strong><small>{{ goalsAgainst }} conceded</small></article>
       <article class="metric-card accent-orange"><span><i class="bi bi-people"></i> Squad</span><strong>{{ data.clubStatistics.players }}</strong><small>{{ data.clubStatistics.managers }} managers · {{ data.clubStatistics.contracts }} contracts</small></article>
     </section>
 
