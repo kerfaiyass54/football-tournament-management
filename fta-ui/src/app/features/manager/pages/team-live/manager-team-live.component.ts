@@ -12,11 +12,12 @@ import { ManagerTeamWorkspace, ManagerWorkspaceApi } from "../../core/manager-wo
 })
 export class ManagerTeamLiveComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
   teams: ManagerTeamWorkspace[] = [];
   loading = false;
   error = "";
   ngOnInit(): void {
-    const managerId = inject(ActivatedRoute).snapshot.queryParamMap.get("managerId");
+    const managerId = this.route.snapshot.queryParamMap.get("managerId");
     if (!managerId) { this.error = "Open team information with a managerId query parameter."; return; }
     this.loading = true;
     this.api.teamsForManager(managerId).subscribe({
