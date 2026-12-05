@@ -73,7 +73,7 @@ public class PlayerService {
         player.setYearOfBirth(playerDTO.getYearOfBirth());
         player.setMarketValue(0.0);
         player.setLineup(PlayerSituation.FREE);
-        player.setNumber(playerDTO.getNumber() > 0 ? playerDTO.getNumber() : 0);
+        player.setNumber(playerDTO.getNumber() > 0 ? playerDTO.getNumber() : 1);
         player.setWeight(playerDTO.getWeight());
         player.setStatus(PlayerStatus.NEW);
 
@@ -147,8 +147,7 @@ public class PlayerService {
         Player player = requirePlayer(id);
 
         player.setName(playerDTO.getName());
-        player.setTeamId(playerDTO.getTeamId());
-        player.setNumber(playerDTO.getNumber());
+        if (playerDTO.getNumber() > 0) player.setNumber(playerDTO.getNumber());
         player.setNationality(playerDTO.getNationality());
         player.setPosition(playerDTO.getPosition());
         player.setAbility(playerDTO.getAbility());
