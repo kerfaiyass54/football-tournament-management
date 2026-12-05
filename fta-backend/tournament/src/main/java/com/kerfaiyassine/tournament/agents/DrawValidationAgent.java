@@ -5,6 +5,7 @@ import java.util.*;
 public class DrawValidationAgent {
  public void validateDistribution(List<String> registered,List<List<String>> groups) {
   if(groups==null||groups.isEmpty()) throw new IllegalArgumentException("The draw must contain at least one group");
+  if(groups.stream().anyMatch(group->group==null||group.size()<2)) throw new IllegalArgumentException("Every group must contain at least two teams");
   Set<String> seen=new HashSet<>();
   for(List<String> group:groups) for(String teamId:group) {
    if(teamId==null||teamId.isBlank()||!registered.contains(teamId)) throw new IllegalArgumentException("The draw contains a team that is not registered");
