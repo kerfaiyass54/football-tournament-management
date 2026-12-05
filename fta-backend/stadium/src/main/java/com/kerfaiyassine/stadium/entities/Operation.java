@@ -8,14 +8,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 import java.time.Instant;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 @Document(collection = "operations")
 public class Operation {
-    @Id private String id;
+    @MongoId(FieldType.STRING) private String id;
     @NotBlank @Size(min = 3, max = 120) private String name;
     @Size(max = 2000) private String description;
     @NotNull @Enumerated(EnumType.STRING) private OperationType type;

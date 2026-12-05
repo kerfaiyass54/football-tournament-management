@@ -4,8 +4,9 @@ import com.kerfaiyassine.manager.enums.ManagerStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.List;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 @Document(collection = "managers")
 public class Manager {
-    @Id private String id;
+    @MongoId(FieldType.STRING) private String id;
     @NotBlank @Size(max = 100) private String name;
     private Integer yearOfBirth;
     @NotBlank @Size(max = 100) private String nationality;

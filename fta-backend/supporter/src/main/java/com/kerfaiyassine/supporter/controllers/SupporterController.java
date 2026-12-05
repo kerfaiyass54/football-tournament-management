@@ -20,32 +20,31 @@ import java.util.List;
 @Validated
 public class SupporterController {
     private final SupporterService supporterService;
-    public SupporterController(SupporterService supporterService) { this.supporterService = supporterService; }
 
     @PostMapping("/")
     public ResponseEntity<SupporterDTO> addSupporter(@RequestBody SupporterDTO supporter) {
-        return new ResponseEntity<>(supporterService.save(supporter), HttpStatus.CREATED);
+        return new ResponseEntity<>(supporterService.create(supporter), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<SupporterDTO> getSupporter(@PathVariable String id) {
-        return ResponseEntity.ok(supporterService.getSupporterByID(id));
+        return ResponseEntity.ok(supporterService.get(id));
     }
 
     @GetMapping("/search/location")
     public ResponseEntity<Page<SupporterDTO>> getSupporterByLocation(@RequestParam String location,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
-        return ResponseEntity.ok(supporterService.getSupportersByLocation(location,page,size));
+        return ResponseEntity.ok(supporterService.getByLocation(location,page,size));
     }
 
     @GetMapping("/list")
     public ResponseEntity<List<SupporterDTO>> getAllSupporters() {
-        return ResponseEntity.ok(supporterService.getAllSupporters());
+        return ResponseEntity.ok(supporterService.getAll());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSupporter(@PathVariable String id) {
-        supporterService.deleteSupporterByID(id);
+        supporterService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -62,14 +61,14 @@ public class SupporterController {
 
     @PutMapping("/location")
     public ResponseEntity<Void> assignLocation(@RequestBody LocationSupporter locationSupporter) {
-        supporterService.assignLocation(locationSupporter.getLocationName(),locationSupporter.getName());
+        supporterService.assignLocationByNames(locationSupporter.getLocationName(),locationSupporter.getName());
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/page")
     public ResponseEntity<Page<SupporterDTO>> getAllSupportersPaged(@RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="20") int size) {
-        return ResponseEntity.ok(supporterService.getAllSupportersPaged(page,size));
+        return ResponseEntity.ok(supporterService.getPage(page,size));
     }
     private final LocationService locationService;
 
@@ -84,7 +83,7 @@ public class SupporterController {
     }
 
     @GetMapping("/supporter/{id}")
-    public SupporterDTO getSupporter(@PathVariable String id) {
+    public SupporterDTO getSupporterByResourceId(@PathVariable String id) {
         return supporterService.get(id);
     }
 
@@ -100,7 +99,7 @@ public class SupporterController {
     }
 
     @GetMapping("/supporter/list")
-    public List<SupporterDTO> getAllSupporters() {
+    public List<SupporterDTO> getAllSupportersFromResource() {
         return supporterService.getAll();
     }
 
@@ -116,7 +115,7 @@ public class SupporterController {
 
     @DeleteMapping("/supporter/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteSupporter(@PathVariable String id) {
+    public void deleteSupporterByResourceId(@PathVariable String id) {
         supporterService.delete(id);
     }
 

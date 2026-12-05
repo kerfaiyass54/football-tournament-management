@@ -3,7 +3,8 @@ package com.kerfaiyassine.team.entities;
 import com.kerfaiyassine.team.enums.TeamStatus;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDate;
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 @Document(collection = "teams")
 public class Team {
-    @Id private String id;
+    @MongoId(FieldType.STRING) private String id;
     @NotBlank @Size(max=100) private String name;
     @NotBlank @Size(max=100) private String city;
     @NotNull @Min(0) private Integer ranking;
