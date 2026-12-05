@@ -17,6 +17,9 @@ def empty_features() -> dict[str, int]:
 
 def event_increment(event: dict[str, Any]) -> dict[str, int]:
     increments = {field: 0 for field in FEATURE_FIELDS}
+    if event.get("role") == "ASSIST":
+        increments["assists"] = 1
+        return increments
     counter = EVENT_COUNTERS.get(str(event.get("type", "")).upper())
     if counter:
         increments[counter] = 1
