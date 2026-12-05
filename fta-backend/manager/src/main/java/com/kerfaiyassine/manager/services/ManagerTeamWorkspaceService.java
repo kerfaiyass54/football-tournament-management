@@ -24,6 +24,7 @@ public class ManagerTeamWorkspaceService {
         Manager manager = managers.findById(managerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Manager not found"));
         List<ManagerTeamWorkspaceResponse> result = new ArrayList<>();
+        if (manager.getTeamIds() == null || manager.getTeamIds().isEmpty()) return List.of();
         for (String teamId : manager.getTeamIds()) {
             try {
                 JsonNode roster = clients.build().get().uri(teamUrl + "/team/{id}/roster", teamId)
