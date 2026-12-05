@@ -17,6 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/admin")
+@CrossOrigin
 @RequiredArgsConstructor
 public class AdminController {
     private final KeycloakAdminService keycloak;
