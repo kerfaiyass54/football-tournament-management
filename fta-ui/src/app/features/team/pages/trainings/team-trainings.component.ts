@@ -64,7 +64,19 @@ export class TeamTrainingsComponent {
   ];
   carouselIndex = 0;
   get carouselItems() {
-    return [...this.trainings].filter((session) => session.status !== "Cancelled").sort((a, b) => a.date.localeCompare(b.date));
+    const today = this.todayIso();
+    return this.trainings
+      .filter((session) => session.status === "Planned" && session.date >= today)
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+  get nextTraining() {
+    return this.carouselItems[0] ?? null;
+  }
+  private todayIso() {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 10);
   }
   get focusBreakdown() {
     const totals = new Map<string, number>();
@@ -143,9 +155,16 @@ export class TeamTrainingsComponent {
     this.trainings = this.trainings.map((x) =>
       x.id === t.id ? { ...x, status: "Completed" } : x,
     );
+    this.carouselIndex = Math.min(
+      this.carouselIndex,
+      Math.max(0, this.carouselItems.length - 1),
+    );
   }
   remove(id: string) {
     this.trainings = this.trainings.filter((t) => t.id !== id);
-    this.carouselIndex = Math.min(this.carouselIndex, Math.max(0, this.carouselItems.length - 1));
+    this.carouselIndex = Math.min(
+      this.carouselIndex,
+      Math.max(0, this.carouselItems.length - 1),
+    );
   }
 }
