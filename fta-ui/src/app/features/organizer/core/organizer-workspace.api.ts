@@ -19,6 +19,15 @@ export class OrganizerWorkspaceApi {
   tournaments(): Observable<unknown[]> {
     return this.http.get<unknown[]>(this.tournamentUrl);
   }
+  updateTournament(id: string, request: unknown): Observable<unknown> {
+    return this.http.put(`${this.tournamentUrl}/${encodeURIComponent(id)}`, request);
+  }
+  cancelTournament(id: string): Observable<unknown> {
+    return this.http.patch(`${this.tournamentUrl}/${encodeURIComponent(id)}/cancel`, {});
+  }
+  referees(): Observable<any> {
+    return this.http.get("http://localhost:8100/referee", { params: { page: 0, size: 100 } });
+  }
   tournament(id: string): Observable<unknown> {
     return this.http.get<unknown>(`${this.tournamentUrl}/${encodeURIComponent(id)}`);
   }
@@ -42,7 +51,7 @@ export class OrganizerWorkspaceApi {
   }
   fixtures(tournamentId: string): Observable<unknown[]> {
     return this.http.get<unknown[]>(
-      `${this.matchUrl}/tournament/${encodeURIComponent(tournamentId)}`,
+      `${this.matchUrl}/tournament/${encodeURIComponent(tournamentId)}/details`,
     );
   }
   assignReferee(matchId: string, refereeId: string): Observable<unknown> {
@@ -53,7 +62,7 @@ export class OrganizerWorkspaceApi {
   }
   matchParticipations(matchId: string): Observable<unknown[]> {
     return this.http.get<unknown[]>(
-      `${this.participationUrl}/match/${encodeURIComponent(matchId)}`,
+      `${this.participationUrl}/match/${encodeURIComponent(matchId)}/details`,
     );
   }
   team(teamId: string): Observable<unknown> {
