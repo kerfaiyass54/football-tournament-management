@@ -5,6 +5,7 @@ import com.kerfaiyassine.admin.dtos.CreateAdminUserRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -67,7 +68,7 @@ public class KeycloakAdminService {
         JsonNode current = admin().get().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
                 .retrieve().body(JsonNode.class);
         if (current != null && current.isArray() && !current.isEmpty()) {
-            admin().delete().uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
+            admin().method(HttpMethod.DELETE).uri("/admin/realms/{realm}/users/{id}/role-mappings/realm", realm, userId)
                     .body(current).retrieve().toBodilessEntity();
         }
         if (roleNames == null || roleNames.isEmpty()) return;
