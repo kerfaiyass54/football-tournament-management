@@ -44,7 +44,7 @@ export class ManagerCalendarLiveComponent implements OnInit {
       fields: this.api.fields().pipe(catchError(() => of([]))),
     }).subscribe({
       next: ({ matches, trainings, fields }) => {
-        const fieldMap = new Map((fields as any[]).map((field) => [field.id, field.name]));
+        const fieldMap = new Map((fields as any[]).map((field) => [field.id, `Training field in ${field.city}`]));
         const teamName = this.teams.find((team) => team.teamId === this.selectedTeamId)?.teamName ?? "Team";
         const matchEntries: CalendarEntry[] = (matches as any[]).map((match) => ({
           id: match.id, kind: "MATCH", date: match.date, time: match.time,
