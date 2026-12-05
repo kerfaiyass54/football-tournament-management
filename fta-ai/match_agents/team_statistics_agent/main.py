@@ -49,3 +49,69 @@ def match_stats(match_id:str):
  rows=list(stats.find({"matchId":match_id},{"_id":0})); total=sum(r.get("possessionSeconds",0) for r in rows)
  for r in rows: r["possessionPercent"]=round(r.get("possessionSeconds",0)*100/total,2) if total else 0.0
  return rows
+
+
+@app.get("/teams/{team_id}/statistics")
+def team_stats(team_id: str):
+    rows = list(stats.find({"teamId": team_id}, {"_id": 0}))
+    counters = [
+        "goals", "ownGoals", "shots", "shotsOnTarget", "saves", "fouls",
+        "offsides", "corners", "yellowCards", "redCards", "completedPasses",
+        "crosses", "tackles",
+    ]
+    totals = {field: sum(int(row.get(field, 0) or 0) for row in rows) for field in counters}
+    match_ids = sorted({row.get("matchId") for row in rows if row.get("matchId")})
+    wins = draws = losses = 0
+    goals_against = 0
+    possession_for = possession_total = 0.0
+    per_match = []
+
+    for match_id in match_ids:
+        match_rows = list(stats.find({"matchId": match_id}, {"_id": 0}))
+        own = next((row for row in match_rows if row.get("teamId") == team_id), None)
+        if own is None:
+            continue
+        opponents = [row for row in match_rows if row.get("teamId") != team_id]
+        opponent_goals = sum(int(row.get("goals", 0) or 0) for row in opponents)
+        own_goals = int(own.get("goals", 0) or 0)
+        goals_against += opponent_goals
+        if own_goals > opponent_goals:
+            wins += 1
+        elif own_goals == opponent_goals:
+            draws += 1
+        else:
+            losses += 1
+
+        own_possession = float(own.get("possessionSeconds", 0) or 0)
+        match_possession = own_possession + sum(
+            float(row.get("possessionSeconds", 0) or 0) for row in opponents
+        )
+        possession_for += own_possession
+        possession_total += match_possession
+        per_match.append({
+            "matchId": match_id,
+            "goalsFor": own_goals,
+            "goalsAgainst": opponent_goals,
+            "possessionPercent": round(own_possession * 100 / match_possession, 2)
+                if match_possession else 0.0,
+        })
+
+    matches_played = len(per_match)
+    return {
+        "teamId": team_id,
+        "matchesPlayed": matches_played,
+        "wins": wins,
+        "draws": draws,
+        "losses": losses,
+        "goalsFor": totals["goals"],
+        "goalsAgainst": goals_against,
+        "goalDifference": totals["goals"] - goals_against,
+        "possessionPercent": round(possession_for * 100 / possession_total, 2)
+            if possession_total else 0.0,
+        "averageGoalsFor": round(totals["goals"] / matches_played, 2)
+            if matches_played else 0.0,
+        "averageGoalsAgainst": round(goals_against / matches_played, 2)
+            if matches_played else 0.0,
+        "totals": totals,
+        "matches": per_match,
+    }
