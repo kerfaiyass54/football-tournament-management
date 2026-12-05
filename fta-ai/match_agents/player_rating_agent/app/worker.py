@@ -13,16 +13,19 @@ from pymongo import ASCENDING, MongoClient
 from pymongo.errors import DuplicateKeyError
 
 from .features import event_increment, empty_features
+from .model import RatingModel
 from .schemas import MatchEvent, MatchParticipationEvent
 
 log = logging.getLogger(__name__)
 
 
 class PlayerRatingWorker:
-    def __init__(self):
+    def __init__(self, model: RatingModel | None = None):
+        self.model = model or RatingModel(os.getenv("RATING_MODEL_PATH", "/models/player-rating.joblib"))
         self.bootstrap = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
         self.event_topic = os.getenv("MATCH_EVENTS_TOPIC", "match.events.raw")
         self.participation_topic = os.getenv("MATCH_PARTICIPATIONS_TOPIC", "match.participations.recorded")
+        self.ratings_topic = os.getenv("PLAYER_RATINGS_TOPIC", "player.ratings.calculated")
         self.dlq_topic = os.getenv("PLAYER_RATING_DLQ_TOPIC", "player.rating.dlq")
         self.group = os.getenv("KAFKA_GROUP_ID", "player-rating-agent-v3")
         self.max_attempts = max(1, int(os.getenv("KAFKA_MAX_PROCESS_ATTEMPTS", "3")))
@@ -65,6 +68,7 @@ class PlayerRatingWorker:
             "running": self.running,
             "groupId": self.group,
             "topics": [self.event_topic, self.participation_topic],
+            "outputTopic": self.ratings_topic,
             "processedCount": self.processed_count,
             "deadLetterCount": self.dead_letter_count,
             "lastProcessedAt": self.last_processed_at,
@@ -132,6 +136,31 @@ class PlayerRatingWorker:
             self.features.update_one(
                 {**key, "processedEventIds": {"$ne": event_id}}, update_doc, upsert=False
             )
+
+    def publish_player_rating(self, event: MatchParticipationEvent) -> None:
+        row = self.features.find_one(
+            {"matchId": event.matchId, "playerId": event.playerId},
+            {"_id": 0, "processedEventIds": 0},
+        )
+        if row is None:
+            raise RuntimeError("Player feature aggregate was not persisted")
+        predicted_rating, model_version = self.model.predict(row)
+        payload = {
+            "eventId": event.eventId,
+            "schemaVersion": 1,
+            "matchId": event.matchId,
+            "playerId": event.playerId,
+            "teamId": event.teamId,
+            "refereeId": event.refereeId,
+            "actualRating": event.rating,
+            "predictedRating": predicted_rating,
+            "modelVersion": model_version,
+            "features": row,
+            "calculatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        self._get_producer().send(
+            self.ratings_topic, key=event.matchId, value=payload
+        ).get(timeout=10)
 
     def _get_producer(self) -> KafkaProducer:
         if self.producer is None:
