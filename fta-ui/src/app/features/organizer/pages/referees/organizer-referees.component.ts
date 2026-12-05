@@ -13,11 +13,11 @@ export class OrganizerRefereesComponent implements OnInit {
  ngOnInit():void {this.route.queryParamMap.subscribe(params=>{this.organizerId=params.get("organizerId")??"";if(!this.organizerId){this.error="Open the referee directory with an organizerId query parameter.";return;}this.load();});}
  load():void {this.loading=true;this.error="";forkJoin({tournaments:this.api.tournaments(),referees:this.api.referees().pipe(catchError(()=>of({content:[]})))}).subscribe({
   next:({tournaments,referees})=>{const owned=(tournaments as any[]??[]).filter(t=>String(t.organizerId)===this.organizerId);const raw=Array.isArray(referees)?referees:referees?.content??[];
-   const refs=raw.map((r:any)=>({id:String(r.id??r.Id),name:r.name??"Unnamed referee",nationality:r.nationality??"",assignedMatches:0}));
+   const refs: RefereeRow[] = raw.map((r: any): RefereeRow => ({id:String(r.id??r.Id),name:r.name??"Unnamed referee",nationality:r.nationality??"",assignedMatches:0}));
    const fixtures$=owned.map(t=>this.api.fixtures(String(t.id)).pipe(catchError(()=>of([]))));
    if(!fixtures$.length){this.items=refs;this.loading=false;return;}
    forkJoin(fixtures$).subscribe({next:fixtureLists=>{const counts=new Map<string,number>();for(const list of fixtureLists as any[][])for(const match of list){const name=String(match.refereeName??"");if(name&&name!=="Unassigned"&&name!=="Referee unavailable")counts.set(name,(counts.get(name)??0)+1);}
-    this.items=refs.map(ref=>({...ref,assignedMatches:counts.get(ref.name)??0}));this.loading=false;},error:()=>{this.items=refs;this.loading=false;}});
+    this.items=refs.map((ref: RefereeRow) => ({...ref,assignedMatches:counts.get(ref.name)??0}));this.loading=false;},error:()=>{this.items=refs;this.loading=false;}});
   },error:()=>{this.loading=false;this.error="Referee directory could not be loaded from the Referee service.";}
  });}
  get filtered():RefereeRow[]{return this.items.filter(ref=>(ref.name+" "+ref.nationality).toLowerCase().includes(this.search.toLowerCase()));}
