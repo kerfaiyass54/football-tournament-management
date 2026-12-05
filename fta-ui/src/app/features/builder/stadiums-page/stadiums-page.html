@@ -44,7 +44,7 @@
           @for (operation of operations; track operation.id) {
             <article class="operation-card"><div class="operation-top"><span class="operation-type">{{ statusLabel(operation.type) }}</span><span class="status-pill" [class]="operation.status.toLowerCase()">{{ statusLabel(operation.status) }}</span></div>
               <h4>{{ operation.name }}</h4><p>{{ operation.description || "No additional description" }}</p><div class="operation-time"><i class="bi bi-clock"></i>{{ operation.startTime | date:"medium" }} — {{ operation.endTime | date:"shortTime" }}</div>
-              @if (nextStatus(operation); as next) { <div class="operation-actions"><button type="button" (click)="changeStatus(operation, next)">{{ next === "IN_PROGRESS" ? "Start operation" : "Mark completed" }}</button><button type="button" class="cancel-operation" (click)="changeStatus(operation, 'CANCELLED')">Cancel</button></div> }
+              @if (nextStatus(operation); as next) { <div class="operation-actions"><button type="button" (click)="changeStatus(operation, next)">{{ next === "IN_PROGRESS" ? "Start operation" : "Mark completed" }}</button><button type="button" class="cancel-operation" (click)="changeStatus(operation, 'CANCELLED')">{{operation.status === "PLANNED" ? "Refuse operation" : "Cancel operation"}}</button></div> }
             </article>
           } @empty { <div class="empty-state"><i class="bi bi-clipboard2-check"></i><strong>No operations yet</strong><small>Create a work order for this stadium.</small></div> }
         </div> }
