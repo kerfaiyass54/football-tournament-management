@@ -39,7 +39,7 @@ public class ManagerTeamWorkspaceService {
                             player.path("number").isNumber() ? player.path("number").asInt() : null,
                             player.path("position").asText(),
                             player.path("age").isNumber() ? player.path("age").asInt() : null,
-                            player.path("nationality").asText(), player.path("lineup").asText(),
+                            player.path("nationality").asText(), player.path("situation").asText(),
                             player.path("ability").isNumber() ? player.path("ability").asInt() : null
                     ));
                 }
