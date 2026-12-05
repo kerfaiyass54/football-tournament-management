@@ -29,6 +29,7 @@ export class LocationsManage implements OnInit {
       error: () => { this.error = "Locations could not be loaded from the Supporter service."; this.loading = false; },
     });
   }
+  get cityCount(): number { return new Set(this.locations.map((location) => location.city)).size; }
   get filtered(): AdminLocation[] {
     const query = this.search.trim().toLowerCase();
     return this.locations.filter((location) => !query || `${location.city} ${location.street}`.toLowerCase().includes(query));
