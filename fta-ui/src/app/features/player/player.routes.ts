@@ -13,7 +13,8 @@ export const PLAYER_ROUTES: Routes = [
     children: [
       { path: "", pathMatch: "full", redirectTo: "details" },
       { path: "details", component: PlayerDetailsComponent },
-      { path: "transfers", component: PlayerTransfersComponent },
+      { path: "transfers", component: PlayerTransfersComponent, pathMatch: "full" },
+      { path: "transfers/:id", component: PlayerTransfersComponent },
       { path: "contracts", component: PlayerContractsComponent },
       { path: "training", component: PlayerTrainingComponent },
       { path: "performance", component: PlayerPerformanceComponent },
