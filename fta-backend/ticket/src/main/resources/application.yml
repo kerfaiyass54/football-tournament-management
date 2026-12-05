@@ -3,3 +3,7 @@ spring:
     import: optional:configserver:http://localhost:8888
   application:
     name: ticket-service
+
+services:
+  match:
+    url: ${MATCH_SERVICE_URL:http://localhost:8057}

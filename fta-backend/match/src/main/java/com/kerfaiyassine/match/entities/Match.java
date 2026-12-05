@@ -22,5 +22,8 @@ public class Match {
  private Integer matchNumber;
  @Builder.Default private MatchStatus status=MatchStatus.SCHEDULED;
  private String resultId;
+ private String delayReason;
+ private LocalDate originalDate;
+ private LocalTime originalTime;
  @Builder.Default private List<String> participationIds=new ArrayList<>();
 }
