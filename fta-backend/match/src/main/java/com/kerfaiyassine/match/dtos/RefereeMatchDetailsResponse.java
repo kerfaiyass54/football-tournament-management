@@ -8,5 +8,5 @@ public record RefereeMatchDetailsResponse(
         String homeTeamId, String homeTeamName, List<RefereePlayerOption> homePlayers,
         String awayTeamId, String awayTeamName, List<RefereePlayerOption> awayPlayers,
         String tournamentId, String tournamentName, String stadiumName,
-        String round, Integer matchNumber, MatchStatus status
+        String round, Integer matchNumber, Integer homeGoals, Integer awayGoals, MatchStatus status
 ) {}
