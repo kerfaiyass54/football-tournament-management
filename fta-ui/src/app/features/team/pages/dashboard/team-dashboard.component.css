@@ -633,3 +633,78 @@
   color: #81979c;
   font-size: 0.75rem;
 }
+
+/* API-backed team dashboard */
+:host .dashboard-page { display: grid; gap: 1.15rem; min-width: 0; }
+:host .page-heading { margin-bottom: 0; }
+:host .team-picker { display: grid; gap: .4rem; width: min(100%, 310px); }
+:host .team-picker > span { color: #8b9b9b; font-size: .62rem; font-weight: 800; letter-spacing: .12em; }
+:host .team-picker select { min-height: 44px; padding: .65rem .85rem; border: 1px solid rgba(168,222,210,.17); border-radius: 12px; background: rgba(13,25,27,.88); color: #eaf4ef; }
+:host .team-identity-card, :host .dashboard-panel, :host .dashboard-state {
+  min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid rgba(183,225,214,.1);
+  border-radius: 19px; background: linear-gradient(145deg, rgba(24,40,41,.95), rgba(12,24,27,.98));
+  box-shadow: 0 18px 48px rgba(0,0,0,.17); animation: workspace-enter .45s cubic-bezier(.2,.8,.2,1) both;
+}
+:host .team-identity-card { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+:host .team-identity-card h2 { margin: .35rem 0; font: 750 clamp(1.25rem,2.4vw,1.8rem) "Space Grotesk",sans-serif; }
+:host .team-identity-card p { color: #9aada5; font-size: .78rem; }
+:host .ranking-block { display: grid; justify-items: end; gap: .2rem; }
+:host .ranking-block small, :host .overview-stat small { color: #8fa29b; font-size: .58rem; font-weight: 850; letter-spacing: .1em; }
+:host .ranking-block strong { color: #d7ff94; font: 750 2rem "Space Grotesk",sans-serif; }
+:host .stats-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .85rem; }
+:host .overview-stat { min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .2rem .7rem; padding: 1rem; border: 1px solid rgba(183,225,214,.1); border-radius: 16px; background: linear-gradient(145deg,rgba(24,40,41,.93),rgba(12,24,27,.96)); animation: workspace-enter .48s both; }
+:host .overview-stat:nth-child(2) { animation-delay: 45ms; }
+:host .overview-stat:nth-child(3) { animation-delay: 90ms; }
+:host .overview-stat:nth-child(4) { animation-delay: 135ms; }
+:host .overview-stat .stat-icon { grid-row: span 3; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; }
+:host .stat-icon.lime { color: #d7ff94; background: rgba(184,245,106,.1); }
+:host .stat-icon.violet { color: #c6bbff; background: rgba(169,155,255,.1); }
+:host .stat-icon.blue { color: #8ce9dc; background: rgba(109,227,209,.1); }
+:host .stat-icon.orange { color: #ffc18a; background: rgba(255,179,107,.1); }
+:host .overview-stat strong { font: 750 1.55rem "Space Grotesk",sans-serif; }
+:host .overview-stat > span:last-child { color: #81958e; font-size: .62rem; }
+:host .dashboard-columns { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(280px,.85fr); gap: .9rem; }
+:host .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-bottom: 1rem; }
+:host .panel-heading h2 { margin-top: .25rem; font: 700 1.15rem "Space Grotesk",sans-serif; }
+:host .panel-heading > a { color: #c9ff83; font-size: .68rem; white-space: nowrap; }
+:host .panel-heading > i { color: #b8f56a; font-size: 1.2rem; }
+:host .fixture-list { display: grid; }
+:host .fixture-row { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; align-items: center; gap: .75rem; padding: .8rem 0; border-top: 1px solid rgba(183,225,214,.08); }
+:host .fixture-date { display: grid; justify-items: center; padding: .35rem; border-radius: 10px; background: rgba(109,227,209,.08); }
+:host .fixture-date strong { font: 750 1.15rem "Space Grotesk",sans-serif; }
+:host .fixture-date span { color: #8ce9dc; font-size: .58rem; text-transform: uppercase; }
+:host .fixture-info { display: grid; gap: .15rem; min-width: 0; }
+:host .fixture-info strong { color: #eaf4ef; font-size: .78rem; }
+:host .fixture-info small { color: #8fa39b; font-size: .64rem; overflow-wrap: anywhere; }
+:host .fixture-row time { color: #cfff85; font-size: .7rem; }
+:host .panel-empty { display: grid; justify-items: center; gap: .4rem; padding: 1.6rem .5rem; text-align: center; color: #8fa39b; }
+:host .panel-empty i { color: #6de3d1; font-size: 1.5rem; }
+:host .panel-empty strong { color: #dce7e1; font-size: .76rem; }
+:host .panel-empty span { font-size: .66rem; }
+:host .quick-grid { display: grid; gap: .55rem; }
+:host .quick-grid a { display: flex; align-items: center; gap: .75rem; padding: .75rem; border: 1px solid rgba(183,225,214,.08); border-radius: 12px; background: rgba(255,255,255,.025); }
+:host .quick-grid a > i { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(184,245,106,.09); color: #cfff85; }
+:host .quick-grid a span { display: grid; gap: .12rem; }
+:host .quick-grid b { color: #eaf4ef; font-size: .75rem; }
+:host .quick-grid small { color: #8fa39b; font-size: .62rem; }
+:host .data-note { display: flex; align-items: center; gap: .5rem; color: #7f958c; font-size: .65rem; }
+:host .dashboard-state { display: grid; justify-items: center; gap: .65rem; min-height: 180px; color: #9aada5; text-align: center; }
+:host .dashboard-state h2 { color: #f1f5f2; font-size: 1.1rem; }
+:host .error-state > i { color: #e5b879; font-size: 1.7rem; }
+:host .loader { width: 28px; height: 28px; border: 3px solid rgba(109,227,209,.15); border-top-color: #6de3d1; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 1000px) { :host .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } :host .dashboard-columns { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 600px) {
+  :host .page-heading { align-items: stretch; flex-direction: column; }
+  :host .team-picker { width: 100%; }
+  :host .team-identity-card { align-items: flex-start; }
+  :host .stats-grid { gap: .6rem; }
+  :host .overview-stat { padding: .75rem; gap: .2rem .5rem; }
+  :host .overview-stat .stat-icon { width: 32px; height: 32px; }
+  :host .overview-stat small { font-size: .5rem; }
+  :host .overview-stat strong { font-size: 1.25rem; }
+  :host .overview-stat > span:last-child { font-size: .56rem; }
+  :host .fixture-row { grid-template-columns: 42px minmax(0,1fr); }
+  :host .fixture-row time { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { :host .overview-stat, :host .team-identity-card, :host .dashboard-panel, :host .dashboard-state { animation: none !important; } }
