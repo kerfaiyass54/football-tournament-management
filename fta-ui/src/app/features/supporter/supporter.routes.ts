@@ -1,6 +1,4 @@
-import { Routes } from '@angular/router';
-import { ActorHomeComponent } from '../../shared/components/actor-home/actor-home.component';
-
-export const SUPPORTER_ROUTES: Routes = [
-  { path: '', component: ActorHomeComponent, data: { title: 'Supporter' } }
-];
+import {Routes} from '@angular/router';
+import {SupporterShellComponent} from './layout/supporter-shell.component';
+import {SupporterDetailsComponent} from './pages/details/supporter-details.component';
+export const SUPPORTER_ROUTES:Routes=[{path:'',component:SupporterShellComponent,children:[{path:'',pathMatch:'full',redirectTo:'details'},{path:'details',component:SupporterDetailsComponent}]}];
