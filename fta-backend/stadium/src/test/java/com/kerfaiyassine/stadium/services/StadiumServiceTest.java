@@ -12,6 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -68,6 +70,46 @@ class StadiumServiceTest {
         assertFalse(result.readyForUse());
         assertEquals(1, result.inProgress());
         assertTrue(result.overlappingOperationIds().isEmpty());
+    }
+
+
+    @Test
+    void allowsPlannedOperationToStartWhenNoOtherOperationOverlaps() {
+        Operation planned = operation("op-1", "2026-12-05T10:00:00Z", "2026-12-05T12:00:00Z", OperationStatus.PLANNED);
+        when(operationRepository.findById("op-1")).thenReturn(Optional.of(planned));
+        when(operationRepository.findByStadiumIdOrderByStartTimeAsc("stadium-1")).thenReturn(List.of(planned));
+        when(operationRepository.save(planned)).thenReturn(planned);
+
+        Operation updated = stadiumService.changeOperationStatus("stadium-1", "op-1", OperationStatus.IN_PROGRESS);
+
+        assertEquals(OperationStatus.IN_PROGRESS, updated.getStatus());
+        verify(operationRepository).save(planned);
+    }
+
+    @Test
+    void rejectsSkippingPlannedOperationDirectlyToCompleted() {
+        Operation planned = operation("op-1", "2026-12-05T10:00:00Z", "2026-12-05T12:00:00Z", OperationStatus.PLANNED);
+        when(operationRepository.findById("op-1")).thenReturn(Optional.of(planned));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> stadiumService.changeOperationStatus("stadium-1", "op-1", OperationStatus.COMPLETED));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(operationRepository, never()).save(any());
+    }
+
+    @Test
+    void preventsStartingAnOperationWhenAnotherPlannedOperationOverlaps() {
+        Operation planned = operation("op-1", "2026-12-05T10:00:00Z", "2026-12-05T12:00:00Z", OperationStatus.PLANNED);
+        Operation other = operation("op-2", "2026-12-05T11:00:00Z", "2026-12-05T13:00:00Z", OperationStatus.PLANNED);
+        when(operationRepository.findById("op-1")).thenReturn(Optional.of(planned));
+        when(operationRepository.findByStadiumIdOrderByStartTimeAsc("stadium-1")).thenReturn(List.of(planned, other));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> stadiumService.changeOperationStatus("stadium-1", "op-1", OperationStatus.IN_PROGRESS));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(operationRepository, never()).save(any());
     }
 
     private Operation operation(String id, String start, String end, OperationStatus status) {
