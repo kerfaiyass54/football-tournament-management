@@ -52,7 +52,12 @@ public class TeamLineupService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bench contains a duplicate or non-roster player");
         }
 
-        for (String playerId : players.keySet()) setSituation(playerId, "FREE");
+        TeamLineup previous = lineups.findByTeamIdAndMatchId(teamId, matchId).orElse(null);
+        if (previous != null) {
+            for (String playerId : previous.getStartingPlayerIds()) {
+                if (!selected.contains(playerId)) setSituation(playerId, "BENCH");
+            }
+        }
         for (String playerId : starters) setSituation(playerId, "LINEUP");
         for (String playerId : bench) setSituation(playerId, "BENCH");
 
