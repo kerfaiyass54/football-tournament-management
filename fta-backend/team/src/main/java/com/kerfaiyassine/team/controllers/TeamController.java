@@ -77,6 +77,9 @@ public class TeamController {
     @GetMapping("/{id}/statistics")
     public TeamStatistics statistics(@PathVariable String id) { return teamService.statistics(id); }
 
+    @GetMapping("/{id}/details")
+    public TeamDetailsResponse details(@PathVariable String id) { return teamDetailsService.getDetails(id); }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String id) { teamService.delete(id); }
