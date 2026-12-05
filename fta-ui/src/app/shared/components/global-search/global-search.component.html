@@ -1,20 +1,41 @@
-<button class="global-search-trigger" type="button" aria-label="Open global search" (click)="open()"><i class="bi bi-search"></i><span>Search anything</span><kbd>⌘ K</kbd></button>
+<button class="global-search-launch" type="button" aria-label="Open global search" (click)="open()">
+  <i class="bi bi-search"></i><span>Search the platform</span><kbd>⌘ K</kbd>
+</button>
 @if (isOpen) {
-<div class="search-backdrop" (click)="close()"><section class="search-dialog" role="dialog" aria-modal="true" aria-label="Global search" (click)="$event.stopPropagation()">
-<header class="search-header"><div class="search-input-wrap"><i class="bi bi-search"></i><input autofocus type="search" placeholder="Search tournaments, players, teams, managers..." [value]="query" (input)="query = $any($event.target).value"><kbd>ESC</kbd></div><button type="button" class="search-close" aria-label="Close search" (click)="close()"><i class="bi bi-x-lg"></i></button></header>
-@if (!selected) {
-<nav class="search-filters" aria-label="Search categories">@for (kind of kinds; track kind) { <button type="button" [class.active]="activeKind===kind" (click)="activeKind=kind">{{kind}}</button> }</nav>
-<div class="search-results"><div class="results-caption">{{results.length}} RESULTS <span>GLOBAL DIRECTORY</span></div>
-@for (record of results; track record.id) { <button type="button" class="result-row" (click)="select(record)"><span class="result-icon"><i [class]="record.kind==='Player'?'bi bi-person':record.kind==='Team'?'bi bi-shield':record.kind==='Manager'?'bi bi-person-badge':'bi bi-trophy'"></i></span><span class="result-copy"><b>{{record.name}}</b><small>{{record.subtitle}}</small></span><span class="result-kind">{{record.kind}}</span><i class="bi bi-chevron-right result-arrow"></i></button> }
-@empty { <div class="search-empty"><i class="bi bi-search"></i><b>No matching records</b><span>Try another name, ID, city or attribute value.</span></div> }</div>
-} @else {
-<div class="detail-view"><button type="button" class="back-link" (click)="backToResults()"><i class="bi bi-arrow-left"></i> Back to results</button>
-<div class="detail-title"><span class="result-icon large"><i [class]="selected.kind==='Player'?'bi bi-person':selected.kind==='Team'?'bi bi-shield':selected.kind==='Manager'?'bi bi-person-badge':'bi bi-trophy'"></i></span><div><span class="detail-kind">{{selected.kind}} · {{selected.id}}</span><h2>{{selected.name}}</h2><p>{{selected.subtitle}}</p></div></div>
-<div class="detail-metrics">@for(metric of selected.metrics;track metric.label){<article><small>{{metric.label}}</small><strong>{{metric.value}}</strong><span>{{metric.note}}</span></article>}</div>
-<div class="attributes-heading"><h3>Complete record attributes</h3><span>{{selectedAttributeCount}} fields</span></div>
-<div class="attributes-grid">@for(entry of selected.attributes | keyvalue;track entry.key){<div class="attribute"><small>{{entry.key}}</small><b>{{formatValue(entry.value)}}</b></div>}</div>
-<a class="open-workspace" [routerLink]="selected.route" (click)="close()">Open {{selected.kind.toLowerCase()}} workspace <i class="bi bi-arrow-up-right"></i></a><p class="demo-note">Preview data is local demo data. Connect the search service to the microservices to show live records.</p></div>
-}
-<footer class="search-footer"><span><kbd>↵</kbd> Select a record</span><span>Football Tournament Management</span></footer>
-</section></div>
+  <div class="global-search-backdrop" (click)="close()">
+    <section class="global-search-dialog" role="dialog" aria-modal="true" aria-label="Global entity search" (click)="$event.stopPropagation()">
+      <header class="global-search-header">
+        <div class="global-search-input-wrap"><i class="bi bi-search"></i><input autofocus type="search" placeholder="Search tournaments, players, teams, managers..." [value]="query" (input)="query = $any($event.target).value" /><kbd>ESC</kbd></div>
+        <button type="button" class="global-search-close" aria-label="Close search" (click)="close()"><i class="bi bi-x-lg"></i></button>
+      </header>
+      <nav class="global-search-filters" aria-label="Filter search results">
+        @for(kind of kinds;track kind){<button type="button" [class.active]="activeKind===kind" (click)="activeKind=kind">{{kind}}</button>}
+      </nav>
+      <div class="global-search-content">
+        @if(selected;as record){
+          <button type="button" class="global-search-back" (click)="backToResults()"><i class="bi bi-arrow-left"></i> Back to results</button>
+          <div class="global-search-detail-head"><span class="global-search-type">{{record.kind}}</span><h2>{{record.name}}</h2><p>{{record.subtitle}}</p><small>{{record.id}} · {{selectedAttributeCount}} attributes</small></div>
+          <div class="global-search-metrics">
+            @for(metric of record.metrics;track metric.label){<article><small>{{metric.label}}</small><strong>{{metric.value}}</strong><span>{{metric.note}}</span></article>}
+          </div>
+          <div class="global-search-attributes"><div class="global-search-section-title">Complete entity attributes</div>
+            @for(attribute of record.attributes | keyvalue;track attribute.key){<div class="global-search-attribute"><span>{{attribute.key}}</span><b>{{formatValue(attribute.value)}}</b></div>}
+          </div>
+          <a class="global-search-open-record" [routerLink]="record.route" (click)="close()">Open {{record.kind.toLowerCase()}} workspace <i class="bi bi-arrow-up-right"></i></a>
+        } @else {
+          <div class="global-search-results-label">{{query ? results.length + ' matching results' : 'QUICK ACCESS'}}</div>
+          @for(record of results;track record.id){
+            <button type="button" class="global-search-result" (click)="select(record)">
+              <span class="global-search-result-icon"><i [class]="record.kind==='Tournament'?'bi bi-trophy':record.kind==='Player'?'bi bi-person':record.kind==='Team'?'bi bi-shield':'bi bi-person-badge'"></i></span>
+              <span class="global-search-result-copy"><b>{{record.name}}</b><small>{{record.subtitle}}</small></span>
+              <span class="global-search-result-kind">{{record.kind}}</span><i class="bi bi-chevron-right global-search-chevron"></i>
+            </button>
+          } @empty {
+            <div class="global-search-empty"><i class="bi bi-search"></i><b>No matching records</b><span>Try another name, ID, team or attribute.</span></div>
+          }
+        }
+      </div>
+      <footer class="global-search-footer"><span><kbd>↵</kbd> Open details</span><span><kbd>ESC</kbd> Close</span><small>Search preview · sample records</small></footer>
+    </section>
+  </div>
 }
