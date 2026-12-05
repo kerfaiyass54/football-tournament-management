@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { ActorHomeComponent } from '../../shared/components/actor-home/actor-home.component';
-
-export const ADMIN_ROUTES: Routes = [
-  { path: '', component: ActorHomeComponent, data: { title: 'Admin' } }
-];
+import { AdminShellComponent } from './layout/admin-shell.component';
+import { AdminWorkspacePageComponent } from './shared/admin-workspace-page.component';
+export const ADMIN_ROUTES:Routes=[{path:'',component:AdminShellComponent,children:[
+{path:'',pathMatch:'full',component:AdminWorkspacePageComponent,data:{eyebrow:'PLATFORM OVERVIEW',title:'Stats & details',description:'Monitor tournament operations, manage platform actors and oversee the complete football ecosystem.',metrics:[{label:'Registered users',value:'2,486',note:'Across all roles',icon:'bi-people'},{label:'Active teams',value:'64',note:'Registered clubs',icon:'bi-shield'},{label:'Tournaments',value:'18',note:'Current season',icon:'bi-trophy'},{label:'Upcoming matches',value:'126',note:'Scheduled fixtures',icon:'bi-calendar-event'},{label:'Stadiums',value:'42',note:'Managed venues',icon:'bi-building'},{label:'Platform activity',value:'98.7%',note:'Operational health',icon:'bi-activity'}],profile:{name:'Platform Administrator',role:'Global system control',summary:'Oversee users, competitions, venues and platform activity from one central administration workspace.',email:'admin@tournamenthq.example',lastLogin:'Today · 09:42',status:'Account active',fields:[{label:'Administrator ID',value:'ADM-0001'},{label:'Access level',value:'Super administrator'},{label:'Assigned region',value:'Global'},{label:'Account created',value:'15 Jan 2024'},{label:'Two-factor authentication',value:'Enabled'},{label:'Session policy',value:'Managed access'}]}}},
+{path:'**',redirectTo:''}]}];
