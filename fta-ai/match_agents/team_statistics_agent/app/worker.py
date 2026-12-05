@@ -185,7 +185,6 @@ class TeamStatisticsWorker:
                             if last_error is not None:
                                 self._publish_dlq(message, last_error)
                                 self._commit_message(consumer, message)
-                                self.dead_letter_count += 0
             except Exception:
                 if not self.stop_event.is_set():
                     log.exception("Team statistics consumer unavailable; reconnecting")
