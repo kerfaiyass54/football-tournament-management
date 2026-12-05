@@ -58,7 +58,8 @@ public class TournamentOrchestrator {
         }
         if (knockoutQualifiers != 0 && (knockoutQualifiers < 2
                 || (knockoutQualifiers & (knockoutQualifiers - 1)) != 0
-                || knockoutQualifiers > teamIds.size())) {
+                || knockoutQualifiers > teamIds.size()
+                || knockoutQualifiers < groupCount || knockoutQualifiers % groupCount != 0)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Knockout qualifiers must be zero or a power of two not exceeding registered teams");
         }
 
@@ -89,6 +90,10 @@ public class TournamentOrchestrator {
                     start.plusDays(groupStageDays + 1), fixtures.size() + 1, referees, stadiumIds));
         }
         validationAgent.validateFixtures(fixtures);
+        LocalDate tournamentEnd = LocalDate.parse(tournament.path("dateEnd").asText());
+        if (fixtures.stream().anyMatch(fixture -> fixture.date().isAfter(tournamentEnd))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Generated fixtures exceed the tournament end date; reduce groups or qualifiers");
+        }
 
         List<JsonNode> createdMatches = new ArrayList<>();
         try {
