@@ -6,8 +6,13 @@ export interface RefereeMatchDetails {
   id: string;
   date: string;
   time: string;
+  homeTeamId: string;
   homeTeamName: string;
+  homePlayers: { id: string; name: string; number: number | null; position: string }[];
+  awayTeamId: string;
   awayTeamName: string;
+  awayPlayers: { id: string; name: string; number: number | null; position: string }[];
+  tournamentId: string;
   tournamentName: string;
   stadiumName: string;
   round: string | null;
@@ -57,7 +62,8 @@ export class RefereeWorkspaceApi {
   saveResult(request: unknown): Observable<unknown> {
     return this.http.post(`${this.matchUrl}/results`, request);
   }
-  tournaments(): Observable<unknown> {
-    return this.http.get(`${this.refereeUrl}/integrations`);
+  tournaments(refereeId: string): Observable<unknown[]> {
+    return this.http.get<unknown[]>(`${this.matchUrl}/matches/referee/${encodeURIComponent(refereeId)}/tournaments`);
   }
+  referee(refereeId: string): Observable<any> { return this.http.get(`${this.refereeUrl}/${encodeURIComponent(refereeId)}`); }
 }
