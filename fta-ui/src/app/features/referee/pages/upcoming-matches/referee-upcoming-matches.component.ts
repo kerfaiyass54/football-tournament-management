@@ -1,10 +1,11 @@
 import { Component, OnInit, inject } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import { RefereeWorkspaceApi, RefereeMatchDetails } from "../../core/referee-workspace.api";
 
 @Component({
   selector: "app-referee-upcoming-matches",
   standalone: true,
+  imports: [RouterLink],
   templateUrl: "./referee-upcoming-matches.component.html",
   styleUrl: "./referee-upcoming-matches.component.css",
 })
@@ -13,6 +14,7 @@ export class RefereeUpcomingMatchesComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   loading = false;
   error = "";
+  refereeId = "";
   fixtures: { id: string; match: string; competition: string; date: string; venue: string; status: string; detail: string }[] = [];
 
   get venueCount(): number { return new Set(this.fixtures.map((fixture) => fixture.venue)).size; }
@@ -21,6 +23,7 @@ export class RefereeUpcomingMatchesComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const refereeId = params.get("refereeId");
+      this.refereeId = refereeId ?? "";
       if (!refereeId) {
         this.error = "Open this page with a refereeId query parameter to load assigned fixtures.";
         return;
