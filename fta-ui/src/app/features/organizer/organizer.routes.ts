@@ -4,8 +4,11 @@ import { OrganizerDetailsComponent } from './pages/details/organizer-details.com
 import { OrganizerTournamentsComponent } from './pages/tournaments/organizer-tournaments.component';
 import { OrganizerRefereesComponent } from './pages/referees/organizer-referees.component';
 import { OrganizerScheduleComponent } from './pages/schedule/organizer-schedule.component';
+import { OrganizerTeamsComponent } from './pages/teams/organizer-teams.component';
+import { OrganizerMatchesTicketingComponent } from './pages/matches-ticketing/organizer-matches-ticketing.component';
 export const ORGANIZER_ROUTES: Routes = [{ path: '', component: OrganizerShellComponent, children: [
  { path: '', component: OrganizerDetailsComponent, pathMatch: 'full' }, { path: 'details', component: OrganizerDetailsComponent },
  { path: 'tournaments', component: OrganizerTournamentsComponent }, { path: 'referees', component: OrganizerRefereesComponent },
- { path: 'schedule', component: OrganizerScheduleComponent }
+ { path: 'schedule', component: OrganizerScheduleComponent }, { path: 'teams', component: OrganizerTeamsComponent },
+ { path: 'matches-tickets', component: OrganizerMatchesTicketingComponent }
 ]}];
