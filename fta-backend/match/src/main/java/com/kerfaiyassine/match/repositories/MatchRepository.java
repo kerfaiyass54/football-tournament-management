@@ -6,4 +6,5 @@ public interface MatchRepository extends MongoRepository<Match,String>{
  List<Match> findByTournamentIdOrderByDateAscTimeAsc(String tournamentId);
  List<Match> findByHomeTeamIdOrAwayTeamIdOrderByDateDesc(String homeTeamId,String awayTeamId);
  List<Match> findByHomeTeamIdOrAwayTeamIdOrderByDateAscTimeAsc(String homeTeamId,String awayTeamId);
+ List<Match> findByRefereeIdOrderByDateAscTimeAsc(String refereeId);
 }

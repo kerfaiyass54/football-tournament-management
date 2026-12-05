@@ -1,35 +1,49 @@
-import { Component } from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
+import { ActivatedRoute, RouterLink } from "@angular/router";
+import { RefereeWorkspaceApi, RefereeMatchDetails } from "../../core/referee-workspace.api";
+
 @Component({
   selector: "app-referee-upcoming-matches",
   standalone: true,
+  imports: [RouterLink],
   templateUrl: "./referee-upcoming-matches.component.html",
   styleUrl: "./referee-upcoming-matches.component.css",
 })
-export class RefereeUpcomingMatchesComponent {
-  readonly fixtures = [
-    {
-      match: "Stuttgart United vs Riverside FC",
-      competition: "Continental Premier League",
-      date: "12 Dec · 18:30",
-      venue: "Central Arena",
-      status: "Confirmed",
-      detail: "Fourth official briefing at 17:45",
-    },
-    {
-      match: "Northside Athletic vs Old Town FC",
-      competition: "Continental Premier League",
-      date: "13 Dec · 15:00",
-      venue: "North Park",
-      status: "Confirmed",
-      detail: "Pre-match inspection at 14:15",
-    },
-    {
-      match: "Westfield vs East Borough",
-      competition: "North District Cup",
-      date: "19 Dec · 19:00",
-      venue: "Westfield Park",
-      status: "Awaiting confirmation",
-      detail: "Assignment pending organizer approval",
-    },
-  ];
+export class RefereeUpcomingMatchesComponent implements OnInit {
+  private readonly api = inject(RefereeWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  loading = false;
+  error = "";
+  refereeId = "";
+  fixtures: { id: string; match: string; competition: string; date: string; venue: string; status: string; detail: string }[] = [];
+
+  get venueCount(): number { return new Set(this.fixtures.map((fixture) => fixture.venue)).size; }
+  get next7Days(): number { const now = new Date(); now.setHours(0,0,0,0); const end = new Date(now); end.setDate(now.getDate()+7); return this.fixtures.filter((fixture) => { const [year, month, day] = fixture.date.split(" · ")[0].split("-").map(Number); const date = new Date(year, month - 1, day); return date >= now && date <= end; }).length; }
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const refereeId = params.get("refereeId");
+      this.refereeId = refereeId ?? "";
+      if (!refereeId) {
+        this.error = "Open this page with a refereeId query parameter to load assigned fixtures.";
+        return;
+      }
+      this.loading = true;
+      this.api.assignedMatches(refereeId).subscribe({
+        next: (matches: RefereeMatchDetails[]) => {
+          this.fixtures = matches.filter((match) => match.status === "SCHEDULED" || match.status === "POSTPONED").map((match) => ({
+            id: match.id,
+            match: `${match.homeTeamName} vs ${match.awayTeamName}`,
+            competition: match.tournamentName,
+            date: `${match.date} · ${match.time}`,
+            venue: match.stadiumName,
+            status: match.status,
+            detail: match.round ?? "Assigned fixture",
+          }));
+          this.loading = false;
+        },
+        error: () => { this.loading = false; this.error = "Assigned fixtures could not be loaded."; },
+      });
+    });
+  }
 }

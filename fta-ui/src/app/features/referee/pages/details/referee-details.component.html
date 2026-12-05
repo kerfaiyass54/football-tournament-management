@@ -1,74 +1,10 @@
 <div class="team-page">
-  <section class="page-heading">
-    <div>
-      <div class="eyebrow">
-        <span class="eyebrow-line"></span> OFFICIAL PROFILE
-      </div>
-      <h1>Referee <span>details.</span></h1>
-      <p class="page-subtitle">
-        Your credentials, officiating profile and professional information.
-      </p>
-    </div>
-    <span class="status-pill status-available">License active</span>
-  </section>
-  <section class="manager-hero">
-    <div class="manager-avatar">DW</div>
-    <div class="manager-copy">
-      <span class="eyebrow">SENIOR MATCH OFFICIAL</span>
-      <h2>Daniel Weber</h2>
-      <p>National · Level 1 · Stuttgart, Germany</p>
-    </div>
-  </section>
-  <section class="stats-grid">
-    @for (m of metrics; track m.label) {
-      <article class="stat-card">
-        <div class="stat-top">
-          {{ m.label }}
-          <span class="stat-icon lime"><i [class]="'bi ' + m.icon"></i></span>
-        </div>
-        <strong>{{ m.value }}</strong><small>{{ m.note }}</small>
-      </article>
-    }
-  </section>
-  <section class="dashboard-columns">
-    <article class="panel-card">
-      <div class="panel-heading">
-        <div>
-          <span class="eyebrow">PROFESSIONAL DETAILS</span>
-          <h3>Credentials & contact</h3>
-        </div>
-      </div>
-      <div class="contract-line"><span>Official ID</span><b>REF-0248</b></div>
-      <div class="contract-line">
-        <span>Email</span><b>daniel.weber@officials.example</b>
-      </div>
-      <div class="contract-line"><span>Phone</span><b>+49 711 555 0248</b></div>
-      <div class="contract-line">
-        <span>License level</span><b>National · Level 1</b>
-      </div>
-      <div class="contract-line">
-        <span>Languages</span><b>German / English</b>
-      </div>
-      <div class="contract-line">
-        <span>Availability</span><b>Weekends · Evenings</b>
-      </div>
-    </article>
-    <article class="panel-card">
-      <div class="panel-heading">
-        <div>
-          <span class="eyebrow">OFFICIATING RECORD</span>
-          <h3>Career snapshot</h3>
-        </div>
-      </div>
-      <div class="detail-grid">
-        <div class="detail-tile"><small>League matches</small><b>96</b></div>
-        <div class="detail-tile"><small>Cup matches</small><b>38</b></div>
-        <div class="detail-tile"><small>Youth matches</small><b>14</b></div>
-      </div>
-      <p class="page-subtitle mt-3">
-        Focused on consistent decisions, match integrity and clear
-        communication.
-      </p>
-    </article>
-  </section>
+<section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> OFFICIAL PROFILE</div><h1>Referee details<span>.</span></h1><p class="page-subtitle">Your registered officiating profile and assigned match record.</p></div><span class="status-pill status-available">{{loading ? "Refreshing…" : "Referee record"}}</span></section>
+@if(error){<p class="text-danger">{{error}}</p>}
+@if(loading){<div class="empty-state">Loading referee profile…</div>}@else if(profile){
+<section class="manager-hero"><div class="manager-avatar">{{initials}}</div><div class="manager-copy"><span class="eyebrow">REGISTERED MATCH OFFICIAL</span><h2>{{profile.name}}</h2><p>{{profile.nationality}}</p></div></section>
+<section class="stats-grid">@for(m of metrics;track m.label){<article class="stat-card"><div class="stat-top">{{m.label}}<span class="stat-icon lime"><i [class]="'bi '+m.icon"></i></span></div><strong>{{m.value}}</strong><small>{{m.note}}</small></article>}</section>
+<section class="dashboard-columns"><article class="panel-card"><div class="panel-heading"><div><span class="eyebrow">PROFESSIONAL DETAILS</span><h3>Registered profile</h3></div></div><div class="contract-line"><span>Name</span><b>{{profile.name}}</b></div><div class="contract-line"><span>Nationality</span><b>{{profile.nationality}}</b></div><div class="contract-line"><span>Assigned venues</span><b>{{venues}}</b></div><div class="contract-line"><span>Assigned competitions</span><b>{{tournaments}}</b></div></article>
+<article class="panel-card"><div class="panel-heading"><div><span class="eyebrow">OFFICIATING RECORD</span><h3>Career snapshot</h3></div></div><div class="detail-grid"><div class="detail-tile"><small>Completed fixtures</small><b>{{completed}}</b></div><div class="detail-tile"><small>Upcoming duties</small><b>{{metrics[2]?.value ?? 0}}</b></div><div class="detail-tile"><small>Live matches</small><b>{{metrics[3]?.value ?? 0}}</b></div></div><p class="page-subtitle mt-3">Match statistics are calculated from fixtures assigned to this referee. Personal contact and license data are not stored in the current Referee DTO.</p></article></section>
+}
 </div>

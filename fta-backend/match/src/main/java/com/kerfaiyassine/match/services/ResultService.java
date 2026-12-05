@@ -20,8 +20,8 @@ public class ResultService {
     private final ResultRepository results;
     private final ParticipationRepository participations;
     private final MongoTemplate mongoTemplate;
-    @Qualifier("matchEventKafkaTemplate")
-    private final KafkaTemplate<String, Object> kafka;
+    @Qualifier("resultKafkaTemplate")
+    private final KafkaTemplate<String, MatchResultEvent> kafka;
 
     public Result save(Result result) {
         Match match = mongoTemplate.findById(result.getMatchId(), Match.class);
@@ -72,6 +72,11 @@ public class ResultService {
 
     public List<Result> team(String id) {
         return results.findByHomeTeamIdOrAwayTeamIdOrderByIdDesc(id, id);
+    }
+
+    public List<Participation> addAll(List<Participation> records) {
+        if (records == null || records.isEmpty()) throw new IllegalArgumentException("At least one participation is required");
+        return participations.saveAll(records);
     }
 
     public Participation add(Participation participation) {

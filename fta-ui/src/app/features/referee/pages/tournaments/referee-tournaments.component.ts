@@ -1,32 +1,35 @@
-import { Component } from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { RefereeWorkspaceApi } from "../../core/referee-workspace.api";
+
 @Component({
   selector: "app-referee-tournaments",
   standalone: true,
   templateUrl: "./referee-tournaments.component.html",
   styleUrl: "./referee-tournaments.component.css",
 })
-export class RefereeTournamentsComponent {
-  readonly tournaments = [
-    {
-      name: "Continental Premier League",
-      format: "League",
-      season: "2026 / 2027",
-      matches: 18,
-      status: "Active",
-    },
-    {
-      name: "North District Cup",
-      format: "Knockout cup",
-      season: "2026 / 2027",
-      matches: 8,
-      status: "Active",
-    },
-    {
-      name: "Regional Youth Championship",
-      format: "Youth league",
-      season: "2026 / 2027",
-      matches: 6,
-      status: "Registration open",
-    },
-  ];
+export class RefereeTournamentsComponent implements OnInit {
+  private readonly api = inject(RefereeWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  tournaments: { name: string; format: string; season: string; matches: number; status: string }[] = [];
+  loading = false;
+  error = "";
+  ngOnInit(): void {
+    const refereeId = this.route.snapshot.queryParamMap.get("refereeId");
+    if (!refereeId) { this.error = "Open tournaments with a refereeId query parameter."; return; }
+    this.loading = true;
+    this.api.tournaments(refereeId).subscribe({
+      next: (rows: any[]) => {
+        const today = new Date().toISOString().slice(0,10);
+        this.tournaments = (rows ?? []).map((row) => ({
+          name: row.name, format: "Competition",
+          season: row.firstMatch && row.lastMatch ? `${String(row.firstMatch).slice(0,4)} / ${String(row.lastMatch).slice(0,4)}` : "—",
+          matches: row.assignedMatches,
+          status: row.lastMatch && row.lastMatch < today ? "Completed" : "Active",
+        }));
+        this.loading = false;
+      },
+      error: () => { this.loading = false; this.error = "Assigned tournaments could not be loaded."; },
+    });
+  }
 }
