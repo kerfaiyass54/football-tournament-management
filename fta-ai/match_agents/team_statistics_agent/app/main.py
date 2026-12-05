@@ -39,5 +39,8 @@ def match_statistics(match_id: str):
 
 @app.get("/teams/{team_id}/statistics")
 def team_statistics(team_id: str):
-    rows = list(stats.find({}, {"_id": 0, "processedEventIds": 0}))
+    own_rows = list(stats.find({"teamId": team_id, "matchCompleted": True}, {"_id": 0, "processedEventIds": 0}))
+    match_ids = [row["matchId"] for row in own_rows]
+    if not match_ids: return build_team_summary([], team_id)
+    rows = list(stats.find({"matchId": {"$in": match_ids}, "matchCompleted": True}, {"_id": 0, "processedEventIds": 0}))
     return build_team_summary(rows, team_id)
