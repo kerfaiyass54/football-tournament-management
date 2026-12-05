@@ -12,6 +12,9 @@ export class BuilderWorkspaceApi {
   details(id: number): Observable<BuilderDetailsResponse> { return this.http.get<BuilderDetailsResponse>(`${this.builderUrl}/${id}/details`); }
   stadiums(page = 0, size = 100): Observable<PageResponse<Stadium>> { return this.http.get<PageResponse<Stadium>>(this.stadiumUrl, { params: new HttpParams().set("page", page).set("size", size) }); }
   createStadium(request: unknown): Observable<Stadium> { return this.http.post<Stadium>(this.stadiumUrl, request); }
+  linkedStadiums(builderId: number): Observable<string[]> { return this.http.get<string[]>(`${this.builderUrl}/${builderId}/facilities/stadiums`); }
+  linkStadium(builderId: number, stadiumId: string): Observable<string[]> { return this.http.post<string[]>(`${this.builderUrl}/${builderId}/facilities/stadiums/${encodeURIComponent(stadiumId)}`, {}); }
+  unlinkStadium(builderId: number, stadiumId: string): Observable<string[]> { return this.http.delete<string[]>(`${this.builderUrl}/${builderId}/facilities/stadiums/${encodeURIComponent(stadiumId)}`); }
   fields(city?: string): Observable<unknown[]> { let params = new HttpParams(); if (city) params = params.set("city", city); return this.http.get<unknown[]>(`${this.trainUrl}/fields`, { params }); }
   createField(request: unknown): Observable<unknown> { return this.http.post(`${this.trainUrl}/fields`, request); }
   linkedFields(builderId: number): Observable<string[]> { return this.http.get<string[]>(`${this.builderUrl}/${builderId}/facilities/fields`); }
