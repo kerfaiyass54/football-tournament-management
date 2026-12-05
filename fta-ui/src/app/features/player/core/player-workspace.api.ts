@@ -8,6 +8,8 @@ export interface PlayerDetailsResponse {
   position: string; ability: number; situation: string; marketValue: number;
   height: number; weight: number; status: string; teamName: string;
 }
+export interface PlayerTimelineEntry { id: string; kind: string; date: string; time: string; title: string; subtitle: string; status: string; }
+export interface PlayerCareerResponse { playerName: string; teamName: string; statistics: PlayerStatisticsResponse; matches: { id: string; date: string; time: string; opponentName: string; tournamentName: string; minutesPlayed: number; rating: number; goals: number; assists: number }[]; }
 export interface PlayerStatisticsResponse {
   appearances: number; goals: number; assists: number; minutesPlayed: number; averageRating: number;
 }
@@ -20,6 +22,8 @@ export class PlayerWorkspaceApi {
   private readonly trainingUrl = "http://localhost:8040";
   details(id: string): Observable<PlayerDetailsResponse> { return this.http.get<PlayerDetailsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/details`); }
   statistics(id: string): Observable<PlayerStatisticsResponse> { return this.http.get<PlayerStatisticsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/statistics`); }
+  career(id: string): Observable<PlayerCareerResponse> { return this.http.get<PlayerCareerResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/career`); }
+  calendar(id: string): Observable<PlayerTimelineEntry[]> { return this.http.get<PlayerTimelineEntry[]>(`${this.playerUrl}/${encodeURIComponent(id)}/calendar`); }
   offers(id: string): Observable<PlayerTransferRecord[]> { return this.http.get<PlayerTransferRecord[]>(`http://localhost:8051/transfers/players/${encodeURIComponent(id)}`); }
   participations(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.matchUrl}/participations/player/${encodeURIComponent(id)}`); }
   injuries(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(this.injuryUrl, { params: new HttpParams().set("playerId", id) }); }
