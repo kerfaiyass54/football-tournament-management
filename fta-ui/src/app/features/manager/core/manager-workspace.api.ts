@@ -13,6 +13,8 @@ export class ManagerWorkspaceApi {
   details(id: string): Observable<ManagerDetailsResponse> { return this.http.get<ManagerDetailsResponse>(`${this.managerUrl}/${encodeURIComponent(id)}/details`); }
   offers(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.managerUrl}/offers/managers/${encodeURIComponent(id)}`); }
   career(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.managerUrl}/careers/managers/${encodeURIComponent(id)}/history`); }
+  renewalRequests(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.managerUrl}/careers/managers/${encodeURIComponent(id)}`); }
+  acceptRenewal(managerId: string, careerId: string): Observable<unknown> { return this.http.patch(`${this.managerUrl}/careers/${encodeURIComponent(careerId)}/managers/${encodeURIComponent(managerId)}/status`, {}, { params: new HttpParams().set("status", "ACCEPTED") }); }
   team(id: string): Observable<unknown> { return this.http.get<unknown>(`${this.teamUrl}/${encodeURIComponent(id)}`); }
   squad(id: string): Observable<unknown> { return this.http.get<unknown>(`${this.teamUrl}/${encodeURIComponent(id)}/roster`); }
   tournaments(): Observable<unknown[]> { return this.http.get<unknown[]>(this.tournamentUrl); }
