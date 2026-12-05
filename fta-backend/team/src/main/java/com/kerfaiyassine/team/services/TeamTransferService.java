@@ -60,10 +60,20 @@ public class TeamTransferService {
     public JsonNode searchPlayers(String teamId, String name, int page, int size) {
         requireTeam(teamId);
         try {
-            return restClientBuilder.baseUrl(playerServiceUrl).build()
+            JsonNode response = restClientBuilder.baseUrl(playerServiceUrl).build()
                     .get().uri("/transfers/players/search?name={name}&page={page}&size={size}",
                             name == null ? "" : name, page, size)
                     .retrieve().body(JsonNode.class);
+            if (response == null || !response.path("content").isArray()) return objectMapper.createObjectNode();
+            ObjectNode filtered = response.deepCopy();
+            ArrayNode candidates = objectMapper.createArrayNode();
+            response.path("content").forEach(player -> {
+                if (!teamId.equals(player.path("teamId").asText())) candidates.add(player);
+            });
+            filtered.set("content", candidates);
+            filtered.put("totalElements", candidates.size());
+            filtered.put("totalPages", candidates.isEmpty() ? 0 : 1);
+            return filtered;
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Player search is unavailable", exception);
         }
