@@ -5,8 +5,8 @@ Consumes the authoritative `match.events.raw` topic, validates each event agains
 - Input topic: `match.events.raw`
 - Output topic: `match.events.enriched`
 - Consumer group: `match-event-agent-v2`
-- Mongo collection: `match_event_analysis`
+- Mongo collections: `match_event_analysis`, `processed_events`, and `match_event_outbox`
 - Health endpoint: `GET /health`
 - Match history: `GET /matches/{match_id}/events`
 
-The agent enriches referee decisions; it does not create, modify or override official match decisions.
+The agent enriches referee decisions; it does not create, modify or override official match decisions. Analysis and an outbox record are persisted before the source Kafka offset is committed. Outbox publication is at-least-once, so consumers of `match.events.enriched` must deduplicate by `eventId`. Repeatedly failing input records are written to `match.events.raw.dlq` before their offsets are advanced.
