@@ -29,6 +29,7 @@ public class TeamDetailsService {
     @Value("\u0024{services.manager.url:http://localhost:8052}") private String managerServiceUrl;
     @Value("\u0024{services.stadium.url:http://localhost:8059}") private String stadiumServiceUrl;
     @Value("\u0024{services.team.url:http://localhost:8054}") private String teamServiceUrl;
+    @Value("\u0024{services.organizer.url:http://localhost:8053}") private String organizerServiceUrl;
 
     public TeamDetailsResponse getDetails(String teamId) {
         TeamDTO team = teamService.get(teamId);
@@ -83,7 +84,18 @@ public class TeamDetailsService {
         if (!(value instanceof ObjectNode node)) return value;
         JsonNode ids = node.path("teamIds"); List<String> names = new ArrayList<>();
         if (ids.isArray()) ids.forEach(id -> names.add(lookupName(teamServiceUrl, "/team/{id}", id.asText(), "Unknown team", new ArrayList<>())));
-        node.remove("teamIds"); node.set("teamNames", objectMapper.valueToTree(names)); return node;
+        node.remove("teamIds");
+        node.set("teamNames", objectMapper.valueToTree(names));
+        JsonNode organizerId = node.get("organizerId");
+        if (organizerId != null && !organizerId.isNull()) {
+            node.put("organizerName", lookupName(organizerServiceUrl, "/organizer/{id}",
+                    organizerId.asText(), "Unknown organizer", new ArrayList<>()));
+        }
+        node.remove("organizerId");
+        JsonNode groupIds = node.get("groupIds");
+        if (groupIds != null && groupIds.isArray()) node.put("groupCount", groupIds.size());
+        node.remove("groupIds");
+        return node;
     }
     private JsonNode enrichParticipation(JsonNode value) {
         if (!(value instanceof ObjectNode node)) return value;
