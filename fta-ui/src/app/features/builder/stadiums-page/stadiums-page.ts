@@ -116,7 +116,7 @@ export class StadiumsPage implements OnInit {
     });
   }
 
-  statusLabel(status: string): string { return status.replace("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+  statusLabel(status: string): string { return status.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()); }
   nextStatus(operation: Operation): OperationStatus | null {
     if (operation.status === "PLANNED") return "IN_PROGRESS";
     if (operation.status === "IN_PROGRESS") return "COMPLETED";
