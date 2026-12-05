@@ -29,6 +29,7 @@ export interface NotificationItem {
       }
     </section>
   `,
+  styleUrl: "./notifications.component.css",
   styles: [
     `
       .notifications {

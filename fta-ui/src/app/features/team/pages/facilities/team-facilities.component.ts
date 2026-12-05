@@ -7,6 +7,7 @@ import { TeamDialogComponent } from "../../shared/team-dialog.component";
   standalone: true,
   imports: [FormsModule, TeamDialogComponent],
   templateUrl: "./team-facilities.component.html",
+  styleUrl: "./team-facilities.component.css",
 })
 export class TeamFacilitiesComponent {
   facilities: TeamFacility[] = [

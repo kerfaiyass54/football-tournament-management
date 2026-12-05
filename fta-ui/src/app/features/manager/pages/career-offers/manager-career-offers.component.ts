@@ -7,6 +7,7 @@ import { ManagerCareer, ManagerOffer } from "../../shared/manager.models";
   standalone: true,
   imports: [FormsModule, ManagerDialogComponent],
   templateUrl: "./manager-career-offers.component.html",
+  styleUrl: "./manager-career-offers.component.css",
 })
 export class ManagerCareerOffersComponent {
   careers: ManagerCareer[] = [

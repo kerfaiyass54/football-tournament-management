@@ -23,6 +23,7 @@ export interface ChartDatum {
       }
     </div>
   `,
+  styleUrl: "./chart-widget.component.css",
   styles: [
     `
       .chart {

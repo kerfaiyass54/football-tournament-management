@@ -7,6 +7,7 @@ import { OrganizerReferee } from "../../models/organizer.models";
   standalone: true,
   imports: [FormsModule, OrganizerDialogComponent],
   templateUrl: "./organizer-referees.component.html",
+  styleUrl: "./organizer-referees.component.css",
 })
 export class OrganizerRefereesComponent {
   readonly Math = Math;

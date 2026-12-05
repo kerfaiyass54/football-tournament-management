@@ -11,5 +11,6 @@ import { OrganizerRevealDirective } from "../shared/organizer-reveal.directive";
     OrganizerRevealDirective,
   ],
   templateUrl: "./organizer-shell.component.html",
+  styleUrl: "./organizer-shell.component.css",
 })
 export class OrganizerShellComponent {}

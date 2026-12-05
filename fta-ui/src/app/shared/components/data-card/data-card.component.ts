@@ -14,6 +14,7 @@ import { Component, Input } from "@angular/core";
       <div class="card-content"><ng-content /></div>
     </article>
   `,
+  styleUrl: "./data-card.component.css",
   styles: [
     `
       .data-card {

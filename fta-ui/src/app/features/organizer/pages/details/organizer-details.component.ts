@@ -8,6 +8,7 @@ import { OrganizerProfile } from "../../models/organizer.models";
   standalone: true,
   imports: [FormsModule, RevealDirective, OrganizerDialogComponent],
   templateUrl: "./organizer-details.component.html",
+  styleUrl: "./organizer-details.component.css",
 })
 export class OrganizerDetailsComponent {
   profile: OrganizerProfile = {

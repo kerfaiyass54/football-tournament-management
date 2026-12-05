@@ -7,6 +7,7 @@ import { TeamDialogComponent } from "../../shared/team-dialog.component";
   standalone: true,
   imports: [FormsModule, TeamDialogComponent],
   templateUrl: "./team-schedule.component.html",
+  styleUrl: "./team-schedule.component.css",
 })
 export class TeamScheduleComponent {
   fixtures: TeamFixture[] = [

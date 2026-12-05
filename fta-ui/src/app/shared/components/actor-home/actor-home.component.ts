@@ -33,6 +33,7 @@ import { DataCardComponent } from "../data-card/data-card.component";
       </div>
     </section>
   `,
+  styleUrl: "./actor-home.component.css",
   styles: [
     `
       .workspace {

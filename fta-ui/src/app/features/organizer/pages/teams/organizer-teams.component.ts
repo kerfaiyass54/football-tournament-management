@@ -7,6 +7,7 @@ import { OrganizerTeam } from "../../models/organizer.models";
   standalone: true,
   imports: [FormsModule, OrganizerDialogComponent],
   templateUrl: "./organizer-teams.component.html",
+  styleUrl: "./organizer-teams.component.css",
 })
 export class OrganizerTeamsComponent {
   items: OrganizerTeam[] = [

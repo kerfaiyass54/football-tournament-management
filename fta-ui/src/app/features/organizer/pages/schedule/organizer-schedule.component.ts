@@ -7,6 +7,7 @@ import { OrganizerMatch } from "../../models/organizer.models";
   standalone: true,
   imports: [FormsModule, OrganizerDialogComponent],
   templateUrl: "./organizer-schedule.component.html",
+  styleUrl: "./organizer-schedule.component.css",
 })
 export class OrganizerScheduleComponent {
   items: OrganizerMatch[] = [

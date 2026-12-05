@@ -29,6 +29,7 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
       </section>
     </div>
   }`,
+  styleUrl: "./organizer-dialog.component.css",
 })
 export class OrganizerDialogComponent {
   @Input() open = false;

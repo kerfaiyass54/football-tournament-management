@@ -7,6 +7,7 @@ import { TeamDialogComponent } from "../../shared/team-dialog.component";
   standalone: true,
   imports: [FormsModule, TeamDialogComponent],
   templateUrl: "./team-transfers.component.html",
+  styleUrl: "./team-transfers.component.css",
 })
 export class TeamTransfersComponent {
   readonly Math = Math;

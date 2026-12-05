@@ -22,6 +22,7 @@ import { ActivatedRoute } from "@angular/router";
       <p>This section will be delivered in its dedicated feature branch.</p>
     </div>
   </div>`,
+  styleUrl: "./team-placeholder.component.css",
 })
 export class TeamPlaceholderComponent {
   private readonly route = inject(ActivatedRoute);

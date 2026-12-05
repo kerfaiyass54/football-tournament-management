@@ -2099,3 +2099,37 @@ p {
     flex-wrap: wrap;
   }
 }
+
+
+/* Global foundation: the page and actor visuals live in their own component stylesheets. */
+:root {
+  --ink: #f3f6f1;
+  --muted: #9aa7a0;
+  --canvas: #090f12;
+  --surface: #111b1d;
+  --surface-2: #182528;
+  --line: rgba(230, 242, 235, .09);
+  --lime: #c8f169;
+  --lime-dark: #a8d84d;
+  --violet: #b3a5ff;
+  --blue: #83d9ec;
+  --orange: #ffbd75;
+  --radius: 20px;
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; background: var(--canvas); }
+body {
+  background:
+    radial-gradient(ellipse at 82% -8%, rgba(200,241,105,.075), transparent 30%),
+    var(--canvas);
+}
+.app-shell { background: var(--canvas); color: var(--ink); }
+::selection { color: #10170c; background: var(--lime); }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0a1113; }
+::-webkit-scrollbar-thumb { border: 2px solid #0a1113; border-radius: 20px; background: #34443c; }
+::-webkit-scrollbar-thumb:hover { background: #718b4a; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

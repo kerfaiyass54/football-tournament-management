@@ -150,6 +150,7 @@ import { SupporterProfile } from "../../shared/supporter.models";
       </section>
     </div>
   `,
+  styleUrl: "./supporter-details.component.css",
   styles: [
     ".supporter-profile-mark{width:76px;height:76px;border-radius:20px;background:linear-gradient(145deg,#c9f36a,#7f9e3b);display:grid;place-items:center;color:#14200d;font-size:25px;font-weight:900}.supporter-map{height:170px;border-radius:13px;background:linear-gradient(135deg,#203b36,#192e36 55%,#263d34);position:relative;overflow:hidden;display:grid;place-items:center}.supporter-map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(196,235,152,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(196,235,152,.08) 1px,transparent 1px);background-size:28px 28px;transform:rotate(-8deg) scale(1.2)}.supporter-map-pin{z-index:1;width:42px;height:42px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c9f36a;color:#15200f;display:grid;place-items:center}.supporter-map-pin i{transform:rotate(45deg)}.supporter-map-label{position:absolute;bottom:12px;left:14px;background:#111b24dd;padding:7px 10px;border-radius:8px}.supporter-map-label small{display:block;color:#aab7bf}",
   ],
