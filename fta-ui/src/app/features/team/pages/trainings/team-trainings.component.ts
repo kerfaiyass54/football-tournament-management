@@ -121,6 +121,12 @@ export class TeamTrainingsComponent {
       .toLocaleDateString("en", { month: "short" })
       .toUpperCase();
   }
+  shortDate(date: string) {
+    return new Date(date + "T12:00:00").toLocaleDateString("en", {
+      day: "2-digit",
+      month: "short",
+    });
+  }
   openCreate() {
     this.editing = false;
     this.draft = {
