@@ -72,6 +72,8 @@ def team_stats(team_id: str):
         if own is None:
             continue
         opponents = [row for row in match_rows if row.get("teamId") != team_id]
+        if not opponents:
+            continue
         opponent_goals = sum(int(row.get("goals", 0) or 0) for row in opponents)
         own_goals = int(own.get("goals", 0) or 0)
         goals_against += opponent_goals
