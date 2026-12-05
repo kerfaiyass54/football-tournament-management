@@ -64,6 +64,11 @@ public class TransfertService {
         return saved;
     }
 
+    public Transfert findById(String transferId) {
+        return transfertRepository.findById(transferId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found"));
+    }
+
     public List<Transfert> findForPlayer(String playerId) {
         if (!playerRepository.existsById(playerId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found");
         return transfertRepository.findByPlayerIdOrderByTransferDateDesc(playerId);
