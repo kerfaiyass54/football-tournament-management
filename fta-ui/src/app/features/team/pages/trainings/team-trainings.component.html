@@ -46,6 +46,32 @@
       <strong>09:30</strong><small>Tomorrow · Main pitch</small>
     </article>
   </div>
+  <section class="training-insights">
+    <div class="insights-heading">
+      <div><span class="eyebrow">SESSION SPOTLIGHT</span><h2>Training <span>carousel.</span></h2><p>Upcoming sessions at a glance, with your training mix and completion progress.</p></div>
+      <div class="carousel-controls">
+        <button class="row-action" type="button" aria-label="Previous session" (click)="previousSession()" [disabled]="carouselIndex === 0"><i class="bi bi-chevron-left"></i></button>
+        <span>{{ carouselItems.length ? carouselIndex + 1 : 0 }} / {{ carouselItems.length }}</span>
+        <button class="row-action" type="button" aria-label="Next session" (click)="nextSession()" [disabled]="carouselIndex >= carouselItems.length - 1"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+    @if (carouselItems.length) {
+      <article class="spotlight-card">
+        <div class="spotlight-date"><b>{{ day(carouselItems[carouselIndex].date) }}</b><small>{{ month(carouselItems[carouselIndex].date) }}</small></div>
+        <div class="spotlight-copy"><span class="spotlight-tag">{{ carouselItems[carouselIndex].focus }}</span><h3>{{ carouselItems[carouselIndex].title }}</h3><p><i class="bi bi-clock"></i> {{ carouselItems[carouselIndex].time }} <i class="bi bi-geo-alt"></i> {{ carouselItems[carouselIndex].location }}</p><small>{{ carouselItems[carouselIndex].attendance }} players expected</small></div>
+        <div class="spotlight-progress"><strong>{{ completionRate }}%</strong><span>Session completion</span><div><i [style.width.%]="completionRate"></i></div></div>
+      </article>
+    } @else { <div class="spotlight-card"><p>No upcoming or active sessions. Plan your next team session to populate the carousel.</p></div> }
+    <div class="analytics-grid">
+      <article class="analytics-card"><span>Planned sessions</span><strong>{{ plannedCount }}</strong><small>Awaiting delivery</small></article>
+      <article class="analytics-card"><span>Completed sessions</span><strong>{{ count("Completed") }}</strong><small>{{ completionRate }}% completion rate</small></article>
+      <article class="analytics-card focus-analytics"><span>Training focus mix</span>
+        @for (item of focusBreakdown; track item.focus) {
+          <div class="focus-row"><small>{{ item.focus }}</small><div><i [style.width.%]="item.share"></i></div><b>{{ item.count }}</b></div>
+        }
+      </article>
+    </div>
+  </section>
   <div class="section-toolbar">
     <div class="toolbar-filters">
       <input
