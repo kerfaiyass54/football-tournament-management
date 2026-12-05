@@ -51,7 +51,7 @@ export class OrganizerParticipationsComponent implements OnInit {
   loadParticipations(): void {
     if (!this.selectedMatchId) { this.participations = []; return; }
     this.loading = true;
-    this.api.participations(this.selectedMatchId).subscribe({
+    this.api.matchParticipations(this.selectedMatchId).subscribe({
       next: (rows) => { this.participations = rows ?? []; this.loading = false; },
       error: () => { this.loading = false; this.error = "Player participations could not be loaded."; },
     });
