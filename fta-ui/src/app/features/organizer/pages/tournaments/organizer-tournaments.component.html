@@ -176,7 +176,7 @@
   @if(drawError){<p class="text-danger">{{drawError}}</p>}
   @if(drawTournament;as tournament){
     <div class="draw-config"><div><small>SELECTED TOURNAMENT</small><strong>{{tournament.name}}</strong></div>
-      <label>Number of groups<input type="number" min="1" [max]="tournament.teams" [(ngModel)]="groupsCount"></label>
+      <label>Number of groups<input type="number" min="1" [max]="Math.max(1, Math.floor(tournament.teams / 2))" [(ngModel)]="groupsCount"></label>
       <label>Knockout qualifiers<select [(ngModel)]="knockoutQualifiers"><option [ngValue]="0">Group stage only</option><option [ngValue]="2">2 qualifiers</option><option [ngValue]="4">4 qualifiers</option><option [ngValue]="8">8 qualifiers</option><option [ngValue]="16">16 qualifiers</option></select></label>
     </div>
     <div class="draw-stadiums"><h4>Stadium rotation</h4><p>Select the registered venues that can host tournament fixtures.</p>
