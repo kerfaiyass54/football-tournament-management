@@ -63,8 +63,10 @@ class PlayerRatingWorker:
         try:
             self.features.insert_one(document)
         except DuplicateKeyError:
-            # Existing document already contains this event or another consumer created it.
-            return
+            # Another event may have created the aggregate concurrently; retry atomically.
+            self.features.update_one(
+                {**key, "processedEventIds": {"$ne": event.eventId}}, update, upsert=False
+            )
 
     def run(self) -> None:
         while not self.stop_event.is_set():
