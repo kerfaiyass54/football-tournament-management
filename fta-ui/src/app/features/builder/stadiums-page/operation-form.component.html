@@ -1,0 +1,11 @@
+<section class="operation-form">
+  <header><div><span class="eyebrow">NEW WORK ORDER</span><h2>Schedule an operation</h2></div><button type="button" class="icon-button" (click)="cancelled.emit()" aria-label="Close form"><i class="bi bi-x-lg"></i></button></header>
+  <form (ngSubmit)="submit()">
+    <label>Operation name<input name="name" [(ngModel)]="name" required maxlength="120" placeholder="e.g. Floodlight safety inspection"></label>
+    <label>Operation type<select name="type" [(ngModel)]="type" required>@for (item of types; track item) { <option [value]="item">{{ label(item) }}</option> }</select></label>
+    <label>Description<textarea name="description" [(ngModel)]="description" rows="3" maxlength="2000" placeholder="Scope, access requirements and notes"></textarea></label>
+    <div class="time-grid"><label>Start time<input name="startTime" type="datetime-local" [(ngModel)]="startTime" required></label><label>End time<input name="endTime" type="datetime-local" [(ngModel)]="endTime" required></label></div>
+    @if (error) { <p class="form-error">{{ error }}</p> }
+    <footer><button type="button" class="secondary-button" (click)="cancelled.emit()">Cancel</button><button type="submit" class="primary-button" [disabled]="saving">{{ saving ? "Sending…" : "Send operation" }}</button></footer>
+  </form>
+</section>
