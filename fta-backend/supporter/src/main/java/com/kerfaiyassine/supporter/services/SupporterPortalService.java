@@ -24,8 +24,8 @@ public class SupporterPortalService {
  @Value("${services.stadium.url:http://localhost:8059}") private String stadiumUrl;
  @Value("${services.organizer.url:http://localhost:8084}") private String organizerUrl;
  public SupporterProfileDTO profile(String id){Supporter s=getSupporter(id);Location l=s.getLocationId()==null?null:locations.findById(s.getLocationId()).orElse(null);return new SupporterProfileDTO(s.getId(),s.getName(),s.getAge(),s.getNationality(),s.getLocationId(),l);}
- public SupporterProfileDTO update(String id,SupporterUpdateRequest r){Supporter s=getSupporter(id);Location next=locations.findById(r.locationId()).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Location not found"));String previous=s.getLocationId();s.setName(r.name());s.setAge(r.age());s.setNationality(r.nationality());s.setLocationId(next.getId());supporters.save(s);refreshLocationCount(previous);refreshLocationCount(next.getId());return profile(id);}
- public SupporterProfileDTO updateLocation(String id,LocationUpdateRequest r){Supporter s=getSupporter(id);Location next=locations.findById(r.locationId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Location not found"));String previous=s.getLocationId();s.setLocationId(next.getId());supporters.save(s);refreshLocationCount(previous);refreshLocationCount(next.getId());return profile(id);}
+ public SupporterProfileDTO update(String id,SupporterUpdateRequest r){Supporter s=getSupporter(id);Location next=locations.findById(r.locationId()).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Location not found"));String previous=s.getLocationId();s.setName(r.name());s.setAge(r.age());s.setNationality(r.nationality());s.setLocationId(next.getId());supporters.save(s);return profile(id);}
+ public SupporterProfileDTO updateLocation(String id,LocationUpdateRequest r){Supporter s=getSupporter(id);Location next=locations.findById(r.locationId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Location not found"));String previous=s.getLocationId();s.setLocationId(next.getId());supporters.save(s);return profile(id);}
  public List<Location> locations(){return locations.findAll();}
  public Location location(String id){return locations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Location not found"));}
  public JsonNode matches(){return get(matchUrl,"/matches");}
@@ -89,6 +89,6 @@ public class SupporterPortalService {
  private JsonNode safeGet(String base,String path){try{return clients.baseUrl(base).build().get().uri(path).retrieve().body(JsonNode.class);}catch(Exception e){return null;}}
  private JsonNode get(String url,String path){try{return clients.baseUrl(url).build().get().uri(path).retrieve().body(JsonNode.class);}catch(Exception e){throw unavailable("Remote");}}
  private Supporter getSupporter(String id){return supporters.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Supporter not found"));}
- private void refreshLocationCount(String id){if(id==null)return;locations.findById(id).ifPresent(l->{l.setNumber(Math.toIntExact(supporters.countByLocationId(id)));locations.save(l);});}
+
  private ResponseStatusException unavailable(String service){return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,service+" service is unavailable");}
 }
