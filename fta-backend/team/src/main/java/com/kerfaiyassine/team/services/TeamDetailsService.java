@@ -53,7 +53,10 @@ public class TeamDetailsService {
             performances.add(new PlayerPerformanceDetails(playerName, values.stream().map(this::enrichParticipation).toList()));
         }
         JsonNode performanceStats = fetchObject(teamStatisticsUrl, "/teams/" + teamId + "/statistics", "team-statistics", unavailable);
-        return new TeamDetailsResponse(displayTeam, statistics, List.copyOf(results), List.copyOf(tournaments),
+        TeamDetailsStatisticsDTO displayStatistics = new TeamDetailsStatisticsDTO(statistics.players(), statistics.managers(),
+                statistics.contracts(), statistics.transfers(), statistics.careers(), displayTeam.stadiumName(),
+                statistics.ranking(), statistics.budget());
+        return new TeamDetailsResponse(displayTeam, displayStatistics, List.copyOf(results), List.copyOf(tournaments),
                 List.copyOf(performances), performanceStats, List.copyOf(unavailable));
     }
 
