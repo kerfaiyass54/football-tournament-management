@@ -5,6 +5,8 @@ public enum TransfertStatus {
     OPENED,
     PROPOSED,
     NEGOTIATING,
+    ACCEPTED,
+    REFUSED,
     COMPLETED,
     REJECTED,
     CANCELLED
