@@ -4,6 +4,7 @@ import { ManagerDetailsComponent } from './pages/details/manager-details.compone
 import { ManagerTeamComponent } from './pages/team/manager-team.component';
 import { ManagerCareerOffersComponent } from './pages/career-offers/manager-career-offers.component';
 import { ManagerSquadComponent } from './pages/squad/manager-squad.component';
+import { ManagerCalendarComponent } from './pages/calendar/manager-calendar.component';
 export const MANAGER_ROUTES: Routes = [{path:'',component:ManagerShellComponent,children:[
- {path:'',component:ManagerDetailsComponent,pathMatch:'full'},{path:'details',component:ManagerDetailsComponent},{path:'team',component:ManagerTeamComponent},{path:'career',component:ManagerCareerOffersComponent},{path:'squad',component:ManagerSquadComponent}
+ {path:'',component:ManagerDetailsComponent,pathMatch:'full'},{path:'details',component:ManagerDetailsComponent},{path:'team',component:ManagerTeamComponent},{path:'career',component:ManagerCareerOffersComponent},{path:'squad',component:ManagerSquadComponent},{path:'calendar',component:ManagerCalendarComponent}
 ]}];
