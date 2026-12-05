@@ -33,7 +33,7 @@
   border-radius: 5px 5px 0 0;
 }
 .player-bars .goal {
-  background: #c9f36a;
+  background: #b8f56a;
 }
 .player-bars .assist {
   background: #6885a0;
@@ -48,7 +48,7 @@
   color: #c5d0d6;
 }
 .player-rating {
-  color: #c9f36a;
+  color: #b8f56a;
   background: #263b2b;
   padding: 6px 9px;
   border-radius: 8px;

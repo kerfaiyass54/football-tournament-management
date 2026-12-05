@@ -19,7 +19,7 @@
 }
 .player-session-date small {
   font-size: 9px;
-  color: #c9f36a;
+  color: #b8f56a;
 }
 .player-intensity {
   font-size: 9px;
@@ -34,7 +34,7 @@
   color: #f0d08b;
 }
 .player-intensity.low {
-  color: #c9f36a;
+  color: #b8f56a;
 }
 .form-control,
 .form-select {

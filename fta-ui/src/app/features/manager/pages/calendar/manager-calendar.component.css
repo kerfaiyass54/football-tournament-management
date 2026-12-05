@@ -29,12 +29,12 @@
   opacity: 0.35;
 }
 .calendar-day.today {
-  border-color: #c9f36a;
+  border-color: #b8f56a;
 }
 .calendar-day.chosen {
   background: rgba(201, 243, 106, 0.16);
-  border-color: #c9f36a;
-  color: #c9f36a;
+  border-color: #b8f56a;
+  color: #b8f56a;
 }
 .calendar-day i {
   position: absolute;
@@ -42,7 +42,7 @@
   left: 50%;
   width: 4px;
   height: 4px;
-  background: #c9f36a;
+  background: #b8f56a;
   border-radius: 50%;
   transform: translateX(-50%);
 }

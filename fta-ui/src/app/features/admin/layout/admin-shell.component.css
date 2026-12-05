@@ -1,34 +1,34 @@
 :host{display:block;min-height:100vh;background:#090f12;color:#f3f6f1}
-.team-app{min-height:100vh;background:radial-gradient(ellipse at 82% -8%,rgba(200,241,105,.10),transparent 30%),radial-gradient(ellipse at 5% 90%,rgba(93,220,190,.055),transparent 28%),#090f12;color:#f3f6f1}
+.team-app{min-height:100vh;background:radial-gradient(ellipse at 82% -8%,rgba(184,245,106,.10),transparent 30%),radial-gradient(ellipse at 5% 90%,rgba(93,220,190,.055),transparent 28%),#090f12;color:#f3f6f1}
 .team-topbar{height:78px;position:sticky;top:0;z-index:1040;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 clamp(18px,3vw,42px);border-bottom:1px solid rgba(230,242,235,.09);background:rgba(9,15,18,.82);backdrop-filter:blur(22px) saturate(150%)}
 .team-brand{display:flex;align-items:center;gap:12px;color:#f4f7f2;font:750 15px "Space Grotesk",sans-serif;letter-spacing:.075em}
 .team-brand small{display:block;margin-top:4px;color:#84918c;font:700 9px "Manrope",sans-serif;letter-spacing:.19em}
-.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#dcff8a,#a8d84d);color:#14200d;box-shadow:0 8px 26px rgba(200,241,105,.2)}
-.brand-light{color:#c8f169}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#dcff8a,#83d34f);color:#14200d;box-shadow:0 8px 26px rgba(184,245,106,.2)}
+.brand-light{color:#b8f56a}
 .topbar-center{color:#b4c0b9;font-size:10px;font-weight:800;letter-spacing:.16em}
-.live-dot{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#c8f169;box-shadow:0 0 0 5px rgba(200,241,105,.09),0 0 16px #c8f169}
+.live-dot{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#b8f56a;box-shadow:0 0 0 5px rgba(184,245,106,.09),0 0 16px #b8f56a}
 .topbar-actions{display:flex;align-items:center;gap:18px}
 .icon-action{position:relative;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(230,242,235,.11);border-radius:14px;background:rgba(255,255,255,.035);color:#d8e1da}
-.icon-action:hover{border-color:rgba(200,241,105,.35);background:rgba(200,241,105,.08)}
+.icon-action:hover{border-color:rgba(184,245,106,.35);background:rgba(184,245,106,.08)}
 .user-chip{display:flex;align-items:center;gap:10px;color:#e8eee8;font-size:12px}
 .user-chip b,.user-chip small{display:block}.user-chip small{margin-top:4px;color:#8e9b95;font-size:10px}
-.user-avatar{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(200,241,105,.22);border-radius:50%;background:rgba(200,241,105,.1);color:#d7f68b;font-weight:800}
+.user-avatar{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(184,245,106,.22);border-radius:50%;background:rgba(184,245,106,.1);color:#d7f68b;font-weight:800}
 .team-frame{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1920px;min-height:calc(100vh - 78px);margin:0 auto}
 .team-sidebar{position:sticky;top:78px;display:flex;height:calc(100vh - 78px);min-height:500px;flex-direction:column;padding:26px 18px 20px;border-right:1px solid rgba(230,242,235,.08);background:rgba(12,20,22,.78);backdrop-filter:blur(16px)}
 .club-identity{display:flex;align-items:center;gap:12px;padding:0 7px 23px;border-bottom:1px solid rgba(230,242,235,.08)}
-.club-crest{display:grid;place-items:center;width:42px;height:44px;border:1px solid rgba(200,241,105,.15);border-radius:14px;background:rgba(200,241,105,.08);color:#c8f169;font-size:19px}
+.club-crest{display:grid;place-items:center;width:42px;height:44px;border:1px solid rgba(184,245,106,.15);border-radius:14px;background:rgba(184,245,106,.08);color:#b8f56a;font-size:19px}
 .club-identity b,.club-identity small{display:block}.club-identity b{font:650 13px "Space Grotesk",sans-serif}.club-identity small{margin-top:4px;color:#899791;font-size:10px}
 .nav-caption{padding:25px 10px 12px;color:#718079;font-size:9px;font-weight:800;letter-spacing:.18em}
 .team-nav{display:grid;gap:6px}
 .team-nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:1px solid transparent;border-radius:12px;color:#9eaaa4;font-size:12px;font-weight:650;transition:background .2s,color .2s,border-color .2s,transform .2s}
 .team-nav a i{width:18px;color:#7f8e86;font-size:15px;text-align:center}
 .team-nav a:hover{transform:translateX(3px);background:rgba(255,255,255,.045);color:#f5f8f3}
-.team-nav a.active{border-color:rgba(200,241,105,.17);background:linear-gradient(90deg,rgba(200,241,105,.13),rgba(200,241,105,.035));color:#d5f58b;box-shadow:inset 3px 0 #c8f169}
-.team-nav a.active i{color:#c8f169}
+.team-nav a.active{border-color:rgba(184,245,106,.17);background:linear-gradient(90deg,rgba(184,245,106,.13),rgba(184,245,106,.035));color:#d9ff91;box-shadow:inset 3px 0 #b8f56a}
+.team-nav a.active i{color:#b8f56a}
 .team-nav em{margin-left:auto;color:#87958d;font-size:10px;font-style:normal}.team-nav .nav-count{color:#d4f58a}
 .sidebar-bottom{margin-top:auto}.season-card{padding:16px;border:1px solid rgba(230,242,235,.1);border-radius:16px;background:linear-gradient(145deg,rgba(29,43,39,.88),rgba(15,24,25,.92));box-shadow:inset 0 1px rgba(255,255,255,.04)}
 .season-kicker{display:block;color:#8d9a92;font-size:8px;font-weight:800;letter-spacing:.16em}.season-card b{display:block;margin:9px 0 13px;font:650 19px "Space Grotesk",sans-serif}
-.season-progress{display:block;height:5px;border-radius:20px;background:#293733;overflow:hidden}.season-progress i{display:block;width:68%;height:100%;border-radius:20px;background:linear-gradient(90deg,#9fcf4c,#d8fa8a);box-shadow:0 0 14px rgba(200,241,105,.35)}
+.season-progress{display:block;height:5px;border-radius:20px;background:#293733;overflow:hidden}.season-progress i{display:block;width:68%;height:100%;border-radius:20px;background:linear-gradient(90deg,#9fcf4c,#d8fa8a);box-shadow:0 0 14px rgba(184,245,106,.35)}
 .season-card small{display:block;margin-top:9px;color:#8e9b94;font-size:9px}
 .help-link{display:flex;align-items:center;gap:9px;margin:17px 7px 0;color:#8e9a94;font-size:11px}
 .team-main{min-width:0;min-height:calc(100vh - 78px);padding:clamp(24px,3.5vw,48px) clamp(18px,4vw,64px);overflow:hidden}

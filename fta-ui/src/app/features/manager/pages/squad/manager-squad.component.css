@@ -70,7 +70,7 @@
 }
 .pitch-player small {
   display: block;
-  color: #c9f36a;
+  color: #b8f56a;
   font-size: 9px;
   max-width: 60px;
   overflow: hidden;
@@ -78,9 +78,9 @@
   white-space: nowrap;
 }
 .pitch-player.selected {
-  background: #c9f36a;
+  background: #b8f56a;
   color: #14200d;
-  border-color: #c9f36a;
+  border-color: #b8f56a;
 }
 .pitch-player.selected small {
   color: #243b13;

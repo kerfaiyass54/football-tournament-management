@@ -5,7 +5,7 @@
 }
 .player-contract-status {
   background: #263b2b;
-  color: #c9f36a;
+  color: #b8f56a;
   border-radius: 20px;
   padding: 7px 12px;
   font-size: 10px;
@@ -14,7 +14,7 @@
 }
 .player-notice {
   background: #223629;
-  color: #c9f36a;
+  color: #b8f56a;
   padding: 12px;
   border-radius: 10px;
 }
