@@ -5,12 +5,16 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:7080/realms/football}
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
 keycloak:
   server-url: ${KEYCLOAK_URL:http://localhost:7080}
-  realm: ${KEYCLOAK_REALM:football}
+  realm: ${KEYCLOAK_REALM}
   admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:fta-admin-service}
   admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
 services:
   player-url: http://localhost:8051
   team-url: http://localhost:8054
