@@ -6,7 +6,7 @@ import os
 import threading
 import time
 from datetime import datetime, timezone
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid5
 
 from kafka import KafkaConsumer, KafkaProducer
 from kafka.structs import OffsetAndMetadata, TopicPartition
@@ -75,7 +75,6 @@ class DrawKafkaWorker:
                 bootstrap_servers=self.bootstrap,
                 acks="all",
                 retries=5,
-                enable_idempotence=True,
                 key_serializer=lambda value: value if isinstance(value, bytes) else str(value).encode("utf-8"),
                 value_serializer=lambda value: json.dumps(value, default=str).encode("utf-8"),
             )
@@ -92,7 +91,7 @@ class DrawKafkaWorker:
         request = DrawRequest.model_validate(draw_payload)
         result = self.orchestrator.run(request)
         return {
-            "eventId": str(uuid4()),
+            "eventId": str(uuid5(NAMESPACE_URL, f"fta:tournament-draw:{request_id}")),
             "requestId": request_id,
             "tournamentId": tournament_id,
             "status": "COMPLETED",
@@ -161,6 +160,7 @@ class DrawKafkaWorker:
                                 tournament_id = source_payload.get("tournamentId")
                                 if request_id and tournament_id:
                                     failure = {
+                                        "eventId": str(uuid5(NAMESPACE_URL, f"fta:tournament-draw:{request_id}")),
                                         "requestId": request_id,
                                         "tournamentId": tournament_id,
                                         "status": "FAILED",
