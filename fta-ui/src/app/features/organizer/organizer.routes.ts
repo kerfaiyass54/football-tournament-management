@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
-import { ActorHomeComponent } from '../../shared/components/actor-home/actor-home.component';
-
-export const ORGANIZER_ROUTES: Routes = [
-  { path: '', component: ActorHomeComponent, data: { title: 'Organizer' } }
-];
+import { OrganizerShellComponent } from './layout/organizer-shell.component';
+import { OrganizerDetailsComponent } from './pages/details/organizer-details.component';
+export const ORGANIZER_ROUTES: Routes = [{ path: '', component: OrganizerShellComponent, children: [
+ { path: '', component: OrganizerDetailsComponent, pathMatch: 'full' },
+ { path: 'details', component: OrganizerDetailsComponent }
+]}];

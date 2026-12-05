@@ -1,11 +1,5 @@
-@if (isTeamRoute()) {
-  <router-outlet />
+@if (isWorkspaceRoute()) {
+ <router-outlet />
 } @else {
-  <div class="app-shell">
-    <app-navbar [brand]="title" actorLabel="Tournament workspace" />
-    <div class="app-body">
-      <app-sidebar [links]="navigation" />
-      <main class="app-content"><router-outlet /></main>
-    </div>
-  </div>
+ <div class="app-shell"><app-navbar [brand]="title" actorLabel="Tournament workspace" /><div class="app-body"><app-sidebar [links]="navigation" /><main class="app-content"><router-outlet /></main></div></div>
 }
