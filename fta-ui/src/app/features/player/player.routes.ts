@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 import { PlayerTransfersComponent } from './pages/transfers/player-transfers.component.ts';
+import { PlayerContractsComponent } from './pages/contracts/player-contracts.component.ts';
 import { PlayerShellComponent } from './layout/player-shell.component';
 import { PlayerDetailsComponent } from './pages/details/player-details.component';
 export const PLAYER_ROUTES: Routes = [{path:'',component:PlayerShellComponent,children:[
  {path:'',pathMatch:'full',redirectTo:'details'},
  {path:'details',component:PlayerDetailsComponent}
-,{path:'transfers',component:PlayerTransfersComponent}]}];
+,{path:'transfers',component:PlayerTransfersComponent},{path:'contracts',component:PlayerContractsComponent}]}];
