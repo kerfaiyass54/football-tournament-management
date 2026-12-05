@@ -2,6 +2,7 @@ package com.kerfaiyassine.player.services;
 
 import com.kerfaiyassine.player.dtos.PlayerDTO;
 import com.kerfaiyassine.player.entities.Player;
+import com.kerfaiyassine.player.events.PlayerEventPublisher;
 import com.kerfaiyassine.player.enums.PlayerSituation;
 import com.kerfaiyassine.player.enums.PlayerStatus;
 import com.kerfaiyassine.player.repositories.PlayerRepository;
@@ -23,9 +24,11 @@ import java.util.Objects;
 public class PlayerService {
 
     private final PlayerRepository playerRepository;
+    private final PlayerEventPublisher playerEventPublisher;
 
-    public PlayerService(PlayerRepository playerRepository) {
+    public PlayerService(PlayerRepository playerRepository, PlayerEventPublisher playerEventPublisher) {
         this.playerRepository = playerRepository;
+        this.playerEventPublisher = playerEventPublisher;
     }
 
     // ------------------ MAPPING ------------------
@@ -35,6 +38,9 @@ public class PlayerService {
 
         PlayerDTO playerDTO = new PlayerDTO();
         playerDTO.setId(player.getId());
+        playerDTO.setTeamId(player.getTeamId());
+        playerDTO.setNumber(player.getNumber());
+        playerDTO.setAge(player.getAge() != null ? player.getAge() : java.time.Year.now().getValue() - player.getYearOfBirth());
         playerDTO.setName(player.getName());
         playerDTO.setNationality(player.getNationality());
         playerDTO.setPosition(player.getPosition());
@@ -60,17 +66,19 @@ public class PlayerService {
 
         Player player = new Player();
         player.setName(playerDTO.getName());
+        player.setTeamId(playerDTO.getTeamId());
         player.setNationality(playerDTO.getNationality());
         player.setPosition(playerDTO.getPosition());
         player.setAbility(65);
         player.setYearOfBirth(playerDTO.getYearOfBirth());
         player.setMarketValue(0.0);
         player.setLineup(PlayerSituation.FREE);
-        player.setNumber(0);
+        player.setNumber(playerDTO.getNumber() > 0 ? playerDTO.getNumber() : 1);
         player.setWeight(playerDTO.getWeight());
         player.setStatus(PlayerStatus.NEW);
 
         Player playerSaved = playerRepository.save(player);
+        playerEventPublisher.publish("PLAYER_CREATED", playerSaved);
         return mapToDTO(playerSaved);
     }
 
@@ -139,6 +147,7 @@ public class PlayerService {
         Player player = requirePlayer(id);
 
         player.setName(playerDTO.getName());
+        if (playerDTO.getNumber() > 0) player.setNumber(playerDTO.getNumber());
         player.setNationality(playerDTO.getNationality());
         player.setPosition(playerDTO.getPosition());
         player.setAbility(playerDTO.getAbility());
@@ -148,7 +157,9 @@ public class PlayerService {
         player.setMarketValue(playerDTO.getMarketValue());
         player.setHeight(playerDTO.getHeight());
 
-        return mapToDTO(playerRepository.save(player));
+        Player updated = playerRepository.save(player);
+        playerEventPublisher.publish("PLAYER_UPDATED", updated);
+        return mapToDTO(updated);
     }
 
     // ------------------ DELETE ------------------
@@ -160,6 +171,8 @@ public class PlayerService {
             "players_highest_price"
     }, allEntries = true)
     public void deletePlayer(String id) {
-        playerRepository.delete(requirePlayer(id));
+        Player removed = requirePlayer(id);
+        playerRepository.delete(removed);
+        playerEventPublisher.publish("PLAYER_DELETED", removed);
     }
 }
