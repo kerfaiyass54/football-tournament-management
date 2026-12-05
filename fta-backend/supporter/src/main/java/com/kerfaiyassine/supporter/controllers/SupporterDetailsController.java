@@ -30,7 +30,7 @@ public class SupporterDetailsController {
                 location == null ? "Location not assigned" : location.getCity(),
                 location == null ? "" : location.getStreet(),
                 location == null ? null : location.getNumber(),
-                location == null ? "" : location.getContinent()
+                location == null || location.getContinent() == null ? "" : location.getContinent().name()
         );
     }
 }
