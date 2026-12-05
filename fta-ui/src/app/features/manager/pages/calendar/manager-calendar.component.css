@@ -29,12 +29,12 @@
   opacity: 0.35;
 }
 .calendar-day.today {
-  border-color: #c9f36a;
+  border-color: #b8f56a;
 }
 .calendar-day.chosen {
   background: rgba(201, 243, 106, 0.16);
-  border-color: #c9f36a;
-  color: #c9f36a;
+  border-color: #b8f56a;
+  color: #b8f56a;
 }
 .calendar-day i {
   position: absolute;
@@ -42,7 +42,7 @@
   left: 50%;
   width: 4px;
   height: 4px;
-  background: #c9f36a;
+  background: #b8f56a;
   border-radius: 50%;
   transform: translateX(-50%);
 }
@@ -68,3 +68,26 @@
   font-size: 9px;
   color: #98a6b3;
 }
+
+/* FTA visual system — component-level interaction and motion layer */
+:host{font-family:"Manrope",sans-serif;color:var(--ink,#f3f6f1)}
+:host :is(h1,h2,h3,h4,.manager-heading h1,.page-heading h1){font-family:"Space Grotesk","Manrope",sans-serif;letter-spacing:-.045em}
+:host :is(.stat-card,.manager-stat,.stat-item,.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card,.data-card,.quick-grid a,.player-event,.manager-event,.fixture-row,.session-card){transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s ease,background .25s ease,box-shadow .28s ease;will-change:transform}
+:host :is(.stat-card,.manager-stat,.stat-item,.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card,.data-card,.quick-grid a):hover{transform:translateY(-5px);border-color:rgba(184,245,106,.38);box-shadow:0 22px 52px rgba(0,0,0,.3),0 0 0 1px rgba(184,245,106,.035)}
+:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn,.calendar-day){transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease}
+:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn,.calendar-day):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 22px rgba(0,0,0,.2)}
+:host :is(button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,.row-action,.page-btn,.manager-icon-btn):active:not(:disabled){transform:translateY(0) scale(.98)}
+:host :is(.team-nav a,.manager-nav a,.player-sidebar nav a,.supporter-sidebar nav a):hover{transform:translateX(4px)}
+:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select){font-family:"Manrope",sans-serif;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
+:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select):hover{border-color:rgba(184,245,106,.3)}
+:host :is(input,select,textarea,.filter-control,.manager-input,.manager-select,.form-control,.form-select):focus{border-color:#b8f56a;box-shadow:0 0 0 4px rgba(184,245,106,.11);outline:0}
+:host table tbody tr{transition:background .2s ease,transform .2s ease}
+:host table tbody tr:hover{background:rgba(184,245,106,.055)}
+:host :is(.dialog-backdrop,.manager-dialog-backdrop){animation:fta-overlay-in .2s ease both}
+:host :is(.team-dialog,.manager-dialog){animation:fta-dialog-in .28s cubic-bezier(.2,.8,.2,1) both}
+:host a{transition:color .2s ease}
+:host a:hover{color:#c9ff83}
+@keyframes fta-component-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fta-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes fta-dialog-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){:host,:host *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
