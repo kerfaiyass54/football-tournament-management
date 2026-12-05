@@ -73,7 +73,7 @@ class PlayerRatingWorker:
         except DuplicateKeyError:
             # Another event may have created the aggregate concurrently; retry atomically.
             self.features.update_one(
-                {**key, "processedEventIds": {"$ne": event.eventId}}, update, upsert=False
+                {**key, "processedEventIds": {"$ne": event_id}}, update, upsert=False
             )
 
     def run(self) -> None:
