@@ -6,6 +6,7 @@ import com.kerfaiyassine.match.dtos.RefereePlayerOption;
 import com.kerfaiyassine.match.dtos.RefereeTournamentSummaryResponse;
 import com.kerfaiyassine.match.entities.Match;
 import com.kerfaiyassine.match.repositories.MatchRepository;
+import com.kerfaiyassine.match.repositories.ResultRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RefereeMatchQueryService {
     private final MatchRepository matches;
+    private final ResultRepository results;
     private final RestClient.Builder clients;
     @Value("${services.team.url:http://localhost:8054}") private String teamUrl;
     @Value("${services.tournament.url:http://localhost:8056}") private String tournamentUrl;
@@ -33,7 +35,10 @@ public class RefereeMatchQueryService {
                         roster(match.getAwayTeamId()),
                         match.getTournamentId(), name(tournamentUrl, "/tournaments/{id}", match.getTournamentId(), "Tournament unavailable"),
                         name(stadiumUrl, "/stadiums/{id}", match.getStadiumId(), "Venue not assigned"),
-                        match.getRound(), match.getMatchNumber(), match.getStatus()
+                        match.getRound(), match.getMatchNumber(),
+                        results.findByMatchId(match.getId()).map(result -> result.getHomeGoals()).orElse(null),
+                        results.findByMatchId(match.getId()).map(result -> result.getAwayGoals()).orElse(null),
+                        match.getStatus()
                 )).toList();
     }
 
