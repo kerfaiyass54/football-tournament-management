@@ -27,8 +27,8 @@ public class TeamDetailsService {
     @Value("\u0024{services.team-statistics.url:http://localhost:8113}") private String teamStatisticsUrl;
     @Value("\u0024{services.player.url:http://localhost:8051}") private String playerServiceUrl;
     @Value("\u0024{services.manager.url:http://localhost:8052}") private String managerServiceUrl;
-    @Value("\u0024{services.stadium.url:http://localhost:8058}") private String stadiumServiceUrl;
-    @Value("\u0024{services.team.url:http://localhost:8050}") private String teamServiceUrl;
+    @Value("\u0024{services.stadium.url:http://localhost:8059}") private String stadiumServiceUrl;
+    @Value("\u0024{services.team.url:http://localhost:8054}") private String teamServiceUrl;
 
     public TeamDetailsResponse getDetails(String teamId) {
         TeamDTO team = teamService.get(teamId);
