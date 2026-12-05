@@ -16,7 +16,7 @@ public class MatchService {
  private final RestClient.Builder restClientBuilder;
  private final MatchScheduleEventPublisher scheduleEvents;
  @Value("${services.ticket.url:http://localhost:8058}") private String ticketServiceUrl;
- @Value("${services.referee.url:http://localhost:8053}") private String refereeServiceUrl;
+ @Value("${services.referee.url:http://localhost:8100}") private String refereeServiceUrl;
  public Match create(Match m){validate(m);m.setId(null);Match saved=repository.save(m);scheduleEvents.publish("MATCH_CREATED",saved);return saved;}
  public Match get(String id){return repository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Match not found"));}
  public List<Match> all(){return repository.findAll();}
