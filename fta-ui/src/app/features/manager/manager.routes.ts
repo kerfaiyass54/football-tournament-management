@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
-import { ActorHomeComponent } from '../../shared/components/actor-home/actor-home.component';
-
-export const MANAGER_ROUTES: Routes = [
-  { path: '', component: ActorHomeComponent, data: { title: 'Manager' } }
-];
+import { ManagerShellComponent } from './layout/manager-shell.component';
+import { ManagerDetailsComponent } from './pages/details/manager-details.component';
+export const MANAGER_ROUTES: Routes = [{path:'',component:ManagerShellComponent,children:[
+ {path:'',component:ManagerDetailsComponent,pathMatch:'full'},
+ {path:'details',component:ManagerDetailsComponent}
+]}];
