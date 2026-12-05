@@ -240,8 +240,14 @@ services:
       TOURNAMENT_DRAW_REQUEST_TOPIC: tournament.draw.requests
       TOURNAMENT_DRAW_RESULT_TOPIC: tournament.draw.completed
       TOURNAMENT_DRAW_DLQ_TOPIC: tournament.draw.dlq
+      KAFKA_MAX_PROCESS_ATTEMPTS: 3
     ports:
       - "8121:8121"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8121/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - env_network
     restart: unless-stopped
