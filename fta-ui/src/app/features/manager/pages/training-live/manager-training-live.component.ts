@@ -46,7 +46,7 @@ export class ManagerTrainingLiveComponent implements OnInit {
   }
 
   get selectedTeam(): ManagerTeamWorkspace | undefined { return this.teams.find((team) => team.teamId === this.selectedTeamId); }
-  get fieldName(): (id: string) => string { return (id) => this.fields.find((field) => field.id === id)?.name ?? "Field unavailable"; }
+  get fieldName(): (id: string) => string { return (id) => this.fields.find((field) => field.id === id)?.city ? `Training field in ${this.fields.find((field) => field.id === id)?.city}` : "Field unavailable"; }
 
   loadTrainings(): void {
     if (!this.selectedTeamId) { this.trainings = []; return; }
