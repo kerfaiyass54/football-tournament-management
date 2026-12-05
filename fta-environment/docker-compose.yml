@@ -67,6 +67,11 @@ services:
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=admin
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username admin --password admin --authenticationDatabase admin --eval \"db.adminCommand({ ping: 1 }).ok\" | grep 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     networks:
       - env_network
 
@@ -106,6 +111,10 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 3
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - kafka_data:/var/lib/kafka/data
     networks:
       - env_network
     healthcheck:
@@ -123,7 +132,7 @@ services:
     entrypoint: ["/bin/bash", "-c"]
     command: |
       set -e
-      for topic in match.events.raw match.events.enriched match.events.raw.dlq player.rating.dlq team.statistics.dlq match.participations.recorded match.result.recorded tournament.draw.requests tournament.draw.completed tournament.draw.dlq; do
+      for topic in match.events.raw match.events.enriched match.events.raw.dlq player.rating.dlq team.statistics.dlq match.participations.recorded match.result.recorded match.schedule.events player.events player.injuries.events training.schedule.events match.participations.recorded.dlq tournament.draw.requests tournament.draw.completed tournament.draw.dlq; do
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic "$topic" --partitions 3 --replication-factor 1
       done
     networks:
@@ -137,7 +146,7 @@ services:
       kafka-init:
         condition: service_completed_successfully
       mongodb:
-        condition: service_started
+        condition: service_healthy
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -146,8 +155,14 @@ services:
       MONGODB_URI: mongodb://admin:admin@mongodb:27017/football_match_ai?authSource=admin
       MONGODB_DATABASE: football_match_ai
       KAFKA_CONSUMER_ENABLED: "true"
+      KAFKA_MAX_PROCESS_ATTEMPTS: 3
     ports:
       - "8030:8030"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8030/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - env_network
     restart: unless-stopped
@@ -169,10 +184,16 @@ services:
       MONGODB_DATABASE: football_match_ai
       RATING_MODEL_PATH: /models/player-rating.joblib
       KAFKA_CONSUMER_ENABLED: "true"
+      KAFKA_MAX_PROCESS_ATTEMPTS: 3
     volumes:
-      - ../fta-ai/match_agents/player_rating_agent/artifacts:/models
+      - player_rating_models:/models
     ports:
       - "8031:8031"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8031/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - env_network
     restart: unless-stopped
@@ -192,8 +213,14 @@ services:
       MONGODB_URI: mongodb://admin:admin@mongodb:27017/football_match_ai?authSource=admin
       MONGODB_DATABASE: football_match_ai
       KAFKA_CONSUMER_ENABLED: "true"
+      KAFKA_MAX_PROCESS_ATTEMPTS: 3
     ports:
       - "8032:8032"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8032/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - env_network
     restart: unless-stopped
@@ -215,6 +242,27 @@ services:
       - env_network
     restart: unless-stopped
 
+
+  tournament-statistics-agent:
+    build:
+      context: ../fta-ai/tournament_agents/tournament_statistics_agent
+    environment:
+      TOURNAMENT_SERVICE_URL: ${TOURNAMENT_SERVICE_URL:-http://host.docker.internal:8056}
+      TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
+      STADIUM_SERVICE_URL: ${STADIUM_SERVICE_URL:-http://host.docker.internal:8059}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8033:8033"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8033/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - env_network
+    restart: unless-stopped
+
   platform-analytics:
     build:
       context: ../fta-ai/platform_analytics
@@ -227,8 +275,14 @@ services:
       REFEREE_SERVICE_URL: ${REFEREE_SERVICE_URL:-}
       MANAGER_SERVICE_URL: ${MANAGER_SERVICE_URL:-}
       SUPPORTER_SERVICE_URL: ${SUPPORTER_SERVICE_URL:-}
-      LOCATION_SERVICE_URL: ${LOCATION_SERVICE_URL:-}
+      LOCATION_SERVICE_URL: ${LOCATION_SERVICE_URL:-http://host.docker.internal:8091}
       ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:-}
+      TOURNAMENT_SERVICE_URL: ${TOURNAMENT_SERVICE_URL:-http://host.docker.internal:8056}
+      MATCH_SERVICE_URL: ${MATCH_SERVICE_URL:-http://host.docker.internal:8057}
+      STADIUM_SERVICE_URL: ${STADIUM_SERVICE_URL:-http://host.docker.internal:8059}
+      ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8020:8020"
     networks:
@@ -244,3 +298,5 @@ volumes:
   postgres:
   mongo:
   pgadmin:
+  kafka_data:
+  player_rating_models:
