@@ -26,6 +26,15 @@ export class OrganizerTournamentsComponent implements OnInit {
   seasonFilter = "All";
   page = 1;
   pageSize = 5;
+  drawnTournamentIds = new Set<string>();
+  drawTournament: OrganizerTournament | null = null;
+  stadiums: { id: string; name: string; city: string }[] = [];
+  selectedStadiumIds: string[] = [];
+  groupsCount = 4;
+  knockoutQualifiers = 8;
+  drawing = false;
+  drawError = "";
+  drawSuccess = "";
   dialogOpen = false;
   editing = false;
   draft: OrganizerTournament = this.empty();
@@ -46,9 +55,9 @@ export class OrganizerTournamentsComponent implements OnInit {
     this.error = "";
     this.api.tournaments().subscribe({
       next: (rows) => {
-        this.items = (rows as any[] ?? [])
-          .filter((row) => String(row.organizerId) === this.organizerId)
-          .map((row) => this.mapTournament(row));
+        const ownedRows = (rows as any[] ?? []).filter((row) => String(row.organizerId) === this.organizerId);
+        this.drawnTournamentIds = new Set(ownedRows.filter((row) => Array.isArray(row.groupIds) && row.groupIds.length > 0).map((row) => String(row.id)));
+        this.items = ownedRows.map((row) => this.mapTournament(row));
         this.loading = false;
         this.page = 1;
       },
@@ -133,5 +142,49 @@ export class OrganizerTournamentsComponent implements OnInit {
       error: () => this.error = "Tournament cancellation was rejected by the Tournament service.",
     });
   }
+
+  openDraw(tournament: OrganizerTournament): void {
+    if (this.drawnTournamentIds.has(tournament.id)) { this.drawError = "A draw already exists for this tournament."; return; }
+    this.drawTournament = tournament;
+    this.drawError = ""; this.drawSuccess = ""; this.selectedStadiumIds = [];
+    this.api.stadiums().subscribe({
+      next: (response: any) => {
+        const rows = Array.isArray(response) ? response : response?.content ?? [];
+        this.stadiums = rows.map((row: any) => ({ id: String(row.id), name: row.name ?? "Stadium", city: row.city ?? "" }));
+      },
+      error: () => this.drawError = "Registered stadiums could not be loaded.",
+    });
+  }
+
+  toggleStadium(id: string, checked: boolean): void {
+    this.selectedStadiumIds = checked
+      ? [...new Set([...this.selectedStadiumIds, id])]
+      : this.selectedStadiumIds.filter((value) => value !== id);
+  }
+
+  generateDraw(): void {
+    if (!this.drawTournament || this.drawing || this.selectedStadiumIds.length === 0) {
+      this.drawError = "Choose at least one stadium before generating the draw."; return;
+    }
+    this.drawing = true; this.drawError = ""; this.drawSuccess = "";
+    this.api.generateDraw(this.drawTournament.id, {
+      groups: this.groupsCount,
+      knockoutQualifiers: this.knockoutQualifiers,
+      stadiumIds: this.selectedStadiumIds,
+    }).subscribe({
+      next: (result: any) => {
+        this.drawing = false;
+        this.drawnTournamentIds = new Set([...this.drawnTournamentIds, this.drawTournament!.id]);
+        this.drawSuccess = `Draw generated successfully: ${result?.fixtureCount ?? result?.createdMatches?.length ?? 0} fixtures created.`;
+        this.drawTournament = null;
+        this.load();
+      },
+      error: (error) => {
+        this.drawing = false;
+        this.drawError = error?.error?.message ?? "Draw generation failed. Verify registered teams, referees and stadiums.";
+      },
+    });
+  }
+
   reset() { this.search = ""; this.statusFilter = "All"; this.seasonFilter = "All"; this.page = 1; }
 }
