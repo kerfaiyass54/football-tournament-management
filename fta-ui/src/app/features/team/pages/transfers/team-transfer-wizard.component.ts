@@ -125,8 +125,8 @@ export class TeamTransferWizardComponent implements OnInit {
         this.selectedPlayers = failed;
         if (failed.length) {
           this.step = 1;
-          this.error = `${created} offer(s) were created. ${failed.length} failed; review the remaining players and retry.`;
           this.searchPlayers();
+          this.error = `${created} offer(s) were created. ${failed.length} failed; review the remaining players and retry.`;
         } else {
           this.successMessage = `${created} transfer offer${created === 1 ? "" : "s"} sent to players.`;
           this.submitted.emit();
