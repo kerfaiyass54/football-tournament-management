@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavbarComponent } from './shared/components/navbar/navbar.component';
 import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
 
@@ -11,14 +13,20 @@ import { SidebarComponent } from './shared/components/sidebar/sidebar.component'
   styleUrl: './app.css'
 })
 export class App {
+  private readonly router = inject(Router);
+  readonly isTeamRoute = signal(this.router.url.startsWith('/team'));
   protected readonly title = 'Football Tournament Management';
   protected readonly navigation = [
-    { label: 'Admin', route: '/admin' },
-    { label: 'Supporter', route: '/supporter' },
-    { label: 'Player', route: '/player' },
-    { label: 'Manager', route: '/manager' },
-    { label: 'Referee', route: '/referee' },
-    { label: 'Organizer', route: '/organizer' },
+    { label: 'Admin', route: '/admin' }, { label: 'Supporter', route: '/supporter' },
+    { label: 'Player', route: '/player' }, { label: 'Manager', route: '/manager' },
+    { label: 'Referee', route: '/referee' }, { label: 'Organizer', route: '/organizer' },
     { label: 'Builder', route: '/builder' }
   ];
+
+  constructor() {
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed()
+    ).subscribe(event => this.isTeamRoute.set(event.urlAfterRedirects.startsWith('/team')));
+  }
 }
