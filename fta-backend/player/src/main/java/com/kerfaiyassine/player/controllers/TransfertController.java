@@ -3,7 +3,6 @@ package com.kerfaiyassine.player.controllers;
 import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.entities.Transfert;
-import com.kerfaiyassine.player.enums.TransfertStatus;
 import com.kerfaiyassine.player.services.TransfertService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -47,10 +46,16 @@ public class TransfertController {
         return transfertService.findForTeam(teamId, PageRequest.of(page, size, sorting));
     }
 
-    @PatchMapping("/players/{playerId}/teams/{teamId}/status")
-    public Transfert changeStatus(@PathVariable String playerId, @PathVariable String teamId,
-                                  @RequestParam TransfertStatus status) {
-        return transfertService.updateStatus(playerId, teamId, status);
+    @PatchMapping("/{transferId}/players/{playerId}/decision")
+    public Transfert playerDecision(@PathVariable String transferId, @PathVariable String playerId,
+                                    @RequestParam boolean accepted) {
+        return transfertService.decideByPlayer(transferId, playerId, accepted);
+    }
+
+    @PatchMapping("/{transferId}/team-decision")
+    public Transfert teamDecision(@PathVariable String transferId,
+                                  @Valid @RequestBody TeamTransferDecisionRequest request) {
+        return transfertService.decideByTeam(transferId, request.teamId(), request.action());
     }
 
     @DeleteMapping("/players/{playerId}/{transferId}")
