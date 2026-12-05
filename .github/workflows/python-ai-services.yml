@@ -47,3 +47,11 @@ jobs:
           pip install -r requirements.txt
       - name: Run unit tests
         run: pytest -q
+
+  compose-validation:
+    name: Validate Kafka and AI Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose configuration
+        run: docker compose -f fta-environment/docker-compose.yml config --quiet
