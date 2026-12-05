@@ -20,8 +20,8 @@ public class ResultService {
     private final ResultRepository results;
     private final ParticipationRepository participations;
     private final MongoTemplate mongoTemplate;
-    @Qualifier("matchEventKafkaTemplate")
-    private final KafkaTemplate<String, Object> kafka;
+    @Qualifier("resultKafkaTemplate")
+    private final KafkaTemplate<String, MatchResultEvent> kafka;
 
     public Result save(Result result) {
         Match match = mongoTemplate.findById(result.getMatchId(), Match.class);
