@@ -1,54 +1,292 @@
 package com.kerfaiyassine.tournament.services;
-import com.fasterxml.jackson.databind.*;
-import com.kerfaiyassine.tournament.agents.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.kerfaiyassine.tournament.agents.FixtureGenerationAgent;
+import com.kerfaiyassine.tournament.agents.TeamDistributionAgent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import java.time.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.*;
-@Service @RequiredArgsConstructor
+
+@Service
+@RequiredArgsConstructor
 public class TournamentOrchestrator {
- private final TeamDistributionAgent distributionAgent;private final FixtureGenerationAgent fixtureAgent;private final RestClient.Builder clients;
- @Value("${services.tournament.url:http://localhost:8056}") private String tournamentUrl;
- @Value("${services.match.url:http://localhost:8057}") private String matchUrl;
- @Value("${services.referee.url:http://localhost:8058}") private String refereeUrl;
- public Map<String,Object> generate(String tournamentId,int groups,int knockoutQualifiers,List<String> stadiumIds){
-  JsonNode tournament=clients.baseUrl(tournamentUrl).build().get().uri("/tournaments/{id}",tournamentId).retrieve().body(JsonNode.class);
-  List<String> teamIds=new ArrayList<>();tournament.path("teamIds").forEach(n->teamIds.add(n.asText()));
-  List<List<String>> distributed=distributionAgent.distribute(teamIds,groups);
-  clients.baseUrl(tournamentUrl).build().post().uri("/tournaments/{id}/groups",tournamentId).body(distributed).retrieve().toBodilessEntity();
-  List<String> refs=loadReferees();LocalDate start=LocalDate.parse(tournament.path("dateStart").asText());
-  List<FixtureGenerationAgent.Fixture> fixtures=new ArrayList<>(fixtureAgent.groupFixtures(distributed,start,refs,stadiumIds));
-  if(knockoutQualifiers>0)fixtures.addAll(fixtureAgent.knockoutBracket(knockoutQualifiers,start,fixtures.size()+1,refs,stadiumIds));
-  List<JsonNode> saved=new ArrayList<>();
-  for(var f:fixtures){Map<String,Object> body=new HashMap<>();body.put("date",f.date());body.put("time",f.time());body.put("type","OFFICIAL");body.put("tournamentId",tournamentId);body.put("homeTeamId",f.homeTeamId());body.put("awayTeamId",f.awayTeamId());body.put("refereeId",f.refereeId());body.put("stadiumId",f.stadiumId());body.put("round",f.round());body.put("matchNumber",f.matchNumber());
-   JsonNode created=clients.baseUrl(matchUrl).build().post().uri("/matches").body(body).retrieve().body(JsonNode.class);saved.add(created);
-  }
-  return Map.of("tournamentId",tournamentId,"groups",distributed,"createdMatches",saved);
- }
- private List<String> loadReferees(){try{JsonNode page=clients.baseUrl(refereeUrl).build().get().uri("/referee?page=0&size=100").retrieve().body(JsonNode.class);List<String> ids=new ArrayList<>();if(page!=null&&page.path("content").isArray())page.path("content").forEach(x->ids.add(x.path("id").asText()));return ids;}catch(Exception ignored){return List.of();}}
- public List<String> seedKnockout(String tournamentId,int teamsPerGroup){
-  JsonNode tournament=clients.baseUrl(tournamentUrl).build().get().uri("/tournaments/{id}",tournamentId).retrieve().body(JsonNode.class);
-  JsonNode standings=clients.baseUrl(tournamentUrl).build().get().uri("/tournaments/{id}/standings",tournamentId).retrieve().body(JsonNode.class);
-  Map<String,List<JsonNode>> grouped=new LinkedHashMap<>();
-  if(standings!=null&&standings.isArray())for(JsonNode row:standings)grouped.computeIfAbsent(row.path("groupId").asText(),k->new ArrayList<>()).add(row);
-  List<String> qualifiers=new ArrayList<>();
-  for(List<JsonNode> group:grouped.values()){group.sort(Comparator.comparingInt(x->x.path("ranking").asInt(Integer.MAX_VALUE)));for(int i=0;i<Math.min(teamsPerGroup,group.size());i++)qualifiers.add(group.get(i).path("teamId").asText());}
-  if(qualifiers.size()<2||(qualifiers.size()&(qualifiers.size()-1))!=0)throw new IllegalStateException("The selected group qualifiers must produce a power-of-two knockout bracket");
-  JsonNode matches=clients.baseUrl(matchUrl).build().get().uri("/matches/tournament/{id}",tournamentId).retrieve().body(JsonNode.class);int slot=0;
-  if(matches!=null&&matches.isArray())for(JsonNode match:matches){if(!"KNOCKOUT-R1".equals(match.path("round").asText()))continue;String home=match.path("homeTeamId").asText(),away=match.path("awayTeamId").asText();Map<String,Object> update=new HashMap<>();match.fields().forEachRemaining(e->update.put(e.getKey(),e.getValue()));boolean changed=false;
-   if(home.startsWith("QUALIFIER_")){if(slot>=qualifiers.size())throw new IllegalStateException("Not enough qualified teams");update.put("homeTeamId",qualifiers.get(slot++));changed=true;}
-   if(away.startsWith("QUALIFIER_")){if(slot>=qualifiers.size())throw new IllegalStateException("Not enough qualified teams");update.put("awayTeamId",qualifiers.get(slot++));changed=true;}
-   if(changed)clients.baseUrl(matchUrl).build().put().uri("/matches/{id}",match.path("id").asText()).body(update).retrieve().toBodilessEntity();
-  }
-  if(slot!=qualifiers.size())throw new IllegalStateException("Generated knockout bracket does not have a slot for every qualifier");
-  return qualifiers;
- }
- public JsonNode advanceWinner(String tournamentId,int completedMatchNumber,String winnerTeamId){
-  JsonNode all=clients.baseUrl(matchUrl).build().get().uri("/matches/tournament/{id}",tournamentId).retrieve().body(JsonNode.class);
-  if(all!=null&&all.isArray())for(JsonNode next:all){String h=next.path("homeTeamId").asText(),a=next.path("awayTeamId").asText();String token="WINNER_OF_"+completedMatchNumber;
-   if(token.equals(h)||token.equals(a)){Map<String,Object> update=new HashMap<>();next.fields().forEachRemaining(e->update.put(e.getKey(),e.getValue()));update.put(token.equals(h)?"homeTeamId":"awayTeamId",winnerTeamId);return clients.baseUrl(matchUrl).build().put().uri("/matches/{id}",next.path("id").asText()).body(update).retrieve().body(JsonNode.class);}
-  }throw new IllegalStateException("No following-round placeholder found for match "+completedMatchNumber);
- }
+    private final TeamDistributionAgent distributionAgent;
+    private final FixtureGenerationAgent fixtureAgent;
+    private final KafkaDrawAgentClient drawAgentClient;
+    private final RestClient.Builder clients;
+
+    @Value("${services.tournament.url:http://localhost:8056}")
+    private String tournamentUrl;
+
+    @Value("${services.match.url:http://localhost:8057}")
+    private String matchUrl;
+
+    @Value("${services.referee.url:http://localhost:8058}")
+    private String refereeUrl;
+
+    @Value("${services.team.url:http://localhost:8054}")
+    private String teamUrl;
+
+    @Value("${app.draw-agent.enabled:true}")
+    private boolean drawAgentEnabled;
+
+    public Map<String, Object> generate(
+            String tournamentId,
+            int groups,
+            int knockoutQualifiers,
+            List<String> stadiumIds) {
+        JsonNode tournament = clients.baseUrl(tournamentUrl).build()
+                .get().uri("/tournaments/{id}", tournamentId).retrieve().body(JsonNode.class);
+        if (tournament == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found");
+        }
+
+        List<String> teamIds = new ArrayList<>();
+        tournament.path("teamIds").forEach(node -> teamIds.add(node.asText()));
+        if (teamIds.size() < 2) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "At least two registered teams are required");
+        }
+        if (groups < 1 || groups > teamIds.size() / 2) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each group must contain at least two teams");
+        }
+        if (stadiumIds == null || stadiumIds.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "At least one stadium must be assigned");
+        }
+
+        List<String> referees = loadReferees();
+        if (referees.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No referees are available for fixture assignment");
+        }
+        LocalDate startDate = LocalDate.parse(tournament.path("dateStart").asText());
+
+        List<List<String>> distributed;
+        List<FixtureGenerationAgent.Fixture> fixtures;
+        if (drawAgentEnabled) {
+            JsonNode draw = drawAgentClient.generate(tournamentId, buildDrawRequest(
+                    tournamentId, teamIds, groups, startDate, referees, stadiumIds
+            ));
+            distributed = readGroups(draw.path("groups"));
+            fixtures = readFixtures(draw.path("fixtures"));
+            if (fixtures.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Draw agent returned no group fixtures");
+            }
+        } else {
+            distributed = distributionAgent.distribute(teamIds, groups);
+            fixtures = fixtureAgent.groupFixtures(distributed, startDate, referees, stadiumIds);
+        }
+
+        clients.baseUrl(tournamentUrl).build().post()
+                .uri("/tournaments/{id}/groups", tournamentId)
+                .body(distributed).retrieve().toBodilessEntity();
+
+        List<JsonNode> savedMatches = new ArrayList<>();
+        for (FixtureGenerationAgent.Fixture fixture : fixtures) {
+            savedMatches.add(createMatch(tournamentId, fixture));
+        }
+
+        if (knockoutQualifiers > 0) {
+            LocalDate lastGroupDate = fixtures.stream()
+                    .map(FixtureGenerationAgent.Fixture::date)
+                    .max(LocalDate::compareTo)
+                    .orElse(startDate);
+            List<FixtureGenerationAgent.Fixture> knockout = fixtureAgent.knockoutBracket(
+                    knockoutQualifiers,
+                    lastGroupDate.plusDays(3),
+                    fixtures.size() + 1,
+                    referees,
+                    stadiumIds
+            );
+            for (FixtureGenerationAgent.Fixture fixture : knockout) {
+                savedMatches.add(createMatch(tournamentId, fixture));
+            }
+        }
+
+        return Map.of(
+                "tournamentId", tournamentId,
+                "groups", distributed,
+                "createdMatches", savedMatches,
+                "drawEngine", drawAgentEnabled ? "python-kafka-agent-orchestrator" : "java-fallback-agents"
+        );
+    }
+
+    private Map<String, Object> buildDrawRequest(
+            String tournamentId,
+            List<String> teamIds,
+            int groupCount,
+            LocalDate startDate,
+            List<String> refereeIds,
+            List<String> stadiumIds) {
+        List<Map<String, Object>> teams = new ArrayList<>();
+        for (String teamId : teamIds) {
+            JsonNode team = clients.baseUrl(teamUrl).build()
+                    .get().uri("/team/{id}", teamId).retrieve().body(JsonNode.class);
+            if (team == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Team details are unavailable for draw");
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", teamId);
+            item.put("name", team.path("name").asText(teamId));
+            item.put("ranking", team.path("ranking").asInt(999999));
+            teams.add(item);
+        }
+
+        Map<String, Object> request = new LinkedHashMap<>();
+        request.put("teams", teams);
+        request.put("groupCount", groupCount);
+        request.put("format", "GROUPS");
+        request.put("startDate", startDate.toString());
+        request.put("daysBetweenRounds", 3);
+        request.put("stadiumIds", stadiumIds);
+        request.put("refereeIds", refereeIds);
+        request.put("seed", Integer.toUnsignedLong(Objects.hash(tournamentId, teamIds)));
+        return request;
+    }
+
+    private List<List<String>> readGroups(JsonNode groupsNode) {
+        if (!groupsNode.isArray() || groupsNode.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Draw agent returned no groups");
+        }
+        List<List<String>> groups = new ArrayList<>();
+        for (JsonNode group : groupsNode) {
+            List<String> teamIds = new ArrayList<>();
+            group.path("teams").forEach(team -> teamIds.add(team.path("id").asText()));
+            groups.add(teamIds);
+        }
+        return groups;
+    }
+
+    private List<FixtureGenerationAgent.Fixture> readFixtures(JsonNode fixturesNode) {
+        if (!fixturesNode.isArray()) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Draw agent returned an invalid fixture list");
+        }
+        List<FixtureGenerationAgent.Fixture> fixtures = new ArrayList<>();
+        for (JsonNode fixture : fixturesNode) {
+            fixtures.add(new FixtureGenerationAgent.Fixture(
+                    fixture.path("homeTeamId").asText(),
+                    fixture.path("awayTeamId").asText(),
+                    fixture.path("groupName").asText() + "-R" + fixture.path("roundNumber").asInt(),
+                    fixture.path("matchNumber").asInt(),
+                    LocalDate.parse(fixture.path("date").asText()),
+                    LocalTime.parse(fixture.path("kickoffTime").asText()),
+                    fixture.path("refereeId").asText(),
+                    fixture.path("stadiumId").asText()
+            ));
+        }
+        return fixtures;
+    }
+
+    private JsonNode createMatch(String tournamentId, FixtureGenerationAgent.Fixture fixture) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("date", fixture.date());
+        body.put("time", fixture.time());
+        body.put("type", "OFFICIAL");
+        body.put("tournamentId", tournamentId);
+        body.put("homeTeamId", fixture.homeTeamId());
+        body.put("awayTeamId", fixture.awayTeamId());
+        body.put("refereeId", fixture.refereeId());
+        body.put("stadiumId", fixture.stadiumId());
+        body.put("round", fixture.round());
+        body.put("matchNumber", fixture.matchNumber());
+        return clients.baseUrl(matchUrl).build()
+                .post().uri("/matches").body(body).retrieve().body(JsonNode.class);
+    }
+
+    private List<String> loadReferees() {
+        try {
+            JsonNode page = clients.baseUrl(refereeUrl).build().get()
+                    .uri("/referee?page=0&size=100").retrieve().body(JsonNode.class);
+            List<String> ids = new ArrayList<>();
+            if (page != null && page.path("content").isArray()) {
+                page.path("content").forEach(item -> ids.add(item.path("id").asText()));
+            }
+            return ids.stream().filter(id -> id != null && !id.isBlank()).toList();
+        } catch (Exception exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Referee service could not provide available referees", exception
+            );
+        }
+    }
+
+    public List<String> seedKnockout(String tournamentId, int teamsPerGroup) {
+        JsonNode tournament = clients.baseUrl(tournamentUrl).build().get()
+                .uri("/tournaments/{id}", tournamentId).retrieve().body(JsonNode.class);
+        JsonNode standings = clients.baseUrl(tournamentUrl).build().get()
+                .uri("/tournaments/{id}/standings", tournamentId).retrieve().body(JsonNode.class);
+        Map<String, List<JsonNode>> grouped = new LinkedHashMap<>();
+        if (standings != null && standings.isArray()) {
+            for (JsonNode row : standings) {
+                grouped.computeIfAbsent(row.path("groupId").asText(), key -> new ArrayList<>()).add(row);
+            }
+        }
+        List<String> qualifiers = new ArrayList<>();
+        for (List<JsonNode> group : grouped.values()) {
+            group.sort(Comparator.comparingInt(row -> row.path("ranking").asInt(Integer.MAX_VALUE)));
+            for (int index = 0; index < Math.min(teamsPerGroup, group.size()); index++) {
+                qualifiers.add(group.get(index).path("teamId").asText());
+            }
+        }
+        if (qualifiers.size() < 2 || (qualifiers.size() & (qualifiers.size() - 1)) != 0) {
+            throw new IllegalStateException("The selected group qualifiers must produce a power-of-two knockout bracket");
+        }
+        JsonNode matches = clients.baseUrl(matchUrl).build().get()
+                .uri("/matches/tournament/{id}", tournamentId).retrieve().body(JsonNode.class);
+        int slot = 0;
+        if (matches != null && matches.isArray()) {
+            for (JsonNode match : matches) {
+                if (!"KNOCKOUT-R1".equals(match.path("round").asText())) continue;
+                String home = match.path("homeTeamId").asText();
+                String away = match.path("awayTeamId").asText();
+                Map<String, Object> update = new HashMap<>();
+                match.fields().forEachRemaining(entry -> update.put(entry.getKey(), entry.getValue()));
+                boolean changed = false;
+                if (home.startsWith("QUALIFIER_")) {
+                    if (slot >= qualifiers.size()) throw new IllegalStateException("Not enough qualified teams");
+                    update.put("homeTeamId", qualifiers.get(slot++));
+                    changed = true;
+                }
+                if (away.startsWith("QUALIFIER_")) {
+                    if (slot >= qualifiers.size()) throw new IllegalStateException("Not enough qualified teams");
+                    update.put("awayTeamId", qualifiers.get(slot++));
+                    changed = true;
+                }
+                if (changed) {
+                    clients.baseUrl(matchUrl).build().put()
+                            .uri("/matches/{id}", match.path("id").asText())
+                            .body(update).retrieve().toBodilessEntity();
+                }
+            }
+        }
+        if (slot != qualifiers.size()) {
+            throw new IllegalStateException("Generated knockout bracket does not have a slot for every qualifier");
+        }
+        return qualifiers;
+    }
+
+    public JsonNode advanceWinner(String tournamentId, int completedMatchNumber, String winnerTeamId) {
+        JsonNode all = clients.baseUrl(matchUrl).build().get()
+                .uri("/matches/tournament/{id}", tournamentId).retrieve().body(JsonNode.class);
+        if (all != null && all.isArray()) {
+            for (JsonNode next : all) {
+                String home = next.path("homeTeamId").asText();
+                String away = next.path("awayTeamId").asText();
+                String token = "WINNER_OF_" + completedMatchNumber;
+                if (token.equals(home) || token.equals(away)) {
+                    Map<String, Object> update = new HashMap<>();
+                    next.fields().forEachRemaining(entry -> update.put(entry.getKey(), entry.getValue()));
+                    update.put(token.equals(home) ? "homeTeamId" : "awayTeamId", winnerTeamId);
+                    return clients.baseUrl(matchUrl).build().put()
+                            .uri("/matches/{id}", next.path("id").asText())
+                            .body(update).retrieve().body(JsonNode.class);
+                }
+            }
+        }
+        throw new IllegalStateException("No following-round placeholder found for match " + completedMatchNumber);
+    }
 }
