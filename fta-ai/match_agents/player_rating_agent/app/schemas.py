@@ -28,6 +28,7 @@ class MatchParticipationEvent(BaseModel):
     matchId: str = Field(min_length=1)
     playerId: str = Field(min_length=1)
     teamId: str | None = None
+    refereeId: str | None = None
     minutesPlayed: int = Field(ge=0, le=150)
     rating: float = Field(ge=0, le=10)
     goals: int = Field(default=0, ge=0)
