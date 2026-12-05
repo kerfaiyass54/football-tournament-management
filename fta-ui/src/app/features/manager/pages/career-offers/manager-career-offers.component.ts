@@ -1,154 +1,111 @@
-import { Component } from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { ManagerDialogComponent } from "../../shared/manager-dialog.component";
-import { ManagerCareer, ManagerOffer } from "../../shared/manager.models";
+import { ActivatedRoute } from "@angular/router";
+import { forkJoin, of } from "rxjs";
+import { catchError, map } from "rxjs/operators";
+import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
+
+interface CareerRow { id: string; teamName: string; startDate: string; endDate: string; duration: string; renewable: boolean; status: string; }
+interface OfferRow { id: string; teamName: string; competition: string; role: string; salary: number; duration: string; sentAt: string; status: "Pending" | "Accepted" | "Rejected"; }
+interface RenewalRow { id: string; teamName: string; status: string; yearStart: number; duration: number; }
+
 @Component({
   selector: "app-manager-career-offers",
   standalone: true,
-  imports: [FormsModule, ManagerDialogComponent],
+  imports: [FormsModule],
   templateUrl: "./manager-career-offers.component.html",
   styleUrl: "./manager-career-offers.component.css",
 })
-export class ManagerCareerOffersComponent {
-  careers: ManagerCareer[] = [
-    {
-      id: "CAR-1",
-      teamName: "Stuttgart United",
-      competition: "Regional Premier Division",
-      role: "Head Coach",
-      startDate: "Jul 2024",
-      endDate: "Present",
-      matches: 46,
-      wins: 31,
-      trophies: 1,
-    },
-    {
-      id: "CAR-2",
-      teamName: "Karlsruhe Athletic",
-      competition: "National League",
-      role: "Head Coach",
-      startDate: "Jun 2021",
-      endDate: "Jun 2024",
-      matches: 88,
-      wins: 49,
-      trophies: 2,
-    },
-    {
-      id: "CAR-3",
-      teamName: "Freiburg Academy",
-      competition: "U19 Development League",
-      role: "Assistant Coach",
-      startDate: "Jul 2018",
-      endDate: "May 2021",
-      matches: 52,
-      wins: 28,
-      trophies: 1,
-    },
-  ];
-  offers: ManagerOffer[] = [
-    {
-      id: "OFF-101",
-      teamName: "Munich City FC",
-      competition: "Bundesliga",
-      role: "Head Coach",
-      salary: 145000,
-      duration: "2 years",
-      sentAt: "02 Dec 2026",
-      expiresAt: "2026-12-18",
-      status: "Pending",
-    },
-    {
-      id: "OFF-102",
-      teamName: "Rheinland 04",
-      competition: "2. Bundesliga",
-      role: "Head Coach",
-      salary: 98000,
-      duration: "18 months",
-      sentAt: "28 Nov 2026",
-      expiresAt: "2026-12-12",
-      status: "Pending",
-    },
-    {
-      id: "OFF-103",
-      teamName: "Dresden Athletic",
-      competition: "3. Liga",
-      role: "Technical Director",
-      salary: 82000,
-      duration: "3 years",
-      sentAt: "15 Nov 2026",
-      expiresAt: "2026-11-30",
-      status: "Rejected",
-    },
-  ];
+export class ManagerCareerOffersComponent implements OnInit {
+  private readonly api = inject(ManagerWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  managerId = "";
+  careers: CareerRow[] = [];
+  offers: OfferRow[] = [];
+  renewalRequests: RenewalRow[] = [];
   search = "";
   statusFilter = "All";
-  dialogOpen = false;
-  draft = this.empty();
-  get filteredOffers() {
-    return this.offers.filter(
-      (o) =>
-        (o.teamName + " " + o.competition + " " + o.role)
-          .toLowerCase()
-          .includes(this.search.toLowerCase()) &&
-        (this.statusFilter === "All" || o.status === this.statusFilter),
-    );
+  loading = false;
+  error = "";
+  actionPending = "";
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      this.managerId = params.get("managerId") ?? "";
+      if (!this.managerId) { this.error = "Open this page with a managerId query parameter."; return; }
+      this.load();
+    });
   }
-  get trophies() {
-    return this.careers.reduce((n, c) => n + c.trophies, 0);
+
+
+  private load(): void {
+    this.loading = true; this.error = "";
+    forkJoin({
+      offers: this.api.offers(this.managerId),
+      history: this.api.career(this.managerId),
+      renewals: this.api.renewalRequests(this.managerId),
+    }).subscribe({
+      next: ({ offers, history, renewals }) => {
+        const offerRows = offers as any[];
+        const historyRows = history as any[];
+        const renewalRows = renewals as any[];
+        const allRows = [...offerRows, ...historyRows, ...renewalRows];
+        if (!allRows.length) { this.offers = []; this.careers = []; this.renewalRequests = []; this.loading = false; return; }
+        forkJoin(allRows.map((row) => this.api.team(String(row.teamId)).pipe(
+          map((team: any) => team?.name || "Team unavailable"),
+          catchError(() => of("Team unavailable")),
+        ))).subscribe({
+          next: (names) => {
+            let index = 0;
+            const offerNames = names.slice(index, index += offerRows.length);
+            const historyNames = names.slice(index, index += historyRows.length);
+            const renewalNames = names.slice(index, index + renewalRows.length);
+            this.offers = offerRows.map((row, i) => ({
+              id: row.id, teamName: offerNames[i] as string, competition: "—", role: "Manager",
+              salary: Number(row.salary ?? 0), duration: `${row.duration ?? 0} months`,
+              sentAt: row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "—",
+              status: ({ PENDING: "Pending", ACCEPTED: "Accepted", REJECTED: "Rejected", WITHDRAWN: "Rejected" } as Record<string, OfferRow["status"]>)[row.status] ?? "Pending",
+            }));
+            this.careers = historyRows.map((row, i) => ({
+              id: row.id, teamName: historyNames[i] as string,
+              startDate: String(row.yearStart ?? "—"), endDate: "Present",
+              duration: `${row.duration ?? 0} months`, renewable: !!row.renewable, status: "Active",
+            }));
+            this.renewalRequests = renewalRows.map((row, i) => ({
+              id: row.id, teamName: renewalNames[i] as string, status: row.status,
+              yearStart: row.yearStart, duration: row.duration,
+            }));
+            this.loading = false;
+          },
+          error: () => { this.loading = false; this.error = "Related team names could not be resolved."; },
+        });
+      },
+      error: () => { this.loading = false; this.error = "Career history and incoming offers could not be loaded."; },
+    });
   }
-  countOffers(s: string) {
-    return this.offers.filter((o) => o.status === s).length;
+
+  get filteredOffers(): OfferRow[] {
+    return this.offers.filter((offer) =>
+      (offer.teamName + " " + offer.competition + " " + offer.role).toLowerCase().includes(this.search.toLowerCase()) &&
+      (this.statusFilter === "All" || offer.status === this.statusFilter));
   }
-  empty(): ManagerOffer {
-    return {
-      id: "",
-      teamName: "",
-      competition: "",
-      role: "Head Coach",
-      salary: 0,
-      duration: "2 years",
-      sentAt: new Date().toLocaleDateString("en-GB"),
-      expiresAt: "2026-12-31",
-      status: "Pending",
-    };
+  countOffers(status: string): number { return this.offers.filter((offer) => offer.status === status).length; }
+
+  respond(offer: OfferRow, status: "Accepted" | "Rejected"): void {
+    if (this.actionPending) return;
+    this.actionPending = offer.id;
+    this.api.respondToOffer(this.managerId, offer.id, status === "Accepted" ? "ACCEPTED" : "REJECTED").subscribe({
+      next: () => { this.actionPending = ""; this.load(); },
+      error: () => { this.actionPending = ""; this.error = "The offer decision could not be saved."; },
+    });
   }
-  openOffer() {
-    this.draft = this.empty();
-    this.dialogOpen = true;
-  }
-  saveOffer() {
-    if (!this.draft.teamName.trim()) return;
-    this.offers = [
-      { ...this.draft, id: "OFF-" + Date.now().toString().slice(-5) },
-      ...this.offers,
-    ];
-    this.dialogOpen = false;
-  }
-  respond(o: ManagerOffer, status: "Accepted" | "Rejected") {
-    this.offers = this.offers.map((x) =>
-      x.id === o.id ? { ...x, status } : x,
-    );
-    if (
-      status === "Accepted" &&
-      !this.careers.some((c) => c.teamName === o.teamName)
-    ) {
-      this.careers = [
-        {
-          id: "CAR-" + Date.now(),
-          teamName: o.teamName,
-          competition: o.competition,
-          role: o.role,
-          startDate: new Date().toLocaleDateString("en-GB", {
-            month: "short",
-            year: "numeric",
-          }),
-          endDate: "Present",
-          matches: 0,
-          wins: 0,
-          trophies: 0,
-        },
-        ...this.careers,
-      ];
-    }
+
+  acceptRenewal(renewal: RenewalRow): void {
+    if (this.actionPending) return;
+    this.actionPending = renewal.id;
+    this.api.acceptRenewal(this.managerId, renewal.id).subscribe({
+      next: () => { this.actionPending = ""; this.load(); },
+      error: () => { this.actionPending = ""; this.error = "The renewal request could not be accepted."; },
+    });
   }
 }
