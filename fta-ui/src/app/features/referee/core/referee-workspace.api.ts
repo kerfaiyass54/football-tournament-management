@@ -58,8 +58,8 @@ export class RefereeWorkspaceApi {
   participations(matchId: string): Observable<unknown[]> {
     return this.http.get<unknown[]>(`${this.matchUrl}/participations/match/${encodeURIComponent(matchId)}`);
   }
-  saveParticipation(request: unknown): Observable<unknown> {
-    return this.http.post(`${this.matchUrl}/participations`, request);
+  saveParticipation(matchId: string, request: unknown): Observable<unknown> {
+    return this.http.post(`${this.matchUrl}/matches/${encodeURIComponent(matchId)}/participations`, request);
   }
   saveResult(request: unknown): Observable<unknown> {
     return this.http.post(`${this.matchUrl}/results`, request);
