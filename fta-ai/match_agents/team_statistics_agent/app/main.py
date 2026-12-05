@@ -32,6 +32,8 @@ def health():
 def readiness():
     try:
         mongo.admin.command("ping")
+        if os.getenv("KAFKA_CONSUMER_ENABLED", "true").lower() == "true" and not worker.running:
+            raise HTTPException(status_code=503, detail="Kafka consumer is not running")
         return {"ready": True, "consumer": worker.status()}
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Dependencies are not ready") from exc
