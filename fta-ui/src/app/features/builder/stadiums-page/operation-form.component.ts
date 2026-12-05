@@ -15,7 +15,6 @@ export class OperationFormComponent {
   @Input({ required: true }) stadiumId!: string;
   @Output() saved = new EventEmitter<Operation>();
   @Output() cancelled = new EventEmitter<void>();
-  private readonly stadiumService = inject(StadiumService);
 
   readonly types: OperationType[] = [
     "FOUNDATION_INSPECTION", "STAND_CONSTRUCTION", "ROOF_INSTALLATION", "STRUCTURAL_REPAIR",
