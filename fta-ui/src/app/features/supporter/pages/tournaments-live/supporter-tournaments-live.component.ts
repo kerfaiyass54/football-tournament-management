@@ -1,11 +1,12 @@
 import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
 import { Component, OnInit, inject } from "@angular/core";
 import { SupporterTournamentRecord, SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
 
 @Component({
   selector: "app-supporter-tournaments-live",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: "./supporter-tournaments-live.component.html",
   styleUrl: "./supporter-tournaments-live.component.css",
 })
