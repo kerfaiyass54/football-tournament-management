@@ -51,10 +51,22 @@ def consume():
                         {"$setOnInsert": {
                             "eventId": event_id, "matchId": match_id, "playerId": player_id,
                             "type": event.get("type", "OTHER"), "decision": event.get("decision", "CONFIRMED"),
-                            "metadata": event.get("metadata") or {},
+                            "metadata": event.get("metadata") or {}, "relatedPlayerId": event.get("relatedPlayerId"),
                         }},
                         upsert=True,
                     )
+                    if event.get("relatedPlayerId") and event.get("type") == "GOAL":
+                        assist_event_id = f"{event_id}:assist"
+                        event_ledger.update_one(
+                            {"eventId": assist_event_id},
+                            {"$setOnInsert": {
+                                "eventId": assist_event_id, "matchId": match_id,
+                                "playerId": event["relatedPlayerId"], "type": "ASSIST",
+                                "decision": event.get("decision", "CONFIRMED"),
+                                "metadata": {"sourceEventId": event_id},
+                            }},
+                            upsert=True,
+                        )
                     events = list(event_ledger.find({"matchId": match_id, "playerId": player_id}))
                     features = extract_features(events, int(event.get("metadata", {}).get("minutesPlayed", 0)))
                     rating = predictor.predict(features)
