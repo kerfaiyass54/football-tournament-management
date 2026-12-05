@@ -27,6 +27,8 @@ jobs:
             working-directory: fta-ai/match_agents/player_rating_agent
           - service: team-statistics-agent
             working-directory: fta-ai/match_agents/team_statistics_agent
+          - service: tournament-statistics-agent
+            working-directory: fta-ai/tournament_agents/tournament_statistics_agent
           - service: tournament-draw-agent
             working-directory: fta-ai/tournament_agents/draw_orchestrator
           - service: platform-analytics
@@ -56,4 +58,4 @@ jobs:
       - name: Validate compose configuration
         run: |
           docker compose -f fta-environment/docker-compose.yml config --quiet
-          docker compose -f fta-environment/docker-compose.yml build event-agent player-rating-agent team-statistics-agent tournament-draw-agent platform-analytics
+          docker compose -f fta-environment/docker-compose.yml build event-agent player-rating-agent team-statistics-agent tournament-statistics-agent tournament-draw-agent platform-analytics
