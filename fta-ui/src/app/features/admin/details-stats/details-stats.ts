@@ -12,6 +12,7 @@ export class DetailsStats implements OnInit {
   loading = false;
   error = "";
   readonly metrics = [
+    { label: "Users", value: "—", note: "Keycloak accounts", icon: "bi-people" },
     { label: "Players", value: "—", note: "Registered player records", icon: "bi-person" },
     { label: "Teams", value: "—", note: "Registered clubs", icon: "bi-shield" },
     { label: "Managers", value: "—", note: "Registered managers", icon: "bi-person-badge" },
@@ -20,6 +21,9 @@ export class DetailsStats implements OnInit {
     { label: "Matches", value: "—", note: "Scheduled and completed", icon: "bi-calendar-event" },
     { label: "Supporters", value: "—", note: "Supporter accounts", icon: "bi-people" },
     { label: "Stadiums", value: "—", note: "Registered venues", icon: "bi-building" },
+    { label: "Builders", value: "—", note: "Facility providers", icon: "bi-cone-striped" },
+    { label: "Locations", value: "—", note: "Supporter addresses", icon: "bi-geo-alt" },
+    { label: "Organizers", value: "—", note: "Competition organizers", icon: "bi-calendar2-event" },
   ];
   readonly activity: { title: string; detail: string; time: string; icon: string }[] = [];
   readonly services: { name: string; state: string; uptime: string }[] = [];
