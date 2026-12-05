@@ -1,0 +1,81 @@
+package com.kerfaiyassine.team.controllers;
+
+import com.kerfaiyassine.team.dto.*;
+import com.kerfaiyassine.team.enums.TeamStatus;
+import com.kerfaiyassine.team.services.TeamService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+
+@RestController
+@RequestMapping("/team")
+@RequiredArgsConstructor
+@CrossOrigin
+@Validated
+public class TeamController {
+    private final TeamService teamService;
+
+    @GetMapping
+    public Page<TeamDTO> getAll(@RequestParam(defaultValue = "0") @Min(0) int page,
+                                @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+                                @RequestParam(defaultValue = "name,asc") String[] sort) {
+        Sort sorting = Sort.by(java.util.Arrays.stream(sort).map(value -> {
+            String[] parts = value.split(",", 2);
+            return new Sort.Order(parts.length > 1 && "desc".equalsIgnoreCase(parts[1]) ? Sort.Direction.DESC : Sort.Direction.ASC, parts[0]);
+        }).toList());
+        return teamService.getAll(page, size, sorting);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public TeamDTO create(@Valid @RequestBody TeamCreationDTO request) { return teamService.create(request); }
+
+    @GetMapping("/{id}")
+    public TeamDTO get(@PathVariable String id) { return teamService.get(id); }
+
+    @PutMapping("/{id}")
+    public TeamDTO update(@PathVariable String id, @Valid @RequestBody TeamCreationDTO request) {
+        return teamService.update(id, request);
+    }
+
+    @GetMapping("/search")
+    public Page<TeamDTO> search(@RequestParam(required = false) String city,
+            @RequestParam(required = false) @Min(1890) Integer year,
+            @RequestParam(required = false) TeamStatus status,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return teamService.search(city, year, status, PageRequest.of(page, size, Sort.by("name").ascending()));
+    }
+
+    @GetMapping("/ranking")
+    public Page<TeamRanking> ranking(@RequestParam(defaultValue = "0") @Min(0) int page,
+                                     @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return teamService.ranking(page, size);
+    }
+
+    @PatchMapping("/{id}/status")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeStatus(@PathVariable String id, @RequestParam TeamStatus status) {
+        teamService.changeStatus(id, status);
+    }
+
+    @PatchMapping("/{id}/budget")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateBudget(@PathVariable String id, @RequestParam BigDecimal budget) {
+        teamService.updateBudget(id, budget);
+    }
+
+    @GetMapping("/{id}/statistics")
+    public TeamStatistics statistics(@PathVariable String id) { return teamService.statistics(id); }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String id) { teamService.delete(id); }
+}
