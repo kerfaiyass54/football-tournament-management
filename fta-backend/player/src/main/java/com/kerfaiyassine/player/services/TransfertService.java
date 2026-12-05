@@ -90,9 +90,10 @@ public class TransfertService {
     public void cancel(String playerId, String transferId) {
         Transfert transfer = transfertRepository.findByIdAndPlayerId(transferId, playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player"));
-        if (transfer.getStatus() == TransfertStatus.COMPLETED || transfer.getStatus() == TransfertStatus.REJECTED
-                || transfer.getStatus() == TransfertStatus.REFUSED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Completed or rejected transfers cannot be cancelled");
+        if (transfer.getStatus() != TransfertStatus.OPENED
+                && transfer.getStatus() != TransfertStatus.PROPOSED
+                && transfer.getStatus() != TransfertStatus.NEGOTIATING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only pending offers can be cancelled by the player");
         }
         transfer.setStatus(TransfertStatus.CANCELLED);
         transfertRepository.save(transfer);
