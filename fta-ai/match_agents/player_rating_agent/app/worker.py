@@ -100,8 +100,10 @@ class PlayerRatingWorker:
                 "actualRating": event.rating,
                 "officialParticipationRecordedAt": event.recordedAt or datetime.now(timezone.utc),
                 "officialCards": event.cards,
+                "refereeId": event.refereeId,
             },
         )
+        self.publish_player_rating(event)
 
     def _apply_player_event(self, match_id: str, player_id: str, team_id: str | None,
                             event_id: str, event_data: dict) -> None:
@@ -168,6 +170,7 @@ class PlayerRatingWorker:
                 bootstrap_servers=self.bootstrap,
                 acks="all",
                 retries=5,
+                enable_idempotence=True,
                 key_serializer=lambda value: value if isinstance(value, bytes) else str(value).encode("utf-8"),
                 value_serializer=lambda value: json.dumps(value, default=str).encode("utf-8"),
             )
