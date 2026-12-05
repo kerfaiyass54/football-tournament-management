@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-@Component({ selector: 'app-organizer-shell', standalone: true, imports: [RouterOutlet, RouterLink, RouterLinkActive], template: `
+import { OrganizerRevealDirective } from '../shared/organizer-reveal.directive';
+@Component({ selector: 'app-organizer-shell', standalone: true, imports: [RouterOutlet, RouterLink, RouterLinkActive, OrganizerRevealDirective], template: `
 <div class="team-app">
  <header class="team-topbar">
   <a class="team-brand" routerLink="/organizer" aria-label="Organizer home"><span class="brand-mark"><i class="bi bi-trophy-fill"></i></span><span>TOURNAMENT<span class="brand-light">HQ</span><small>ORGANIZER OPERATIONS</small></span></a>
@@ -21,7 +22,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
    </nav>
    <div class="sidebar-bottom"><div class="season-card"><span class="season-kicker">ACTIVE SEASON</span><b>2026 / 2027</b><span class="season-progress"><i></i></span><small>Competition operations</small></div><a class="help-link" href="mailto:support@example.com"><i class="bi bi-life-preserver"></i> Help & support</a></div>
   </aside>
-  <main class="team-main"><router-outlet /></main>
+  <main class="team-main" appOrganizerReveal><router-outlet /></main>
  </div>
 </div>` })
 export class OrganizerShellComponent {}
