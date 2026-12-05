@@ -10,6 +10,18 @@ export interface TeamPage<T> {
   totalPages: number;
 }
 
+export interface TeamStatistics {
+  teamId: string;
+  players: number;
+  managers: number;
+  contracts: number;
+  transfers: number;
+  careers: number;
+  stadiumId: string | null;
+  ranking: number | null;
+  budget: number | null;
+}
+
 export interface MatchScheduleItem {
   id: string;
   matchId?: string;
