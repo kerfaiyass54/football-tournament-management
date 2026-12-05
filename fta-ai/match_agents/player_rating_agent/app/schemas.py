@@ -6,9 +6,19 @@ from pydantic import BaseModel, Field
 class MatchEvent(BaseModel):
     eventId: str = Field(min_length=1)
     matchId: str = Field(min_length=1)
-    playerId: str | None = None
+    sequence: int | None = None
+    tournamentId: str | None = None
+    homeTeamId: str | None = None
+    awayTeamId: str | None = None
     teamId: str | None = None
+    playerId: str | None = None
+    relatedPlayerId: str | None = None
     type: str
+    period: str | None = None
+    minute: int | None = None
+    addedTime: int | None = None
+    description: str | None = None
+    refereeId: str | None = None
     decision: Literal["CONFIRMED", "REJECTED", "PENDING"] = "CONFIRMED"
     occurredAt: datetime | None = None
     metadata: dict = Field(default_factory=dict)
