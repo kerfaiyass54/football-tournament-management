@@ -26,6 +26,22 @@ predictor = PlayerRatingPredictor()
 stop = threading.Event()
 
 
+def rebuild_rating(match_id: str, player_id: str, minutes_played: int = 0):
+    events = list(event_ledger.find({"matchId": match_id, "playerId": player_id}))
+    features = extract_features(events, minutes_played)
+    ratings.replace_one(
+        {"matchId": match_id, "playerId": player_id},
+        {
+            "matchId": match_id, "playerId": player_id,
+            "rating": predictor.predict(features), "features": features,
+            "modelVersion": predictor.version,
+            "modelStatus": "READY" if predictor.ready else "MODEL_NOT_TRAINED",
+            "updatedAt": datetime.now(timezone.utc),
+        },
+        upsert=True,
+    )
+
+
 def consume():
     while not stop.is_set():
         consumer = None
@@ -51,36 +67,25 @@ def consume():
                         {"$setOnInsert": {
                             "eventId": event_id, "matchId": match_id, "playerId": player_id,
                             "type": event.get("type", "OTHER"), "decision": event.get("decision", "CONFIRMED"),
-                            "metadata": event.get("metadata") or {}, "relatedPlayerId": event.get("relatedPlayerId"),
+                            "metadata": event.get("metadata") or {},
                         }},
                         upsert=True,
                     )
-                    if event.get("relatedPlayerId") and event.get("type") == "GOAL":
+                    rebuild_rating(match_id, player_id, int(event.get("metadata", {}).get("minutesPlayed", 0)))
+                    related_player_id = event.get("relatedPlayerId")
+                    if related_player_id and event.get("type") == "GOAL":
                         assist_event_id = f"{event_id}:assist"
                         event_ledger.update_one(
                             {"eventId": assist_event_id},
                             {"$setOnInsert": {
                                 "eventId": assist_event_id, "matchId": match_id,
-                                "playerId": event["relatedPlayerId"], "type": "ASSIST",
+                                "playerId": related_player_id, "type": "ASSIST",
                                 "decision": event.get("decision", "CONFIRMED"),
                                 "metadata": {"sourceEventId": event_id},
                             }},
                             upsert=True,
                         )
-                    events = list(event_ledger.find({"matchId": match_id, "playerId": player_id}))
-                    features = extract_features(events, int(event.get("metadata", {}).get("minutesPlayed", 0)))
-                    rating = predictor.predict(features)
-                    ratings.replace_one(
-                        {"matchId": match_id, "playerId": player_id},
-                        {
-                            "matchId": match_id, "playerId": player_id,
-                            "rating": rating, "features": features,
-                            "modelVersion": predictor.version,
-                            "modelStatus": "READY" if predictor.ready else "MODEL_NOT_TRAINED",
-                            "updatedAt": datetime.now(timezone.utc),
-                        },
-                        upsert=True,
-                    )
+                        rebuild_rating(match_id, related_player_id)
                 inbox.update_one(
                     {"agent": "player-rating-ml-agent-v1", "eventId": event_id},
                     {"$setOnInsert": {"agent": "player-rating-ml-agent-v1", "eventId": event_id, "matchId": match_id, "processedAt": time.time()}},
