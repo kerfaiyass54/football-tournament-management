@@ -1,6 +1,7 @@
 package com.kerfaiyassine.player.controllers;
 
 import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.player.dtos.TeamTransferDecisionRequest;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.entities.Transfert;
 import com.kerfaiyassine.player.services.TransfertService;
