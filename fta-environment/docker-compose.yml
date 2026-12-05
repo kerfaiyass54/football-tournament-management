@@ -250,7 +250,6 @@ services:
       TOURNAMENT_SERVICE_URL: ${TOURNAMENT_SERVICE_URL:-http://host.docker.internal:8056}
       TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
       STADIUM_SERVICE_URL: ${STADIUM_SERVICE_URL:-http://host.docker.internal:8059}
-      ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
