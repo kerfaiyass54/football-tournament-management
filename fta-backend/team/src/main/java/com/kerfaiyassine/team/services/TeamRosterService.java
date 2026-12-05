@@ -41,7 +41,7 @@ public class TeamRosterService {
                     Query.query(Criteria.where("teamId").is(teamId)).with(
                             org.springframework.data.domain.Sort.by("name").ascending()),
                     Document.class, "team_player_snapshots");
-            players = snapshots.stream().map(objectMapper::valueToTree).toList();
+            players = snapshots.stream().map(document -> objectMapper.<JsonNode>valueToTree(document)).toList();
             if (!snapshots.isEmpty()) unavailable.remove("player-service");
         }
 
@@ -53,7 +53,7 @@ public class TeamRosterService {
             List<Document> injuries = mongoTemplate.find(
                     Query.query(Criteria.where("playerId").is(playerId)),
                     Document.class, "team_player_injuries");
-            List<JsonNode> injuryNodes = injuries.stream().map(objectMapper::valueToTree).toList();
+            List<JsonNode> injuryNodes = injuries.stream().map(document -> objectMapper.<JsonNode>valueToTree(document)).toList();
             injuriesByPlayer.put(playerId, injuryNodes);
             if (!injuryNodes.isEmpty()) injuredPlayers++;
         }
