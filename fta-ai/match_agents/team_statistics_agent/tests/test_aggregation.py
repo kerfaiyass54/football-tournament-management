@@ -6,8 +6,8 @@ def test_confirmed_goal_counter():
 
 def test_own_goal_is_counted_for_opponent_score():
     rows = [
-        {"matchId": "m1", "teamId": "home", "goals": 0, "ownGoals": 1, "possessionSeconds": 60},
-        {"matchId": "m1", "teamId": "away", "goals": 0, "ownGoals": 0, "possessionSeconds": 40},
+        {"matchId": "m1", "teamId": "home", "matchCompleted": True, "goals": 0, "ownGoals": 1, "possessionSeconds": 60},
+        {"matchId": "m1", "teamId": "away", "matchCompleted": True, "goals": 0, "ownGoals": 0, "possessionSeconds": 40},
     ]
     summary = build_team_summary(rows, "away")
     assert summary["goalsFor"] == 1
