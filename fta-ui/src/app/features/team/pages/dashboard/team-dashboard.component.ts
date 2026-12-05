@@ -81,7 +81,7 @@ export class TeamDashboardComponent implements OnInit {
   get upcomingMatches(): MatchScheduleItem[] {
     const today = this.dateKey(new Date());
     return (this.schedule?.matches ?? [])
-      .filter((match) => match.date?.slice(0, 10) >= today && match.status !== "CANCELLED")
+      .filter((match) => match.date.slice(0, 10) >= today && match.status !== "CANCELLED")
       .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""))
       .slice(0, 4);
   }
