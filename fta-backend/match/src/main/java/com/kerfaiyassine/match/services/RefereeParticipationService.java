@@ -36,14 +36,10 @@ public class RefereeParticipationService {
     throw new ResponseStatusException(HttpStatus.CONFLICT,"A participation record already exists for one of the selected players");
    validatePlayerTeam(request.playerId(),match);
   }
-  List<Participation> saved=new ArrayList<>();
-  for(RefereeParticipationRequest request:requests){
-   Participation p=Participation.builder().matchId(matchId).playerId(request.playerId())
-    .minutesPlayed(request.minutesPlayed()).rating(request.rating()).cards(request.cards())
-    .goals(request.goals()).assists(request.assists()).build();
-   saved.add(results.add(p));
-  }
-  return List.copyOf(saved);
+  List<Participation> records=requests.stream().map(request -> Participation.builder()
+    .matchId(matchId).playerId(request.playerId()).minutesPlayed(request.minutesPlayed())
+    .rating(request.rating()).cards(request.cards()).goals(request.goals()).assists(request.assists()).build()).toList();
+  return results.addAll(records);
  }
 
  private void validatePlayerTeam(String playerId,Match match){
