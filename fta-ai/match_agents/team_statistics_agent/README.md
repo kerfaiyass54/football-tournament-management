@@ -6,7 +6,7 @@ Consumes referee-recorded messages from `match.events.raw` and aggregates match-
 
 ```bash
 pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8113
+uvicorn main:app --host 0.0.0.0 --port 8032
 ```
 
 Configure `KAFKA_BOOTSTRAP_SERVERS`, `MONGODB_URI` and `MONGODB_DATABASE`.
