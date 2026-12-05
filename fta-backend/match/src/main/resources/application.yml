@@ -7,3 +7,7 @@ spring:
 services:
   ticket:
     url: ${TICKET_SERVICE_URL:http://localhost:8058}
+app:
+  kafka:
+    topics:
+      match-schedule: match.schedule.events
