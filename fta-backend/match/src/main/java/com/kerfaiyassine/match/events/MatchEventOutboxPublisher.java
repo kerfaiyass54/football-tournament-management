@@ -23,38 +23,24 @@ public class MatchEventOutboxPublisher {
     @Value("${app.kafka.topics.match-events:match.events.raw}")
     private String topic;
 
-    @Scheduled(fixedDelayString = "${app.kafka.outbox.poll-ms:1000}")
+    @Scheduled(fixedDelayString = "${app.kafka.outbox.poll-ms:2000}")
     public void publishPending() {
         List<MatchEvent> pending = events.findTop100ByEventPublishedFalseOrderByOccurredAtAsc();
         for (MatchEvent event : pending) {
             try {
                 MatchEventMessage message = new MatchEventMessage(
-                        event.getEventId(),
-                        event.getSequence(),
-                        event.getMatchId(),
-                        event.getTournamentId(),
-                        event.getHomeTeamId(),
-                        event.getAwayTeamId(),
-                        event.getTeamId(),
-                        event.getPlayerId(),
-                        event.getRelatedPlayerId(),
-                        event.getType(),
-                        event.getPeriod(),
-                        event.getMinute(),
-                        event.getAddedTime(),
-                        event.getDescription(),
-                        event.getRefereeId(),
-                        event.getDecision(),
-                        event.getOccurredAt(),
-                        event.getMetadata()
+                        event.getEventId(), event.getSequence(), event.getMatchId(), event.getTournamentId(),
+                        event.getHomeTeamId(), event.getAwayTeamId(), event.getTeamId(), event.getPlayerId(),
+                        event.getRelatedPlayerId(), event.getType(), event.getPeriod(), event.getMinute(),
+                        event.getAddedTime(), event.getDescription(), event.getRefereeId(), event.getDecision(),
+                        event.getOccurredAt(), event.getMetadata()
                 );
                 kafka.send(topic, event.getMatchId(), message).get(10, TimeUnit.SECONDS);
                 event.setEventPublished(true);
                 event.setEventPublishedAt(Instant.now());
                 events.save(event);
             } catch (Exception exception) {
-                // Leave the event pending; the next scheduled pass retries it.
-                log.warn("Match event {} remains pending for Kafka publication", event.getEventId(), exception);
+                log.warn("Match event remains pending for Kafka publication: {}", event.getEventId(), exception);
                 break;
             }
         }
