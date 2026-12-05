@@ -5,6 +5,7 @@ import {
   TeamOption,
   TeamPage,
   TeamScheduleResponse,
+  TeamStatistics,
 } from "./team-schedule.models";
 
 @Injectable({ providedIn: "root" })
@@ -18,14 +19,20 @@ export class TeamScheduleService {
     );
   }
 
+  getStatistics(teamId: string): Observable<TeamStatistics> {
+    return this.http.get<TeamStatistics>(
+      `${this.teamUrl}/${encodeURIComponent(teamId)}/statistics`,
+    );
+  }
+
   getSchedule(
     teamId: string,
     from: string,
     to: string,
   ): Observable<TeamScheduleResponse> {
-    const params = new URLSearchParams({ from, to });
     return this.http.get<TeamScheduleResponse>(
-      `${this.teamUrl}/${encodeURIComponent(teamId)}/schedule?${params.toString()}`,
+      `${this.teamUrl}/${encodeURIComponent(teamId)}/schedule`,
+      { params: { from, to } },
     );
   }
 }

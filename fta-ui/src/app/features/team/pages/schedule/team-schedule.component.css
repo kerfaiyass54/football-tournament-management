@@ -552,3 +552,39 @@ h1 span {
     transition: none !important;
   }
 }
+
+/* Keep calendar and agenda content within narrow team workspaces. */
+.calendar-layout,
+.calendar-panel,
+.day-panel,
+.daily-event,
+.event-content { min-width: 0; }
+.calendar-layout { grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); }
+.calendar-day { min-width: 0; }
+.event-content h3,
+.event-content p,
+.event-content small { overflow-wrap: anywhere; }
+@media (max-width: 1050px) {
+  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+  .day-panel { position: static; }
+}
+@media (max-width: 620px) {
+  .schedule-page { padding: .75rem; gap: .85rem; }
+  .schedule-heading { align-items: stretch; flex-direction: column; }
+  .team-picker { width: 100%; min-width: 0; }
+  .schedule-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .schedule-summary > div { padding: .7rem; gap: .2rem .5rem; }
+  .summary-icon { width: 32px; height: 32px; }
+  .schedule-summary small { font-size: .52rem; }
+  .calendar-panel, .day-panel { padding: .75rem; border-radius: 15px; }
+  .weekday-grid, .calendar-grid { gap: .18rem; }
+  .weekday-grid span { font-size: .48rem; letter-spacing: 0; }
+  .calendar-day { min-height: 44px; padding: .3rem; border-radius: 8px; }
+  .day-number { font-size: .68rem; }
+  .calendar-legend { gap: .55rem; }
+  .calendar-legend span { font-size: .58rem; }
+  .daily-event { grid-template-columns: 48px minmax(0, 1fr); gap: .5rem; padding: .65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calendar-day, .month-controls button { transition: none !important; }
+}

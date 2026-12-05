@@ -8,7 +8,6 @@ import { TeamTransfersComponent } from "./pages/transfers/team-transfers.compone
 import { TeamTournamentsComponent } from "./pages/tournaments/team-tournaments.component";
 import { TeamScheduleComponent } from "./pages/schedule/team-schedule.component";
 import { TeamTrainingsComponent } from "./pages/trainings/team-trainings.component";
-import { TeamFacilitiesComponent } from "./pages/facilities/team-facilities.component";
 export const TEAM_ROUTES: Routes = [
   {
     path: "",
@@ -27,7 +26,6 @@ export const TEAM_ROUTES: Routes = [
       },
       { path: "transfers/:id", component: TeamTransfersComponent },
       { path: "manager/:id", component: TeamManagerComponent },
-      { path: "transfers", component: TeamTransfersComponent },
       { path: "tournaments", component: TeamTournamentsComponent },
       { path: "schedule", component: TeamScheduleComponent },
       {
@@ -36,7 +34,6 @@ export const TEAM_ROUTES: Routes = [
         pathMatch: "full",
       },
       { path: "trainings/:id", component: TeamTrainingsComponent },
-      { path: "buildings", component: TeamFacilitiesComponent },
     ],
   },
 ];

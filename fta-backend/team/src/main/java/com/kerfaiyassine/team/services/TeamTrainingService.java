@@ -39,9 +39,9 @@ public class TeamTrainingService {
         if (search != null && !search.isBlank()) {
             String query = search.trim().toLowerCase();
             sessions = sessions.stream().filter(session ->
-                    session.exerciseType().toLowerCase().contains(query)
-                    || session.fieldId().toLowerCase().contains(query)
-                    || session.id().toLowerCase().contains(query)).toList();
+                    (session.exerciseType() != null && session.exerciseType().toLowerCase().contains(query))
+                    || (session.fieldId() != null && session.fieldId().toLowerCase().contains(query))
+                    || (session.id() != null && session.id().toLowerCase().contains(query))).toList();
         }
         sessions = sessions.stream().sorted(Comparator.comparing(TeamTrainingSessionDTO::date)).toList();
         int start = Math.min(page * size, sessions.size());

@@ -180,6 +180,11 @@ export class TeamTrainingsComponent implements OnInit {
       .slice(0, 2)
       .toUpperCase();
   }
+  fieldUsageEntries(): Array<{ name: string; count: number }> {
+    return Object.entries(this.statistics?.fieldUsage ?? {})
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+  }
   distributionEntries(): Array<{ name: string; count: number }> {
     return Object.entries(this.statistics?.exerciseTypeDistribution ?? {})
       .map(([name, count]) => ({ name, count }))
