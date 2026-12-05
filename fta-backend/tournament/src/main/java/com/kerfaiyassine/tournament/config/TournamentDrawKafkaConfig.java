@@ -41,7 +41,7 @@ public class TournamentDrawKafkaConfig {
     @Bean
     public ConsumerFactory<String, String> drawResultConsumerFactory(
             @Value("${spring.kafka.bootstrap-servers:localhost:9092}") String bootstrapServers,
-            @Value("${app.kafka.draw-result-group:tournament-service-draw-results}") String groupId) {
+            @Value("${app.kafka.draw-result-group:tournament-service-draw-results-${random.uuid}}") String groupId) {
         Map<String, Object> properties = new HashMap<>();
         properties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         properties.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
