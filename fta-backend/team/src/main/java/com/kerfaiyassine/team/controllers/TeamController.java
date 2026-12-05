@@ -3,6 +3,7 @@ package com.kerfaiyassine.team.controllers;
 import com.kerfaiyassine.team.dto.*;
 import com.kerfaiyassine.team.enums.TeamStatus;
 import com.kerfaiyassine.team.services.TeamService;
+import com.kerfaiyassine.team.services.TeamDetailsService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -21,6 +22,7 @@ import java.math.BigDecimal;
 @Validated
 public class TeamController {
     private final TeamService teamService;
+    private final TeamDetailsService teamDetailsService;
 
     @GetMapping
     public Page<TeamDTO> getAll(@RequestParam(defaultValue = "0") @Min(0) int page,
@@ -74,6 +76,9 @@ public class TeamController {
 
     @GetMapping("/{id}/statistics")
     public TeamStatistics statistics(@PathVariable String id) { return teamService.statistics(id); }
+
+    @GetMapping("/{id}/details")
+    public TeamDetailsResponse details(@PathVariable String id) { return teamDetailsService.getDetails(id); }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
