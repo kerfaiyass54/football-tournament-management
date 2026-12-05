@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.team.dto.TeamTransferCreateRequest;
 import com.kerfaiyassine.team.dto.TeamTransferDecisionRequest;
 import com.kerfaiyassine.team.entities.Team;
 import com.kerfaiyassine.team.repositories.TeamRepository;
@@ -69,13 +69,13 @@ public class TeamTransferService {
         }
     }
 
-    public JsonNode create(String teamId, TransfertCreateRequest request) {
+    public JsonNode create(String teamId, TeamTransferCreateRequest request) {
         if (!teamId.equals(request.teamId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Transfer teamId must match the route teamId");
         }
         Team team = requireTeam(teamId);
         JsonNode created = restClientBuilder.baseUrl(playerServiceUrl).build()
-                .post().uri("/transfers").body(request).retrieve().body(JsonNode.class);
+                .post().uri("/transfers").body(objectMapper.valueToTree(request)).retrieve().body(JsonNode.class);
         if (created == null || !created.hasNonNull("id")) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Player service did not return a transfer");
         }
@@ -97,8 +97,7 @@ public class TeamTransferService {
         try {
             return restClientBuilder.baseUrl(playerServiceUrl).build()
                     .patch().uri("/transfers/{transferId}/team-decision", transferId)
-                    .body(new com.kerfaiyassine.player.dtos.TeamTransferDecisionRequest(
-                            teamId, com.kerfaiyassine.player.enums.TeamTransferDecision.valueOf(action)))
+                    .body(objectMapper.createObjectNode().put("teamId", teamId).put("action", action))
                     .retrieve().body(JsonNode.class);
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Transfer decision could not be completed", exception);
