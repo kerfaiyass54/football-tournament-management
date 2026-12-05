@@ -3,3 +3,9 @@ spring:
     import: optional:configserver:http://localhost:8888
   application:
     name: admin-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
