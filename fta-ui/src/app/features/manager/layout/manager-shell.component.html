@@ -1,2 +1,20 @@
-
-<div class="manager-shell"><header class="manager-topbar"><a class="manager-brand" routerLink="/manager"><span class="manager-brand-mark">M</span><span>TOUCHLINE <small class="d-block manager-muted" style="font-size:9px;letter-spacing:.16em">MANAGER HUB</small></span></a><div class="manager-top-actions"><span class="manager-pill">SEASON 26/27</span><span class="manager-avatar">JM</span></div></header><div class="manager-layout"><aside class="manager-sidebar"><div class="manager-nav-label">MANAGEMENT</div><nav class="manager-nav"><a routerLink="/manager" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active"><i class="bi bi-grid-1x2"></i> Overview</a><a routerLink="/manager/team" routerLinkActive="active"><i class="bi bi-shield"></i> Team identity</a><a routerLink="/manager/career" routerLinkActive="active"><i class="bi bi-briefcase"></i> Career & offers</a><a routerLink="/manager/career" routerLinkActive="active"><i class="bi bi-briefcase"></i> Career & offers</a><a routerLink="/manager/squad" routerLinkActive="active"><i class="bi bi-people"></i> Squad & lineup</a><a routerLink="/manager/squad" routerLinkActive="active"><i class="bi bi-people"></i> Squad & lineup</a><a routerLink="/manager/calendar" routerLinkActive="active"><i class="bi bi-calendar3"></i> Calendar</a><a routerLink="/manager/tournaments" routerLinkActive="active"><i class="bi bi-trophy"></i> Tournaments</a></nav></aside><main class="manager-main" appManagerReveal><router-outlet /></main></div></div>
+<div class="manager-shell">
+  <header class="manager-topbar">
+    <a class="manager-brand" routerLink="/manager"><span class="manager-brand-mark">M</span><span>TOUCHLINE <small class="d-block manager-muted" style="font-size:9px;letter-spacing:.16em">MANAGER HUB</small></span></a>
+    <div class="manager-top-actions"><span class="manager-pill">SEASON 26/27</span><span class="manager-avatar">JM</span></div>
+  </header>
+  <div class="manager-layout">
+    <aside class="manager-sidebar">
+      <div class="manager-nav-label">MANAGEMENT</div>
+      <nav class="manager-nav" aria-label="Manager navigation">
+        <a routerLink="/manager" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active"><i class="bi bi-grid-1x2"></i> Overview</a>
+        <a routerLink="/manager/team" routerLinkActive="active"><i class="bi bi-shield"></i> Team identity</a>
+        <a routerLink="/manager/career" routerLinkActive="active"><i class="bi bi-briefcase"></i> Career & offers</a>
+        <a routerLink="/manager/squad" routerLinkActive="active"><i class="bi bi-people"></i> Squad & lineup</a>
+        <a routerLink="/manager/calendar" routerLinkActive="active"><i class="bi bi-calendar3"></i> Calendar</a>
+        <a routerLink="/manager/tournaments" routerLinkActive="active"><i class="bi bi-trophy"></i> Tournaments</a>
+      </nav>
+    </aside>
+    <main class="manager-main" appManagerReveal><router-outlet /></main>
+  </div>
+</div>

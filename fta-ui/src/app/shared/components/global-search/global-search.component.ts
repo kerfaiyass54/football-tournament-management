@@ -23,4 +23,6 @@ export class GlobalSearchComponent {
   backToResults():void { this.selected=null; }
   formatValue(value:SearchValue):string { if(value===null||value===undefined||value==='')return '—'; if(Array.isArray(value))return value.length?value.join(', '):'None'; if(typeof value==='boolean')return value?'Yes':'No'; return String(value); }
   @HostListener('document:keydown.escape') onEscape():void { if(this.isOpen)this.close(); }
+  @HostListener('document:keydown.control.k', ['$event']) onControlSearch(event: KeyboardEvent):void { event.preventDefault(); this.open(); }
+  @HostListener('document:keydown.meta.k', ['$event']) onMetaSearch(event: KeyboardEvent):void { event.preventDefault(); this.open(); }
 }
