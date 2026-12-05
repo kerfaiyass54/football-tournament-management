@@ -12,3 +12,10 @@ def test_extracts_plain_list():
 
 def test_admin_metrics_use_user_count():
     assert _count_from_payload("users", {"users": 14}, [], None) == 14
+
+
+def test_all_platform_domains_have_collection_routes():
+    from app.upstream import ENTITY_PATHS
+    for service in ("users", "builders", "teams", "players", "organizers", "referees",
+                    "managers", "supporters", "locations", "tournaments", "matches", "stadiums"):
+        assert service in ENTITY_PATHS
