@@ -6,7 +6,6 @@ import httpx
 from .config import settings
 from .schemas import EntityPage, ServiceMetric
 
-
 SERVICE_URLS = {
     "users": settings.users_service_url,
     "builders": settings.builder_service_url,
@@ -18,6 +17,24 @@ SERVICE_URLS = {
     "supporters": settings.supporter_service_url,
     "locations": settings.location_service_url,
 }
+METRIC_PATHS = {
+    "users": "/admin/stats",
+    "builders": "/builder",
+    "teams": "/team",
+    "players": "/player",
+    "organizers": "/organizer",
+    "referees": "/referee",
+    "managers": "/manager",
+    "supporters": "/supporter/page",
+    "locations": "/location",
+}
+ENTITY_PATHS = {**METRIC_PATHS, "users": "/admin/users"}
+
+
+def _headers(service: str) -> dict[str, str]:
+    if service == "users" and settings.admin_bearer_token:
+        return {"Authorization": f"Bearer {settings.admin_bearer_token}"}
+    return {}
 
 
 def _extract_items(payload: Any) -> tuple[list[dict[str, Any]], int | None]:
@@ -33,17 +50,29 @@ def _extract_items(payload: Any) -> tuple[list[dict[str, Any]], int | None]:
     return [], None
 
 
+def _count_from_payload(service: str, payload: Any, items: list[dict[str, Any]], total: int | None) -> int | None:
+    if service == "users" and isinstance(payload, dict):
+        value = payload.get("users")
+        if isinstance(value, (int, float)):
+            return int(value)
+    return total if total is not None else (len(items) if items else None)
+
+
 async def fetch_service_metric(client: httpx.AsyncClient, service: str, url: str | None) -> ServiceMetric:
     if not url:
         return ServiceMetric(service=service, configured=False, available=False)
+    path = METRIC_PATHS[service]
     try:
-        response = await client.get(url.rstrip("/") + "/")
+        response = await client.get(
+            url.rstrip("/") + path,
+            params={"page": 0, "size": 1} if service not in {"users", "locations"} else None,
+            headers=_headers(service),
+        )
         response.raise_for_status()
         payload = response.json()
         items, total = _extract_items(payload)
-        if total is None:
-            total = len(items) if items else None
-        return ServiceMetric(service=service, configured=True, available=True, entity_count=total)
+        count = _count_from_payload(service, payload, items, total)
+        return ServiceMetric(service=service, configured=True, available=True, entity_count=count)
     except (httpx.HTTPError, ValueError, TypeError) as exc:
         return ServiceMetric(service=service, configured=True, available=False, error=type(exc).__name__)
 
@@ -59,8 +88,13 @@ async def fetch_entity_page(service: str, page: int, size: int) -> EntityPage:
     url = SERVICE_URLS.get(service)
     if not url:
         raise KeyError(service)
+    path = ENTITY_PATHS[service]
     async with httpx.AsyncClient(timeout=settings.request_timeout_seconds, follow_redirects=False) as client:
-        response = await client.get(url.rstrip("/") + "/", params={"page": page, "size": size})
+        response = await client.get(
+            url.rstrip("/") + path,
+            params={"page": page, "size": size},
+            headers=_headers(service),
+        )
         response.raise_for_status()
         payload = response.json()
     items, total = _extract_items(payload)
