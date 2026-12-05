@@ -46,7 +46,7 @@ class Fixture(BaseModel):
     roundNumber: int
     matchNumber: int
     date: date
-    kickoffTime: str = Field(pattern=r"^(?:[01]\\d|2[0-3]):[0-5]\\d$")
+    kickoffTime: str = Field(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
     homeTeamId: str
     awayTeamId: str
     homeTeamName: str
