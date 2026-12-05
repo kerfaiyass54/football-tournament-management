@@ -66,6 +66,9 @@ public class LocationService {
 
     public void delete(String id) {
         if (!locationRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found");
+        if (supporterRepository.countByLocationId(id) > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Location is assigned to supporters and cannot be deleted");
+        }
         locationRepository.deleteById(id);
     }
 
