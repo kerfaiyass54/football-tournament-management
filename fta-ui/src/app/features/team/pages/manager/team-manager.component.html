@@ -52,8 +52,9 @@
         @for (manager of currentManagers; track manager.id) {
           <article class="manager-card" appReveal>
             <div class="card-top">
-              <span class="manager-avatar">{{ initials(manager.name) }}</span
-              ><span
+              <span class="manager-avatar">{{
+                initials(manager.name)
+              }}</span><span
                 class="manager-status"
                 [class.active]="
                   manager.status === 'ACTIVE' || manager.status === 'WORKING'

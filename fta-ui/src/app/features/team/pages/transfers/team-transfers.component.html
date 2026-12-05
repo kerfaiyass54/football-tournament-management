@@ -118,8 +118,7 @@
                   <div class="player-cell">
                     <span class="player-avatar">{{
                       initials(transfer.playerName)
-                    }}</span
-                    ><span
+                    }}</span><span
                       ><strong>{{ transfer.playerName }}</strong
                       ><small
                         >{{ transfer.playerNationality }} ·
@@ -131,8 +130,9 @@
                 <td>
                   <strong>{{
                     transfer.transferFee | currency: transfer.currency
-                  }}</strong
-                  ><small class="subline">Ref. {{ transfer.id }}</small>
+                  }}</strong><small class="subline"
+                    >Ref. {{ transfer.id }}</small
+                  >
                 </td>
                 <td>{{ transfer.transferDate | date: "mediumDate" }}</td>
                 <td>

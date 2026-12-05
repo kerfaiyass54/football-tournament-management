@@ -37,19 +37,19 @@ public class RefereeController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get referee by id")
-    public ResponseEntity<RefereeDTO> getReferee(@PathVariable Integer id) {
+    public ResponseEntity<RefereeDTO> getReferee(@PathVariable Long id) {
         return ResponseEntity.ok(refereeService.getReferee(id));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Update referee")
-    public ResponseEntity<RefereeDTO> updateReferee(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody RefereeDTO request) {
+    public ResponseEntity<RefereeDTO> updateReferee(@PathVariable Long id, @jakarta.validation.Valid @RequestBody RefereeDTO request) {
         return ResponseEntity.ok(refereeService.updateReferee(id, request));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a referee")
-    public ResponseEntity<Void> deleteReferee(@PathVariable("id") Integer id) {
+    public ResponseEntity<Void> deleteReferee(@PathVariable("id") Long id) {
         refereeService.deleteReferee(id);
         return ResponseEntity.ok().build();
     }

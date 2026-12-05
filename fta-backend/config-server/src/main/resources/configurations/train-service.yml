@@ -6,5 +6,6 @@ spring:
       username: admin
       password: admin
       host: localhost
-      port: 27017
+      port: 27018
       database: train
+      authentication-database: admin

@@ -15,7 +15,7 @@ import lombok.Setter;
 @Setter
 public class RefereeDTO {
 
-    private Integer Id;
+    private Long Id;
     private String name;
     private String nationality;
     private long organizerId;

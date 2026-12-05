@@ -28,8 +28,7 @@
           [class.active]="step === i + 1"
           [class.done]="step > i + 1"
         >
-          <span>{{ i + 1 }}</span
-          ><small>{{ label }}</small>
+          <span>{{ i + 1 }}</span><small>{{ label }}</small>
         </div>
       }
     </div>
@@ -92,8 +91,9 @@
             <div class="terms-player">
               <span class="candidate-avatar">{{ initials(player.name) }}</span>
               <div>
-                <strong>{{ player.name }}</strong
-                ><small>{{ player.position }} · {{ player.nationality }}</small>
+                <strong>{{ player.name }}</strong><small
+                  >{{ player.position }} · {{ player.nationality }}</small
+                >
               </div>
             </div>
             <div class="terms-fields">
@@ -155,15 +155,15 @@
         @for (player of selectedPlayers; track player.id) {
           <div class="review-row">
             <div>
-              <strong>{{ player.name }}</strong
-              ><small>{{ player.position }} · {{ player.id }}</small>
+              <strong>{{ player.name }}</strong><small
+                >{{ player.position }} · {{ player.id }}</small
+              >
             </div>
             <div>
               <strong>{{
                 terms[player.id].transferFee
                   | currency: terms[player.id].currency
-              }}</strong
-              ><small>{{
+              }}</strong><small>{{
                 terms[player.id].transferDate | date: "mediumDate"
               }}</small>
             </div>

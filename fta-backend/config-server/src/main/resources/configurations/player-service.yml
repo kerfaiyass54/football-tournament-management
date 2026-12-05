@@ -3,6 +3,6 @@ server:
 spring:
   data:
     mongodb:
-      uri: mongodb://player_user:player_pass@localhost:27018/player?authSource=player
+      uri: mongodb://player_user:player_pass@localhost:27018/player?authSource=admin
 gemini:
   api-key: ${GEMINI_API_KEY}

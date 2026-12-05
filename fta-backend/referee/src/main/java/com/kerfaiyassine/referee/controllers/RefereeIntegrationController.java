@@ -9,7 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class RefereeIntegrationController {
  private final RefereeService service;
  @GetMapping("/{id}")
- public RefereeDTO verifyAssignedReferee(@PathVariable Integer id){
+ public RefereeDTO verifyAssignedReferee(@PathVariable Long id){
   RefereeDTO referee=service.getReferee(id);
   if(referee.getId()==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Referee not found");
   return referee;

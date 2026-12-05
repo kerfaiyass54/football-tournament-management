@@ -87,8 +87,7 @@
             <div class="session-card-top">
               <span class="session-avatar">{{
                 initials(label(session.exerciseType))
-              }}</span
-              ><span
+              }}</span><span
                 class="session-status"
                 [class.upcoming]="status(session) === 'UPCOMING'"
                 [class.completed]="status(session) === 'COMPLETED'"
@@ -96,8 +95,9 @@
               >
             </div>
             <div class="session-date">
-              <strong>{{ session.date | date: "dd" }}</strong
-              ><span>{{ session.date | date: "MMM" }}</span
+              <strong>{{ session.date | date: "dd" }}</strong><span>{{
+                session.date | date: "MMM"
+              }}</span
               ><small>{{ session.date | date: "EEEE" }}</small>
             </div>
             <h3>{{ label(session.exerciseType) }}</h3>
@@ -180,8 +180,9 @@
         @for (item of distributionEntries(); track item.name) {
           <div class="focus-row">
             <div>
-              <span>{{ label(item.name) }}</span
-              ><strong>{{ item.count }}</strong>
+              <span>{{ label(item.name) }}</span><strong>{{
+                item.count
+              }}</strong>
             </div>
             <div class="focus-track">
               <i

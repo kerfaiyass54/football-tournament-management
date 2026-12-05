@@ -52,14 +52,14 @@ public class RefereeService {
     }
 
     @Cacheable(value = "referees", key = "#id")
-    public RefereeDTO getReferee(Integer id) {
+    public RefereeDTO getReferee(Long id) {
         Referee referee = refereeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found"));
         return mapToDTO(referee);
     }
 
     @CacheEvict(value = {"referees", "referees_pages", "referees_name"}, allEntries = true)
-    public RefereeDTO updateReferee(Integer id, RefereeDTO request) {
+    public RefereeDTO updateReferee(Long id, RefereeDTO request) {
         Referee referee = refereeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found"));
         referee.setName(request.getName());
@@ -73,7 +73,7 @@ public class RefereeService {
             "referees_pages",
             "referees_name"
     }, allEntries = true)
-    public void deleteReferee(Integer id) {
+    public void deleteReferee(Long id) {
         if (!refereeRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found");
         refereeRepository.deleteById(id);
     }
@@ -84,5 +84,4 @@ public class RefereeService {
         return refereeRepository.findAll(pageable).map(this::mapToDTO);
     }
 }
-
 

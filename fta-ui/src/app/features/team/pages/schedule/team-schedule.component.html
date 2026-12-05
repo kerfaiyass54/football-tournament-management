@@ -184,11 +184,13 @@
             </div>
             @for (event of selectedFinishedEvents; track event.eventId) {
               <div class="timeline-event">
-                <span class="timeline-minute">{{ eventTime(event) }}</span
-                ><span class="timeline-dot"></span>
+                <span class="timeline-minute">{{ eventTime(event) }}</span><span
+                  class="timeline-dot"
+                ></span>
                 <div>
-                  <strong>{{ label(event.type) }}</strong
-                  ><small>{{ event.description }}</small>
+                  <strong>{{ label(event.type) }}</strong><small>{{
+                    event.description
+                  }}</small>
                 </div>
               </div>
             }

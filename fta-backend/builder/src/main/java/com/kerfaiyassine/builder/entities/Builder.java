@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
-@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+@Getter @Setter @lombok.Builder @NoArgsConstructor @AllArgsConstructor
 @Entity
 @Table(name = "builders")
 public class Builder {

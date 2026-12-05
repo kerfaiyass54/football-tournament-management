@@ -41,21 +41,21 @@ public class OrganizerController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Replace organizer details")
-    public ResponseEntity<Void> updateOrganizer(@PathVariable Integer id, @Valid @RequestBody OrganizerDTO request) {
+    public ResponseEntity<Void> updateOrganizer(@PathVariable Long id, @Valid @RequestBody OrganizerDTO request) {
         organizerService.updateOrganizer(id, request.getName());
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("")
     @Operation(summary = "Update organizer name (legacy)")
-    public ResponseEntity<Void> updateOrganizerName(@RequestParam Integer id, @RequestParam String name) {
+    public ResponseEntity<Void> updateOrganizerName(@RequestParam Long id, @RequestParam String name) {
         organizerService.updateOrganizer(id, name);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get organizer's information")
-    public ResponseEntity<OrganizerDTO> getOrganizer(@PathVariable Integer id){
+    public ResponseEntity<OrganizerDTO> getOrganizer(@PathVariable Long id){
         OrganizerDTO organizerDTO = organizerService.getOrganizerById(id);
         return new ResponseEntity<>(organizerDTO, HttpStatus.OK);
     }
@@ -69,7 +69,7 @@ public class OrganizerController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete organizer by id")
-    public ResponseEntity<Void> deleteOrganizer(@PathVariable Integer id){
+    public ResponseEntity<Void> deleteOrganizer(@PathVariable Long id){
         organizerService.deleteOrganizer(id);
         return new ResponseEntity<>(HttpStatus.OK);
     }

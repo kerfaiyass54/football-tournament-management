@@ -175,4 +175,9 @@ public class PlayerService {
         playerRepository.delete(removed);
         playerEventPublisher.publish("PLAYER_DELETED", removed);
     }
+
+    private Player requirePlayer(String id) {
+        return playerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
+    }
 }

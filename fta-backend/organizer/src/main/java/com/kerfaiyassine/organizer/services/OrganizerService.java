@@ -46,7 +46,7 @@ public class OrganizerService {
             "builders",
             "builders_pages"
     }, allEntries = true)
-    public void updateOrganizer(Integer id, String name){
+    public void updateOrganizer(Long id, String name){
         Organizer organizer = organizerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found"));
         organizer.setName(name);
@@ -54,7 +54,7 @@ public class OrganizerService {
     }
 
     @Cacheable(value = "builders", key = "#id")
-    public OrganizerDTO getOrganizerById(Integer id){
+    public OrganizerDTO getOrganizerById(Long id){
         Organizer organizer = organizerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found"));
         return mapToDTO(organizer);
@@ -70,7 +70,7 @@ public class OrganizerService {
             "builders",
             "builders_pages"
     }, allEntries = true)
-    public void deleteOrganizer(Integer id){
+    public void deleteOrganizer(Long id){
         if (!organizerRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found");
         }

@@ -17,7 +17,7 @@ import lombok.Builder;
 @Setter
 public class OrganizerDTO {
 
-    private Integer id;
+    private Long id;
 
     @NotBlank
     @Size(max = 100)

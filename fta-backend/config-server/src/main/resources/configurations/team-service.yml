@@ -3,7 +3,7 @@ server:
 spring:
   data:
     mongodb:
-      uri: mongodb://team_user:team_pass@localhost:27018/team?authSource=team
+      uri: mongodb://team_user:team_pass@localhost:27018/team?authSource=admin
 gemini:
   api-key: ${GEMINI_API_KEY}
 
@@ -16,8 +16,6 @@ services:
     url: ${MANAGER_SERVICE_URL:http://localhost:8052}
   player:
     url: ${PLAYER_SERVICE_URL:http://localhost:8051}
-
-services:
   match:
     url: ${MATCH_SERVICE_URL:http://localhost:8057}
   tournament:
