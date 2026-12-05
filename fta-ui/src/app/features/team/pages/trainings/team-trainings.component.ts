@@ -1,176 +1,90 @@
-import { Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { TeamTraining } from "../../models/team.models";
-import { TeamDialogComponent } from "../../shared/team-dialog.component";
-@Component({
-  selector: "app-team-trainings",
-  standalone: true,
-  imports: [FormsModule, TeamDialogComponent],
-  templateUrl: "./team-trainings.component.html",
-  styleUrl: "./team-trainings.component.css",
-})
-export class TeamTrainingsComponent {
-  trainings: TeamTraining[] = [
-    {
-      id: "s1",
-      title: "First team tactical session",
-      focus: "Tactical",
-      date: "2026-12-06",
-      time: "09:30",
-      location: "Main training ground",
-      attendance: 22,
-      status: "Planned",
-    },
-    {
-      id: "s2",
-      title: "Strength & conditioning",
-      focus: "Fitness",
-      date: "2026-12-07",
-      time: "10:00",
-      location: "Performance centre",
-      attendance: 20,
-      status: "Planned",
-    },
-    {
-      id: "s3",
-      title: "Set-piece routines",
-      focus: "Set pieces",
-      date: "2026-12-08",
-      time: "11:00",
-      location: "Pitch 2",
-      attendance: 18,
-      status: "Planned",
-    },
-    {
-      id: "s4",
-      title: "Recovery and mobility",
-      focus: "Recovery",
-      date: "2026-12-04",
-      time: "09:00",
-      location: "Performance centre",
-      attendance: 19,
-      status: "Completed",
-    },
-    {
-      id: "s5",
-      title: "Technical finishing drills",
-      focus: "Technical",
-      date: "2026-12-03",
-      time: "15:30",
-      location: "Pitch 1",
-      attendance: 21,
-      status: "Completed",
-    },
-  ];
-  carouselIndex = 0;
-  get carouselItems() {
-    const today = this.todayIso();
-    return this.trainings
-      .filter((session) => session.status === "Planned" && session.date >= today)
-      .sort((a, b) => a.date.localeCompare(b.date));
-  }
-  get nextTraining() {
-    return this.carouselItems[0] ?? null;
-  }
-  private todayIso() {
-    const now = new Date();
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-      .toISOString()
-      .slice(0, 10);
-  }
-  get focusBreakdown() {
-    const totals = new Map<string, number>();
-    this.trainings.forEach((session) => totals.set(session.focus, (totals.get(session.focus) ?? 0) + 1));
-    return [...totals.entries()].map(([focus, count]) => ({ focus, count, share: Math.round((count / Math.max(1, this.trainings.length)) * 100) }));
-  }
-  get completionRate() { return Math.round((this.count("Completed") / Math.max(1, this.trainings.length)) * 100); }
-  get plannedCount() { return this.count("Planned"); }
-  previousSession() { this.carouselIndex = Math.max(0, this.carouselIndex - 1); }
-  nextSession() { this.carouselIndex = Math.min(Math.max(0, this.carouselItems.length - 1), this.carouselIndex + 1); }
+import { ActivatedRoute } from "@angular/router";
+import { forkJoin } from "rxjs";
+import { RevealDirective } from "../../shared/reveal.directive";
+import { TeamTrainingService } from "../../core/team-training.service";
+import { TeamOption, TeamTrainingSession, TeamTrainingStatistics } from "../../core/team-training.models";
+
+@Component({ selector: "app-team-trainings", standalone: true, imports: [CommonModule, FormsModule, RevealDirective], templateUrl: "./team-trainings.component.html", styleUrl: "./team-trainings.component.css" })
+export class TeamTrainingsComponent implements OnInit {
+  private readonly trainingService = inject(TeamTrainingService);
+  private readonly route = inject(ActivatedRoute);
+  teams: TeamOption[] = [];
+  selectedTeamId = "";
+  sessions: TeamTrainingSession[] = [];
+  statistics: TeamTrainingStatistics | null = null;
+  loading = true;
+  loadingPage = false;
+  error = "";
   search = "";
-  statusFilter = "All statuses";
-  dialogOpen = false;
-  editing = false;
-  draft: Partial<TeamTraining> = {};
-  get filtered() {
-    const q = this.search.toLowerCase();
-    return this.trainings.filter(
-      (t) =>
-        (t.title.toLowerCase().includes(q) ||
-          t.focus.toLowerCase().includes(q)) &&
-        (this.statusFilter === "All statuses" ||
-          t.status === this.statusFilter),
-    );
-  }
-  get averageAttendance() {
-    return Math.round(
-      (this.trainings.reduce((s, t) => s + t.attendance, 0) /
-        Math.max(1, this.trainings.length) /
-        24) *
-        100,
-    );
-  }
-  count(status: TeamTraining["status"]) {
-    return this.trainings.filter((t) => t.status === status).length;
-  }
-  day(date: string) {
-    return new Date(date + "T12:00:00").getDate().toString().padStart(2, "0");
-  }
-  month(date: string) {
-    return new Date(date + "T12:00:00")
-      .toLocaleDateString("en", { month: "short" })
-      .toUpperCase();
-  }
-  shortDate(date: string) {
-    return new Date(date + "T12:00:00").toLocaleDateString("en", {
-      day: "2-digit",
-      month: "short",
+  page = 0;
+  readonly pageSize = 3;
+  totalElements = 0;
+  totalPages = 0;
+
+  ngOnInit(): void { this.route.paramMap.subscribe((params) => this.loadTeams(params.get("id"))); }
+
+  private loadTeams(routeTeamId: string | null): void {
+    this.loading = true;
+    this.trainingService.getTeams().subscribe({
+      next: (response) => {
+        this.teams = response.content ?? [];
+        this.loading = false;
+        const selected = routeTeamId && this.teams.some((team) => team.id === routeTeamId) ? routeTeamId : this.teams[0]?.id ?? "";
+        if (selected) this.selectTeam(selected);
+        else this.error = "No teams are available yet.";
+      },
+      error: () => { this.loading = false; this.error = "Unable to load teams."; },
     });
   }
-  openCreate() {
-    this.editing = false;
-    this.draft = {
-      focus: "Tactical",
-      date: "2026-12-06",
-      time: "09:30",
-      location: "Main training ground",
-      attendance: 22,
-      status: "Planned",
-    };
-    this.dialogOpen = true;
+
+  selectTeam(teamId: string): void {
+    if (!teamId) return;
+    this.selectedTeamId = teamId;
+    this.page = 0;
+    this.loadData();
   }
-  edit(t: TeamTraining) {
-    this.editing = true;
-    this.draft = { ...t };
-    this.dialogOpen = true;
+
+  loadData(): void {
+    if (!this.selectedTeamId) return;
+    this.loadingPage = true;
+    this.error = "";
+    forkJoin({
+      page: this.trainingService.getSessions(this.selectedTeamId, this.page, this.pageSize, this.search.trim()),
+      statistics: this.trainingService.getStatistics(this.selectedTeamId),
+    }).subscribe({
+      next: ({ page, statistics }) => {
+        this.sessions = page.content ?? [];
+        this.totalElements = page.totalElements ?? 0;
+        this.totalPages = page.totalPages ?? 0;
+        this.statistics = statistics;
+        this.loadingPage = false;
+      },
+      error: () => { this.loadingPage = false; this.error = "Training data is unavailable. Check the Team and Training services."; },
+    });
   }
-  save() {
-    if (!this.draft.title?.trim()) return;
-    const item = {
-      ...this.draft,
-      id: this.draft.id ?? "s" + Date.now(),
-      attendance: Number(this.draft.attendance ?? 0),
-    } as TeamTraining;
-    if (this.editing)
-      this.trainings = this.trainings.map((t) => (t.id === item.id ? item : t));
-    else this.trainings = [item, ...this.trainings];
-    this.carouselIndex = 0;
-    this.dialogOpen = false;
+
+  searchSessions(): void { this.page = 0; this.loadData(); }
+  previousPage(): void { if (this.page > 0) { this.page--; this.loadData(); } }
+  nextPage(): void { if (this.page + 1 < this.totalPages) { this.page++; this.loadData(); } }
+  goToPage(index: number): void { if (index >= 0 && index < this.totalPages) { this.page = index; this.loadData(); } }
+
+  get pageLabel(): string { return this.totalPages ? `${this.page + 1} / ${this.totalPages}` : "0 / 0"; }
+  get pageStart(): number { return this.totalElements ? this.page * this.pageSize + 1 : 0; }
+  get pageEnd(): number { return Math.min((this.page + 1) * this.pageSize, this.totalElements); }
+  get pageDots(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index); }
+  get nextSessionDate(): string { return this.statistics?.nextSessionDate ?? ""; }
+  status(session: TeamTrainingSession): "UPCOMING" | "COMPLETED" { return session.date >= this.todayIso() ? "UPCOMING" : "COMPLETED"; }
+  todayIso(): string {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
-  complete(t: TeamTraining) {
-    this.trainings = this.trainings.map((x) =>
-      x.id === t.id ? { ...x, status: "Completed" } : x,
-    );
-    this.carouselIndex = Math.min(
-      this.carouselIndex,
-      Math.max(0, this.carouselItems.length - 1),
-    );
-  }
-  remove(id: string) {
-    this.trainings = this.trainings.filter((t) => t.id !== id);
-    this.carouselIndex = Math.min(
-      this.carouselIndex,
-      Math.max(0, this.carouselItems.length - 1),
-    );
+  label(value: string): string { return (value ?? "").replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+  initials(value: string): string { return value.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase(); }
+  distributionEntries(): Array<{ name: string; count: number }> {
+    return Object.entries(this.statistics?.exerciseTypeDistribution ?? {})
+      .map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
   }
 }
