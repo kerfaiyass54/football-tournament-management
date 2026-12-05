@@ -22,7 +22,9 @@ public class SupporterPortalController {
     @GetMapping("/locations") public List<Location> locations() { return service.locations(); }
     @GetMapping("/locations/{locationId}") public Location location(@PathVariable String locationId) { return service.location(locationId); }
     @GetMapping("/matches") public JsonNode matches() { return service.matches(); }
+    @GetMapping("/matches/details") public List<JsonNode> matchDetails() { return service.matchDetails(); }
     @GetMapping("/tournaments") public JsonNode tournaments() { return service.tournaments(); }
+    @GetMapping("/tournaments/details") public List<JsonNode> tournamentDetails() { return service.tournamentDetails(); }
     @GetMapping("/tickets") public List<JsonNode> tickets() { return service.availableTickets(); }
     @GetMapping("/teams") public JsonNode teams(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         if (page < 0 || size < 1 || size > 100) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid pagination");
