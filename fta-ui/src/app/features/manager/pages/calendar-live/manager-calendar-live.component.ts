@@ -53,7 +53,7 @@ export class ManagerCalendarLiveComponent implements OnInit {
         }));
         const trainingEntries: CalendarEntry[] = (trainings as any[]).map((training) => ({
           id: training.id, kind: "TRAINING", date: training.date, time: "",
-          title: training.exerciseType, subtitle: `${teamName} · ${fieldMap.get(training.fieldId) ?? "Field unavailable"} · ${training.duration} min`,
+          title: training.exerciseType, subtitle: `${teamName} · ${fieldMap.get(training.fieldId) ?? "Training field"} · ${training.duration} min`,
           status: "Scheduled",
         }));
         this.entries = [...matchEntries, ...trainingEntries].sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
