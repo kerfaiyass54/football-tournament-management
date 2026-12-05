@@ -4,6 +4,7 @@ import { ManagerProfile } from "../../shared/manager.models";
   selector: "app-manager-details",
   standalone: true,
   templateUrl: "./manager-details.component.html",
+  styleUrl: "./manager-details.component.css",
 })
 export class ManagerDetailsComponent {
   profile: ManagerProfile = {

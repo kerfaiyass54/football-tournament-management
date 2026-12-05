@@ -162,6 +162,7 @@ import { ActivatedRoute } from "@angular/router";
       </section>
     }
   </div>`,
+  styleUrl: "./referee-workspace-page.component.css",
 })
 export class RefereeWorkspacePageComponent {
   data: any;

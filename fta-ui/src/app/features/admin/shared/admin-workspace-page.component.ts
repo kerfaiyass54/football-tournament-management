@@ -148,6 +148,7 @@ import { ActivatedRoute } from "@angular/router";
       </section>
     }
   </div>`,
+  styleUrl: "./admin-workspace-page.component.css",
 })
 export class AdminWorkspacePageComponent {
   data: any;

@@ -13,6 +13,7 @@ import { Component, Input } from "@angular/core";
     <strong>{{ value }}</strong
     ><small>{{ trend }}</small>
   </article>`,
+  styleUrl: "./team-stat-card.component.css",
 })
 export class TeamStatCardComponent {
   @Input() label = "";

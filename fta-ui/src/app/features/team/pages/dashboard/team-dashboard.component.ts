@@ -8,5 +8,6 @@ import { TeamStatCardComponent } from "../../shared/team-stat-card.component";
   standalone: true,
   imports: [RouterLink, RevealDirective, TeamStatCardComponent],
   templateUrl: "./team-dashboard.component.html",
+  styleUrl: "./team-dashboard.component.css",
 })
 export class TeamDashboardComponent {}

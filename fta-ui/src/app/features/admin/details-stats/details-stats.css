@@ -1,0 +1,39 @@
+:host{display:block;min-width:0;color:var(--ink,#f4f6f1);animation:workspace-enter .48s cubic-bezier(.2,.7,.2,1) both}
+:host *{box-sizing:border-box}
+:host h1,:host h2,:host h3{color:var(--ink,#f4f6f1);letter-spacing:-.035em}
+:host h1{font:700 clamp(1.8rem,3vw,2.65rem)/1.08 "Space Grotesk",sans-serif;margin:0 0 .65rem}
+:host h2{font:650 clamp(1.2rem,2vw,1.65rem)/1.2 "Space Grotesk",sans-serif}
+:host p{color:var(--muted,#a1aaa8);line-height:1.65}
+:host :is(.page-heading,.manager-heading,.player-heading,.supporter-heading){display:flex;align-items:flex-end;justify-content:space-between;gap:1.25rem;margin:0 0 1.65rem}
+:host :is(.page-subtitle,.subtitle,.muted){color:var(--muted,#a1aaa8)}
+:host :is(.stats-grid,.manager-stats,.player-stats,.supporter-stats){display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:0 0 1.4rem}
+:host :is(.stat-card,.manager-stat,.stat-item){position:relative;overflow:hidden;padding:1.2rem;border:1px solid rgba(226,240,232,.09);border-radius:18px;background:linear-gradient(145deg,rgba(26,39,39,.96),rgba(16,25,27,.96));box-shadow:0 14px 36px rgba(0,0,0,.14);transition:transform .24s,border-color .24s,box-shadow .24s}
+:host :is(.stat-card,.manager-stat,.stat-item):hover{transform:translateY(-4px);border-color:rgba(207,244,115,.32);box-shadow:0 20px 42px rgba(0,0,0,.24)}
+:host :is(.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card){border:1px solid rgba(226,240,232,.09);border-radius:20px;background:linear-gradient(145deg,rgba(24,37,37,.98),rgba(15,24,26,.98));box-shadow:0 18px 48px rgba(0,0,0,.16);transition:transform .24s,border-color .24s,box-shadow .24s}
+:host :is(.panel-card,.manager-card,.supporter-card,.player-card,.entity-card,.manager-tournament-card):hover{border-color:rgba(207,244,115,.25);box-shadow:0 22px 54px rgba(0,0,0,.24)}
+:host :is(.entity-grid,.manager-tournament-grid,.supporter-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem}
+:host :is(.heading-actions,.page-actions,.toolbar,.filters){display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+:host button{border-radius:12px;transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
+:host button:hover:not(:disabled){transform:translateY(-2px)}
+:host button:focus-visible,:host a:focus-visible,:host input:focus-visible,:host select:focus-visible,:host textarea:focus-visible{outline:2px solid var(--lime,#c8f169);outline-offset:3px}
+:host :is(input,select,textarea){width:100%;min-height:44px;padding:.72rem .9rem;border:1px solid rgba(226,240,232,.13);border-radius:12px;background:rgba(8,15,17,.72);color:var(--ink,#f4f6f1);transition:border-color .2s,box-shadow .2s}
+:host :is(input,select,textarea)::placeholder{color:#778481}
+:host :is(input,select,textarea):focus{border-color:var(--lime,#c8f169);box-shadow:0 0 0 4px rgba(200,241,105,.1);outline:0}
+:host label{display:grid;gap:.45rem;color:#c5cfca;font-size:.82rem;font-weight:650}
+:host form{display:grid;gap:1rem}
+:host table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid rgba(226,240,232,.09);border-radius:16px;overflow:hidden;background:rgba(13,21,23,.55)}
+:host thead{background:rgba(200,241,105,.07)}
+:host th{color:#aab8ae;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;font-weight:750}
+:host :is(th,td){padding:.9rem 1rem;border-bottom:1px solid rgba(226,240,232,.07);text-align:left}
+:host td{color:#d8e0da;font-size:.86rem}
+:host tbody tr{transition:background .18s}
+:host tbody tr:hover{background:rgba(200,241,105,.045)}
+:host tbody tr:last-child td{border-bottom:0}
+:host :is(.badge,.status,.chip,.pill){display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .65rem;border:1px solid rgba(200,241,105,.18);border-radius:999px;background:rgba(200,241,105,.08);color:#d5f58b;font-size:.72rem;font-weight:750}
+:host :is(.fixture-row,.schedule-list>*,.manager-event){border-bottom:1px solid rgba(226,240,232,.08);transition:background .2s}
+:host :is(.fixture-row,.schedule-list>*):hover{background:rgba(255,255,255,.025)}
+:host a{transition:color .2s ease}
+:host a:hover{color:var(--lime,#c8f169)}
+@keyframes workspace-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){:host :is(.page-heading,.manager-heading,.player-heading,.supporter-heading){align-items:flex-start;flex-direction:column}:host :is(th,td){padding:.7rem .65rem;font-size:.78rem}:host :is(.stats-grid,.manager-stats,.player-stats,.supporter-stats){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){:host,:host *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

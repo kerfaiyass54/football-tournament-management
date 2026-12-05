@@ -180,3 +180,6 @@
     padding: 0 18px;
   }
 }
+
+/* Ultra-modern workspace refinement */
+:host{background:#090f12;color:#f3f6f1}.player-shell{background:radial-gradient(ellipse at 82% -8%,rgba(200,241,105,.1),transparent 30%),#090f12;color:#f3f6f1}.player-topbar{background:rgba(9,15,18,.84);border-color:rgba(230,242,235,.09);backdrop-filter:blur(22px)}.player-sidebar{background:rgba(12,20,22,.78);border-color:rgba(230,242,235,.08)}.player-nav-label{color:#819087}.player-sidebar nav a{border:1px solid transparent;border-radius:12px;color:#a6b2aa}.player-sidebar nav a:hover,.player-sidebar nav a.active{background:rgba(200,241,105,.09);border-color:rgba(200,241,105,.16);color:#d5f58b}.player-sidebar nav a.active{box-shadow:inset 3px 0 #c8f169}.player-main{max-width:none;padding:clamp(24px,3.5vw,48px) clamp(18px,4vw,64px)}.player-sidebar-note{border-color:rgba(230,242,235,.1);border-radius:16px;background:linear-gradient(145deg,rgba(29,43,39,.88),rgba(15,24,25,.92))}.player-mark{background:linear-gradient(145deg,#dcff8a,#a8d84d);box-shadow:0 8px 26px rgba(200,241,105,.2)}.player-season{border-color:rgba(230,242,235,.12);background:rgba(255,255,255,.035)}@media(max-width:850px){.player-sidebar{background:rgba(12,20,22,.9);border-bottom-color:rgba(230,242,235,.08)}.player-main{padding:24px 18px}}

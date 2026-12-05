@@ -32,6 +32,7 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
       </div>
     }
   `,
+  styleUrl: "./team-dialog.component.css",
 })
 export class TeamDialogComponent {
   @Input() open = false;

@@ -8,6 +8,7 @@ import { TeamDialogComponent } from "../../shared/team-dialog.component";
   standalone: true,
   imports: [FormsModule, TeamDialogComponent],
   templateUrl: "./team-manager.component.html",
+  styleUrl: "./team-manager.component.css",
 })
 export class TeamManagerComponent {
   manager: TeamManager = {

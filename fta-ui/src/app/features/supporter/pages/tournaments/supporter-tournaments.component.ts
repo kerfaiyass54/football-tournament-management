@@ -111,6 +111,7 @@ import { SupporterTournament } from "../../shared/supporter.models";
       }
     </section>
   `,
+  styleUrl: "./supporter-tournaments.component.css",
   styles: [
     ".supporter-tournament-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.supporter-tournament{background:#121d26;border:1px solid #293641;border-radius:15px;padding:18px}.supporter-tournament-top{display:flex;justify-content:space-between;align-items:center}.supporter-trophy{width:44px;height:44px;border-radius:13px;background:#283a28;color:#c9f36a;display:grid;place-items:center;font-size:19px;margin:17px 0 12px}.supporter-tournament h3{font-size:17px;font-weight:800}.supporter-tournament-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid #2a3741;border-bottom:1px solid #2a3741;padding:13px 0;margin:15px 0}.supporter-tournament-meta small{display:block;color:#81909b;font-size:8px;letter-spacing:.1em}.supporter-tournament-meta b{display:block;font-size:11px;margin-top:5px}.supporter-follow-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #293641}",
   ],

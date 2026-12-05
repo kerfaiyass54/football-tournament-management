@@ -28,6 +28,7 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
       </section>
     </div>
   }`,
+  styleUrl: "./manager-dialog.component.css",
 })
 export class ManagerDialogComponent {
   @Input() open = false;

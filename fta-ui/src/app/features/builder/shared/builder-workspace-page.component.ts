@@ -150,6 +150,7 @@ import { ActivatedRoute } from "@angular/router";
       </section>
     }
   </div>`,
+  styleUrl: "./builder-workspace-page.component.css",
 })
 export class BuilderWorkspacePageComponent {
   data: any;

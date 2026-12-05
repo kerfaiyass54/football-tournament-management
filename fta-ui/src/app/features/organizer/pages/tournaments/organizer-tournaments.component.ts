@@ -10,6 +10,7 @@ import {
   standalone: true,
   imports: [FormsModule, OrganizerDialogComponent],
   templateUrl: "./organizer-tournaments.component.html",
+  styleUrl: "./organizer-tournaments.component.css",
 })
 export class OrganizerTournamentsComponent {
   readonly Math = Math;

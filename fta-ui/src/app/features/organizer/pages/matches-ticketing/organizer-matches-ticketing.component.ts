@@ -7,6 +7,7 @@ import { OrganizerMatch, TicketBatch } from "../../models/organizer.models";
   standalone: true,
   imports: [FormsModule, OrganizerDialogComponent],
   templateUrl: "./organizer-matches-ticketing.component.html",
+  styleUrl: "./organizer-matches-ticketing.component.css",
 })
 export class OrganizerMatchesTicketingComponent {
   activeTab: "matches" | "tickets" = "matches";
