@@ -1,72 +1,19 @@
 {
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
-  "newProjectRoot": "projects",
-  "projects": {
-    "football-app-front": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "",
-      "sourceRoot": "src",
-      "prefix": "app",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "outputPath": "dist/football-app-front",
-            "index": "src/index.html",
-            "browser": "src/main.ts",
-            "polyfills": ["zone.js"],
-            "tsConfig": "tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              },
-              "src/assets"
-            ],
-            "styles": ["src/styles.css"]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "configurations": {
-            "production": {
-              "buildTarget": "football-app-front:build:production"
-            },
-            "development": {
-              "buildTarget": "football-app-front:build:development"
-            }
-          },
-          "defaultConfiguration": "development"
-        }
-      }
-    }
-  },
-  "cli": {
-    "analytics": false
-  }
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json", "version": 1, "newProjectRoot": "projects",
+  "projects": { "football-app-front": {
+    "projectType": "application", "schematics": {}, "root": "", "sourceRoot": "src", "prefix": "app",
+    "architect": { "build": { "builder": "@angular/build:application", "options": {
+      "outputPath": "dist/football-app-front", "index": "src/index.html", "browser": "src/main.ts",
+      "polyfills": ["zone.js"], "tsConfig": "tsconfig.app.json",
+      "assets": [{ "glob": "**/*", "input": "public" }, "src/assets"],
+      "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "node_modules/bootstrap-icons/font/bootstrap-icons.css", "src/styles.css"]
+    }, "configurations": {
+      "production": { "budgets": [{ "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" }, { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }], "outputHashing": "all" },
+      "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+    }, "defaultConfiguration": "production" },
+    "serve": { "builder": "@angular/build:dev-server", "configurations": {
+      "production": { "buildTarget": "football-app-front:build:production" },
+      "development": { "buildTarget": "football-app-front:build:development" }
+    }, "defaultConfiguration": "development" } }
+  } }, "cli": { "analytics": false }
 }
