@@ -26,6 +26,12 @@ class DrawRequest(BaseModel):
     def validate_draw(self):
         if len({team.id for team in self.teams}) != len(self.teams):
             raise ValueError("Team identifiers must be unique")
+        if any(not value.strip() for value in self.stadiumIds + self.refereeIds):
+            raise ValueError("Stadium and referee identifiers must not be blank")
+        if len(set(self.stadiumIds)) != len(self.stadiumIds):
+            raise ValueError("Stadium identifiers must be unique")
+        if len(set(self.refereeIds)) != len(self.refereeIds):
+            raise ValueError("Referee identifiers must be unique")
         if self.format == TournamentFormat.GROUPS and self.groupCount > len(self.teams) // 2:
             raise ValueError("Each group must contain at least two teams")
         if self.format == TournamentFormat.ROUND_ROBIN:
@@ -40,7 +46,7 @@ class Fixture(BaseModel):
     roundNumber: int
     matchNumber: int
     date: date
-    kickoffTime: str
+    kickoffTime: str = Field(pattern=r"^(?:[01]\\d|2[0-3]):[0-5]\\d$")
     homeTeamId: str
     awayTeamId: str
     homeTeamName: str
