@@ -46,10 +46,14 @@ public class TeamLineupService {
         for (String id : starters) {
             if (!selected.add(id) || !players.containsKey(id))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Starting lineup contains a duplicate or non-roster player");
+            if ("RETIRED".equals(players.get(id).path("situation").asText()))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Retired players cannot be selected for a matchday lineup");
         }
         for (String id : bench) {
             if (!selected.add(id) || !players.containsKey(id))
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bench contains a duplicate or non-roster player");
+            if ("RETIRED".equals(players.get(id).path("situation").asText()))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Retired players cannot be selected for the bench");
         }
 
         TeamLineup previous = lineups.findByTeamIdAndMatchId(teamId, matchId).orElse(null);
