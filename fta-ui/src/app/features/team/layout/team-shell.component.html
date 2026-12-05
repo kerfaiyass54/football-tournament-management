@@ -2,65 +2,28 @@
   <header class="team-topbar">
     <a class="team-brand" routerLink="/team" aria-label="Team home">
       <span class="brand-mark"><i class="bi bi-shield-fill"></i></span>
-      <span
-        >CLUB<span class="brand-light">HOUSE</span
-        ><small>TEAM OPERATIONS</small></span
-      >
+      <span>CLUB<span class="brand-light">HOUSE</span><small>TEAM OPERATIONS</small></span>
     </a>
-    <div class="topbar-center">
-      <span class="live-dot"></span> CLUB WORKSPACE
-      <span class="topbar-divider">/</span> TEAM PORTAL
-    </div>
-    <div class="topbar-actions">
-      <button class="icon-action" aria-label="Notifications">
-        <i class="bi bi-bell"></i><span class="notification-dot"></span>
-      </button>
-      <div class="user-chip">
-        <span class="user-avatar">TC</span
-        ><span><b>Team Coordinator</b><small>Club staff</small></span
-        ><i class="bi bi-chevron-down"></i>
-      </div>
-    </div>
+    <div class="topbar-center"><span class="live-dot"></span> CLUB WORKSPACE <span class="topbar-divider">/</span> TEAM PORTAL</div>
+    <div class="topbar-actions"><span class="portal-label">TEAM PORTAL</span></div>
   </header>
   <div class="team-frame">
     <aside class="team-sidebar">
       <div class="club-identity">
         <div class="club-crest"><i class="bi bi-shield-shaded"></i></div>
         <div><b>Team workspace</b><small>Live club operations</small></div>
-        
       </div>
       <div class="nav-caption">TEAM WORKSPACE</div>
       <nav class="team-nav" aria-label="Team navigation">
-        <a
-          routerLink="/team"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ><i class="bi bi-grid-1x2"></i><span>Overview</span></a
-        >
-        <a routerLink="/team/details" routerLinkActive="active"
-          ><i class="bi bi-shield-check"></i><span>Club details</span></a
-        >
-        <a routerLink="/team/players" routerLinkActive="active"
-          ><i class="bi bi-people"></i><span>Players</span></a
-        >
-        <a routerLink="/team/manager" routerLinkActive="active"
-          ><i class="bi bi-person-badge"></i><span>Manager</span></a
-        >
-        <a routerLink="/team/transfers" routerLinkActive="active"
-          ><i class="bi bi-arrow-left-right"></i><span>Transfers</span
-          ><em class="nav-count">3</em></a
-        >
-        <a routerLink="/team/tournaments" routerLinkActive="active"
-          ><i class="bi bi-trophy"></i><span>Tournaments</span></a
-        >
-        <a routerLink="/team/schedule" routerLinkActive="active"
-          ><i class="bi bi-calendar3"></i><span>Schedule</span></a
-        >
-        <a routerLink="/team/trainings" routerLinkActive="active"
-          ><i class="bi bi-activity"></i><span>Trainings</span></a
-        >
+        <a routerLink="/team" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+        <a routerLink="/team/details" routerLinkActive="active"><i class="bi bi-shield-check"></i><span>Club details</span></a>
+        <a routerLink="/team/players" routerLinkActive="active"><i class="bi bi-people"></i><span>Players</span></a>
+        <a routerLink="/team/manager" routerLinkActive="active"><i class="bi bi-person-badge"></i><span>Manager</span></a>
+        <a routerLink="/team/transfers" routerLinkActive="active"><i class="bi bi-arrow-left-right"></i><span>Transfers</span></a>
+        <a routerLink="/team/tournaments" routerLinkActive="active"><i class="bi bi-trophy"></i><span>Tournaments</span></a>
+        <a routerLink="/team/schedule" routerLinkActive="active"><i class="bi bi-calendar3"></i><span>Schedule</span></a>
+        <a routerLink="/team/trainings" routerLinkActive="active"><i class="bi bi-activity"></i><span>Trainings</span></a>
       </nav>
-
     </aside>
     <main class="team-main" appOrganizerReveal><router-outlet /></main>
   </div>
