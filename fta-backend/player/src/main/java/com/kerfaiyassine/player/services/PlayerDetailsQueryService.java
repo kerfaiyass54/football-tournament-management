@@ -9,7 +9,7 @@ import org.springframework.web.client.RestClient;
 @Service @RequiredArgsConstructor
 public class PlayerDetailsQueryService {
  private final PlayerService playerService; private final RestClient.Builder clients;
- @Value("${services.team.base-url:http://localhost:8054}") private String teamBaseUrl;
+ @Value("${services.team.url:http://localhost:8054}") private String teamBaseUrl;
  public PlayerDetailsResponse getDetails(String playerId) {
   PlayerDTO p=playerService.getPlayerById(playerId); String teamName="Free agent";
   if(p.getTeamId()!=null&&!p.getTeamId().isBlank()) try {
