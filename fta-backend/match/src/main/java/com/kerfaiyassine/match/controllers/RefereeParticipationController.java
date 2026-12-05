@@ -12,4 +12,6 @@ public class RefereeParticipationController {
  private final RefereeParticipationService service;
  @PostMapping @ResponseStatus(HttpStatus.CREATED)
  public Participation save(@PathVariable String matchId,@Valid @RequestBody RefereeParticipationRequest request){return service.save(matchId,request);}
+ @PostMapping("/batch") @ResponseStatus(HttpStatus.CREATED)
+ public List<Participation> saveBatch(@PathVariable String matchId,@Valid @RequestBody List<@Valid RefereeParticipationRequest> requests){return service.saveAll(matchId,requests);}
 }
