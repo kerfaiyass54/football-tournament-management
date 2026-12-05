@@ -66,10 +66,25 @@ export class TeamTrainingsComponent implements OnInit {
     });
   }
 
-  searchSessions(): void { this.page = 0; this.loadData(); }
-  previousPage(): void { if (this.page > 0) { this.page--; this.loadData(); } }
-  nextPage(): void { if (this.page + 1 < this.totalPages) { this.page++; this.loadData(); } }
-  goToPage(index: number): void { if (index >= 0 && index < this.totalPages) { this.page = index; this.loadData(); } }
+  searchSessions(): void { this.page = 0; this.loadSessionsPage(); }
+  previousPage(): void { if (this.page > 0) { this.page--; this.loadSessionsPage(); } }
+  nextPage(): void { if (this.page + 1 < this.totalPages) { this.page++; this.loadSessionsPage(); } }
+  goToPage(index: number): void { if (index >= 0 && index < this.totalPages) { this.page = index; this.loadSessionsPage(); } }
+
+  private loadSessionsPage(): void {
+    if (!this.selectedTeamId) return;
+    this.loadingPage = true;
+    this.error = "";
+    this.trainingService.getSessions(this.selectedTeamId, this.page, this.pageSize, this.search.trim()).subscribe({
+      next: (response) => {
+        this.sessions = response.content ?? [];
+        this.totalElements = response.totalElements ?? 0;
+        this.totalPages = response.totalPages ?? 0;
+        this.loadingPage = false;
+      },
+      error: () => { this.loadingPage = false; this.error = "Unable to load training sessions."; },
+    });
+  }
 
   get pageLabel(): string { return this.totalPages ? `${this.page + 1} / ${this.totalPages}` : "0 / 0"; }
   get pageStart(): number { return this.totalElements ? this.page * this.pageSize + 1 : 0; }
