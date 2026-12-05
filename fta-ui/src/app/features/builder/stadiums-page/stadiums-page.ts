@@ -119,12 +119,25 @@ export class StadiumsPage implements OnInit {
   cancelDelete(): void { this.deletePendingId = ""; }
   deleteStadium(stadium: Stadium): void {
     this.error = "";
-    const remove = () => this.stadiumService.deleteStadium(stadium.id).subscribe({
-      next: () => { this.deletePendingId = ""; this.successMessage = "Stadium deleted."; if (this.selectedStadium?.id === stadium.id) { this.selectedStadium = null; this.operations = []; this.verification = null; } this.loadStadiums(); },
-      error: (error) => { this.deletePendingId = ""; this.error = error?.status === 409 ? "This stadium still has operations. Complete or cancel its operations before deleting it." : "The Stadium service could not delete this record."; },
+    this.stadiumService.getOperations(stadium.id, undefined, 0, 1).subscribe({
+      next: (page) => {
+        if ((page.totalElements ?? page.content?.length ?? 0) > 0) {
+          this.deletePendingId = "";
+          this.error = "This stadium still has operation records. Keep it linked and resolve those records before deletion.";
+          return;
+        }
+        const remove = () => this.stadiumService.deleteStadium(stadium.id).subscribe({
+          next: () => { this.deletePendingId = ""; this.successMessage = "Stadium deleted."; if (this.selectedStadium?.id === stadium.id) { this.selectedStadium = null; this.operations = []; this.verification = null; } this.loadStadiums(); },
+          error: () => { this.deletePendingId = ""; this.error = "The Stadium service could not delete this record."; },
+        });
+        if (this.isLinked(stadium)) this.api.unlinkStadium(this.builderId, stadium.id).subscribe({
+          next: (ids) => { this.linkedIds = new Set(ids ?? []); remove(); },
+          error: () => { this.deletePendingId = ""; this.error = "The stadium could not be unlinked before deletion."; },
+        });
+        else remove();
+      },
+      error: () => { this.deletePendingId = ""; this.error = "The stadium's operation records could not be checked before deletion."; },
     });
-    if (this.isLinked(stadium)) this.api.unlinkStadium(this.builderId, stadium.id).subscribe({ next: (ids) => { this.linkedIds = new Set(ids ?? []); remove(); }, error: () => { this.deletePendingId = ""; this.error = "The stadium could not be unlinked before deletion."; } });
-    else remove();
   }
 
   onOperationSaved(): void { this.showOperationForm = false; this.successMessage = "Operation sent to the Stadium service."; this.loadSelectedData(); }
