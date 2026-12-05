@@ -12,7 +12,7 @@ NUMERIC_FIELDS = tuple(dict.fromkeys(COUNTERS.values())) + ("possessionSeconds",
 
 def empty_team_match(match_id: str, team_id: str) -> dict[str, Any]:
     return {"matchId": match_id, "teamId": team_id,
-            **{field: 0 for field in NUMERIC_FIELDS}, "processedEventIds": []}
+            **{field: 0 for field in NUMERIC_FIELDS}, "processedEventIds": [], "matchCompleted": False}
 
 def event_update(event: dict[str, Any]) -> tuple[dict[str, int | float], str | None]:
     increments: dict[str, int | float] = {field: 0 for field in NUMERIC_FIELDS}
@@ -28,9 +28,10 @@ def event_update(event: dict[str, Any]) -> tuple[dict[str, int | float], str | N
     return increments, counter
 
 def build_team_summary(rows: list[dict[str, Any]], team_id: str) -> dict[str, Any]:
-    own_rows = [row for row in rows if row.get("teamId") == team_id]
+    completed_rows = [row for row in rows if row.get("matchCompleted") is True]
+    own_rows = [row for row in completed_rows if row.get("teamId") == team_id]
     by_match: dict[str, list[dict[str, Any]]] = {}
-    for row in rows:
+    for row in completed_rows:
         by_match.setdefault(str(row.get("matchId")), []).append(row)
     totals = {field: sum(float(row.get(field, 0) or 0) for row in own_rows) for field in NUMERIC_FIELDS}
     wins = draws = losses = goals_for = goals_against = 0
