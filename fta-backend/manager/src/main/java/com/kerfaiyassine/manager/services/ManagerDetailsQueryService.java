@@ -18,7 +18,7 @@ import java.util.List;
 public class ManagerDetailsQueryService {
     private final ManagerRepository managerRepository;
     private final RestClient.Builder restClientBuilder;
-    @Value("${services.team.base-url:http://localhost:8054}") private String teamBaseUrl;
+    @Value("${services.team.url:http://localhost:8054}") private String teamBaseUrl;
 
     public ManagerDetailsResponse getDetails(String managerId) {
         Manager manager = managerRepository.findById(managerId)
