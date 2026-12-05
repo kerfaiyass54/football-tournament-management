@@ -13,6 +13,19 @@ class MatchEvent(BaseModel):
     occurredAt: datetime | None = None
     metadata: dict = Field(default_factory=dict)
 
+class MatchParticipationEvent(BaseModel):
+    eventId: str = Field(min_length=1)
+    matchId: str = Field(min_length=1)
+    playerId: str = Field(min_length=1)
+    teamId: str | None = None
+    minutesPlayed: int = Field(ge=0, le=150)
+    rating: float = Field(ge=0, le=10)
+    goals: int = Field(default=0, ge=0)
+    assists: int = Field(default=0, ge=0)
+    cards: list[str] = Field(default_factory=list)
+    recordedAt: datetime | None = None
+    schemaVersion: int = Field(default=1, ge=1)
+
 class ActualRatingRequest(BaseModel):
     rating: float = Field(ge=0, le=10)
     minutesPlayed: int = Field(default=90, ge=0, le=150)
