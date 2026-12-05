@@ -19,7 +19,7 @@ public class TournamentMatchQueryService {
     name(teamUrl,"/team/{id}",m.getHomeTeamId(),"Team unavailable"),
     name(teamUrl,"/team/{id}",m.getAwayTeamId(),"Team unavailable"),
     name(stadiumUrl,"/stadiums/{id}",m.getStadiumId(),"Venue not assigned"),
-    m.getRefereeId(),name(refereeUrl,"/referee/{id}",m.getRefereeId(),"Not assigned"),
+    name(refereeUrl,"/referee/{id}",m.getRefereeId(),"Not assigned"),
     m.getRound(),m.getStatus())).toList();
  }
  private String name(String base,String path,String id,String fallback){
