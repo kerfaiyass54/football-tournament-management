@@ -124,8 +124,8 @@ export class RefereeMatchdayComponent implements OnInit {
     this.actionPending = true; this.error = ""; this.success = "";
     const requests = selected.map((player) => {
       const draft = this.participationDrafts[player.id];
-      return this.api.saveParticipation({
-        matchId: match.id, playerId: player.id, minutesPlayed: draft.minutesPlayed,
+      return this.api.saveParticipation(match.id, {
+        refereeId: this.refereeId, playerId: player.id, minutesPlayed: draft.minutesPlayed,
         rating: draft.rating, goals: draft.goals, assists: draft.assists,
         cards: draft.cards.split(",").map((card) => card.trim()).filter(Boolean),
       });
