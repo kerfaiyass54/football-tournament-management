@@ -32,6 +32,9 @@ public class AdminController {
         if (page < 0 || size < 1 || size > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid pagination");
         return keycloak.users(page * size, size, search);
     }
+    @GetMapping("/users/count")
+    public long userCount() { return keycloak.countUsers(); }
+
     @PostMapping("/users")
     @ResponseStatus(HttpStatus.CREATED)
     public JsonNode createUser(@Valid @RequestBody CreateAdminUserRequest request) { return keycloak.createUser(request); }
