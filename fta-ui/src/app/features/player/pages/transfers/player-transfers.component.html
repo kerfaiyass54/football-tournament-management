@@ -91,7 +91,7 @@
               @for (transfer of filteredTransfers; track transfer.id) {
                 <tr>
                   <td>
-                    <strong>Team {{ transfer.teamId }}</strong
+                    <strong>{{ transfer.teamName }}</strong
                     ><small>Offer {{ transfer.id }}</small>
                   </td>
                   <td>{{ transfer.transferDate | date: "mediumDate" }}</td>
