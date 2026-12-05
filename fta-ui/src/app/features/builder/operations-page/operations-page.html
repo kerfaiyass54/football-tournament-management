@@ -1,100 +1,30 @@
-<div class="team-page">
-  <section class="page-heading">
-    <div>
-      <div class="eyebrow">
-        <span class="eyebrow-line"></span> BUILDER WORKSPACE / CONTROL CENTRE
-      </div>
-      <h1>Operations <span>management.</span></h1>
-      <p class="page-subtitle">
-        Coordinate maintenance requests, inspections, work orders and matchday
-        readiness.
-      </p>
-    </div>
-    <button class="btn-accent">
-      <i class="bi bi-plus-lg"></i> Create work order
-    </button>
-  </section>
+<div class="operations-page">
+  <header class="page-heading"><div><span class="eyebrow"><i class="bi bi-clipboard2-pulse"></i> BUILDER WORKSPACE / CONTROL CENTRE</span><h1>Operations <span>management.</span></h1><p>Send venue work orders, track lifecycle changes and verify scheduling conflicts against the Stadium backend.</p></div><button class="btn-accent" type="button" (click)="showOperationForm = !showOperationForm" [disabled]="!selectedStadiumId"><i class="bi bi-plus-lg"></i> Create operation</button></header>
+  @if (error) { <p class="alert error"><i class="bi bi-exclamation-circle"></i>{{ error }}</p> }
+  @if (successMessage) { <p class="alert success"><i class="bi bi-check-circle"></i>{{ successMessage }}<button type="button" (click)="successMessage = ''" aria-label="Dismiss"><i class="bi bi-x"></i></button></p> }
   <section class="stats-grid">
-    <article class="stat-card">
-      <div class="stat-top">
-        Open work orders
-        <span class="stat-icon lime"
-          ><i class="bi bi-clipboard2-pulse"></i
-        ></span>
-      </div>
-      <strong>09</strong><small>Across all venues</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        In progress
-        <span class="stat-icon blue"><i class="bi bi-tools"></i></span>
-      </div>
-      <strong>04</strong><small>Assigned to teams</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Completed this month
-        <span class="stat-icon violet"
-          ><i class="bi bi-check2-circle"></i
-        ></span>
-      </div>
-      <strong>27</strong><small>Closed work orders</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Priority issues
-        <span class="stat-icon orange"
-          ><i class="bi bi-exclamation-triangle"></i
-        ></span>
-      </div>
-      <strong>02</strong><small>Require attention</small>
-    </article>
+    <article class="stat-card"><span class="stat-icon lime"><i class="bi bi-inbox"></i></span><small>PLANNED</small><strong>{{ plannedCount }}</strong></article>
+    <article class="stat-card"><span class="stat-icon orange"><i class="bi bi-tools"></i></span><small>IN PROGRESS</small><strong>{{ activeCount }}</strong></article>
+    <article class="stat-card"><span class="stat-icon cyan"><i class="bi bi-check2-circle"></i></span><small>COMPLETED</small><strong>{{ completedCount }}</strong></article>
+    <article class="stat-card"><span class="stat-icon violet"><i class="bi bi-list-check"></i></span><small>TOTAL WORK ORDERS</small><strong>{{ workOrders.length }}</strong></article>
   </section>
   <section class="panel-card">
-    <div class="panel-heading">
-      <div>
-        <span class="eyebrow">OPERATIONS QUEUE</span>
-        <h3>Work orders & inspections</h3>
-      </div>
-      <span class="subtle-count">4 sample work orders</span>
-    </div>
-    <div class="table-wrap">
-      <table class="team-table">
-        <thead>
-          <tr>
-            <th>WORK ORDER</th>
-            <th>VENUE</th>
-            <th>CATEGORY</th>
-            <th>DUE DATE</th>
-            <th>ASSIGNEE</th>
-            <th>STATUS</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for(w of workOrders;track w.id){
-          <tr>
-            <td>
-              <div>
-                <b>{{w.task}}</b><small class="d-block">{{w.id}}</small>
-              </div>
-            </td>
-            <td>{{w.venue}}</td>
-            <td>{{w.category}}</td>
-            <td>{{w.due}}</td>
-            <td>{{w.assignee}}</td>
-            <td>
-              <span
-                class="status-pill"
-                [class.status-available]="w.status==='Completed'"
-                [class.status-negotiating]="w.status==='In progress'"
-                [class.status-suspended]="w.status==='Priority'"
-                >{{w.status}}</span
-              >
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <div class="panel-toolbar"><div><span class="eyebrow">OPERATIONS QUEUE</span><h2>Work orders & inspections</h2></div><label class="stadium-picker"><span>VENUE FOR NEW OPERATION / VERIFICATION</span><select [ngModel]="selectedStadiumId" (ngModelChange)="selectStadium($event)">@for (stadium of stadiums; track stadium.id) { <option [value]="stadium.id">{{ stadium.name }} · {{ stadium.city }}</option> }</select></label></div>
+    @if (showOperationForm && selectedStadium) { <app-operation-form [stadiumId]="selectedStadium.id" (saved)="onOperationSaved()" (cancelled)="showOperationForm = false"></app-operation-form> }
+    @if (verification; as check) {
+      <section class="verification-card" [class.ready]="check.readyForUse" [class.not-ready]="!check.readyForUse">
+        <div><span class="eyebrow">BACKEND READINESS CHECK</span><h3>{{ check.readyForUse ? "Venue ready for use" : "Venue needs review" }}</h3><p>{{ check.message }}</p></div>
+        <div class="verification-right"><strong>{{ check.overlappingOperationIds.length }}</strong><small>Scheduling conflicts</small><button type="button" (click)="verifyReadiness()" [disabled]="loadingVerification">Re-verify</button></div>
+      </section>
+    }
+    <div class="table-toolbar"><label class="search-box"><i class="bi bi-search"></i><input [(ngModel)]="search" placeholder="Search work order, venue or ID…" aria-label="Search work orders"></label><select [(ngModel)]="statusFilter" aria-label="Filter work orders"><option value="ALL">All statuses</option><option value="PLANNED">Planned</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></div>
+    @if (loading) { <div class="empty-state"><span class="loader"></span><small>Loading work orders…</small></div> }
+    @else { <div class="table-wrap"><table class="team-table"><thead><tr><th>OPERATION</th><th>VENUE</th><th>TYPE</th><th>SCHEDULE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>
+      @for (work of filteredWorkOrders; track work.id) {
+        <tr><td><div class="operation-title"><b>{{ work.name }}</b><small>{{ work.id }}</small></div></td><td>{{ work.stadiumName }}</td><td>{{ statusLabel(work.type) }}</td><td><span>{{ work.startTime | date:"medium" }}</span><small class="schedule-end">to {{ work.endTime | date:"shortTime" }}</small></td><td><span class="status-pill" [class]="work.status.toLowerCase()">{{ statusLabel(work.status) }}</span></td><td>
+          @if (nextStatus(work); as next) { <div class="row-actions"><button type="button" (click)="changeStatus(work, next)">{{ next === "IN_PROGRESS" ? "Start" : "Complete" }}</button><button type="button" class="cancel-action" (click)="changeStatus(work, 'CANCELLED')">Cancel</button></div> } @else { <small class="final-state">No further actions</small> }
+        </td></tr>
+      } @empty { <tr><td colspan="6"><div class="empty-state"><i class="bi bi-clipboard2-check"></i><strong>No operations found</strong><small>Create an operation for a stadium to populate the queue.</small></div></td></tr> }
+    </tbody></table></div> }
   </section>
 </div>
