@@ -24,8 +24,9 @@ export class DetailsStats implements OnInit {
   readonly activity: { title: string; detail: string; time: string; icon: string }[] = [];
   readonly services: { name: string; state: string; uptime: string }[] = [];
 
-  ngOnInit(): void {
-    this.loading = true;
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.loading = true; this.error = "";
     this.api.stats().subscribe({
       next: (stats) => {
         for (const metric of this.metrics) {
