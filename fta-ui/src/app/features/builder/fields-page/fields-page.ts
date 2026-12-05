@@ -24,6 +24,8 @@ export class FieldsPage implements OnInit {
   success = "";
   search = "";
   pendingId = "";
+  newCity = "";
+  creating = false;
 
   ngOnInit(): void {
     this.builderId = Number(this.route.snapshot.queryParamMap.get("builderId"));
@@ -68,6 +70,23 @@ export class FieldsPage implements OnInit {
         this.loadFieldsOnly();
       },
       error: () => { this.pendingId = ""; this.error = "Field assignment could not be changed. It may belong to another builder."; },
+    });
+  }
+
+
+  createField(): void {
+    const city = this.newCity.trim();
+    if (!city || this.creating) return;
+    this.creating = true; this.error = ""; this.success = "";
+    this.api.createField({ city }).subscribe({
+      next: (created: any) => {
+        if (!created?.id) { this.creating = false; this.error = "Train service did not return the new field identifier."; return; }
+        this.api.linkField(this.builderId, String(created.id)).subscribe({
+          next: (ids) => { this.linkedIds = new Set(ids ?? []); this.creating = false; this.newCity = ""; this.success = `Training field in ${city} created and linked.`; this.load(); },
+          error: () => { this.creating = false; this.newCity = ""; this.error = "Field was created but could not be linked to this builder profile."; this.load(); },
+        });
+      },
+      error: () => { this.creating = false; this.error = "Training field could not be created by the Train service."; },
     });
   }
 
