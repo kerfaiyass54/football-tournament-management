@@ -15,6 +15,9 @@ export class RefereeUpcomingMatchesComponent implements OnInit {
   error = "";
   fixtures: { id: string; match: string; competition: string; date: string; venue: string; status: string; detail: string }[] = [];
 
+  get venueCount(): number { return new Set(this.fixtures.map((fixture) => fixture.venue)).size; }
+  get next7Days(): number { const now = new Date(); const end = new Date(now); end.setDate(now.getDate()+7); return this.fixtures.filter((fixture) => { const date = new Date(fixture.date.split(" · ")[0]); return date >= now && date <= end; }).length; }
+
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const refereeId = params.get("refereeId");
