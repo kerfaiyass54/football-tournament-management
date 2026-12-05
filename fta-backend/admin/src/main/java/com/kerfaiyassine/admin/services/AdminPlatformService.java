@@ -27,13 +27,13 @@ public class AdminPlatformService {
     public Map<String, Object> statistics() {
         Map<String, Object> counts = new LinkedHashMap<>();
         counts.put("users", safeUserCount());
-        counts.put("players", count(playerUrl, "/player?page=0&size=1"));
+        counts.put("players", count(playerUrl, "/player/?page=0&size=1"));
         counts.put("teams", count(teamUrl, "/team?page=0&size=1"));
-        counts.put("managers", count(managerUrl, "/manager?page=0&size=1"));
+        counts.put("managers", count(managerUrl, "/manager/?page=0&size=1"));
         counts.put("referees", count(refereeUrl, "/referee?page=0&size=1"));
-        counts.put("organizers", count(organizerUrl, "/organizer?page=0&size=1"));
+        counts.put("organizers", count(organizerUrl, "/organizer/?page=0&size=1"));
         counts.put("supporters", count(supporterUrl, "/supporter?page=0&size=1"));
-        counts.put("builders", count(builderUrl, "/builder?page=0&size=1"));
+        counts.put("builders", count(builderUrl, "/builder/?page=0&size=1"));
         counts.put("locations", count(supporterUrl, "/location"));
         counts.put("tournaments", count(tournamentUrl, "/tournaments"));
         counts.put("matches", count(matchUrl, "/matches"));
