@@ -1,0 +1,30 @@
+name: Angular frontend
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "fta-ui/**"
+      - ".github/workflows/frontend-ci.yml"
+  pull_request:
+    paths:
+      - "fta-ui/**"
+      - ".github/workflows/frontend-ci.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fta-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: fta-ui/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build Angular application
+        run: npm run build
