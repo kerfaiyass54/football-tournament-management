@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -8,8 +9,8 @@ from typing import Any
 import httpx
 from fastapi import FastAPI, HTTPException
 
-TOURNAMENT_SERVICE_URL = "http://localhost:8056"
-TEAM_SERVICE_URL = "http://localhost:8054"
+TOURNAMENT_SERVICE_URL = os.getenv("TOURNAMENT_SERVICE_URL", "http://localhost:8056")
+TEAM_SERVICE_URL = os.getenv("TEAM_SERVICE_URL", "http://localhost:8054")
 TIMEOUT = httpx.Timeout(8.0, connect=3.0)
 
 app = FastAPI(title="Tournament Statistics Agent", version="1.0.0")
