@@ -34,7 +34,7 @@ import { SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
             <label class="supporter-label">Preferred location</label>
             <select class="form-select" [(ngModel)]="selectedLocationId">
               @for (location of locations; track location.id) {
-                <option [value]="location.id">{{ location.city }} — {{ location.street }}</option>
+                <option [value]="location.id">{{ location.city }} — {{ location.street }} {{ location.number }}</option>
               }
             </select>
           </div>
@@ -47,7 +47,7 @@ import { SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
       }
     </section>
     <section class="supporter-stats">
-      <article class="supporter-stat"><small>SUPPORTER ID</small><strong>{{ profile.id }}</strong><em>Primary record</em></article>
+      
       <article class="supporter-stat"><small>AGE</small><strong>{{ ageLabel }}</strong><em>Registered age</em></article>
       <article class="supporter-stat"><small>HOME CITY</small><strong>{{ profile.homeCity }}</strong><em>Matchday location</em></article>
       <article class="supporter-stat"><small>COUNTRY / NATIONALITY</small><strong>{{ profile.nationality }}</strong><em>Profile information</em></article>
@@ -101,7 +101,7 @@ export class SupporterDetailsComponent implements OnInit {
       next: (details) => {
         this.profile = { ...this.profile, id: details.id, name: details.name, nationality: details.nationality, homeCity: details.locationName, homeVenue: details.locationName };
         this.age = details.age ?? 0;
-        this.venueAddress = details.locationStreet || "Address not provided";
+        this.venueAddress = [details.locationStreet, details.locationNumber, details.continent].filter(Boolean).join(", ") || "Address not provided";
         this.selectedLocationId = details.locationId ?? "";
         this.loading = false;
       },
