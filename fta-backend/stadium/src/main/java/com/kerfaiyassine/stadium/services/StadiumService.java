@@ -60,10 +60,10 @@ public class StadiumService {
         List<String> overlappingIds = new ArrayList<>();
         for (int i = 0; i < operations.size(); i++) {
             Operation current = operations.get(i);
-            if (current.getStatus() == OperationStatus.CANCELLED) continue;
+            if (current.getStatus() == OperationStatus.CANCELLED || current.getStatus() == OperationStatus.COMPLETED) continue;
             for (int j = i + 1; j < operations.size(); j++) {
                 Operation next = operations.get(j);
-                if (next.getStatus() == OperationStatus.CANCELLED) continue;
+                if (next.getStatus() == OperationStatus.CANCELLED || next.getStatus() == OperationStatus.COMPLETED) continue;
                 if (next.getStartTime().isBefore(current.getEndTime())) {
                     overlappingIds.add(current.getId());
                     overlappingIds.add(next.getId());
