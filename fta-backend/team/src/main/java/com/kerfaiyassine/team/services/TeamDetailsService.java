@@ -48,7 +48,7 @@ public class TeamDetailsService {
         List<PlayerPerformanceDetails> performances = new ArrayList<>();
         if (team.getPlayerIds() != null) for (String playerId : team.getPlayerIds()) {
             List<JsonNode> values = fetchArray(matchServiceUrl, "/participations/player/" + playerId,
-                    "player-performance:" + playerId, unavailable);
+                    "player-performances", unavailable);
             String playerName = lookupName(playerServiceUrl, "/player/{id}", playerId, "Unknown player", unavailable);
             performances.add(new PlayerPerformanceDetails(playerName, values.stream().map(this::enrichParticipation).toList()));
         }
@@ -75,6 +75,8 @@ public class TeamDetailsService {
         replaceReference(node, "homeTeamId", "homeTeamName", teamServiceUrl, "/team/{id}");
         replaceReference(node, "awayTeamId", "awayTeamName", teamServiceUrl, "/team/{id}");
         replaceReference(node, "winnerTeamId", "winnerTeamName", teamServiceUrl, "/team/{id}");
+        replaceReference(node, "tournamentId", "tournamentName", tournamentServiceUrl, "/tournaments/{id}");
+        replaceMatchReference(node);
         return node;
     }
     private JsonNode enrichTournament(JsonNode value) {
@@ -85,8 +87,27 @@ public class TeamDetailsService {
     }
     private JsonNode enrichParticipation(JsonNode value) {
         if (value instanceof ObjectNode node) replaceReference(node, "playerId", "playerName", playerServiceUrl, "/player/{id}");
+        replaceMatchReference(node);
         return value;
     }
+    private void replaceMatchReference(ObjectNode node) {
+        JsonNode matchId = node.get("matchId");
+        if (matchId == null || matchId.isNull() || matchId.asText().isBlank()) return;
+        try {
+            JsonNode match = restClientBuilder.baseUrl(matchServiceUrl).build().get()
+                    .uri("/matches/{id}", matchId.asText()).retrieve().body(JsonNode.class);
+            String date = match == null ? null : match.path("date").asText(null);
+            String time = match == null ? null : match.path("time").asText(null);
+            node.remove("matchId");
+            String label = date == null ? "Match details unavailable" : date + (time == null ? "" : " at " + time);
+            node.put("match", label);
+        } catch (Exception exception) {
+            node.remove("matchId");
+            node.put("match", "Match details unavailable");
+            log.warn("Unable to resolve match display information: {}", exception.getMessage());
+        }
+    }
+
     private void replaceReference(ObjectNode node, String idField, String nameField, String baseUrl, String path) {
         JsonNode id = node.get(idField); if (id == null || id.isNull() || id.asText().isBlank()) return;
         node.remove(idField); node.put(nameField, lookupName(baseUrl, path, id.asText(), "Unknown", new ArrayList<>()));
