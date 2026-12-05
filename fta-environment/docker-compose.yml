@@ -268,7 +268,7 @@ services:
     build:
       context: ../fta-ai/platform_analytics
     environment:
-      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-}
+      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://host.docker.internal:8092}
       BUILDER_SERVICE_URL: ${BUILDER_SERVICE_URL:-http://host.docker.internal:8053}
       TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
       PLAYER_SERVICE_URL: ${PLAYER_SERVICE_URL:-http://host.docker.internal:8051}
