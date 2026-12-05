@@ -49,6 +49,10 @@ export class TeamTransferWizardComponent implements OnInit {
     });
   }
 
+  initials(name: string): string {
+    return name.split(" ").filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  }
+
   isSelected(playerId: string): boolean {
     return this.selectedPlayers.some((player) => player.id === playerId);
   }
