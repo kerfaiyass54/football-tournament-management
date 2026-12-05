@@ -9,6 +9,7 @@ public record PlayerChangedEvent(
         String playerId,
         String teamId,
         String name,
+        int age,
         String nationality,
         String position,
         Integer ability,
@@ -23,7 +24,9 @@ public record PlayerChangedEvent(
     public static PlayerChangedEvent from(String eventType, Player player) {
         return new PlayerChangedEvent(
                 java.util.UUID.randomUUID().toString(), eventType, player.getId(),
-                player.getTeamId(), player.getName(), player.getNationality(),
+                player.getTeamId(), player.getName(),
+                player.getAge() != null ? player.getAge() : java.time.Year.now().getValue() - player.getYearOfBirth(),
+                player.getNationality(),
                 player.getPosition() == null ? null : player.getPosition().name(),
                 player.getAbility(), player.getMarketValue(), player.getHeight(),
                 player.getWeight(), player.getStatus() == null ? null : player.getStatus().name(),
