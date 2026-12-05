@@ -9,7 +9,7 @@ import { AfterViewInit, Directive, ElementRef, OnDestroy } from '@angular/core';
   if(typeof MutationObserver!=='undefined'){this.mutation=new MutationObserver(()=>this.scan());this.mutation.observe(this.host.nativeElement,{childList:true,subtree:true});}
  }
  private scan():void{
-  const selector='.page-heading,.stats-grid,.hero-match,.panel-card,.entity-grid,.entity-card,.fixture-row,.schedule-list,.manager-heading,.manager-stats,.manager-stat,.manager-card,.supporter-heading,.supporter-stats,.supporter-card,.supporter-grid,.player-heading,.player-stats,.player-card';
+  const selector='.page-heading,.stats-grid,.hero-match,.panel-card,.entity-grid,.entity-card,.fixture-row,.schedule-list,.manager-heading,.manager-stats,.manager-stat,.manager-card,.supporter-heading,.supporter-stats,.supporter-card,.supporter-grid,.player-heading,.player-stats,.player-card,.transfer-heading,.transfer-stats,.transfer-card,.lookup-hint';
   this.host.nativeElement.querySelectorAll<HTMLElement>(selector).forEach(element=>{
    if(this.observed.has(element)||element.classList.contains('reveal'))return;
    this.observed.add(element);element.classList.add('reveal');this.intersection?.observe(element);
