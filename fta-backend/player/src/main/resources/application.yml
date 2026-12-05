@@ -2,7 +2,8 @@ spring:
   config:
     import: optional:configserver:http://localhost:8888
   application:
-    name: player-service  kafka:
+    name: player-service
+  kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
