@@ -1,13 +1,11 @@
 package com.kerfaiyassine.team.controllers;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.kerfaiyassine.team.dto.TeamTransferCreateRequest;
 import com.kerfaiyassine.team.dto.TeamTransferDecisionRequest;
 import com.kerfaiyassine.team.services.TeamTransferService;
-import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +33,7 @@ public class TeamTransferController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public JsonNode create(@PathVariable String teamId, @Valid @RequestBody TransfertCreateRequest request) {
+    public JsonNode create(@PathVariable String teamId, @Valid @RequestBody TeamTransferCreateRequest request) {
         return transferService.create(teamId, request);
     }
 
