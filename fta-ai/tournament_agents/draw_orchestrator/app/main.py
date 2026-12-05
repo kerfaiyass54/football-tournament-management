@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+import os
 
 from .orchestrator import TournamentDrawOrchestrator
 from .schemas import DrawRequest, DrawResponse
@@ -27,6 +28,9 @@ def health():
 
 @app.get("/ready")
 def readiness():
+    enabled = os.getenv("KAFKA_CONSUMER_ENABLED", "true").lower() == "true"
+    if enabled and not worker.running:
+        raise HTTPException(status_code=503, detail="Kafka draw worker is not running")
     return {"ready": True, "worker": worker.status()}
 
 
