@@ -31,7 +31,7 @@
       <div class="wizard-body terms-body">
         @for (player of selectedPlayers; track player.id) {
           <article class="terms-card">
-            <div class="terms-player"><span class="candidate-avatar">{{ player.name.split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase() }}</span><div><strong>{{ player.name }}</strong><small>{{ player.position }} · {{ player.nationality }}</small></div></div>
+            <div class="terms-player"><span class="candidate-avatar">{{ initials(player.name) }}</span><div><strong>{{ player.name }}</strong><small>{{ player.position }} · {{ player.nationality }}</small></div></div>
             <div class="terms-fields">
               <label><span>TRANSFER FEE</span><input type="number" min="0" step="1000" [ngModel]="terms[player.id].transferFee" (ngModelChange)="updateTerm(player.id, 'transferFee', +$event)"></label>
               <label><span>CURRENCY</span><select [ngModel]="terms[player.id].currency" (ngModelChange)="updateTerm(player.id, 'currency', $event)"><option>EUR</option><option>USD</option><option>GBP</option></select></label>
