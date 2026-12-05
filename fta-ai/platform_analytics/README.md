@@ -24,11 +24,14 @@ Set upstream base URLs for the services that are running:
 - `REFEREE_SERVICE_URL`
 - `MANAGER_SERVICE_URL`
 - `SUPPORTER_SERVICE_URL`
-- `LOCATION_SERVICE_URL`
+- `LOCATION_SERVICE_URL` (normally the same Supporter service URL)
+- `TOURNAMENT_SERVICE_URL`
+- `MATCH_SERVICE_URL`
+- `STADIUM_SERVICE_URL`
 
 For protected user endpoints, set `ADMIN_BEARER_TOKEN` to a short-lived service token. Do not commit tokens.
 
-The service calls the actual collection endpoints: `/builder`, `/team`, `/player`, `/organizer`, `/referee`, `/manager`, `/supporter/page`, and `/location`. User counts come from `/admin/stats`; user drill-down comes from `/admin/users`.
+Collection routes follow the owning Spring controllers: `/builder/`, `/team`, `/player/`, `/organizer/`, `/referee`, `/manager/`, `/supporter/page`, `/location`, `/tournaments`, `/matches` and `/stadiums`. User counts come from `/admin/stats`; user drill-down comes from `/admin/users`.
 
 ## Endpoints
 
