@@ -1,24 +1,20 @@
 package com.kerfaiyassine.supporter.services;
 
-
 import com.kerfaiyassine.supporter.DTOs.SupporterDTO;
 import com.kerfaiyassine.supporter.entities.Location;
 import com.kerfaiyassine.supporter.entities.Supporter;
 import com.kerfaiyassine.supporter.repositories.LocationRepository;
 import com.kerfaiyassine.supporter.repositories.SupporterRepository;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
-@Slf4j
 public class SupporterService {
-
     private final SupporterRepository supporterRepository;
     private final LocationRepository locationRepository;
 
@@ -27,60 +23,76 @@ public class SupporterService {
         this.locationRepository = locationRepository;
     }
 
-    public SupporterDTO mapToDTO(Supporter supporter) {
-        SupporterDTO supporterDTO = new SupporterDTO();
-        supporterDTO.setId(String.valueOf(supporter.getId()));
-        supporterDTO.setName(supporter.getName());
-        supporterDTO.setNationality(supporter.getNationality());
-        supporterDTO.setLocationId(supporter.getLocationId());
-        return supporterDTO;
+    private SupporterDTO toDto(Supporter supporter) {
+        return SupporterDTO.builder().id(supporter.getId()).name(supporter.getName())
+                .age(supporter.getAge()).nationality(supporter.getNationality())
+                .locationId(supporter.getLocationId()).build();
     }
 
-    public SupporterDTO save(SupporterDTO supporter) {
-        Supporter supporterEntity = new Supporter();
-        supporterEntity.setName(supporter.getName());
-        supporterEntity.setLocationId(supporter.getLocationId());
-        supporterRepository.save(supporterEntity);
-        return mapToDTO(supporterEntity);
+    public SupporterDTO create(SupporterDTO request) {
+        Supporter supporter = new Supporter();
+        apply(supporter, request);
+        return toDto(supporterRepository.save(supporter));
     }
 
-
-    public SupporterDTO getSupporterByID(String id) {
-        Optional<Supporter> supporter = supporterRepository.findById(id);
-        return supporter.map(this::mapToDTO).orElse(null);
+    public SupporterDTO get(String id) {
+        return supporterRepository.findById(id).map(this::toDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
     }
 
-    public Page<SupporterDTO> getSupportersByLocation(String location, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        return supporterRepository.findSupporterByLocationId(location, pageable).map(this::mapToDTO);
+    public Page<SupporterDTO> getPage(int page, int size) {
+        validatePage(page, size);
+        return supporterRepository.findAll(PageRequest.of(page, size)).map(this::toDto);
     }
 
-    public List<SupporterDTO> getAllSupporters() {
-        return supporterRepository.findAll().stream().map(this::mapToDTO).toList();
-    }
-
-    public void deleteSupporterByID(String id) {
-        supporterRepository.deleteById(id);
-    }
-
-    public SupporterDTO getByName(String name) {
-        return mapToDTO(supporterRepository.findSupporterByName(name));
+    public Page<SupporterDTO> getByLocation(String locationId, int page, int size) {
+        validatePage(page, size);
+        return supporterRepository.findByLocationId(locationId, PageRequest.of(page, size)).map(this::toDto);
     }
 
     public Page<SupporterDTO> getByNationality(String nationality, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        return supporterRepository.findSupporterByNationality(nationality, pageable).map(this::mapToDTO);
+        validatePage(page, size);
+        return supporterRepository.findByNationality(nationality, PageRequest.of(page, size)).map(this::toDto);
     }
 
-    public void assignLocation(String locationName,String name){
-        Location location = locationRepository.findLocationByName(locationName);
-        supporterRepository.findSupporterByName(name).setLocationId(location.getId());
+    public List<SupporterDTO> getAll() {
+        return supporterRepository.findAll().stream().map(this::toDto).toList();
     }
 
-    public Page<SupporterDTO> getAllSupportersPaged(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        return supporterRepository.findAll(pageable).map(this::mapToDTO);
+    public SupporterDTO update(String id, SupporterDTO request) {
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
+        apply(supporter, request);
+        return toDto(supporterRepository.save(supporter));
     }
 
+    public SupporterDTO assignLocation(String id, String locationId) {
+        Supporter supporter = supporterRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
+        if (!locationRepository.existsById(locationId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found");
+        supporter.setLocationId(locationId);
+        return toDto(supporterRepository.save(supporter));
+    }
 
+    public void delete(String id) {
+        if (!supporterRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found");
+        supporterRepository.deleteById(id);
+    }
+
+    private void apply(Supporter supporter, SupporterDTO request) {
+        supporter.setName(request.getName());
+        supporter.setAge(request.getAge());
+        supporter.setNationality(request.getNationality());
+        if (request.getLocationId() != null && !request.getLocationId().isBlank()) {
+            Location location = locationRepository.findById(request.getLocationId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown locationId"));
+            supporter.setLocationId(location.getId());
+        } else {
+            supporter.setLocationId(null);
+        }
+    }
+
+    private void validatePage(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be >= 0 and size must be between 1 and 100");
+    }
 }

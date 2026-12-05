@@ -24,7 +24,7 @@ public class RefereeController {
     @Operation(summary = "Create referee")
     public ResponseEntity<RefereeDTO> saveReferee(@RequestBody RefereeDTO refereeDTO) {
         RefereeDTO referee = refereeService.addReferee(refereeDTO);
-        return ResponseEntity.ok(referee);
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(referee);
     }
 
     @GetMapping("")
@@ -34,18 +34,22 @@ public class RefereeController {
         return ResponseEntity.ok(refereeDTOS);
     }
 
-    @GetMapping("/")
-    @Operation(summary = "Get a referee")
-    public ResponseEntity<RefereeDTO> getReferee(@RequestParam String name) {
-        RefereeDTO refereeDTO = refereeService.getRefereeByName(name);
-        return ResponseEntity.ok(refereeDTO);
+    @GetMapping("/search")
+    @Operation(summary = "Find a referee by exact name")
+    public ResponseEntity<RefereeDTO> getRefereeByName(@RequestParam String name) {
+        return ResponseEntity.ok(refereeService.getRefereeByName(name));
     }
 
-    @GetMapping("/")
+    @GetMapping("/{id}")
     @Operation(summary = "Get referee by id")
-    public ResponseEntity<RefereeDTO> getReferee(@RequestParam Integer id) {
-        RefereeDTO refereeDTO = refereeService.getReferee(id);
-        return ResponseEntity.ok(refereeDTO);
+    public ResponseEntity<RefereeDTO> getReferee(@PathVariable Integer id) {
+        return ResponseEntity.ok(refereeService.getReferee(id));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update referee")
+    public ResponseEntity<RefereeDTO> updateReferee(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody RefereeDTO request) {
+        return ResponseEntity.ok(refereeService.updateReferee(id, request));
     }
 
     @DeleteMapping("/{id}")
