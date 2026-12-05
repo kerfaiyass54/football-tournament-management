@@ -12,7 +12,7 @@ public class TournamentOrchestrator {
  private final TeamDistributionAgent distributionAgent;private final FixtureGenerationAgent fixtureAgent;private final RestClient.Builder clients;
  @Value("${services.tournament.url:http://localhost:8056}") private String tournamentUrl;
  @Value("${services.match.url:http://localhost:8057}") private String matchUrl;
- @Value("${services.referee.url:http://localhost:8058}") private String refereeUrl;
+ @Value("${services.referee.url:http://localhost:8100}") private String refereeUrl;
  public Map<String,Object> generate(String tournamentId,int groups,int knockoutQualifiers,List<String> stadiumIds){
   JsonNode tournament=clients.baseUrl(tournamentUrl).build().get().uri("/tournaments/{id}",tournamentId).retrieve().body(JsonNode.class);
   List<String> teamIds=new ArrayList<>();tournament.path("teamIds").forEach(n->teamIds.add(n.asText()));
