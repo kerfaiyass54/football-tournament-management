@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RevealDirective } from '../../team/shared/reveal.directive';
+import { RevealDirective } from '../../../team/shared/reveal.directive';
 import { OrganizerDialogComponent } from '../../shared/organizer-dialog.component';
 import { OrganizerProfile } from '../../models/organizer.models';
 @Component({ selector: 'app-organizer-details', standalone: true, imports: [FormsModule, RevealDirective, OrganizerDialogComponent], template: `
