@@ -9,3 +9,13 @@ spring:
       port: 27018
       database: match
       authentication-database: admin
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+app:
+  kafka:
+    outbox:
+      poll-ms: 1000
+    topics:
+      match-events: match.events.raw
+      match-participations: match.participations.recorded
+      match-results: match.result.recorded
