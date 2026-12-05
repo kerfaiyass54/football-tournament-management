@@ -113,6 +113,8 @@ public class TeamTransferService {
                 synchronizePlayerMembership(playerId, previousPlayer == null ? null : previousPlayer.path("teamId").asText(null), teamId);
             }
             return result;
+        } catch (ResponseStatusException exception) {
+            throw exception;
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Transfer decision could not be completed", exception);
         }
