@@ -37,15 +37,6 @@ export class ManagerCareerOffersComponent implements OnInit {
     });
   }
 
-  private resolveNames(rows: any[]): any[] {
-    if (!rows.length) return [];
-    return forkJoin(rows.map((row) =>
-      this.api.team(String(row.teamId)).pipe(
-        map((team: any) => team?.name || "Team unavailable"),
-        catchError(() => of("Team unavailable")),
-      ),
-    )).pipe(map((names) => rows.map((row, index) => ({ ...row, teamName: names[index] })))) as any;
-  }
 
   private load(): void {
     this.loading = true; this.error = "";
@@ -98,7 +89,6 @@ export class ManagerCareerOffersComponent implements OnInit {
       (offer.teamName + " " + offer.competition + " " + offer.role).toLowerCase().includes(this.search.toLowerCase()) &&
       (this.statusFilter === "All" || offer.status === this.statusFilter));
   }
-  get trophies(): number { return 0; }
   countOffers(status: string): number { return this.offers.filter((offer) => offer.status === status).length; }
 
   respond(offer: OfferRow, status: "Accepted" | "Rejected"): void {
