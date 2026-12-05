@@ -7,3 +7,4 @@ spring:
 gemini:
   api-key: ${GEMINI_API_KEY}
 
+\nservices:\n  match:\n    url: ${MATCH_SERVICE_URL:http://localhost:8057}\n  tournament:\n    url: ${TOURNAMENT_SERVICE_URL:http://localhost:8056}\n  team-statistics:\n    url: ${TEAM_STATISTICS_URL:http://localhost:8113}\n
