@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ManagerProfile } from '../../models/manager.models';
+import { ManagerProfile } from '../../shared/manager.models';
 @Component({selector:'app-manager-details',standalone:true,template:`
 <section class="manager-heading"><div><div class="manager-eyebrow">MANAGER OVERVIEW / 01</div><h1>Manager profile<span>.</span></h1><p class="manager-subtitle">Your leadership profile, performance indicators and season impact.</p></div><span class="manager-pill">ACTIVE MANAGER</span></section>
 <section class="manager-card"><div class="d-flex align-items-center gap-3 flex-wrap"><div style="width:76px;height:76px;border-radius:20px;background:linear-gradient(145deg,#c9f36a,#7f9e3b);display:grid;place-items:center;color:#14200d;font-size:28px;font-weight:900">JM</div><div class="flex-grow-1"><div class="manager-eyebrow mb-1">HEAD COACH · {{profile.license}}</div><h2 class="m-0 fw-bold" style="font-size:25px">{{profile.name}}</h2><p class="manager-muted mb-0 mt-1">{{profile.currentTeam}} · {{profile.nationality}} · {{profile.experienceYears}} years experience</p></div><button class="manager-btn secondary">Edit profile</button></div></section>
