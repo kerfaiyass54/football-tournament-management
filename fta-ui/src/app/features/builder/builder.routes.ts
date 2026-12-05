@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
-import { ActorHomeComponent } from '../../shared/components/actor-home/actor-home.component';
-
-export const BUILDER_ROUTES: Routes = [
-  { path: '', component: ActorHomeComponent, data: { title: 'Builder' } }
-];
+import { BuilderShellComponent } from './layout/builder-shell.component';
+import { BuilderWorkspacePageComponent } from './shared/builder-workspace-page.component';
+export const BUILDER_ROUTES:Routes=[{path:'',component:BuilderShellComponent,children:[
+{path:'',pathMatch:'full',redirectTo:'details'},
+{path:'details',component:BuilderWorkspacePageComponent,data:{eyebrow:'BUILDER PROFILE',title:'Builder details',description:'Manage your professional profile, company credentials and service coverage.',metrics:[{label:'Years in service',value:'12',note:'Facility experience',icon:'bi-calendar-check'},{label:'Active projects',value:'08',note:'Across the region',icon:'bi-kanban'},{label:'Managed venues',value:'14',note:'Stadiums and fields',icon:'bi-building'},{label:'Compliance',value:'100%',note:'Documents current',icon:'bi-shield-check'}],profile:{name:'Alex Morgan',grade:'Venue infrastructure specialist',summary:'Coordinating safe, reliable and match-ready sports facilities through planned maintenance and quality controls.',location:'Stuttgart, Germany',experience:'12 years in facility services',status:'Verified provider',fields:[{label:'Builder ID',value:'BLD-0108'},{label:'Company',value:'ArenaWorks GmbH'},{label:'Email',value:'operations@arenaworks.example'},{label:'Phone',value:'+49 711 555 0108'},{label:'Service area',value:'Baden-Württemberg'},{label:'Certification',value:'Sports Facility Level A'}]}}},
+{path:'**',redirectTo:'details'}]}];
