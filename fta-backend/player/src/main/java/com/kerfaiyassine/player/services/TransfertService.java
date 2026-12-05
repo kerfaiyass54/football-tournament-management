@@ -63,21 +63,35 @@ public class TransfertService {
         return transfertRepository.findByTeamId(teamId, pageable);
     }
 
-    public Transfert updateStatus(String playerId, String teamId, TransfertStatus status) {
-        Transfert transfer = transfertRepository.findFirstByPlayerIdAndTeamIdOrderByTransferDateDesc(playerId, teamId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player and team"));
-        if (transfer.getStatus() == TransfertStatus.CANCELLED || transfer.getStatus() == TransfertStatus.COMPLETED
-                || transfer.getStatus() == TransfertStatus.REJECTED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "A final transfer cannot be changed");
+    public Transfert decideByPlayer(String transferId, String playerId, boolean accepted) {
+        Transfert transfer = transfertRepository.findByIdAndPlayerId(transferId, playerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player"));
+        if (transfer.getStatus() != TransfertStatus.OPENED
+                && transfer.getStatus() != TransfertStatus.PROPOSED
+                && transfer.getStatus() != TransfertStatus.NEGOTIATING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This transfer is not awaiting a player decision");
         }
-        transfer.setStatus(status);
+        transfer.setStatus(accepted ? TransfertStatus.ACCEPTED : TransfertStatus.REFUSED);
+        return transfertRepository.save(transfer);
+    }
+
+    public Transfert decideByTeam(String transferId, String teamId,
+                                  com.kerfaiyassine.player.enums.TeamTransferDecision action) {
+        Transfert transfer = transfertRepository.findByIdAndTeamId(transferId, teamId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for team"));
+        if (transfer.getStatus() != TransfertStatus.ACCEPTED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only accepted transfers can be paid or closed");
+        }
+        transfer.setStatus(action == com.kerfaiyassine.player.enums.TeamTransferDecision.PAY
+                ? TransfertStatus.COMPLETED : TransfertStatus.CANCELLED);
         return transfertRepository.save(transfer);
     }
 
     public void cancel(String playerId, String transferId) {
         Transfert transfer = transfertRepository.findByIdAndPlayerId(transferId, playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found for player"));
-        if (transfer.getStatus() == TransfertStatus.COMPLETED || transfer.getStatus() == TransfertStatus.REJECTED) {
+        if (transfer.getStatus() == TransfertStatus.COMPLETED || transfer.getStatus() == TransfertStatus.REJECTED
+                || transfer.getStatus() == TransfertStatus.REFUSED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Completed or rejected transfers cannot be cancelled");
         }
         transfer.setStatus(TransfertStatus.CANCELLED);
