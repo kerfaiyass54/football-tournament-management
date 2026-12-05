@@ -22,6 +22,7 @@ export class RefereeMatchdayComponent implements OnInit {
   selectedMatchId = "";
   events: any[] = [];
   participationDrafts: Record<string, ParticipationDraft> = {};
+  savedParticipationIds = new Set<string>();
   loading = false;
   actionPending = false;
   error = "";
@@ -73,6 +74,7 @@ export class RefereeMatchdayComponent implements OnInit {
     const match = this.selectedMatch;
     this.events = [];
     this.participationDrafts = {};
+    this.savedParticipationIds = new Set<string>();
     if (!match) return;
     for (const player of this.players) this.participationDrafts[player.id] = {
       participated: false, minutesPlayed: 90, rating: 6, goals: 0, assists: 0, cards: "",
@@ -81,6 +83,17 @@ export class RefereeMatchdayComponent implements OnInit {
     this.eventDraft.playerId = "";
     this.eventDraft.relatedPlayerId = "";
     this.api.events(match.id).subscribe({ next: (events) => this.events = events ?? [], error: () => this.error = "Match event history could not be loaded." });
+    this.api.participations(match.id).subscribe({
+      next: (rows: any[]) => {
+        for (const row of rows ?? []) {
+          const draft = this.participationDrafts[row.playerId];
+          if (!draft) continue;
+          this.savedParticipationIds.add(row.playerId);
+          Object.assign(draft, { participated: true, minutesPlayed: row.minutesPlayed ?? 90, rating: row.rating ?? 6, goals: row.goals ?? 0, assists: row.assists ?? 0, cards: (row.cards ?? []).join(", ") });
+        }
+      },
+      error: () => this.error = "Saved player participations could not be loaded.",
+    });
   }
 
   startMatch(): void {
@@ -118,8 +131,8 @@ export class RefereeMatchdayComponent implements OnInit {
   saveParticipations(): void {
     const match = this.selectedMatch;
     if (!match || this.actionPending) return;
-    const selected = this.players.filter((player) => this.participationDrafts[player.id]?.participated);
-    if (!selected.length) { this.error = "Select the players who participated before saving their ratings."; return; }
+    const selected = this.players.filter((player) => this.participationDrafts[player.id]?.participated && !this.savedParticipationIds.has(player.id));
+    if (!selected.length) { this.error = "Select at least one player without an existing participation record."; return; }
     this.actionPending = true; this.error = ""; this.success = "";
     const requests = selected.map((player) => {
       const draft = this.participationDrafts[player.id];
@@ -130,7 +143,7 @@ export class RefereeMatchdayComponent implements OnInit {
       };
     });
     this.api.saveParticipations(match.id, requests).subscribe({
-      next: () => { this.actionPending = false; this.success = "Player participations and ratings saved."; },
+      next: () => { this.actionPending = false; for (const player of selected) this.savedParticipationIds.add(player.id); this.success = "Player participations and ratings saved."; },
       error: () => { this.actionPending = false; this.error = "Participation batch could not be saved. Check that the selected players belong to the match teams."; },
     });
 
