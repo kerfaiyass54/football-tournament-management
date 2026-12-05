@@ -61,19 +61,10 @@ public class TeamTransferService {
         requireTeam(teamId);
         try {
             JsonNode response = restClientBuilder.baseUrl(playerServiceUrl).build()
-                    .get().uri("/transfers/players/search?name={name}&page={page}&size={size}",
-                            name == null ? "" : name, page, size)
+                    .get().uri("/transfers/players/search?name={name}&excludeTeamId={teamId}&page={page}&size={size}",
+                            name == null ? "" : name, teamId, page, size)
                     .retrieve().body(JsonNode.class);
-            if (response == null || !response.path("content").isArray()) return objectMapper.createObjectNode();
-            ObjectNode filtered = response.deepCopy();
-            ArrayNode candidates = objectMapper.createArrayNode();
-            response.path("content").forEach(player -> {
-                if (!teamId.equals(player.path("teamId").asText())) candidates.add(player);
-            });
-            filtered.set("content", candidates);
-            filtered.put("totalElements", candidates.size());
-            filtered.put("totalPages", candidates.isEmpty() ? 0 : 1);
-            return filtered;
+            return response == null ? objectMapper.createObjectNode() : response;
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Player search is unavailable", exception);
         }
@@ -105,12 +96,47 @@ public class TeamTransferService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Action must be PAY or CLOSE");
         }
         try {
-            return restClientBuilder.baseUrl(playerServiceUrl).build()
+            JsonNode transfer = restClientBuilder.baseUrl(playerServiceUrl).build()
+                    .get().uri("/transfers/teams/{teamId}?page=0&size=100", teamId)
+                    .retrieve().body(JsonNode.class);
+            String playerId = null;
+            if (transfer != null && transfer.path("content").isArray()) {
+                for (JsonNode item : transfer.path("content")) {
+                    if (transferId.equals(item.path("id").asText())) {
+                        playerId = item.path("playerId").asText();
+                        break;
+                    }
+                }
+            }
+            JsonNode previousPlayer = playerId == null ? null : restClientBuilder.baseUrl(playerServiceUrl).build()
+                    .get().uri("/player/{playerId}", playerId).retrieve().body(JsonNode.class);
+            JsonNode result = restClientBuilder.baseUrl(playerServiceUrl).build()
                     .patch().uri("/transfers/{transferId}/team-decision", transferId)
                     .body(objectMapper.createObjectNode().put("teamId", teamId).put("action", action))
                     .retrieve().body(JsonNode.class);
+            if ("PAY".equals(action) && result != null && "COMPLETED".equals(result.path("status").asText())) {
+                synchronizePlayerMembership(playerId, previousPlayer == null ? null : previousPlayer.path("teamId").asText(null), teamId);
+            }
+            return result;
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Transfer decision could not be completed", exception);
+        }
+    }
+
+    private void synchronizePlayerMembership(String playerId, String previousTeamId, String newTeamId) {
+        if (playerId == null || playerId.isBlank()) return;
+        if (previousTeamId != null && !previousTeamId.isBlank() && !previousTeamId.equals(newTeamId)) {
+            teamRepository.findById(previousTeamId).ifPresent(previousTeam -> {
+                if (previousTeam.getPlayerIds() != null && previousTeam.getPlayerIds().remove(playerId)) {
+                    teamRepository.save(previousTeam);
+                }
+            });
+        }
+        Team newTeam = requireTeam(newTeamId);
+        if (newTeam.getPlayerIds() == null) newTeam.setPlayerIds(new ArrayList<>());
+        if (!newTeam.getPlayerIds().contains(playerId)) {
+            newTeam.getPlayerIds().add(playerId);
+            teamRepository.save(newTeam);
         }
     }
 
