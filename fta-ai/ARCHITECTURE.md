@@ -55,6 +55,9 @@ Consumes confirmed match events, aggregates event and possession counters per te
 ### Tournament draw
 Uses separate draw, fixture, referee/stadium assignment and validation agents. The draw is seeded and reproducible. Validation checks group membership, all expected round-robin pairings, referee/stadium slot collisions and fixture completeness. The Tournament service persists groups and Match records only after receiving a correlated successful result.
 
+### Tournament statistics
+A read-only analysis API that combines Tournament standings with Team and Stadium data from their owning services. It returns names and aggregated progress, squad and budget metrics without owning domain records.
+
 ### Platform analytics
 Read-only aggregation over configured service APIs. Unconfigured or unavailable upstreams are represented as unavailable, not as zero counts.
 
