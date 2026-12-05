@@ -8,6 +8,10 @@ gemini:
   api-key: ${GEMINI_API_KEY}
 
 services:
+  match:
+    base-url: ${MATCH_SERVICE_URL:http://localhost:8057}
+  train:
+    base-url: ${TRAIN_SERVICE_URL:http://localhost:8040}
   manager:
     url: ${MANAGER_SERVICE_URL:http://localhost:8052}
   player:
