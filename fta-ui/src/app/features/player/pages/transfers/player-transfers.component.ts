@@ -27,7 +27,7 @@ export class PlayerTransfersComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      const id = params.get("id");
+      const id = params.get("id") ?? this.route.snapshot.queryParamMap.get("playerId");
       if (id) {
         this.playerId = id;
         this.loadTransfers();
@@ -38,7 +38,7 @@ export class PlayerTransfersComponent implements OnInit {
   loadTransfers(): void {
     const id = this.playerId.trim();
     if (!id) {
-      this.error = "Enter your player record ID to load transfer offers.";
+      this.error = "Open this page with a playerId query parameter to load transfer offers.";
       return;
     }
     this.loading = true;
