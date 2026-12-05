@@ -36,8 +36,13 @@ class TeamStatisticsWorker:
         self.client.close()
 
     def apply_event(self, event: dict):
+        if event.get("decision", "CONFIRMED") != "CONFIRMED": return
+        if str(event.get("type", "")).upper() == "FULL_TIME":
+            for team_id in {event.get("homeTeamId"), event.get("awayTeamId")} - {None, ""}:
+                self.mark_completed(event["matchId"], team_id, event["eventId"])
+            return
         team_id = event.get("teamId")
-        if not team_id or event.get("decision", "CONFIRMED") != "CONFIRMED": return
+        if not team_id: return
         increments, _ = event_update(event)
         now = datetime.now(timezone.utc)
         key = {"matchId": event["matchId"], "teamId": team_id}
@@ -61,6 +66,24 @@ class TeamStatisticsWorker:
             self.statistics.update_one(
                 {**key, "processedEventIds": {"$ne": event["eventId"]}}, update, upsert=False
             )
+
+
+    def mark_completed(self, match_id: str, team_id: str, event_id: str):
+        now = datetime.now(timezone.utc)
+        key = {"matchId": match_id, "teamId": team_id}
+        update = {
+            "$set": {"matchCompleted": True, "updatedAt": now},
+            "$addToSet": {"processedEventIds": event_id},
+            "$setOnInsert": {"matchId": match_id, "teamId": team_id, "createdAt": now},
+        }
+        result = self.statistics.update_one({**key, "processedEventIds": {"$ne": event_id}}, update, upsert=False)
+        if result.matched_count: return
+        document = empty_team_match(match_id, team_id)
+        document.update(matchCompleted=True, processedEventIds=[event_id], createdAt=now, updatedAt=now)
+        try:
+            self.statistics.insert_one(document)
+        except DuplicateKeyError:
+            self.statistics.update_one({**key, "processedEventIds": {"$ne": event_id}}, update, upsert=False)
 
     def run(self):
         while not self.stop_event.is_set():
