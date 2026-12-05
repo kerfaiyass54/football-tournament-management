@@ -4,7 +4,7 @@
     <form class="player-lookup" (ngSubmit)="loadTransfers()"><label><span>PLAYER RECORD ID</span><input name="playerId" [(ngModel)]="playerId" placeholder="Enter your player ID" required></label><button type="submit" [disabled]="loading">{{ loading ? "Loading…" : "Load offers" }}</button></form>
   </header>
   @if (!playerId) {
-    <section class="lookup-hint"><i class="bi bi-person-vcard"></i><div><strong>Load your transfer offers</strong><p>Enter the player ID from your registered player record, or open this page with the ID in the route: <code>/player/transfers/{playerId}</code>.</p></div></section>
+    <section class="lookup-hint"><i class="bi bi-person-vcard"></i><div><strong>Load your transfer offers</strong><p>Enter the player ID from your registered player record, or open this page with the ID in the route: <code>/player/transfers/:id</code>.</p></div></section>
   } @else {
     <section class="transfer-stats">
       <article><small>ALL OFFERS</small><strong>{{ transfers.length }}</strong><i class="bi bi-arrow-left-right"></i></article>
