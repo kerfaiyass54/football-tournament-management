@@ -74,7 +74,7 @@ export class SupporterDetailsComponent implements OnInit {
   editing = false;
   error = "";
   selectedLocationId = "";
-  locations: { id: string; city: string; street: string }[] = [];
+  locations: { id: string; city: string; street: string; number: number }[] = [];
   venueAddress = "Location not assigned";
   profile: SupporterProfile = {
     id: "", name: "", email: "", phone: "", nationality: "",
