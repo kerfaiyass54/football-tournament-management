@@ -1,0 +1,36 @@
+from __future__ import annotations
+from datetime import datetime
+from typing import Literal
+from pydantic import BaseModel, Field
+
+class MatchEvent(BaseModel):
+    eventId: str = Field(min_length=1)
+    matchId: str = Field(min_length=1)
+    playerId: str | None = None
+    teamId: str | None = None
+    type: str
+    decision: Literal["CONFIRMED", "REJECTED", "PENDING"] = "CONFIRMED"
+    occurredAt: datetime | None = None
+    metadata: dict = Field(default_factory=dict)
+
+class ActualRatingRequest(BaseModel):
+    rating: float = Field(ge=0, le=10)
+    minutesPlayed: int = Field(default=90, ge=0, le=150)
+    goals: int = Field(default=0, ge=0)
+    assists: int = Field(default=0, ge=0)
+    cards: list[str] = Field(default_factory=list)
+
+class TrainingSample(BaseModel):
+    goals: int = Field(ge=0)
+    ownGoals: int = Field(default=0, ge=0)
+    assists: int = Field(default=0, ge=0)
+    shots: int = Field(default=0, ge=0)
+    shotsOnTarget: int = Field(default=0, ge=0)
+    saves: int = Field(default=0, ge=0)
+    completedPasses: int = Field(default=0, ge=0)
+    tackles: int = Field(default=0, ge=0)
+    fouls: int = Field(default=0, ge=0)
+    yellowCards: int = Field(default=0, ge=0)
+    redCards: int = Field(default=0, ge=0)
+    minutesPlayed: int = Field(default=90, ge=0, le=150)
+    rating: float = Field(ge=0, le=10)

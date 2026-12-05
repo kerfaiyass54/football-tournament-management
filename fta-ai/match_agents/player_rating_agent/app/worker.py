@@ -1,0 +1,90 @@
+from __future__ import annotations
+import json
+import logging
+import os
+import threading
+import time
+from datetime import datetime, timezone
+from kafka import KafkaConsumer
+from pymongo import MongoClient, ASCENDING
+from pymongo.errors import DuplicateKeyError
+from .features import event_increment, empty_features
+from .schemas import MatchEvent
+
+log = logging.getLogger(__name__)
+
+class PlayerRatingWorker:
+    def __init__(self):
+        self.bootstrap = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
+        self.topic = os.getenv("MATCH_EVENTS_TOPIC", "match.events.raw")
+        self.group = os.getenv("KAFKA_GROUP_ID", "player-rating-agent-v2")
+        self.client = MongoClient(os.getenv("MONGODB_URI", "mongodb://localhost:27017"), serverSelectionTimeoutMS=3000)
+        self.db = self.client[os.getenv("MONGODB_DATABASE", "football_match_ai")]
+        self.features = self.db["player_match_features"]
+        self.features.create_index([("matchId", ASCENDING), ("playerId", ASCENDING)], unique=True)
+        self.stop_event = threading.Event()
+        self.thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if os.getenv("KAFKA_CONSUMER_ENABLED", "true").lower() != "true":
+            return
+        if self.thread and self.thread.is_alive():
+            return
+        self.thread = threading.Thread(target=self.run, name="player-rating-consumer", daemon=True)
+        self.thread.start()
+
+    def stop(self) -> None:
+        self.stop_event.set()
+        if self.thread:
+            self.thread.join(timeout=8)
+        self.client.close()
+
+    def apply_event(self, event: MatchEvent) -> None:
+        if not event.playerId or event.decision != "CONFIRMED":
+            return
+        increment = event_increment(event.model_dump())
+        now = datetime.now(timezone.utc)
+        key = {"matchId": event.matchId, "playerId": event.playerId}
+        update = {
+            "$inc": increment,
+            "$addToSet": {"processedEventIds": event.eventId},
+            "$set": {"teamId": event.teamId, "updatedAt": now},
+            "$setOnInsert": {"matchId": event.matchId, "playerId": event.playerId, "createdAt": now},
+        }
+        result = self.features.update_one(
+            {**key, "processedEventIds": {"$ne": event.eventId}}, update, upsert=False
+        )
+        if result.matched_count:
+            return
+        document = {**empty_features(), **key, "teamId": event.teamId,
+                    "processedEventIds": [event.eventId], "createdAt": now, "updatedAt": now}
+        for field, value in increment.items():
+            document[field] = value
+        try:
+            self.features.insert_one(document)
+        except DuplicateKeyError:
+            # Existing document already contains this event or another consumer created it.
+            return
+
+    def run(self) -> None:
+        while not self.stop_event.is_set():
+            consumer = None
+            try:
+                consumer = KafkaConsumer(
+                    self.topic, bootstrap_servers=self.bootstrap, group_id=self.group,
+                    enable_auto_commit=False, auto_offset_reset="earliest",
+                    value_deserializer=lambda raw: json.loads(raw.decode("utf-8")),
+                    consumer_timeout_ms=1000,
+                )
+                for message in consumer:
+                    if self.stop_event.is_set():
+                        break
+                    event = MatchEvent.model_validate(message.value)
+                    self.apply_event(event)
+                    consumer.commit()
+            except Exception:
+                log.exception("Player rating worker failed; retrying")
+                time.sleep(4)
+            finally:
+                if consumer:
+                    consumer.close()
