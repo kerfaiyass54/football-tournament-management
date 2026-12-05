@@ -8,7 +8,7 @@ The Player Rating service builds one feature aggregate per player and match, pre
 - `match.participations.recorded` supplies official minutes played and the referee's final rating.
 - Kafka event IDs are stored with each aggregate so replayed messages do not increment the same feature twice.
 - Referee participation data is authoritative for `actualRating`, the model's training target.
-- The API uses a clearly versioned baseline estimate until a trained model artifact is available.
+- Until a trained artifact is available, the API returns `predictedRating: null` and identifies the model as not trained; it does not disguise a hand-written heuristic as an ML prediction.
 
 ## Train from reviewed data
 
@@ -16,14 +16,14 @@ The CSV must contain every numeric feature in `app.features.FEATURE_FIELDS` and 
 
 `goals, ownGoals, assists, shots, shotsOnTarget, saves, completedPasses, tackles, fouls, yellowCards, redCards, minutesPlayed`
 
-At least 20 real, referee-rated player-match rows are required. No synthetic labels are generated.
+At least 30 real, referee-rated player-match rows are required by the offline training command (the service training API requires at least 20). No synthetic labels are generated.
 
 ```bash
 python -m pip install -r requirements.txt
-python ml/train.py --dataset data/reviewed-player-match-ratings.csv --output artifacts
+python -m ml.train --dataset data/reviewed-player-match-ratings.csv --output artifacts
 ```
 
-The offline trainer and `/models/train` API use the same RatingModel, feature order and Joblib artifact structure. The artifact is saved as `artifacts/player-rating.joblib` with `model-metadata.json` containing the dataset SHA-256, feature contract, timestamp and holdout metrics.
+The offline trainer and `/models/train` API use the same RatingModel, feature order and Joblib artifact structure. The artifact is saved as `artifacts/player-rating.joblib` with `model-metadata.json` containing the dataset name, feature contract, timestamp and holdout metrics.
 
 ## Run locally
 
