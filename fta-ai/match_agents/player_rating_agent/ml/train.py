@@ -4,6 +4,7 @@ Required CSV columns are the model features plus a numeric `rating` target.
 The output artifact is compatible with app.model.RatingModel and the running API.
 """
 import argparse
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,6 +36,7 @@ def train(dataset: Path, output: Path, version: str) -> dict:
         "features": list(FEATURE_FIELDS),
         "trainedAt": datetime.now(timezone.utc).isoformat(),
         "dataset": dataset.name,
+        "datasetSha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
         "metrics": result["metrics"],
     }
     (output / "model-metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
