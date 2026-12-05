@@ -74,6 +74,11 @@ public class ResultService {
         return results.findByHomeTeamIdOrAwayTeamIdOrderByIdDesc(id, id);
     }
 
+    public List<Participation> addAll(List<Participation> records) {
+        if (records == null || records.isEmpty()) throw new IllegalArgumentException("At least one participation is required");
+        return participations.saveAll(records);
+    }
+
     public Participation add(Participation participation) {
         if (participation.getMatchId() == null || participation.getPlayerId() == null) {
             throw new IllegalArgumentException("matchId and playerId are required");
