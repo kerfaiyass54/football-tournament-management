@@ -42,7 +42,6 @@ public class TeamRosterService {
                             org.springframework.data.domain.Sort.by("name").ascending()),
                     Document.class, "team_player_snapshots");
             players = snapshots.stream().map(document -> objectMapper.<JsonNode>valueToTree(document)).toList();
-            if (!snapshots.isEmpty()) unavailable.remove("player-service");
         }
 
         Map<String, List<JsonNode>> injuriesByPlayer = new LinkedHashMap<>();
