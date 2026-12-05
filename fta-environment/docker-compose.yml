@@ -86,6 +86,156 @@ services:
       - env_network
 
 
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: fta_kafka
+    hostname: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:29093,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    networks:
+      - env_network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  kafka-init:
+    image: apache/kafka:3.9.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command: |
+      set -e
+      for topic in match.events.raw match.events.enriched match.events.raw.dlq player.rating.dlq team.statistics.dlq match.participations.recorded match.result.recorded tournament.draw.requests tournament.draw.completed tournament.draw.dlq; do
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic "$topic" --partitions 3 --replication-factor 1
+      done
+    networks:
+      - env_network
+    restart: "no"
+
+  event-agent:
+    build:
+      context: ../fta-ai/match_agents/event_agent
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      mongodb:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      MATCH_EVENTS_TOPIC: match.events.raw
+      MATCH_EVENTS_ENRICHED_TOPIC: match.events.enriched
+      MATCH_EVENT_DLQ_TOPIC: match.events.raw.dlq
+      MONGODB_URI: mongodb://admin:admin@mongodb:27017/football_match_ai?authSource=admin
+      MONGODB_DATABASE: football_match_ai
+      KAFKA_CONSUMER_ENABLED: "true"
+    ports:
+      - "8030:8030"
+    networks:
+      - env_network
+    restart: unless-stopped
+
+  player-rating-agent:
+    build:
+      context: ../fta-ai/match_agents/player_rating_agent
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      mongodb:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      MATCH_EVENTS_TOPIC: match.events.raw
+      MATCH_PARTICIPATIONS_TOPIC: match.participations.recorded
+      PLAYER_RATING_DLQ_TOPIC: player.rating.dlq
+      MONGODB_URI: mongodb://admin:admin@mongodb:27017/football_match_ai?authSource=admin
+      MONGODB_DATABASE: football_match_ai
+      RATING_MODEL_PATH: /models/player-rating.joblib
+      KAFKA_CONSUMER_ENABLED: "true"
+    volumes:
+      - ../fta-ai/match_agents/player_rating_agent/artifacts:/models
+    ports:
+      - "8031:8031"
+    networks:
+      - env_network
+    restart: unless-stopped
+
+  team-statistics-agent:
+    build:
+      context: ../fta-ai/match_agents/team_statistics_agent
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      mongodb:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      MATCH_EVENTS_TOPIC: match.events.raw
+      TEAM_STATISTICS_DLQ_TOPIC: team.statistics.dlq
+      MONGODB_URI: mongodb://admin:admin@mongodb:27017/football_match_ai?authSource=admin
+      MONGODB_DATABASE: football_match_ai
+      KAFKA_CONSUMER_ENABLED: "true"
+    ports:
+      - "8032:8032"
+    networks:
+      - env_network
+    restart: unless-stopped
+
+  tournament-draw-agent:
+    build:
+      context: ../fta-ai/tournament_agents/draw_orchestrator
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      TOURNAMENT_DRAW_REQUEST_TOPIC: tournament.draw.requests
+      TOURNAMENT_DRAW_RESULT_TOPIC: tournament.draw.completed
+      TOURNAMENT_DRAW_DLQ_TOPIC: tournament.draw.dlq
+    ports:
+      - "8121:8121"
+    networks:
+      - env_network
+    restart: unless-stopped
+
+  platform-analytics:
+    build:
+      context: ../fta-ai/platform_analytics
+    environment:
+      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-}
+      BUILDER_SERVICE_URL: ${BUILDER_SERVICE_URL:-}
+      TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-}
+      PLAYER_SERVICE_URL: ${PLAYER_SERVICE_URL:-}
+      ORGANIZER_SERVICE_URL: ${ORGANIZER_SERVICE_URL:-}
+      REFEREE_SERVICE_URL: ${REFEREE_SERVICE_URL:-}
+      MANAGER_SERVICE_URL: ${MANAGER_SERVICE_URL:-}
+      SUPPORTER_SERVICE_URL: ${SUPPORTER_SERVICE_URL:-}
+      LOCATION_SERVICE_URL: ${LOCATION_SERVICE_URL:-}
+      ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:-}
+    ports:
+      - "8020:8020"
+    networks:
+      - env_network
+    restart: unless-stopped
+
+
 networks:
   env_network:
     driver: bridge
