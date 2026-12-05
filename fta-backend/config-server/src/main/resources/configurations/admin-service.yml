@@ -25,3 +25,4 @@ services:
   tournament-url: http://localhost:8056
   match-url: http://localhost:8057
   stadium-url: http://localhost:8059
+  builder-url: http://localhost:8053
