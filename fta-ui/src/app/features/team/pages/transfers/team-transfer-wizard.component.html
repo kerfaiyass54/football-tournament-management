@@ -17,7 +17,7 @@
           @for (player of candidates; track player.id) {
             <label class="candidate" [class.selected]="isSelected(player.id)">
               <input type="checkbox" [checked]="isSelected(player.id)" (change)="togglePlayer(player)">
-              <span class="candidate-avatar">{{ player.name.split(" ").map(part => part[0]).join("").slice(0,2).toUpperCase() }}</span>
+              <span class="candidate-avatar">{{ initials(player.name) }}</span>
               <span class="candidate-info"><strong>{{ player.name }}</strong><small>{{ player.nationality }} · {{ player.position }} · Ability {{ player.ability }}</small></span>
               <span class="candidate-value">{{ player.marketValue | currency:"EUR":"symbol":"1.0-0" }}</span>
             </label>
