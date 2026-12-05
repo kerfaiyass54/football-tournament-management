@@ -1,70 +1,81 @@
 package com.kerfaiyassine.supporter.services;
 
-
 import com.kerfaiyassine.supporter.DTOs.LocationDTO;
 import com.kerfaiyassine.supporter.entities.Location;
-import com.kerfaiyassine.supporter.enums.Continent;
 import com.kerfaiyassine.supporter.repositories.LocationRepository;
-import lombok.extern.slf4j.Slf4j;
+import com.kerfaiyassine.supporter.repositories.SupporterRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @Service
-@Slf4j
 public class LocationService {
-
     private final LocationRepository locationRepository;
+    private final SupporterRepository supporterRepository;
 
-    public LocationService(LocationRepository locationRepository) {
+    public LocationService(LocationRepository locationRepository, SupporterRepository supporterRepository) {
         this.locationRepository = locationRepository;
+        this.supporterRepository = supporterRepository;
     }
 
-    public LocationDTO mapToDTO(Location location){
-        LocationDTO locationDTO = new LocationDTO();
-        locationDTO.setId(location.getId());
-        locationDTO.setName(location.getName());
-        return locationDTO;
+    private LocationDTO toDto(Location location) {
+        return LocationDTO.builder().id(location.getId()).city(location.getCity())
+                .number(location.getNumber()).street(location.getStreet()).build();
     }
 
-    public LocationDTO saveLocation(LocationDTO locationDTO){
+    public LocationDTO create(LocationDTO request) {
         Location location = new Location();
-        location.setName(locationDTO.getName());
-        return mapToDTO(locationRepository.save(location));
+        apply(location, request);
+        return toDto(locationRepository.save(location));
     }
 
-    public LocationDTO getLocation(String locationName){
-        Location location = locationRepository.findLocationByName(locationName);
-        return mapToDTO(location);
+    public LocationDTO get(String id) {
+        return locationRepository.findById(id).map(this::toDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
     }
 
-    public List<LocationDTO> getLocations(){
-        return locationRepository.findAll().stream().map(this::mapToDTO).toList();
+    public LocationDTO getByCity(String city) {
+        return locationRepository.findByCity(city).map(this::toDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
     }
 
-    public void deleteLocation(String locationName){
-        locationRepository.deleteById(locationName);
+    public List<LocationDTO> getAll() {
+        return locationRepository.findAll().stream().map(this::toDto).toList();
     }
 
-    public int numberOfHabitants(String locationName){
-        Location location = locationRepository.findLocationByName(locationName);
-        return location.getSupporters().size();
+    public Page<LocationDTO> getPage(int page, int size) {
+        validatePage(page, size);
+        return locationRepository.findAll(PageRequest.of(page, size)).map(this::toDto);
     }
 
-    public Page<LocationDTO> getLocationsPage(int  page, int size){
-        Pageable pageable = PageRequest.of(page, size);
-        return locationRepository.findAll(pageable).map(this::mapToDTO);
+    public LocationDTO update(String id, LocationDTO request) {
+        Location location = locationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
+        apply(location, request);
+        return toDto(locationRepository.save(location));
     }
 
-    public Page<LocationDTO> getLocationsPageByContinent(int page, int size, Continent continent){
-        Pageable pageable = PageRequest.of(page, size);
-        return locationRepository.findLocationByContinent(continent, pageable).map(this::mapToDTO);
+    public int numberOfSupporters(String id) {
+        if (!locationRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found");
+        return Math.toIntExact(supporterRepository.countByLocationId(id));
     }
 
+    public void delete(String id) {
+        if (!locationRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found");
+        locationRepository.deleteById(id);
+    }
 
+    private void apply(Location location, LocationDTO request) {
+        location.setCity(request.getCity());
+        location.setNumber(request.getNumber());
+        location.setStreet(request.getStreet());
+    }
 
-
+    private void validatePage(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be >= 0 and size must be between 1 and 100");
+    }
 }
