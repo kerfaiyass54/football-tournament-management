@@ -17,7 +17,7 @@
       <article class="stat-card"><span class="stat-icon lime"><i class="bi bi-inbox"></i></span><small>Awaiting player</small><strong>{{ openCount }}</strong></article>
       <article class="stat-card"><span class="stat-icon violet"><i class="bi bi-check2-circle"></i></span><small>Accepted offers</small><strong>{{ acceptedCount }}</strong></article>
       <article class="stat-card"><span class="stat-icon cyan"><i class="bi bi-trophy"></i></span><small>Completed moves</small><strong>{{ completedCount }}</strong></article>
-      <article class="stat-card"><span class="stat-icon orange"><i class="bi bi-cash-stack"></i></span><small>Offer value · mixed currencies</small><strong>{{ totalValue | number:"1.0-0" }}</strong></article>
+      <article class="stat-card"><span class="stat-icon orange"><i class="bi bi-cash-stack"></i></span><small>Offer value · EUR only</small><strong>{{ totalValue | currency:"EUR":"symbol":"1.0-0" }}</strong></article>
     </section>
     <section class="transfer-panel" appReveal>
       <div class="panel-heading"><div><span class="eyebrow">TRANSFER REGISTER</span><h2>Player offers</h2></div><span class="record-count">{{ filteredTransfers.length }} records</span></div>
