@@ -78,7 +78,22 @@ export class DetailsPage implements OnInit {
 
   get winRate(): number {
     const stats = this.performance;
-    return stats?.matchesPlayed ? Math.round((stats.wins / stats.matchesPlayed) * 100) : 0;
+    if (stats?.matchesPlayed) return Math.round((stats.wins / stats.matchesPlayed) * 100);
+    const results = this.details?.matchResults ?? [];
+    const wins = results.filter((result) => this.resultLabel(result) === "Win").length;
+    return results.length ? Math.round((wins / results.length) * 100) : 0;
+  }
+
+  get goalsFor(): number {
+    if (this.performance?.matchesPlayed) return this.performance.goalsFor;
+    return (this.details?.matchResults ?? []).reduce((total, result) =>
+      total + (result.homeTeamId === this.details?.team.id ? result.homeGoals : result.awayGoals), 0);
+  }
+
+  get goalsAgainst(): number {
+    if (this.performance?.matchesPlayed) return this.performance.goalsAgainst;
+    return (this.details?.matchResults ?? []).reduce((total, result) =>
+      total + (result.homeTeamId === this.details?.team.id ? result.awayGoals : result.homeGoals), 0);
   }
 
   get playerRows(): PlayerPerformanceSummary[] {
@@ -109,7 +124,7 @@ export class DetailsPage implements OnInit {
   }
 
   get recentResults(): MatchResultSummary[] {
-    return [...(this.details?.matchResults ?? [])].reverse().slice(0, 8);
+    return (this.details?.matchResults ?? []).slice(0, 8);
   }
 
   resultLabel(result: MatchResultSummary): string {
