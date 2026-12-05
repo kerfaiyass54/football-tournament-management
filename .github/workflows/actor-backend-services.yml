@@ -1,0 +1,56 @@
+name: Actor backend services
+
+on:
+  pull_request:
+    paths:
+      - "fta-backend/**"
+      - ".github/workflows/actor-backend-services.yml"
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "fta-backend/**"
+      - ".github/workflows/actor-backend-services.yml"
+
+jobs:
+  test:
+    name: Test ${{ matrix.service }} service
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: player
+            pom: fta-backend/player/pom.xml
+          - service: injury
+            pom: fta-backend/injury/pom.xml
+          - service: manager
+            pom: fta-backend/manager/pom.xml
+          - service: team
+            pom: fta-backend/team/pom.xml
+          - service: match
+            pom: fta-backend/match/pom.xml
+          - service: tournament
+            pom: fta-backend/tournament/pom.xml
+          - service: builder
+            pom: fta-backend/builder/pom.xml
+          - service: stadium
+            pom: fta-backend/stadium/pom.xml
+          - service: supporter
+            pom: fta-backend/supporter/pom.xml
+          - service: ticket
+            pom: fta-backend/ticket/pom.xml
+          - service: organizer
+            pom: fta-backend/organizer/pom.xml
+          - service: referee
+            pom: fta-backend/referee/pom.xml
+          - service: train
+            pom: fta-backend/Train/pom.xml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run Maven tests
+        run: mvn --batch-mode --no-transfer-progress -f ${{ matrix.pom }} test
