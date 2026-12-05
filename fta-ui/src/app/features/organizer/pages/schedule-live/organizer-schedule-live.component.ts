@@ -1,4 +1,5 @@
 import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { forkJoin, of } from "rxjs";
@@ -10,7 +11,7 @@ interface FixtureRow { id: string; tournamentName: string; date: string; time: s
 @Component({
   selector: "app-organizer-schedule-live",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: "./organizer-schedule-live.component.html",
   styleUrl: "./organizer-schedule-live.component.css",
 })
