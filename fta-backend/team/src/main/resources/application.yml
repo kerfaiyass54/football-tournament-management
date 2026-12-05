@@ -16,3 +16,4 @@ app:
       player-injuries: player.injuries.events
       match-schedule: match.schedule.events
       training-schedule: training.schedule.events
+      player-events: player.events

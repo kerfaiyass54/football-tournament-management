@@ -1,6 +1,7 @@
 package com.kerfaiyassine.stadium.controllers;
 
 import com.kerfaiyassine.stadium.dtos.OperationRequest;
+import com.kerfaiyassine.stadium.dtos.OperationVerification;
 import com.kerfaiyassine.stadium.dtos.StadiumRequest;
 import com.kerfaiyassine.stadium.entities.Operation;
 import com.kerfaiyassine.stadium.entities.Stadium;
@@ -44,6 +45,10 @@ public class StadiumController {
     public Page<Operation> getOperations(@PathVariable String stadiumId, @RequestParam(required = false) OperationStatus status,
             @RequestParam(defaultValue = "0") @Min(0) int page, @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return stadiumService.getOperations(stadiumId, status, PageRequest.of(page, size, Sort.by("startTime").descending()));
+    }
+    @GetMapping("/{stadiumId}/operations/verification")
+    public OperationVerification verifyOperations(@PathVariable String stadiumId) {
+        return stadiumService.verifyOperations(stadiumId);
     }
     @PatchMapping("/{stadiumId}/operations/{operationId}/status")
     public Operation changeOperationStatus(@PathVariable String stadiumId, @PathVariable String operationId, @RequestParam OperationStatus status) {
