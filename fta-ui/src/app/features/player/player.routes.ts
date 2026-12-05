@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { PlayerTransfersComponent } from './pages/transfers/player-transfers.component.ts';
-import { PlayerContractsComponent } from './pages/contracts/player-contracts.component.ts';
+import { PlayerTransfersComponent } from './pages/transfers/player-transfers.component';
+import { PlayerContractsComponent } from './pages/contracts/player-contracts.component';
 import { PlayerTrainingComponent } from './pages/training/player-training.component';
 import { PlayerPerformanceComponent } from './pages/performance/player-performance.component';
 import { PlayerShellComponent } from './layout/player-shell.component';
