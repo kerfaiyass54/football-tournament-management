@@ -1,11 +1,9 @@
-import { Component } from '@angular/core';
+import { Component } from "@angular/core";
 
 @Component({
-  selector: 'app-referees-page',
+  selector: "app-referees-page",
   imports: [],
-  templateUrl: './referees-page.html',
-  styleUrl: './referees-page.css',
+  templateUrl: "./referees-page.html",
+  styleUrl: "./referees-page.css",
 })
-export class RefereesPage {
-
-}
+export class RefereesPage {}

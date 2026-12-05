@@ -1,4 +1,26 @@
-import {Routes} from '@angular/router';import {TeamShellComponent} from './layout/team-shell.component';import {TeamDashboardComponent} from './pages/dashboard/team-dashboard.component';import {TeamPlayersComponent} from './pages/players/team-players.component';import {TeamManagerComponent} from './pages/manager/team-manager.component';import {TeamTransfersComponent} from './pages/transfers/team-transfers.component';import {TeamTournamentsComponent} from './pages/tournaments/team-tournaments.component';import {TeamScheduleComponent} from './pages/schedule/team-schedule.component';import {TeamTrainingsComponent} from './pages/trainings/team-trainings.component';import {TeamFacilitiesComponent} from './pages/facilities/team-facilities.component';
-export const TEAM_ROUTES:Routes=[{path:'',component:TeamShellComponent,children:[
-{path:'',component:TeamDashboardComponent,pathMatch:'full'},{path:'players',component:TeamPlayersComponent},{path:'manager',component:TeamManagerComponent},{path:'transfers',component:TeamTransfersComponent},{path:'tournaments',component:TeamTournamentsComponent},{path:'schedule',component:TeamScheduleComponent},{path:'trainings',component:TeamTrainingsComponent},{path:'buildings',component:TeamFacilitiesComponent}
-]}];
+import { Routes } from "@angular/router";
+import { TeamShellComponent } from "./layout/team-shell.component";
+import { TeamDashboardComponent } from "./pages/dashboard/team-dashboard.component";
+import { TeamPlayersComponent } from "./pages/players/team-players.component";
+import { TeamManagerComponent } from "./pages/manager/team-manager.component";
+import { TeamTransfersComponent } from "./pages/transfers/team-transfers.component";
+import { TeamTournamentsComponent } from "./pages/tournaments/team-tournaments.component";
+import { TeamScheduleComponent } from "./pages/schedule/team-schedule.component";
+import { TeamTrainingsComponent } from "./pages/trainings/team-trainings.component";
+import { TeamFacilitiesComponent } from "./pages/facilities/team-facilities.component";
+export const TEAM_ROUTES: Routes = [
+  {
+    path: "",
+    component: TeamShellComponent,
+    children: [
+      { path: "", component: TeamDashboardComponent, pathMatch: "full" },
+      { path: "players", component: TeamPlayersComponent },
+      { path: "manager", component: TeamManagerComponent },
+      { path: "transfers", component: TeamTransfersComponent },
+      { path: "tournaments", component: TeamTournamentsComponent },
+      { path: "schedule", component: TeamScheduleComponent },
+      { path: "trainings", component: TeamTrainingsComponent },
+      { path: "buildings", component: TeamFacilitiesComponent },
+    ],
+  },
+];

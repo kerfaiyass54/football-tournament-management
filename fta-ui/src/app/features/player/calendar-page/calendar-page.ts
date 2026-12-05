@@ -1,11 +1,9 @@
-import { Component } from '@angular/core';
+import { Component } from "@angular/core";
 
 @Component({
-  selector: 'app-calendar-page',
+  selector: "app-calendar-page",
   imports: [],
-  templateUrl: './calendar-page.html',
-  styleUrl: './calendar-page.css',
+  templateUrl: "./calendar-page.html",
+  styleUrl: "./calendar-page.css",
 })
-export class CalendarPage {
-
-}
+export class CalendarPage {}

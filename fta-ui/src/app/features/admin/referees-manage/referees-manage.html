@@ -1,1 +1,108 @@
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> OFFICIALS REGISTRY / ADMIN</div><h1>Referee <span>management.</span></h1><p class="page-subtitle">Oversee referee credentials, officiating records, assignments and availability.</p></div><span class="subtle-count">132 registered officials</span></section><section class="stats-grid"><article class="stat-card"><div class="stat-top">Registered referees <span class="stat-icon lime"><i class="bi bi-whistle"></i></span></div><strong>132</strong><small>Across all grades</small></article><article class="stat-card"><div class="stat-top">Available <span class="stat-icon blue"><i class="bi bi-calendar-check"></i></span></div><strong>84</strong><small>Ready for assignment</small></article><article class="stat-card"><div class="stat-top">Assigned <span class="stat-icon violet"><i class="bi bi-flag"></i></span></div><strong>38</strong><small>Upcoming match duties</small></article><article class="stat-card"><div class="stat-top">License reviews <span class="stat-icon orange"><i class="bi bi-file-earmark-check"></i></span></div><strong>10</strong><small>Require validation</small></article></section><section class="panel-card"><div class="panel-heading"><div><span class="eyebrow">OFFICIALS DIRECTORY</span><h3>Referee credentials</h3></div><span class="subtle-count">3 sample records</span></div><div class="section-toolbar"><div class="toolbar-filters"><input class="filter-control filter-search" placeholder="Search referee, region or license"><select class="filter-control"><option>All statuses</option><option>Available</option><option>Assigned</option><option>License review</option></select></div></div><div class="table-wrap"><table class="team-table"><thead><tr><th>OFFICIAL</th><th>GRADE</th><th>REGION</th><th>MATCHES</th><th>RATING</th><th>STATUS</th></tr></thead><tbody>@for(r of referees;track r.id){<tr><td><div class="table-person"><span class="table-avatar">{{r.name.slice(0,1)}}</span><div><b>{{r.name}}</b><small>{{r.id}}</small></div></div></td><td>{{r.grade}}</td><td>{{r.region}}</td><td>{{r.matches}}</td><td><b>{{r.rating}} / 5</b></td><td><span class="status-pill" [class.status-available]="r.status==='Available'" [class.status-negotiating]="r.status==='Assigned'" [class.status-suspended]="r.status==='License review'">{{r.status}}</span></td></tr>}</tbody></table></div></section></div>
+<div class="team-page">
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span> OFFICIALS REGISTRY / ADMIN
+      </div>
+      <h1>Referee <span>management.</span></h1>
+      <p class="page-subtitle">
+        Oversee referee credentials, officiating records, assignments and
+        availability.
+      </p>
+    </div>
+    <span class="subtle-count">132 registered officials</span>
+  </section>
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top">
+        Registered referees
+        <span class="stat-icon lime"><i class="bi bi-whistle"></i></span>
+      </div>
+      <strong>132</strong><small>Across all grades</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Available
+        <span class="stat-icon blue"><i class="bi bi-calendar-check"></i></span>
+      </div>
+      <strong>84</strong><small>Ready for assignment</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Assigned
+        <span class="stat-icon violet"><i class="bi bi-flag"></i></span>
+      </div>
+      <strong>38</strong><small>Upcoming match duties</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        License reviews
+        <span class="stat-icon orange"
+          ><i class="bi bi-file-earmark-check"></i
+        ></span>
+      </div>
+      <strong>10</strong><small>Require validation</small>
+    </article>
+  </section>
+  <section class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">OFFICIALS DIRECTORY</span>
+        <h3>Referee credentials</h3>
+      </div>
+      <span class="subtle-count">3 sample records</span>
+    </div>
+    <div class="section-toolbar">
+      <div class="toolbar-filters">
+        <input
+          class="filter-control filter-search"
+          placeholder="Search referee, region or license"
+        /><select class="filter-control">
+          <option>All statuses</option>
+          <option>Available</option>
+          <option>Assigned</option>
+          <option>License review</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="team-table">
+        <thead>
+          <tr>
+            <th>OFFICIAL</th>
+            <th>GRADE</th>
+            <th>REGION</th>
+            <th>MATCHES</th>
+            <th>RATING</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(r of referees;track r.id){
+          <tr>
+            <td>
+              <div class="table-person">
+                <span class="table-avatar">{{r.name.slice(0,1)}}</span>
+                <div><b>{{r.name}}</b><small>{{r.id}}</small></div>
+              </div>
+            </td>
+            <td>{{r.grade}}</td>
+            <td>{{r.region}}</td>
+            <td>{{r.matches}}</td>
+            <td><b>{{r.rating}} / 5</b></td>
+            <td>
+              <span
+                class="status-pill"
+                [class.status-available]="r.status==='Available'"
+                [class.status-negotiating]="r.status==='Assigned'"
+                [class.status-suspended]="r.status==='License review'"
+                >{{r.status}}</span
+              >
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

@@ -1,16 +1,16 @@
-import { ApiConfig } from '../models/api-config.model';
+import { ApiConfig } from "../models/api-config.model";
 
 export const API_CONFIG = {
-  baseUrl: '/api',
+  baseUrl: "/api",
   services: {
-    builder: '/builders',
-    team: '/teams',
-    player: '/players',
-    organizer: '/organizers',
-    referee: '/referees',
-    manager: '/managers',
-    supporter: '/supporters',
-    location: '/locations',
-    analytics: '/analytics'
-  }
+    builder: "/builders",
+    team: "/teams",
+    player: "/players",
+    organizer: "/organizers",
+    referee: "/referees",
+    manager: "/managers",
+    supporter: "/supporters",
+    location: "/locations",
+    analytics: "/analytics",
+  },
 } as const satisfies ApiConfig;

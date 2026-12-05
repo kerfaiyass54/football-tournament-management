@@ -1,5 +1,101 @@
-
-<section class="manager-heading"><div><div class="manager-eyebrow">PLAYER SPACE / 03</div><h1>My contracts<span>.</span></h1><p class="manager-subtitle">Review your current agreement, renewal timeline and contract history.</p></div><span class="manager-pill">CONTRACT OVERVIEW</span></section>
-<section class="manager-card" style="background:linear-gradient(120deg,#17252b,#18212a 70%,#273624)"><div class="d-flex justify-content-between flex-wrap"><div><div class="manager-eyebrow">CURRENT AGREEMENT · {{active.id}}</div><h2 class="fw-bold mt-2">{{active.team}}</h2><p class="manager-muted">Professional player agreement</p></div><span class="player-contract-status">ACTIVE CONTRACT</span></div><div class="row g-4 mt-2"><div class="col-md-4"><small class="manager-muted">Annual salary</small><div class="player-money">€{{active.salary.toLocaleString()}}</div></div><div class="col-md-4"><small class="manager-muted">Performance bonus</small><div class="player-money">€{{active.bonus.toLocaleString()}}</div></div><div class="col-md-4"><small class="manager-muted">Expires</small><div class="player-money">{{active.endDate}}</div></div></div><div class="progress mt-4" style="height:8px;background:#293643"><div class="progress-bar" style="width:75%;background:#c9f36a"></div></div><small class="manager-muted d-block mt-2">75% of current contract term elapsed</small></section>
-<section class="manager-stats mt-4"><article class="manager-stat"><small>AGREEMENTS</small><strong>{{contracts.length}}</strong><em>Career records</em></article><article class="manager-stat"><small>STATUS</small><strong>Active</strong><em>Current registration</em></article><article class="manager-stat"><small>REMAINING</small><strong>1.5 yrs</strong><em>Until expiry</em></article><article class="manager-stat"><small>REVIEW</small><strong>Jan 2027</strong><em>Renewal milestone</em></article></section>
-<section class="manager-card mt-4"><div class="manager-card-head"><div><h3>Contract history</h3><p>Previous and current agreements</p></div><button class="manager-btn secondary" (click)="notice=true">Request renewal review</button></div>@if(notice){<p class="player-notice"><i class="bi bi-check-circle"></i> Renewal review request noted locally.</p>}<div class="table-responsive"><table class="table manager-table"><thead><tr><th>CLUB</th><th>START</th><th>END</th><th>ANNUAL SALARY</th><th>STATUS</th></tr></thead><tbody>@for(c of contracts;track c.id){<tr><td><b>{{c.team}}</b><small class="d-block manager-muted">{{c.id}}</small></td><td>{{c.startDate}}</td><td>{{c.endDate}}</td><td>€{{c.salary.toLocaleString()}}</td><td>{{c.status}}</td></tr>}</tbody></table></div></section>
+<section class="manager-heading">
+  <div>
+    <div class="manager-eyebrow">PLAYER SPACE / 03</div>
+    <h1>My contracts<span>.</span></h1>
+    <p class="manager-subtitle">
+      Review your current agreement, renewal timeline and contract history.
+    </p>
+  </div>
+  <span class="manager-pill">CONTRACT OVERVIEW</span>
+</section>
+<section
+  class="manager-card"
+  style="background: linear-gradient(120deg, #17252b, #18212a 70%, #273624)"
+>
+  <div class="d-flex justify-content-between flex-wrap">
+    <div>
+      <div class="manager-eyebrow">CURRENT AGREEMENT · {{ active.id }}</div>
+      <h2 class="fw-bold mt-2">{{ active.team }}</h2>
+      <p class="manager-muted">Professional player agreement</p>
+    </div>
+    <span class="player-contract-status">ACTIVE CONTRACT</span>
+  </div>
+  <div class="row g-4 mt-2">
+    <div class="col-md-4">
+      <small class="manager-muted">Annual salary</small>
+      <div class="player-money">€{{ active.salary.toLocaleString() }}</div>
+    </div>
+    <div class="col-md-4">
+      <small class="manager-muted">Performance bonus</small>
+      <div class="player-money">€{{ active.bonus.toLocaleString() }}</div>
+    </div>
+    <div class="col-md-4">
+      <small class="manager-muted">Expires</small>
+      <div class="player-money">{{ active.endDate }}</div>
+    </div>
+  </div>
+  <div class="progress mt-4" style="height: 8px; background: #293643">
+    <div class="progress-bar" style="width: 75%; background: #c9f36a"></div>
+  </div>
+  <small class="manager-muted d-block mt-2"
+    >75% of current contract term elapsed</small
+  >
+</section>
+<section class="manager-stats mt-4">
+  <article class="manager-stat">
+    <small>AGREEMENTS</small><strong>{{ contracts.length }}</strong
+    ><em>Career records</em>
+  </article>
+  <article class="manager-stat">
+    <small>STATUS</small><strong>Active</strong><em>Current registration</em>
+  </article>
+  <article class="manager-stat">
+    <small>REMAINING</small><strong>1.5 yrs</strong><em>Until expiry</em>
+  </article>
+  <article class="manager-stat">
+    <small>REVIEW</small><strong>Jan 2027</strong><em>Renewal milestone</em>
+  </article>
+</section>
+<section class="manager-card mt-4">
+  <div class="manager-card-head">
+    <div>
+      <h3>Contract history</h3>
+      <p>Previous and current agreements</p>
+    </div>
+    <button class="manager-btn secondary" (click)="notice = true">
+      Request renewal review
+    </button>
+  </div>
+  @if (notice) {
+    <p class="player-notice">
+      <i class="bi bi-check-circle"></i> Renewal review request noted locally.
+    </p>
+  }
+  <div class="table-responsive">
+    <table class="table manager-table">
+      <thead>
+        <tr>
+          <th>CLUB</th>
+          <th>START</th>
+          <th>END</th>
+          <th>ANNUAL SALARY</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of contracts; track c.id) {
+          <tr>
+            <td>
+              <b>{{ c.team }}</b
+              ><small class="d-block manager-muted">{{ c.id }}</small>
+            </td>
+            <td>{{ c.startDate }}</td>
+            <td>{{ c.endDate }}</td>
+            <td>€{{ c.salary.toLocaleString() }}</td>
+            <td>{{ c.status }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,5 +1,114 @@
-
-<section class="manager-heading"><div><div class="manager-eyebrow">MANAGER OVERVIEW / 01</div><h1>Manager profile<span>.</span></h1><p class="manager-subtitle">Your leadership profile, performance indicators and season impact.</p></div><span class="manager-pill">ACTIVE MANAGER</span></section>
-<section class="manager-card"><div class="d-flex align-items-center gap-3 flex-wrap"><div style="width:76px;height:76px;border-radius:20px;background:linear-gradient(145deg,#c9f36a,#7f9e3b);display:grid;place-items:center;color:#14200d;font-size:28px;font-weight:900">JM</div><div class="flex-grow-1"><div class="manager-eyebrow mb-1">HEAD COACH · {{profile.license}}</div><h2 class="m-0 fw-bold" style="font-size:25px">{{profile.name}}</h2><p class="manager-muted mb-0 mt-1">{{profile.currentTeam}} · {{profile.nationality}} · {{profile.experienceYears}} years experience</p></div><button class="manager-btn secondary">Edit profile</button></div></section>
-<section class="manager-stats"><article class="manager-stat"><small>MATCHES MANAGED</small><strong>{{profile.matchesManaged}}</strong><em>Across all competitions</em></article><article class="manager-stat"><small>WIN RATE</small><strong>{{profile.winRate}}%</strong><em>Season performance</em></article><article class="manager-stat"><small>TROPHIES</small><strong>{{profile.trophies}}</strong><em>Career honours</em></article><article class="manager-stat"><small>YEARS EXPERIENCE</small><strong>{{profile.experienceYears}}</strong><em>Coaching career</em></article></section>
-<div class="manager-grid-2"><section class="manager-card"><div class="manager-card-head"><div><h3>Profile information</h3><p>Professional and contact details</p></div></div><div class="row g-3"><div class="col-6"><small class="manager-muted">Email</small><div class="fw-semibold mt-1">{{profile.email}}</div></div><div class="col-6"><small class="manager-muted">Nationality</small><div class="fw-semibold mt-1">{{profile.nationality}}</div></div><div class="col-6"><small class="manager-muted">Coaching license</small><div class="fw-semibold mt-1">{{profile.license}}</div></div><div class="col-6"><small class="manager-muted">Current role</small><div class="fw-semibold mt-1">{{profile.role}}</div></div></div></section><section class="manager-card"><div class="manager-card-head"><div><h3>Season performance</h3><p>Current team snapshot</p></div><span class="manager-pill">2026 / 27</span></div><div class="d-flex justify-content-between mb-2"><span class="manager-muted small">Win rate</span><b>{{profile.winRate}}%</b></div><div class="progress" style="height:9px;background:#293643"><div class="progress-bar" [style.width.%]="profile.winRate" style="background:#c9f36a;border-radius:9px"></div></div><div class="d-flex justify-content-between mt-4"><div><small class="manager-muted d-block">Joined team</small><b>{{profile.joinedAt}}</b></div><div><small class="manager-muted d-block">Status</small><span class="manager-pill">{{profile.status}}</span></div></div></section></div>
+<section class="manager-heading">
+  <div>
+    <div class="manager-eyebrow">MANAGER OVERVIEW / 01</div>
+    <h1>Manager profile<span>.</span></h1>
+    <p class="manager-subtitle">
+      Your leadership profile, performance indicators and season impact.
+    </p>
+  </div>
+  <span class="manager-pill">ACTIVE MANAGER</span>
+</section>
+<section class="manager-card">
+  <div class="d-flex align-items-center gap-3 flex-wrap">
+    <div
+      style="
+        width: 76px;
+        height: 76px;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #c9f36a, #7f9e3b);
+        display: grid;
+        place-items: center;
+        color: #14200d;
+        font-size: 28px;
+        font-weight: 900;
+      "
+    >
+      JM
+    </div>
+    <div class="flex-grow-1">
+      <div class="manager-eyebrow mb-1">HEAD COACH · {{ profile.license }}</div>
+      <h2 class="m-0 fw-bold" style="font-size: 25px">{{ profile.name }}</h2>
+      <p class="manager-muted mb-0 mt-1">
+        {{ profile.currentTeam }} · {{ profile.nationality }} ·
+        {{ profile.experienceYears }} years experience
+      </p>
+    </div>
+    <button class="manager-btn secondary">Edit profile</button>
+  </div>
+</section>
+<section class="manager-stats">
+  <article class="manager-stat">
+    <small>MATCHES MANAGED</small><strong>{{ profile.matchesManaged }}</strong
+    ><em>Across all competitions</em>
+  </article>
+  <article class="manager-stat">
+    <small>WIN RATE</small><strong>{{ profile.winRate }}%</strong
+    ><em>Season performance</em>
+  </article>
+  <article class="manager-stat">
+    <small>TROPHIES</small><strong>{{ profile.trophies }}</strong
+    ><em>Career honours</em>
+  </article>
+  <article class="manager-stat">
+    <small>YEARS EXPERIENCE</small><strong>{{ profile.experienceYears }}</strong
+    ><em>Coaching career</em>
+  </article>
+</section>
+<div class="manager-grid-2">
+  <section class="manager-card">
+    <div class="manager-card-head">
+      <div>
+        <h3>Profile information</h3>
+        <p>Professional and contact details</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-6">
+        <small class="manager-muted">Email</small>
+        <div class="fw-semibold mt-1">{{ profile.email }}</div>
+      </div>
+      <div class="col-6">
+        <small class="manager-muted">Nationality</small>
+        <div class="fw-semibold mt-1">{{ profile.nationality }}</div>
+      </div>
+      <div class="col-6">
+        <small class="manager-muted">Coaching license</small>
+        <div class="fw-semibold mt-1">{{ profile.license }}</div>
+      </div>
+      <div class="col-6">
+        <small class="manager-muted">Current role</small>
+        <div class="fw-semibold mt-1">{{ profile.role }}</div>
+      </div>
+    </div>
+  </section>
+  <section class="manager-card">
+    <div class="manager-card-head">
+      <div>
+        <h3>Season performance</h3>
+        <p>Current team snapshot</p>
+      </div>
+      <span class="manager-pill">2026 / 27</span>
+    </div>
+    <div class="d-flex justify-content-between mb-2">
+      <span class="manager-muted small">Win rate</span
+      ><b>{{ profile.winRate }}%</b>
+    </div>
+    <div class="progress" style="height: 9px; background: #293643">
+      <div
+        class="progress-bar"
+        [style.width.%]="profile.winRate"
+        style="background: #c9f36a; border-radius: 9px"
+      ></div>
+    </div>
+    <div class="d-flex justify-content-between mt-4">
+      <div>
+        <small class="manager-muted d-block">Joined team</small
+        ><b>{{ profile.joinedAt }}</b>
+      </div>
+      <div>
+        <small class="manager-muted d-block">Status</small
+        ><span class="manager-pill">{{ profile.status }}</span>
+      </div>
+    </div>
+  </section>
+</div>

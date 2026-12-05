@@ -1,1 +1,100 @@
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> BUILDER WORKSPACE / CONTROL CENTRE</div><h1>Operations <span>management.</span></h1><p class="page-subtitle">Coordinate maintenance requests, inspections, work orders and matchday readiness.</p></div><button class="btn-accent"><i class="bi bi-plus-lg"></i> Create work order</button></section><section class="stats-grid"><article class="stat-card"><div class="stat-top">Open work orders <span class="stat-icon lime"><i class="bi bi-clipboard2-pulse"></i></span></div><strong>09</strong><small>Across all venues</small></article><article class="stat-card"><div class="stat-top">In progress <span class="stat-icon blue"><i class="bi bi-tools"></i></span></div><strong>04</strong><small>Assigned to teams</small></article><article class="stat-card"><div class="stat-top">Completed this month <span class="stat-icon violet"><i class="bi bi-check2-circle"></i></span></div><strong>27</strong><small>Closed work orders</small></article><article class="stat-card"><div class="stat-top">Priority issues <span class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></span></div><strong>02</strong><small>Require attention</small></article></section><section class="panel-card"><div class="panel-heading"><div><span class="eyebrow">OPERATIONS QUEUE</span><h3>Work orders & inspections</h3></div><span class="subtle-count">4 sample work orders</span></div><div class="table-wrap"><table class="team-table"><thead><tr><th>WORK ORDER</th><th>VENUE</th><th>CATEGORY</th><th>DUE DATE</th><th>ASSIGNEE</th><th>STATUS</th></tr></thead><tbody>@for(w of workOrders;track w.id){<tr><td><div><b>{{w.task}}</b><small class="d-block">{{w.id}}</small></div></td><td>{{w.venue}}</td><td>{{w.category}}</td><td>{{w.due}}</td><td>{{w.assignee}}</td><td><span class="status-pill" [class.status-available]="w.status==='Completed'" [class.status-negotiating]="w.status==='In progress'" [class.status-suspended]="w.status==='Priority'">{{w.status}}</span></td></tr>}</tbody></table></div></section></div>
+<div class="team-page">
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span> BUILDER WORKSPACE / CONTROL CENTRE
+      </div>
+      <h1>Operations <span>management.</span></h1>
+      <p class="page-subtitle">
+        Coordinate maintenance requests, inspections, work orders and matchday
+        readiness.
+      </p>
+    </div>
+    <button class="btn-accent">
+      <i class="bi bi-plus-lg"></i> Create work order
+    </button>
+  </section>
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top">
+        Open work orders
+        <span class="stat-icon lime"
+          ><i class="bi bi-clipboard2-pulse"></i
+        ></span>
+      </div>
+      <strong>09</strong><small>Across all venues</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        In progress
+        <span class="stat-icon blue"><i class="bi bi-tools"></i></span>
+      </div>
+      <strong>04</strong><small>Assigned to teams</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Completed this month
+        <span class="stat-icon violet"
+          ><i class="bi bi-check2-circle"></i
+        ></span>
+      </div>
+      <strong>27</strong><small>Closed work orders</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Priority issues
+        <span class="stat-icon orange"
+          ><i class="bi bi-exclamation-triangle"></i
+        ></span>
+      </div>
+      <strong>02</strong><small>Require attention</small>
+    </article>
+  </section>
+  <section class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">OPERATIONS QUEUE</span>
+        <h3>Work orders & inspections</h3>
+      </div>
+      <span class="subtle-count">4 sample work orders</span>
+    </div>
+    <div class="table-wrap">
+      <table class="team-table">
+        <thead>
+          <tr>
+            <th>WORK ORDER</th>
+            <th>VENUE</th>
+            <th>CATEGORY</th>
+            <th>DUE DATE</th>
+            <th>ASSIGNEE</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(w of workOrders;track w.id){
+          <tr>
+            <td>
+              <div>
+                <b>{{w.task}}</b><small class="d-block">{{w.id}}</small>
+              </div>
+            </td>
+            <td>{{w.venue}}</td>
+            <td>{{w.category}}</td>
+            <td>{{w.due}}</td>
+            <td>{{w.assignee}}</td>
+            <td>
+              <span
+                class="status-pill"
+                [class.status-available]="w.status==='Completed'"
+                [class.status-negotiating]="w.status==='In progress'"
+                [class.status-suspended]="w.status==='Priority'"
+                >{{w.status}}</span
+              >
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

@@ -1,5 +1,90 @@
-
-<section class="manager-heading"><div><div class="manager-eyebrow">PLAYER SPACE / 01</div><h1>Player profile<span>.</span></h1><p class="manager-subtitle">Your player identity, club information and career snapshot.</p></div><span class="manager-pill">PROFESSIONAL PLAYER</span></section>
-<section class="manager-card mb-4"><div class="d-flex align-items-center gap-3 flex-wrap"><div class="player-profile-mark">{{profile.shirtNumber}}</div><div class="flex-grow-1"><div class="manager-eyebrow mb-1">{{profile.position}} · {{profile.nationality}}</div><h2 class="m-0 fw-bold" style="font-size:26px">{{profile.name}}</h2><p class="manager-muted mb-0 mt-1">{{profile.currentTeam}} · Joined {{profile.joinedAt}}</p></div><span class="manager-pill">{{profile.status}}</span></div></section>
-<section class="manager-stats"><article class="manager-stat"><small>APPEARANCES</small><strong>{{profile.appearances}}</strong><em>First team matches</em></article><article class="manager-stat"><small>GOALS</small><strong>{{profile.goals}}</strong><em>Career total</em></article><article class="manager-stat"><small>ASSISTS</small><strong>{{profile.assists}}</strong><em>Career total</em></article><article class="manager-stat"><small>SHIRT NUMBER</small><strong>#{{profile.shirtNumber}}</strong><em>Registered number</em></article></section>
-<div class="manager-grid-2 mt-4"><section class="manager-card"><div class="manager-card-head"><div><h3>Personal information</h3><p>Registered player details</p></div><button class="manager-btn secondary">Edit profile</button></div><div class="row g-4"><div class="col-6"><small class="manager-muted">Date of birth</small><div class="fw-semibold mt-1">{{profile.dateOfBirth}}</div></div><div class="col-6"><small class="manager-muted">Height</small><div class="fw-semibold mt-1">{{profile.heightCm}} cm</div></div><div class="col-6"><small class="manager-muted">Preferred foot</small><div class="fw-semibold mt-1">{{profile.preferredFoot}}</div></div><div class="col-6"><small class="manager-muted">Position</small><div class="fw-semibold mt-1">{{profile.position}}</div></div></div></section><section class="manager-card"><div class="manager-card-head"><div><h3>Club registration</h3><p>Current sporting affiliation</p></div></div><div class="player-club-crest">SU</div><h4 class="fw-bold mt-3">{{profile.currentTeam}}</h4><p class="manager-muted small">First-team squad · Season 2026/27</p><div class="d-flex justify-content-between border-top pt-3 mt-3" style="border-color:#2b3944!important"><span class="manager-muted small">Registration status</span><b class="small">Active</b></div></section></div>
+<section class="manager-heading">
+  <div>
+    <div class="manager-eyebrow">PLAYER SPACE / 01</div>
+    <h1>Player profile<span>.</span></h1>
+    <p class="manager-subtitle">
+      Your player identity, club information and career snapshot.
+    </p>
+  </div>
+  <span class="manager-pill">PROFESSIONAL PLAYER</span>
+</section>
+<section class="manager-card mb-4">
+  <div class="d-flex align-items-center gap-3 flex-wrap">
+    <div class="player-profile-mark">{{ profile.shirtNumber }}</div>
+    <div class="flex-grow-1">
+      <div class="manager-eyebrow mb-1">
+        {{ profile.position }} · {{ profile.nationality }}
+      </div>
+      <h2 class="m-0 fw-bold" style="font-size: 26px">{{ profile.name }}</h2>
+      <p class="manager-muted mb-0 mt-1">
+        {{ profile.currentTeam }} · Joined {{ profile.joinedAt }}
+      </p>
+    </div>
+    <span class="manager-pill">{{ profile.status }}</span>
+  </div>
+</section>
+<section class="manager-stats">
+  <article class="manager-stat">
+    <small>APPEARANCES</small><strong>{{ profile.appearances }}</strong
+    ><em>First team matches</em>
+  </article>
+  <article class="manager-stat">
+    <small>GOALS</small><strong>{{ profile.goals }}</strong
+    ><em>Career total</em>
+  </article>
+  <article class="manager-stat">
+    <small>ASSISTS</small><strong>{{ profile.assists }}</strong
+    ><em>Career total</em>
+  </article>
+  <article class="manager-stat">
+    <small>SHIRT NUMBER</small><strong>#{{ profile.shirtNumber }}</strong
+    ><em>Registered number</em>
+  </article>
+</section>
+<div class="manager-grid-2 mt-4">
+  <section class="manager-card">
+    <div class="manager-card-head">
+      <div>
+        <h3>Personal information</h3>
+        <p>Registered player details</p>
+      </div>
+      <button class="manager-btn secondary">Edit profile</button>
+    </div>
+    <div class="row g-4">
+      <div class="col-6">
+        <small class="manager-muted">Date of birth</small>
+        <div class="fw-semibold mt-1">{{ profile.dateOfBirth }}</div>
+      </div>
+      <div class="col-6">
+        <small class="manager-muted">Height</small>
+        <div class="fw-semibold mt-1">{{ profile.heightCm }} cm</div>
+      </div>
+      <div class="col-6">
+        <small class="manager-muted">Preferred foot</small>
+        <div class="fw-semibold mt-1">{{ profile.preferredFoot }}</div>
+      </div>
+      <div class="col-6">
+        <small class="manager-muted">Position</small>
+        <div class="fw-semibold mt-1">{{ profile.position }}</div>
+      </div>
+    </div>
+  </section>
+  <section class="manager-card">
+    <div class="manager-card-head">
+      <div>
+        <h3>Club registration</h3>
+        <p>Current sporting affiliation</p>
+      </div>
+    </div>
+    <div class="player-club-crest">SU</div>
+    <h4 class="fw-bold mt-3">{{ profile.currentTeam }}</h4>
+    <p class="manager-muted small">First-team squad · Season 2026/27</p>
+    <div
+      class="d-flex justify-content-between border-top pt-3 mt-3"
+      style="border-color: #2b3944 !important"
+    >
+      <span class="manager-muted small">Registration status</span
+      ><b class="small">Active</b>
+    </div>
+  </section>
+</div>

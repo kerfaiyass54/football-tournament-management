@@ -1,11 +1,9 @@
-import { Component } from '@angular/core';
+import { Component } from "@angular/core";
 
 @Component({
-  selector: 'app-tournaments-page',
+  selector: "app-tournaments-page",
   imports: [],
-  templateUrl: './tournaments-page.html',
-  styleUrl: './tournaments-page.css',
+  templateUrl: "./tournaments-page.html",
+  styleUrl: "./tournaments-page.css",
 })
-export class TournamentsPage {
-
-}
+export class TournamentsPage {}

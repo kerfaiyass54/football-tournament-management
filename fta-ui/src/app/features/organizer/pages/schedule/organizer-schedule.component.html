@@ -1,6 +1,177 @@
-
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> FIXTURE PLANNING</div><h1>Match schedule<span>.</span></h1><p class="page-subtitle">Coordinate fixtures, venues, kick-off times and referee coverage.</p></div><div class="heading-actions"><button class="btn-accent" (click)="create()"><i class="bi bi-plus-lg"></i> Schedule match</button></div></section>
-<section class="stats-grid"><article class="stat-card"><div class="stat-top">Total fixtures <span class="stat-icon lime"><i class="bi bi-calendar3"></i></span></div><strong>{{items.length}}</strong><small>In current schedule</small></article><article class="stat-card"><div class="stat-top">Scheduled <span class="stat-icon violet"><i class="bi bi-clock"></i></span></div><strong>{{count('Scheduled')}}</strong><small>Awaiting kick-off</small></article><article class="stat-card"><div class="stat-top">Completed <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span></div><strong>{{count('Completed')}}</strong><small>Results recorded</small></article><article class="stat-card"><div class="stat-top">Need attention <span class="stat-icon orange"><i class="bi bi-exclamation-circle"></i></span></div><strong>{{count('Postponed')+count('Cancelled')}}</strong><small>Postponed or cancelled</small></article></section>
-<section class="panel-card"><div class="panel-heading"><div><span class="eyebrow">FIXTURE CALENDAR</span><h3>{{selectedDate||'All upcoming fixtures'}}</h3></div><input class="filter-control" type="date" [(ngModel)]="selectedDate"></div><div class="section-toolbar"><div class="toolbar-filters"><input class="filter-control filter-search" placeholder="Search team, venue or tournament..." [(ngModel)]="search"><select class="filter-control" [(ngModel)]="statusFilter"><option>All</option><option>Scheduled</option><option>Live</option><option>Completed</option><option>Postponed</option><option>Cancelled</option></select><select class="filter-control" [(ngModel)]="tournamentFilter"><option>All tournaments</option>@for(t of tournaments;track t){<option [value]="t">{{t}}</option>}</select></div><button class="btn-quiet" (click)="clear()">Clear</button></div>
-<div class="schedule-list">@for(m of filtered;track m.id){<article class="fixture-row"><div class="fixture-date"><b>{{dateLabel(m.date)}}</b><small>{{m.time}}</small></div><div><b>{{m.homeTeam}} <span class="text-secondary">vs</span> {{m.awayTeam}}</b><small>{{m.tournament}} · {{m.venue}} · Referee: {{m.referee}}</small></div><div class="d-flex align-items-center gap-2"><span class="status-pill" [class.status-planned]="m.status==='Scheduled'" [class.status-negotiating]="m.status==='Live'" [class.status-completed]="m.status==='Completed'" [class.status-cancelled]="m.status==='Cancelled'||m.status==='Postponed'">{{m.status}}</span><button class="row-action" (click)="edit(m)" aria-label="Edit match"><i class="bi bi-pencil"></i></button></div></article>}@empty{<div class="empty-state"><i class="bi bi-calendar-x"></i>No fixtures found for the selected filters.</div>}</div></section></div>
-<app-organizer-dialog [open]="dialogOpen" [title]="editing?'Edit fixture':'Schedule a fixture'" description="Set match participants, competition, location and officiating assignment." (closed)="dialogOpen=false"><form class="form-grid" (ngSubmit)="save()"><div class="form-field"><label>Home team</label><input name="homeTeam" [(ngModel)]="draft.homeTeam" required></div><div class="form-field"><label>Away team</label><input name="awayTeam" [(ngModel)]="draft.awayTeam" required></div><div class="form-field"><label>Tournament</label><input name="tournament" [(ngModel)]="draft.tournament" required></div><div class="form-field"><label>Venue</label><input name="venue" [(ngModel)]="draft.venue" required></div><div class="form-field"><label>Date</label><input type="date" name="date" [(ngModel)]="draft.date" required></div><div class="form-field"><label>Kick-off</label><input type="time" name="time" [(ngModel)]="draft.time" required></div><div class="form-field"><label>Referee</label><input name="referee" [(ngModel)]="draft.referee"></div><div class="form-field"><label>Status</label><select name="status" [(ngModel)]="draft.status"><option>Scheduled</option><option>Live</option><option>Completed</option><option>Postponed</option><option>Cancelled</option></select></div><div class="dialog-actions form-field full"><button type="button" class="btn-quiet" (click)="dialogOpen=false">Cancel</button><button class="btn-accent" type="submit">Save fixture</button></div></form></app-organizer-dialog>
+<div class="team-page">
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span> FIXTURE PLANNING
+      </div>
+      <h1>Match schedule<span>.</span></h1>
+      <p class="page-subtitle">
+        Coordinate fixtures, venues, kick-off times and referee coverage.
+      </p>
+    </div>
+    <div class="heading-actions">
+      <button class="btn-accent" (click)="create()">
+        <i class="bi bi-plus-lg"></i> Schedule match
+      </button>
+    </div>
+  </section>
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top">
+        Total fixtures
+        <span class="stat-icon lime"><i class="bi bi-calendar3"></i></span>
+      </div>
+      <strong>{{ items.length }}</strong
+      ><small>In current schedule</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Scheduled
+        <span class="stat-icon violet"><i class="bi bi-clock"></i></span>
+      </div>
+      <strong>{{ count("Scheduled") }}</strong
+      ><small>Awaiting kick-off</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Completed
+        <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span>
+      </div>
+      <strong>{{ count("Completed") }}</strong
+      ><small>Results recorded</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Need attention
+        <span class="stat-icon orange"
+          ><i class="bi bi-exclamation-circle"></i
+        ></span>
+      </div>
+      <strong>{{ count("Postponed") + count("Cancelled") }}</strong
+      ><small>Postponed or cancelled</small>
+    </article>
+  </section>
+  <section class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">FIXTURE CALENDAR</span>
+        <h3>{{ selectedDate || "All upcoming fixtures" }}</h3>
+      </div>
+      <input class="filter-control" type="date" [(ngModel)]="selectedDate" />
+    </div>
+    <div class="section-toolbar">
+      <div class="toolbar-filters">
+        <input
+          class="filter-control filter-search"
+          placeholder="Search team, venue or tournament..."
+          [(ngModel)]="search"
+        /><select class="filter-control" [(ngModel)]="statusFilter">
+          <option>All</option>
+          <option>Scheduled</option>
+          <option>Live</option>
+          <option>Completed</option>
+          <option>Postponed</option>
+          <option>Cancelled</option></select
+        ><select class="filter-control" [(ngModel)]="tournamentFilter">
+          <option>All tournaments</option>
+          @for (t of tournaments; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+      <button class="btn-quiet" (click)="clear()">Clear</button>
+    </div>
+    <div class="schedule-list">
+      @for (m of filtered; track m.id) {
+        <article class="fixture-row">
+          <div class="fixture-date">
+            <b>{{ dateLabel(m.date) }}</b
+            ><small>{{ m.time }}</small>
+          </div>
+          <div>
+            <b
+              >{{ m.homeTeam }} <span class="text-secondary">vs</span>
+              {{ m.awayTeam }}</b
+            ><small
+              >{{ m.tournament }} · {{ m.venue }} · Referee:
+              {{ m.referee }}</small
+            >
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span
+              class="status-pill"
+              [class.status-planned]="m.status === 'Scheduled'"
+              [class.status-negotiating]="m.status === 'Live'"
+              [class.status-completed]="m.status === 'Completed'"
+              [class.status-cancelled]="
+                m.status === 'Cancelled' || m.status === 'Postponed'
+              "
+              >{{ m.status }}</span
+            ><button
+              class="row-action"
+              (click)="edit(m)"
+              aria-label="Edit match"
+            >
+              <i class="bi bi-pencil"></i>
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state">
+          <i class="bi bi-calendar-x"></i>No fixtures found for the selected
+          filters.
+        </div>
+      }
+    </div>
+  </section>
+</div>
+<app-organizer-dialog
+  [open]="dialogOpen"
+  [title]="editing ? 'Edit fixture' : 'Schedule a fixture'"
+  description="Set match participants, competition, location and officiating assignment."
+  (closed)="dialogOpen = false"
+  ><form class="form-grid" (ngSubmit)="save()">
+    <div class="form-field">
+      <label>Home team</label
+      ><input name="homeTeam" [(ngModel)]="draft.homeTeam" required />
+    </div>
+    <div class="form-field">
+      <label>Away team</label
+      ><input name="awayTeam" [(ngModel)]="draft.awayTeam" required />
+    </div>
+    <div class="form-field">
+      <label>Tournament</label
+      ><input name="tournament" [(ngModel)]="draft.tournament" required />
+    </div>
+    <div class="form-field">
+      <label>Venue</label
+      ><input name="venue" [(ngModel)]="draft.venue" required />
+    </div>
+    <div class="form-field">
+      <label>Date</label
+      ><input type="date" name="date" [(ngModel)]="draft.date" required />
+    </div>
+    <div class="form-field">
+      <label>Kick-off</label
+      ><input type="time" name="time" [(ngModel)]="draft.time" required />
+    </div>
+    <div class="form-field">
+      <label>Referee</label><input name="referee" [(ngModel)]="draft.referee" />
+    </div>
+    <div class="form-field">
+      <label>Status</label
+      ><select name="status" [(ngModel)]="draft.status">
+        <option>Scheduled</option>
+        <option>Live</option>
+        <option>Completed</option>
+        <option>Postponed</option>
+        <option>Cancelled</option>
+      </select>
+    </div>
+    <div class="dialog-actions form-field full">
+      <button type="button" class="btn-quiet" (click)="dialogOpen = false">
+        Cancel</button
+      ><button class="btn-accent" type="submit">Save fixture</button>
+    </div>
+  </form></app-organizer-dialog
+>

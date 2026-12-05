@@ -1,11 +1,9 @@
-import { Component } from '@angular/core';
+import { Component } from "@angular/core";
 
 @Component({
-  selector: 'app-ticketing-page',
+  selector: "app-ticketing-page",
   imports: [],
-  templateUrl: './ticketing-page.html',
-  styleUrl: './ticketing-page.css',
+  templateUrl: "./ticketing-page.html",
+  styleUrl: "./ticketing-page.css",
 })
-export class TicketingPage {
-
-}
+export class TicketingPage {}

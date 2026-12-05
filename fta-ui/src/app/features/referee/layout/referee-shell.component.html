@@ -1,5 +1,49 @@
-
 <div class="team-app">
-<header class="team-topbar"><a class="team-brand" routerLink="/referee"><span class="brand-mark"><i class="bi bi-whistle"></i></span><span>TOURNAMENT<span class="brand-light">HQ</span><small>REFEREE CONTROL ROOM</small></span></a><div class="topbar-center"><span class="live-dot"></span> OFFICIALS <span class="topbar-divider">/</span> MATCHDAY PORTAL</div><div class="topbar-actions"><div class="user-chip"><span class="user-avatar">RF</span><span><b>Match Official</b><small>Referee workspace</small></span></div></div></header>
-<div class="team-frame"><aside class="team-sidebar"><div class="club-identity"><div class="club-crest"><i class="bi bi-whistle"></i></div><div><b>Referee workspace</b><small>Season 2026 / 2027</small></div></div><div class="nav-caption">OFFICIAL DUTIES</div><nav class="team-nav" aria-label="Referee navigation">
-<a routerLink="/referee/details" routerLinkActive="active"><i class="bi bi-person-badge"></i><span>My details</span></a><a routerLink="/referee/upcoming-matches" routerLinkActive="active"><i class="bi bi-calendar-event"></i><span>Upcoming matches</span></a><a routerLink="/referee/tournaments" routerLinkActive="active"><i class="bi bi-trophy"></i><span>Tournaments</span></a><a routerLink="/referee/matches" routerLinkActive="active"><i class="bi bi-clipboard2-check"></i><span>Match history</span></a></nav><div class="sidebar-bottom"><div class="season-card"><span class="season-kicker">OFFICIATING SEASON</span><b>2026 / 2027</b><span class="season-progress"><i></i></span><small>Assignments & match reports</small></div></div></aside><main class="team-main"><router-outlet /></main></div></div>
+  <header class="team-topbar">
+    <a class="team-brand" routerLink="/referee"
+      ><span class="brand-mark"><i class="bi bi-whistle"></i></span
+      ><span
+        >TOURNAMENT<span class="brand-light">HQ</span
+        ><small>REFEREE CONTROL ROOM</small></span
+      ></a
+    >
+    <div class="topbar-center">
+      <span class="live-dot"></span> OFFICIALS
+      <span class="topbar-divider">/</span> MATCHDAY PORTAL
+    </div>
+    <div class="topbar-actions">
+      <div class="user-chip">
+        <span class="user-avatar">RF</span
+        ><span><b>Match Official</b><small>Referee workspace</small></span>
+      </div>
+    </div>
+  </header>
+  <div class="team-frame">
+    <aside class="team-sidebar">
+      <div class="club-identity">
+        <div class="club-crest"><i class="bi bi-whistle"></i></div>
+        <div><b>Referee workspace</b><small>Season 2026 / 2027</small></div>
+      </div>
+      <div class="nav-caption">OFFICIAL DUTIES</div>
+      <nav class="team-nav" aria-label="Referee navigation">
+        <a routerLink="/referee/details" routerLinkActive="active"
+          ><i class="bi bi-person-badge"></i><span>My details</span></a
+        ><a routerLink="/referee/upcoming-matches" routerLinkActive="active"
+          ><i class="bi bi-calendar-event"></i><span>Upcoming matches</span></a
+        ><a routerLink="/referee/tournaments" routerLinkActive="active"
+          ><i class="bi bi-trophy"></i><span>Tournaments</span></a
+        ><a routerLink="/referee/matches" routerLinkActive="active"
+          ><i class="bi bi-clipboard2-check"></i><span>Match history</span></a
+        >
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="season-card">
+          <span class="season-kicker">OFFICIATING SEASON</span><b>2026 / 2027</b
+          ><span class="season-progress"><i></i></span
+          ><small>Assignments & match reports</small>
+        </div>
+      </div>
+    </aside>
+    <main class="team-main"><router-outlet /></main>
+  </div>
+</div>

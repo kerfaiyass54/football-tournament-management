@@ -1,1 +1,178 @@
-:host{display:block;min-height:100vh;background:#0b1118;color:#edf2f5}.supporter-shell{min-height:100vh;background:radial-gradient(ellipse at 82% 0%,rgba(173,220,82,.07),transparent 30%),#0b1118}.supporter-topbar{height:76px;border-bottom:1px solid #25313c;display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:rgba(13,20,28,.94);position:sticky;top:0;z-index:20}.supporter-brand{display:flex;align-items:center;gap:12px;color:#f5f7f8;text-decoration:none;font-weight:900;letter-spacing:.13em;font-size:13px}.supporter-brand small{display:block;color:#82909b;font-size:9px;letter-spacing:.19em;margin-top:3px}.supporter-mark{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#c9f36a;color:#14200d;font-size:19px;font-weight:950}.supporter-top-meta{display:flex;align-items:center;gap:18px}.supporter-season{border:1px solid #34424e;border-radius:30px;padding:8px 13px;color:#b8c2c9;font-size:10px;letter-spacing:.1em}.supporter-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#263542;color:#d4f18e;font-size:11px;font-weight:800}.supporter-layout{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:calc(100vh - 76px)}.supporter-sidebar{border-right:1px solid #25313c;padding:30px 17px;display:flex;flex-direction:column;min-height:calc(100vh - 76px)}.supporter-nav-label{font-size:9px;color:#75838f;letter-spacing:.18em;font-weight:800;padding:0 13px 15px}.supporter-sidebar nav{display:grid;gap:6px}.supporter-sidebar nav a{padding:12px 13px;border-radius:10px;color:#9eabb5;text-decoration:none;font-size:13px;display:flex;align-items:center;gap:12px;transition:.2s}.supporter-sidebar nav a:hover,.supporter-sidebar nav a.active{background:#1b2830;color:#d1f27d}.supporter-sidebar nav a.active{box-shadow:inset 2px 0 #c9f36a}.supporter-sidebar-note{margin-top:auto;border:1px solid #293641;border-radius:13px;padding:14px;color:#c5d0d6;font-size:11px}.supporter-sidebar-note small{display:block;color:#82909b;line-height:1.5;margin-top:7px}.supporter-live-dot{display:inline-block;width:7px;height:7px;background:#c9f36a;border-radius:50%;margin-right:7px}.supporter-main{padding:36px clamp(20px,4vw,58px);max-width:1600px;width:100%;margin:0 auto}@media(max-width:850px){.supporter-layout{grid-template-columns:1fr}.supporter-sidebar{min-height:unset;border-right:0;border-bottom:1px solid #25313c;padding:14px}.supporter-sidebar nav{display:flex;overflow:auto}.supporter-sidebar nav a{white-space:nowrap}.supporter-sidebar-note,.supporter-nav-label{display:none}.supporter-main{padding:25px 18px}.supporter-topbar{padding:0 18px}}
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #0b1118;
+  color: #edf2f5;
+}
+.supporter-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse at 82% 0%,
+      rgba(173, 220, 82, 0.07),
+      transparent 30%
+    ),
+    #0b1118;
+}
+.supporter-topbar {
+  height: 76px;
+  border-bottom: 1px solid #25313c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 34px;
+  background: rgba(13, 20, 28, 0.94);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.supporter-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f5f7f8;
+  text-decoration: none;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  font-size: 13px;
+}
+.supporter-brand small {
+  display: block;
+  color: #82909b;
+  font-size: 9px;
+  letter-spacing: 0.19em;
+  margin-top: 3px;
+}
+.supporter-mark {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #c9f36a;
+  color: #14200d;
+  font-size: 19px;
+  font-weight: 950;
+}
+.supporter-top-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.supporter-season {
+  border: 1px solid #34424e;
+  border-radius: 30px;
+  padding: 8px 13px;
+  color: #b8c2c9;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.supporter-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #263542;
+  color: #d4f18e;
+  font-size: 11px;
+  font-weight: 800;
+}
+.supporter-layout {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  min-height: calc(100vh - 76px);
+}
+.supporter-sidebar {
+  border-right: 1px solid #25313c;
+  padding: 30px 17px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 76px);
+}
+.supporter-nav-label {
+  font-size: 9px;
+  color: #75838f;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  padding: 0 13px 15px;
+}
+.supporter-sidebar nav {
+  display: grid;
+  gap: 6px;
+}
+.supporter-sidebar nav a {
+  padding: 12px 13px;
+  border-radius: 10px;
+  color: #9eabb5;
+  text-decoration: none;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: 0.2s;
+}
+.supporter-sidebar nav a:hover,
+.supporter-sidebar nav a.active {
+  background: #1b2830;
+  color: #d1f27d;
+}
+.supporter-sidebar nav a.active {
+  box-shadow: inset 2px 0 #c9f36a;
+}
+.supporter-sidebar-note {
+  margin-top: auto;
+  border: 1px solid #293641;
+  border-radius: 13px;
+  padding: 14px;
+  color: #c5d0d6;
+  font-size: 11px;
+}
+.supporter-sidebar-note small {
+  display: block;
+  color: #82909b;
+  line-height: 1.5;
+  margin-top: 7px;
+}
+.supporter-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #c9f36a;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.supporter-main {
+  padding: 36px clamp(20px, 4vw, 58px);
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}
+@media (max-width: 850px) {
+  .supporter-layout {
+    grid-template-columns: 1fr;
+  }
+  .supporter-sidebar {
+    min-height: unset;
+    border-right: 0;
+    border-bottom: 1px solid #25313c;
+    padding: 14px;
+  }
+  .supporter-sidebar nav {
+    display: flex;
+    overflow: auto;
+  }
+  .supporter-sidebar nav a {
+    white-space: nowrap;
+  }
+  .supporter-sidebar-note,
+  .supporter-nav-label {
+    display: none;
+  }
+  .supporter-main {
+    padding: 25px 18px;
+  }
+  .supporter-topbar {
+    padding: 0 18px;
+  }
+}

@@ -1,6 +1,217 @@
-
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> OFFICIALS DIRECTORY</div><h1>Referees<span>.</span></h1><p class="page-subtitle">Maintain referee credentials, availability and match assignments.</p></div><div class="heading-actions"><button class="btn-accent" (click)="create()"><i class="bi bi-person-plus"></i> Add referee</button></div></section>
-<section class="stats-grid"><article class="stat-card"><div class="stat-top">Registered officials <span class="stat-icon lime"><i class="bi bi-people"></i></span></div><strong>{{items.length}}</strong><small>In the organizer directory</small></article><article class="stat-card"><div class="stat-top">Active <span class="stat-icon violet"><i class="bi bi-patch-check"></i></span></div><strong>{{count('Active')}}</strong><small>Eligible for assignments</small></article><article class="stat-card"><div class="stat-top">Pending review <span class="stat-icon orange"><i class="bi bi-hourglass-split"></i></span></div><strong>{{count('Pending')}}</strong><small>Credential validation</small></article><article class="stat-card"><div class="stat-top">Matches officiated <span class="stat-icon blue"><i class="bi bi-whistle"></i></span></div><strong>{{totalMatches}}</strong><small>Recorded assignments</small></article></section>
-<section class="panel-card"><div class="panel-heading"><div><span class="eyebrow">REFEREE MANAGEMENT</span><h3>Officials</h3></div><span class="subtle-count">{{filtered.length}} referees</span></div><div class="section-toolbar"><div class="toolbar-filters"><input class="filter-control filter-search" placeholder="Search name or license..." [(ngModel)]="search"><select class="filter-control" [(ngModel)]="statusFilter"><option>All</option><option>Active</option><option>Pending</option><option>Suspended</option></select><select class="filter-control" [(ngModel)]="levelFilter"><option>All levels</option><option>International</option><option>National</option><option>Regional</option></select></div><button class="btn-quiet" (click)="reset()">Reset filters</button></div>
-<div class="table-wrap"><table class="team-table"><thead><tr><th>REFEREE</th><th>LICENSE</th><th>LEVEL</th><th>CONTACT</th><th>MATCHES</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>@for(r of pageItems;track r.id){<tr><td><div class="table-person"><span class="table-avatar">{{initials(r.name)}}</span><div><b>{{r.name}}</b><small>{{r.id}}</small></div></div></td><td>{{r.license}}</td><td>{{r.level}}</td><td><b>{{r.email}}</b><small class="d-block text-secondary">{{r.phone}}</small></td><td>{{r.matches}}</td><td><span class="status-pill" [class.status-completed]="r.status==='Active'" [class.status-negotiating]="r.status==='Pending'" [class.status-cancelled]="r.status==='Suspended'">{{r.status}}</span></td><td><div class="row-actions"><button class="row-action" (click)="edit(r)" aria-label="Edit"><i class="bi bi-pencil"></i></button><button class="row-action" (click)="remove(r.id)" aria-label="Delete"><i class="bi bi-trash"></i></button></div></td></tr>}@empty{<tr><td colspan="7"><div class="empty-state"><i class="bi bi-person-badge"></i>No referees found.</div></td></tr>}</tbody></table><div class="pagination-bar"><span>Page {{page}} · {{filtered.length}} records</span><div class="pagination-controls"><button class="page-btn" (click)="page=Math.max(1,page-1)" [disabled]="page===1">‹</button><button class="page-btn active">{{page}}</button><button class="page-btn" (click)="page=Math.min(totalPages,page+1)" [disabled]="page>=totalPages">›</button></div></div></div></section></div>
-<app-organizer-dialog [open]="dialogOpen" [title]="editing?'Update referee':'Register referee'" description="Manage referee contact details and officiating credentials." (closed)="dialogOpen=false"><form class="form-grid" (ngSubmit)="save()"><div class="form-field"><label>Full name</label><input name="name" [(ngModel)]="draft.name" required></div><div class="form-field"><label>License number</label><input name="license" [(ngModel)]="draft.license" required></div><div class="form-field"><label>Email</label><input type="email" name="email" [(ngModel)]="draft.email" required></div><div class="form-field"><label>Phone</label><input name="phone" [(ngModel)]="draft.phone"></div><div class="form-field"><label>Officiating level</label><select name="level" [(ngModel)]="draft.level"><option>Regional</option><option>National</option><option>International</option></select></div><div class="form-field"><label>Status</label><select name="status" [(ngModel)]="draft.status"><option>Active</option><option>Pending</option><option>Suspended</option></select></div><div class="dialog-actions form-field full"><button type="button" class="btn-quiet" (click)="dialogOpen=false">Cancel</button><button class="btn-accent" type="submit">Save referee</button></div></form></app-organizer-dialog>
+<div class="team-page">
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span> OFFICIALS DIRECTORY
+      </div>
+      <h1>Referees<span>.</span></h1>
+      <p class="page-subtitle">
+        Maintain referee credentials, availability and match assignments.
+      </p>
+    </div>
+    <div class="heading-actions">
+      <button class="btn-accent" (click)="create()">
+        <i class="bi bi-person-plus"></i> Add referee
+      </button>
+    </div>
+  </section>
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top">
+        Registered officials
+        <span class="stat-icon lime"><i class="bi bi-people"></i></span>
+      </div>
+      <strong>{{ items.length }}</strong
+      ><small>In the organizer directory</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Active
+        <span class="stat-icon violet"><i class="bi bi-patch-check"></i></span>
+      </div>
+      <strong>{{ count("Active") }}</strong
+      ><small>Eligible for assignments</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Pending review
+        <span class="stat-icon orange"
+          ><i class="bi bi-hourglass-split"></i
+        ></span>
+      </div>
+      <strong>{{ count("Pending") }}</strong
+      ><small>Credential validation</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Matches officiated
+        <span class="stat-icon blue"><i class="bi bi-whistle"></i></span>
+      </div>
+      <strong>{{ totalMatches }}</strong
+      ><small>Recorded assignments</small>
+    </article>
+  </section>
+  <section class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">REFEREE MANAGEMENT</span>
+        <h3>Officials</h3>
+      </div>
+      <span class="subtle-count">{{ filtered.length }} referees</span>
+    </div>
+    <div class="section-toolbar">
+      <div class="toolbar-filters">
+        <input
+          class="filter-control filter-search"
+          placeholder="Search name or license..."
+          [(ngModel)]="search"
+        /><select class="filter-control" [(ngModel)]="statusFilter">
+          <option>All</option>
+          <option>Active</option>
+          <option>Pending</option>
+          <option>Suspended</option></select
+        ><select class="filter-control" [(ngModel)]="levelFilter">
+          <option>All levels</option>
+          <option>International</option>
+          <option>National</option>
+          <option>Regional</option>
+        </select>
+      </div>
+      <button class="btn-quiet" (click)="reset()">Reset filters</button>
+    </div>
+    <div class="table-wrap">
+      <table class="team-table">
+        <thead>
+          <tr>
+            <th>REFEREE</th>
+            <th>LICENSE</th>
+            <th>LEVEL</th>
+            <th>CONTACT</th>
+            <th>MATCHES</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of pageItems; track r.id) {
+            <tr>
+              <td>
+                <div class="table-person">
+                  <span class="table-avatar">{{ initials(r.name) }}</span>
+                  <div>
+                    <b>{{ r.name }}</b
+                    ><small>{{ r.id }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{{ r.license }}</td>
+              <td>{{ r.level }}</td>
+              <td>
+                <b>{{ r.email }}</b
+                ><small class="d-block text-secondary">{{ r.phone }}</small>
+              </td>
+              <td>{{ r.matches }}</td>
+              <td>
+                <span
+                  class="status-pill"
+                  [class.status-completed]="r.status === 'Active'"
+                  [class.status-negotiating]="r.status === 'Pending'"
+                  [class.status-cancelled]="r.status === 'Suspended'"
+                  >{{ r.status }}</span
+                >
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button
+                    class="row-action"
+                    (click)="edit(r)"
+                    aria-label="Edit"
+                  >
+                    <i class="bi bi-pencil"></i></button
+                  ><button
+                    class="row-action"
+                    (click)="remove(r.id)"
+                    aria-label="Delete"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <i class="bi bi-person-badge"></i>No referees found.
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="pagination-bar">
+        <span>Page {{ page }} · {{ filtered.length }} records</span>
+        <div class="pagination-controls">
+          <button
+            class="page-btn"
+            (click)="page = Math.max(1, page - 1)"
+            [disabled]="page === 1"
+          >
+            ‹</button
+          ><button class="page-btn active">{{ page }}</button
+          ><button
+            class="page-btn"
+            (click)="page = Math.min(totalPages, page + 1)"
+            [disabled]="page >= totalPages"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<app-organizer-dialog
+  [open]="dialogOpen"
+  [title]="editing ? 'Update referee' : 'Register referee'"
+  description="Manage referee contact details and officiating credentials."
+  (closed)="dialogOpen = false"
+  ><form class="form-grid" (ngSubmit)="save()">
+    <div class="form-field">
+      <label>Full name</label
+      ><input name="name" [(ngModel)]="draft.name" required />
+    </div>
+    <div class="form-field">
+      <label>License number</label
+      ><input name="license" [(ngModel)]="draft.license" required />
+    </div>
+    <div class="form-field">
+      <label>Email</label
+      ><input type="email" name="email" [(ngModel)]="draft.email" required />
+    </div>
+    <div class="form-field">
+      <label>Phone</label><input name="phone" [(ngModel)]="draft.phone" />
+    </div>
+    <div class="form-field">
+      <label>Officiating level</label
+      ><select name="level" [(ngModel)]="draft.level">
+        <option>Regional</option>
+        <option>National</option>
+        <option>International</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Status</label
+      ><select name="status" [(ngModel)]="draft.status">
+        <option>Active</option>
+        <option>Pending</option>
+        <option>Suspended</option>
+      </select>
+    </div>
+    <div class="dialog-actions form-field full">
+      <button type="button" class="btn-quiet" (click)="dialogOpen = false">
+        Cancel</button
+      ><button class="btn-accent" type="submit">Save referee</button>
+    </div>
+  </form></app-organizer-dialog
+>

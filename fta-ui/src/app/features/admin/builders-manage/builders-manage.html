@@ -1,1 +1,106 @@
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> INFRASTRUCTURE PARTNERS / ADMIN</div><h1>Builder <span>management.</span></h1><p class="page-subtitle">Manage venue providers, expertise, project portfolios and compliance readiness.</p></div><span class="subtle-count">18 registered providers</span></section><section class="stats-grid"><article class="stat-card"><div class="stat-top">Builders <span class="stat-icon lime"><i class="bi bi-buildings"></i></span></div><strong>18</strong><small>Approved providers</small></article><article class="stat-card"><div class="stat-top">Managed venues <span class="stat-icon blue"><i class="bi bi-building"></i></span></div><strong>42</strong><small>Stadiums and facilities</small></article><article class="stat-card"><div class="stat-top">Active projects <span class="stat-icon violet"><i class="bi bi-kanban"></i></span></div><strong>27</strong><small>Across the network</small></article><article class="stat-card"><div class="stat-top">Compliance due <span class="stat-icon orange"><i class="bi bi-clipboard-check"></i></span></div><strong>03</strong><small>Upcoming renewals</small></article></section><section class="panel-card"><div class="panel-heading"><div><span class="eyebrow">PROVIDER DIRECTORY</span><h3>Registered builders</h3></div><span class="subtle-count">3 sample records</span></div><div class="section-toolbar"><div class="toolbar-filters"><input class="filter-control filter-search" placeholder="Search provider, company or expertise"><select class="filter-control"><option>All compliance states</option><option>Verified</option><option>Compliance due</option></select></div></div><div class="table-wrap"><table class="team-table"><thead><tr><th>BUILDER</th><th>COMPANY</th><th>EXPERTISE</th><th>VENUES</th><th>PROJECTS</th><th>STATUS</th></tr></thead><tbody>@for(b of builders;track b.id){<tr><td><div class="table-person"><span class="table-avatar">{{b.name.slice(0,1)}}</span><div><b>{{b.name}}</b><small>{{b.id}}</small></div></div></td><td>{{b.company}}</td><td>{{b.expertise}}</td><td>{{b.venues}}</td><td>{{b.projects}}</td><td><span class="status-pill" [class.status-available]="b.status==='Verified'" [class.status-negotiating]="b.status!=='Verified'">{{b.status}}</span></td></tr>}</tbody></table></div></section></div>
+<div class="team-page">
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span> INFRASTRUCTURE PARTNERS / ADMIN
+      </div>
+      <h1>Builder <span>management.</span></h1>
+      <p class="page-subtitle">
+        Manage venue providers, expertise, project portfolios and compliance
+        readiness.
+      </p>
+    </div>
+    <span class="subtle-count">18 registered providers</span>
+  </section>
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top">
+        Builders
+        <span class="stat-icon lime"><i class="bi bi-buildings"></i></span>
+      </div>
+      <strong>18</strong><small>Approved providers</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Managed venues
+        <span class="stat-icon blue"><i class="bi bi-building"></i></span>
+      </div>
+      <strong>42</strong><small>Stadiums and facilities</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Active projects
+        <span class="stat-icon violet"><i class="bi bi-kanban"></i></span>
+      </div>
+      <strong>27</strong><small>Across the network</small>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top">
+        Compliance due
+        <span class="stat-icon orange"
+          ><i class="bi bi-clipboard-check"></i
+        ></span>
+      </div>
+      <strong>03</strong><small>Upcoming renewals</small>
+    </article>
+  </section>
+  <section class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">PROVIDER DIRECTORY</span>
+        <h3>Registered builders</h3>
+      </div>
+      <span class="subtle-count">3 sample records</span>
+    </div>
+    <div class="section-toolbar">
+      <div class="toolbar-filters">
+        <input
+          class="filter-control filter-search"
+          placeholder="Search provider, company or expertise"
+        /><select class="filter-control">
+          <option>All compliance states</option>
+          <option>Verified</option>
+          <option>Compliance due</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="team-table">
+        <thead>
+          <tr>
+            <th>BUILDER</th>
+            <th>COMPANY</th>
+            <th>EXPERTISE</th>
+            <th>VENUES</th>
+            <th>PROJECTS</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(b of builders;track b.id){
+          <tr>
+            <td>
+              <div class="table-person">
+                <span class="table-avatar">{{b.name.slice(0,1)}}</span>
+                <div><b>{{b.name}}</b><small>{{b.id}}</small></div>
+              </div>
+            </td>
+            <td>{{b.company}}</td>
+            <td>{{b.expertise}}</td>
+            <td>{{b.venues}}</td>
+            <td>{{b.projects}}</td>
+            <td>
+              <span
+                class="status-pill"
+                [class.status-available]="b.status==='Verified'"
+                [class.status-negotiating]="b.status!=='Verified'"
+                >{{b.status}}</span
+              >
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

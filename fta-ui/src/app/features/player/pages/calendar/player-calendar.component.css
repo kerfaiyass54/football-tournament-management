@@ -1,1 +1,66 @@
-.player-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.player-calendar button{height:42px;border:1px solid transparent;border-radius:9px;background:#17232c;color:#c6d0d6}.player-calendar button.has-event:after{content:' •';color:#c9f36a}.player-calendar button.selected{border-color:#c9f36a;background:#273727;color:#e5f4c8}.player-event{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #293641}.player-event-icon{width:38px;height:38px;border-radius:11px;background:#263a2a;color:#c9f36a;display:grid;place-items:center}.player-event-icon.training{background:#243443;color:#9fc2e0}.player-event-icon.medical{background:#3d2c2d;color:#e5a69c}.player-event-icon.personal{background:#373044;color:#c8b3e8}.player-event-type{font-size:9px;color:#c9f36a}.player-agenda{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #293641}.form-control,.form-select{background:#111b24;border-color:#34434e;color:#edf2f5}
+.player-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+}
+.player-calendar button {
+  height: 42px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #17232c;
+  color: #c6d0d6;
+}
+.player-calendar button.has-event:after {
+  content: " •";
+  color: #c9f36a;
+}
+.player-calendar button.selected {
+  border-color: #c9f36a;
+  background: #273727;
+  color: #e5f4c8;
+}
+.player-event {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #293641;
+}
+.player-event-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #263a2a;
+  color: #c9f36a;
+  display: grid;
+  place-items: center;
+}
+.player-event-icon.training {
+  background: #243443;
+  color: #9fc2e0;
+}
+.player-event-icon.medical {
+  background: #3d2c2d;
+  color: #e5a69c;
+}
+.player-event-icon.personal {
+  background: #373044;
+  color: #c8b3e8;
+}
+.player-event-type {
+  font-size: 9px;
+  color: #c9f36a;
+}
+.player-agenda {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid #293641;
+}
+.form-control,
+.form-select {
+  background: #111b24;
+  border-color: #34434e;
+  color: #edf2f5;
+}
