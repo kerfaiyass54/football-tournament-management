@@ -105,6 +105,10 @@ public class TransfertService {
             playerRepository.save(player);
             var cachedPlayer = cacheManager.getCache("players");
             if (cachedPlayer != null) cachedPlayer.evict(player.getId());
+            var cachedPages = cacheManager.getCache("players_pages");
+            if (cachedPages != null) cachedPages.clear();
+            var cachedNationality = cacheManager.getCache("players_nationality");
+            if (cachedNationality != null) cachedNationality.clear();
             transfer.setStatus(TransfertStatus.COMPLETED);
         } else {
             transfer.setStatus(TransfertStatus.CANCELLED);
