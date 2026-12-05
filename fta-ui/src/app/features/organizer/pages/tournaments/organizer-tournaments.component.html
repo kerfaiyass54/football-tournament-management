@@ -118,7 +118,7 @@
               </td>
               <td>
                 <div class="row-actions">
-                  <button
+                  <button class="row-action" (click)="openDraw(t)" [disabled]="drawnTournamentIds.has(t.id)" aria-label="Generate draw" title="Generate draw"><i class="bi bi-shuffle"></i></button><button
                     class="row-action"
                     (click)="edit(t)"
                     aria-label="Edit"
@@ -170,6 +170,21 @@
     </div>
   </section>
 </div>
+<section class="panel-card draw-panel">
+  <div class="panel-heading"><div><span class="eyebrow">AUTOMATED TOURNAMENT OPERATIONS</span><h3>Draw & fixture generation</h3><p class="page-subtitle">Generate balanced groups, fixtures, referee assignments and stadium rotations through the tournament orchestration agents.</p></div></div>
+  @if(drawSuccess){<p class="text-success">{{drawSuccess}}</p>}
+  @if(drawError){<p class="text-danger">{{drawError}}</p>}
+  @if(drawTournament;as tournament){
+    <div class="draw-config"><div><small>SELECTED TOURNAMENT</small><strong>{{tournament.name}}</strong></div>
+      <label>Number of groups<input type="number" min="1" [max]="Math.max(1, Math.floor(tournament.teams / 2))" [(ngModel)]="groupsCount"></label>
+      <label>Knockout qualifiers<select [(ngModel)]="knockoutQualifiers"><option [ngValue]="0">Group stage only</option><option [ngValue]="2">2 qualifiers</option><option [ngValue]="4">4 qualifiers</option><option [ngValue]="8">8 qualifiers</option><option [ngValue]="16">16 qualifiers</option></select></label>
+    </div>
+    <div class="draw-stadiums"><h4>Stadium rotation</h4><p>Select the registered venues that can host tournament fixtures.</p>
+      <div class="draw-stadium-grid">@for(stadium of stadiums;track stadium.id){<label><input type="checkbox" [checked]="selectedStadiumIds.includes(stadium.id)" (change)="toggleStadium(stadium.id,$any($event.target).checked)"><span><b>{{stadium.name}}</b><small>{{stadium.city}}</small></span></label>}@empty{<small>No stadiums were returned by the Stadium service.</small>}</div>
+    </div>
+    <div class="draw-actions"><button class="btn-quiet" type="button" (click)="drawTournament=null">Close</button><button class="btn-accent" type="button" [disabled]="drawing || !selectedStadiumIds.length || groupsCount<1" (click)="generateDraw()">{{drawing?'Generating draw…':'Generate draw & fixtures'}}</button></div>
+  }@else{<p class="page-subtitle">Choose the shuffle icon beside a tournament after registering its teams to configure the draw.</p>}
+</section>
 <app-organizer-dialog
   [open]="dialogOpen"
   [title]="editing ? 'Edit tournament' : 'Create tournament'"
