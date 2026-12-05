@@ -197,6 +197,21 @@
         }
       </article>
     </section>
+    <section class="analytics-grid" appReveal>
+      <article class="analytics-card focus-card">
+        <span class="eyebrow">FACILITY USAGE</span>
+        <h3>Training fields</h3>
+        <p>Sessions grouped by the field identifier recorded by the Training service</p>
+        @for (item of fieldUsageEntries(); track item.name) {
+          <div class="focus-row">
+            <div><span>Field {{ item.name }}</span><strong>{{ item.count }}</strong></div>
+            <div class="focus-track"><i [style.width.%]="stats.totalSessions ? (item.count / stats.totalSessions) * 100 : 0"></i></div>
+          </div>
+        } @empty {
+          <p>No field usage data is available.</p>
+        }
+      </article>
+    </section>
     <div class="search-footer">
       <label
         ><i class="bi bi-search"></i
