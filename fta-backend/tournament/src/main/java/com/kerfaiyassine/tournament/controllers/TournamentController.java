@@ -18,6 +18,8 @@ public class TournamentController {
  @GetMapping public List<Tournament> all(){return service.all();}
  @GetMapping("/dashboard") public TournamentDashboardResponse dashboard(){return dashboardService.getDashboard();}
  @GetMapping("/{id}") public Tournament get(@PathVariable String id){return service.get(id);}
+ @PutMapping("/{id}") public Tournament update(@PathVariable String id,@Valid @RequestBody TournamentRequest r){return service.update(id,r);}
+ @PatchMapping("/{id}/cancel") public Tournament cancel(@PathVariable String id){return service.cancel(id);}
  @PostMapping("/{id}/teams/{teamId}") public Tournament assign(@PathVariable String id,@PathVariable String teamId){return service.assignTeam(id,teamId);}
  @PostMapping("/{id}/groups") public Tournament groups(@PathVariable String id,@RequestBody List<List<String>> groups){return service.saveGroups(id,groups);}
  @GetMapping("/{id}/standings") public List<com.kerfaiyassine.tournament.entities.GroupInclude> standings(@PathVariable String id){return service.standings(id);}
