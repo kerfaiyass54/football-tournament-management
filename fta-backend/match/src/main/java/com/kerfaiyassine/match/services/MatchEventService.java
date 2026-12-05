@@ -30,8 +30,11 @@ public class MatchEventService {
     private final ResultService resultService;
     private final MatchScheduleEventPublisher scheduleEvents;
 
-    @Value("${referee.service.url:http://localhost:8084}")
+    @Value("${referee.service.url:http://localhost:8100}")
     private String refereeUrl;
+
+    @Value("${services.player.url:http://localhost:8051}")
+    private String playerUrl;
 
     public Match start(String matchId) {
         Match match = get(matchId);
@@ -68,6 +71,15 @@ public class MatchEventService {
                 && !request.teamId().equals(match.getAwayTeamId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Event team must participate in this match");
         }
+        String eventTeamId = request.teamId();
+        if (request.playerId() != null && !request.playerId().isBlank()) {
+            String playerTeamId = validatePlayerTeam(request.playerId(), match);
+            if (eventTeamId != null && !eventTeamId.equals(playerTeamId))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selected player does not belong to the selected event team");
+            eventTeamId = playerTeamId;
+        }
+        if (request.relatedPlayerId() != null && !request.relatedPlayerId().isBlank())
+            validatePlayerTeam(request.relatedPlayerId(), match);
 
         String decision = request.decision().toUpperCase(Locale.ROOT);
         String type = request.type().toUpperCase(Locale.ROOT);
@@ -85,7 +97,7 @@ public class MatchEventService {
         MatchEvent event = MatchEvent.builder()
                 .eventId(id).sequence(sequence).matchId(matchId).tournamentId(match.getTournamentId())
                 .homeTeamId(match.getHomeTeamId()).awayTeamId(match.getAwayTeamId())
-                .teamId(request.teamId()).playerId(request.playerId()).relatedPlayerId(request.relatedPlayerId())
+                .teamId(eventTeamId).playerId(request.playerId()).relatedPlayerId(request.relatedPlayerId())
                 .type(type).period(period).minute(request.minute()).addedTime(request.addedTime())
                 .description(request.description()).refereeId(request.refereeId()).decision(decision)
                 .occurredAt(now).metadata(request.metadata() == null ? Map.of() : request.metadata())
@@ -142,6 +154,23 @@ public class MatchEventService {
             scheduleEvents.publish("MATCH_FINISHED", saved);
         } catch (IllegalStateException alreadySaved) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, alreadySaved.getMessage(), alreadySaved);
+        }
+    }
+
+
+    private String validatePlayerTeam(String playerId, Match match) {
+        try {
+            JsonNode player = RestClient.create().get()
+                    .uri(playerUrl + "/player/{id}", playerId)
+                    .retrieve().body(JsonNode.class);
+            String teamId = player == null ? "" : player.path("teamId").asText();
+            if (!match.getHomeTeamId().equals(teamId) && !match.getAwayTeamId().equals(teamId))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Player does not belong to either team in this match");
+            return teamId;
+        } catch (ResponseStatusException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Player service could not verify the selected player", exception);
         }
     }
 
