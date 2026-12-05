@@ -28,8 +28,9 @@ public class MatchEventService {
     private final MongoTemplate mongo;
     private final ResultService resultService;
     private final MatchScheduleEventPublisher scheduleEvents;
+    private final RestClient.Builder clients;
 
-    @Value("${referee.service.url:http://localhost:8100}")
+    @Value("${services.referee.url:http://localhost:8100}")
     private String refereeUrl;
 
     @Value("${services.player.url:http://localhost:8051}")
@@ -44,7 +45,7 @@ public class MatchEventService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A referee must be assigned before kickoff");
         }
         try {
-            RestClient.create().get()
+            clients.build().get()
                     .uri(refereeUrl + "/referee/" + match.getRefereeId())
                     .retrieve().toBodilessEntity();
         } catch (Exception ex) {
