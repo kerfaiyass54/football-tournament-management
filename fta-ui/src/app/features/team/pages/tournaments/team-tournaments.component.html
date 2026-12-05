@@ -23,6 +23,7 @@
           <div class="card-metrics"><div><small>TEAMS</small><strong>{{ tournament.registeredTeams }}/{{ tournament.expectedTeams }}</strong></div><div><small>MATCHES</small><strong>{{ tournament.totalMatchesPlayed }}</strong></div><div><small>SQUAD</small><strong>{{ tournament.totalSquadPlayers }}</strong></div></div>
           @if (topTeam(tournament); as leader) { <div class="leader-row"><i class="bi bi-award"></i><span>Standings leader</span><strong>{{ leader.name }} · {{ leader.points }} pts</strong></div> }
           @if (tournament.insights.length) { <p class="insight-line"><i class="bi bi-stars"></i>{{ tournament.insights[0] }}</p> }
+          @if (tournament.unavailableTeams?.length) { <p class="insight-line"><i class="bi bi-info-circle"></i>Statistics unavailable for {{ tournament.unavailableTeams.length }} team(s)</p> }
         </article> }
       </div></section>
     }
