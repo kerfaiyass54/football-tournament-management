@@ -20,7 +20,7 @@
   </article>
   <article class="manager-stat">
     <small>PLAYER RATING</small><strong>8.2</strong
-    ><em style="color: #c9f36a">↑ 0.4 this month</em>
+    ><em class="player-positive-trend">↑ 0.4 this month</em>
   </article>
 </section>
 <div class="manager-grid-2 mt-4">
@@ -60,11 +60,11 @@
           <span>{{ a.name }}</span
           ><b>{{ a.value }}</b>
         </div>
-        <div class="progress" style="height: 7px; background: #293643">
+        <div class="progress player-attribute-progress">
           <div
             class="progress-bar"
             [style.width.%]="a.value"
-            style="background: #c9f36a"
+
           ></div>
         </div>
       </div>
