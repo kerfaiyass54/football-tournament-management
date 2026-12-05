@@ -1,6 +1,5 @@
 import { Routes } from "@angular/router";
 import { TeamShellComponent } from "./layout/team-shell.component";
-import { DetailsPage } from "./details-page/details-page";
 import { TeamDashboardComponent } from "./pages/dashboard/team-dashboard.component";
 import { TeamPlayersComponent } from "./pages/players/team-players.component";
 import { TeamManagerComponent } from "./pages/manager/team-manager.component";
@@ -14,8 +13,6 @@ export const TEAM_ROUTES: Routes = [
     component: TeamShellComponent,
     children: [
       { path: "", component: TeamDashboardComponent, pathMatch: "full" },
-      { path: "details", component: DetailsPage },
-      { path: "details/:id", component: DetailsPage },
       { path: "players", component: TeamPlayersComponent },
       { path: "players/:id", component: TeamPlayersComponent },
       { path: "manager", component: TeamManagerComponent },

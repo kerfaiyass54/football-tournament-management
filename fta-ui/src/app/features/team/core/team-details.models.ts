@@ -1,3 +1,4 @@
+// Mirrors TeamDTO returned by the Team service.
 export interface TeamSummary {
   id: string;
   name: string;
@@ -9,9 +10,12 @@ export interface TeamSummary {
   status: string;
   establishYear: number;
   budget: number;
-  stadiumId?: string | null;
-  playerIds?: string[];
-  managerIds?: string[];
+  stadiumId: string | null;
+  playerIds: string[] | null;
+  contractIds: string[] | null;
+  managerIds: string[] | null;
+  careerIds: string[] | null;
+  transferIds: string[] | null;
 }
 
 export interface TeamPage<T> {
@@ -63,6 +67,7 @@ export interface PlayerPerformanceSummary {
   cards: number;
 }
 
+// Mirrors TeamStatistics returned as clubStatistics by TeamDetailsService.
 export interface TeamClubStatistics {
   teamId: string;
   players: number;
@@ -70,24 +75,25 @@ export interface TeamClubStatistics {
   contracts: number;
   transfers: number;
   careers: number;
-  stadiumId?: string | null;
-  ranking: number;
-  budget: number;
+  stadiumId: string | null;
+  ranking: number | null;
+  budget: number | null;
 }
 
+// Shape returned by the configured team-statistics service integration.
 export interface TeamPerformanceStatistics {
-  teamId: string;
-  matchesPlayed: number;
-  wins: number;
-  draws: number;
-  losses: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDifference: number;
-  possessionPercent: number;
-  averageGoalsFor: number;
-  averageGoalsAgainst: number;
-  totals: Record<string, number>;
+  teamId?: string;
+  matchesPlayed?: number;
+  wins?: number;
+  draws?: number;
+  losses?: number;
+  goalsFor?: number;
+  goalsAgainst?: number;
+  goalDifference?: number;
+  possessionPercent?: number;
+  averageGoalsFor?: number;
+  averageGoalsAgainst?: number;
+  totals?: Record<string, number>;
 }
 
 export interface TeamDetailsResponse {

@@ -1,74 +1,144 @@
-<div class="team-page dashboard-page">
-  <section class="page-heading" appReveal>
+<div class="dashboard-page overview-page">
+  <header class="page-heading" appReveal>
     <div>
-      <div class="eyebrow"><span class="eyebrow-line"></span> TEAM OPERATIONS</div>
+      <span class="eyebrow"><i class="bi bi-shield-check"></i> CLUB INTELLIGENCE</span>
       <h1>Team <span>overview.</span></h1>
-      <p class="page-subtitle">A live view of your club, squad and upcoming fixtures.</p>
+      <p>Club identity, squad structure, competition history and on-pitch performance in one workspace.</p>
     </div>
     <label class="team-picker">
-      <span>TEAM</span>
-      <select [ngModel]="selectedTeamId" (ngModelChange)="selectTeam($event)" [disabled]="loading || !teams.length">
-        @for (team of teams; track team.id) {
-          <option [value]="team.id">{{ team.name }} · {{ team.city }}</option>
+      <span>SELECT TEAM</span>
+      <select [ngModel]="selectedTeamId" (ngModelChange)="selectTeam($event)" [disabled]="loadingTeams || !teams.length" aria-label="Select team">
+        @for (item of teams; track item.id) {
+          <option [value]="item.id">{{ item.name }} · {{ item.city }}</option>
         }
       </select>
     </label>
-  </section>
+  </header>
 
-  @if (loading) {
-    <section class="dashboard-state"><span class="loader"></span><p>Loading team workspace…</p></section>
+  @if (loadingTeams || loadingDetails) {
+    <section class="loading-panel"><span class="loader"></span><span>{{ loadingTeams ? "Loading clubs…" : "Building team overview…" }}</span></section>
   } @else if (error) {
-    <section class="dashboard-state error-state">
-      <i class="bi bi-cloud-slash"></i><h2>Workspace unavailable</h2><p>{{ error }}</p>
-    </section>
-  } @else if (statistics; as stats) {
-    <section class="team-identity-card" appReveal>
-      <div>
-        <span class="eyebrow">CLUB PROFILE</span>
-        <h2>{{ selectedTeam?.name }}</h2>
-        <p><i class="bi bi-geo-alt"></i> {{ selectedTeam?.city }}</p>
+    <section class="empty-panel" appReveal><i class="bi bi-cloud-slash"></i><h2>Team overview unavailable</h2><p>{{ error }}</p></section>
+  } @else if (details; as data) {
+    <section class="club-hero" appReveal>
+      <div class="club-identity">
+        <div class="club-crest" [style.--crest-primary]="data.team.color1" [style.--crest-secondary]="data.team.color2"><i class="bi bi-shield-fill"></i></div>
+        <div>
+          <span class="eyebrow">OFFICIAL CLUB PROFILE</span>
+          <h2>{{ data.team.name }}</h2>
+          <p><i class="bi bi-geo-alt"></i> {{ data.team.city }} <span>·</span> Founded {{ data.team.establishYear }}</p>
+        </div>
       </div>
-      <div class="ranking-block">
-        <small>LEAGUE RANKING</small>
-        <strong>{{ stats.ranking ?? "—" }}</strong>
+      <div class="club-meta">
+        <span class="status-chip">{{ label(data.team.status) }}</span>
+        <div><small>LEAGUE RANK</small><strong>#{{ data.team.ranking ?? "—" }}</strong></div>
+        <div><small>REGISTERED</small><strong>{{ data.team.creationDate | date:"MMM yyyy" }}</strong></div>
       </div>
     </section>
 
-    <section class="stats-grid" appReveal>
-      <article class="overview-stat"><span class="stat-icon lime"><i class="bi bi-people"></i></span><small>SQUAD MEMBERS</small><strong>{{ stats.players }}</strong><span>Registered players</span></article>
-      <article class="overview-stat"><span class="stat-icon violet"><i class="bi bi-person-badge"></i></span><small>MANAGERS</small><strong>{{ stats.managers }}</strong><span>Assigned managers</span></article>
-      <article class="overview-stat"><span class="stat-icon blue"><i class="bi bi-file-earmark-check"></i></span><small>CONTRACTS</small><strong>{{ stats.contracts }}</strong><span>Recorded contracts</span></article>
-      <article class="overview-stat"><span class="stat-icon orange"><i class="bi bi-arrow-left-right"></i></span><small>TRANSFERS</small><strong>{{ stats.transfers }}</strong><span>Recorded transfer links</span></article>
+    <section class="metrics-grid" appReveal>
+      <article class="metric-card accent-lime"><span><i class="bi bi-calendar2-check"></i> Matches</span><strong>{{ performance?.matchesPlayed ?? data.matchResults.length }}</strong><small>Recorded fixtures</small></article>
+      <article class="metric-card accent-cyan"><span><i class="bi bi-trophy"></i> Win rate</span><strong>{{ winRate }}<em>%</em></strong><small>{{ performance?.wins ?? 0 }} wins · {{ performance?.draws ?? 0 }} draws</small></article>
+      <article class="metric-card accent-violet"><span><i class="bi bi-bullseye"></i> Goals scored</span><strong>{{ goalsFor }}</strong><small>{{ goalsAgainst }} conceded</small></article>
+      <article class="metric-card accent-orange"><span><i class="bi bi-people"></i> Squad</span><strong>{{ data.clubStatistics.players }}</strong><small>{{ data.clubStatistics.managers }} managers · {{ data.clubStatistics.contracts }} contracts</small></article>
     </section>
 
-    <section class="dashboard-columns">
-      <article class="dashboard-panel" appReveal>
-        <div class="panel-heading"><div><span class="eyebrow">FIXTURE LIST</span><h2>Upcoming matches</h2></div><a routerLink="/team/schedule">Full schedule <i class="bi bi-arrow-up-right"></i></a></div>
-        @if (upcomingMatches.length) {
-          <div class="fixture-list">
-            @for (match of upcomingMatches; track match.id) {
-              <div class="fixture-row">
-                <div class="fixture-date"><strong>{{ match.date | date:"dd" }}</strong><span>{{ match.date | date:"MMM" }}</span></div>
-                <div class="fixture-info"><strong>{{ venue(match) }} fixture</strong><small>Opponent team · {{ opponent(match) }}</small><small>{{ label(match.type) }} · {{ label(match.status) }}</small></div>
-                <time>{{ match.time || "TBC" }}</time>
-              </div>
+    <section class="club-facts-grid" appReveal>
+      <article class="fact-card"><small>CLUB BUDGET</small><strong>{{ data.team.budget | currency:"EUR":"symbol":"1.0-0" }}</strong></article>
+      <article class="fact-card"><small>TRANSFERS</small><strong>{{ data.clubStatistics.transfers }}</strong></article>
+      <article class="fact-card"><small>CAREERS</small><strong>{{ data.clubStatistics.careers }}</strong></article>
+      <article class="fact-card"><small>STADIUM ID</small><strong>{{ data.team.stadiumId || "Not assigned" }}</strong></article>
+    </section>
+
+    <div class="content-grid">
+      <section class="glass-panel results-panel" appReveal>
+        <div class="section-heading"><div><span class="eyebrow">MATCH CENTRE</span><h2>Recent results</h2></div><span class="section-count">{{ data.matchResults.length }} total</span></div>
+        @if (recentResults.length) {
+          <div class="result-list">
+            @for (result of recentResults; track result.id) {
+              <article class="result-row">
+                <div class="result-opponent"><span class="mini-crest"><i class="bi bi-shield"></i></span><div><strong>{{ opponentId(result) }}</strong><small>Match {{ result.matchId }}</small></div></div>
+                <strong class="result-score">{{ scoreForTeam(result) }}</strong>
+                <span class="result-tag" [class]="resultClass(result)">{{ resultLabel(result) }}</span>
+              </article>
             }
           </div>
-        } @else {
-          <div class="panel-empty"><i class="bi bi-calendar2-check"></i><strong>No upcoming fixtures this month</strong><span>Check the schedule for other dates.</span></div>
-        }
-      </article>
+        } @else { <p class="panel-empty">No match results have been recorded for this team.</p> }
+      </section>
 
-      <article class="dashboard-panel quick-panel" appReveal>
-        <div class="panel-heading"><div><span class="eyebrow">CLUB WORKSPACE</span><h2>Quick access</h2></div><i class="bi bi-lightning-charge"></i></div>
+      <section class="glass-panel performance-panel" appReveal>
+        <div class="section-heading"><div><span class="eyebrow">TEAM ANALYTICS</span><h2>Performance</h2></div><span class="ai-indicator"><i class="bi bi-stars"></i> AI insights</span></div>
+        @if (performance; as stats) {
+          <div class="possession-summary">
+            <div><small>AVERAGE POSSESSION</small><strong>{{ stats.possessionPercent ?? 0 }}<em>%</em></strong></div>
+            <div class="possession-track"><span [style.width.%]="stats.possessionPercent ?? 0"></span></div>
+          </div>
+          <div class="analytics-grid">
+            <div><small>GOAL DIFFERENCE</small><strong>{{ (stats.goalDifference ?? 0) > 0 ? "+" : "" }}{{ stats.goalDifference ?? 0 }}</strong></div>
+            <div><small>AVERAGE GOALS</small><strong>{{ stats.averageGoalsFor ?? 0 }}</strong></div>
+            <div><small>LOSSES</small><strong>{{ stats.losses ?? 0 }}</strong></div>
+            <div><small>SHOTS ON TARGET</small><strong>{{ stats.totals?.["shotsOnTarget"] ?? 0 }}</strong></div>
+          </div>
+        } @else { <p class="panel-empty">The team statistics service has not returned performance data yet.</p> }
+      </section>
+    </div>
+
+    <div class="content-grid overview-lower-grid">
+      <section class="glass-panel" appReveal>
+        <div class="section-heading"><div><span class="eyebrow">FIXTURE LIST</span><h2>Upcoming matches</h2></div><a class="section-count" routerLink="/team/schedule">Full schedule ↗</a></div>
+        @if (upcomingMatches.length) {
+          <div class="upcoming-list">
+            @for (match of upcomingMatches; track match.id) {
+              <article class="upcoming-row">
+                <div class="upcoming-date"><strong>{{ match.date | date:"dd" }}</strong><small>{{ match.date | date:"MMM" }}</small></div>
+                <div><strong>{{ venue(match) }} fixture</strong><small>Opponent · {{ opponent(match) }}</small><small>{{ label(match.type) }} · {{ label(match.status) }}</small></div>
+                <time>{{ match.time || "TBC" }}</time>
+              </article>
+            }
+          </div>
+        } @else { <p class="panel-empty">No upcoming fixtures in this month.</p> }
+      </section>
+      <section class="glass-panel quick-panel" appReveal>
+        <div class="section-heading"><div><span class="eyebrow">CLUB WORKSPACE</span><h2>Quick access</h2></div><i class="bi bi-lightning-charge"></i></div>
         <div class="quick-grid">
           <a routerLink="/team/players"><i class="bi bi-people"></i><span><b>Players</b><small>Review the squad</small></span></a>
+          <a routerLink="/team/manager"><i class="bi bi-person-badge"></i><span><b>Manager</b><small>Staff information</small></span></a>
           <a routerLink="/team/transfers"><i class="bi bi-arrow-left-right"></i><span><b>Transfers</b><small>Track negotiations</small></span></a>
-          <a routerLink="/team/trainings"><i class="bi bi-activity"></i><span><b>Training</b><small>Review sessions and workload</small></span></a>
+          <a routerLink="/team/trainings"><i class="bi bi-activity"></i><span><b>Training</b><small>Sessions and workload</small></span></a>
           <a routerLink="/team/tournaments"><i class="bi bi-trophy"></i><span><b>Tournaments</b><small>Competition overview</small></span></a>
         </div>
-      </article>
+      </section>
+    </div>
+
+    <section class="glass-panel players-panel" appReveal>
+      <div class="section-heading"><div><span class="eyebrow">INDIVIDUAL CONTRIBUTION</span><h2>Player performances</h2></div><span class="section-count">{{ playerRows.length }} players tracked</span></div>
+      @if (playerRows.length) {
+        <div class="table-scroll"><table><thead><tr><th>PLAYER ID</th><th>APPS</th><th>MINUTES</th><th>AVG. RATING</th><th>GOALS</th><th>ASSISTS</th><th>CARDS</th></tr></thead><tbody>
+          @for (player of playerRows; track player.playerId) {
+            <tr><td><span class="player-avatar"><i class="bi bi-person"></i></span>{{ player.playerId }}</td><td>{{ player.appearances }}</td><td>{{ player.minutesPlayed }}</td><td><span class="rating-pill">{{ player.averageRating | number:"1.1-1" }}</span></td><td>{{ player.goals }}</td><td>{{ player.assists }}</td><td>{{ player.cards }}</td></tr>
+          }
+        </tbody></table></div>
+      } @else { <p class="panel-empty">Player performance records will appear after match participation data is recorded.</p> }
     </section>
-    <p class="data-note"><i class="bi bi-database-check"></i> Statistics and fixtures are loaded from the Team service APIs.</p>
+
+    <section class="glass-panel tournaments-panel" appReveal>
+      <div class="section-heading"><div><span class="eyebrow">COMPETITION HISTORY</span><h2>Tournaments</h2></div><span class="section-count">{{ data.tournaments.length }} registered</span></div>
+      @if (data.tournaments.length) {
+        <div class="tournament-grid">
+          @for (tournament of data.tournaments; track tournament.id) {
+            <article class="tournament-card">
+              <span class="tournament-icon"><i class="bi bi-trophy"></i></span>
+              <div><strong>{{ tournament.name }}</strong><small>{{ label(tournament.type) }} · {{ label(tournament.format) }}</small></div>
+              <span class="tournament-status">{{ label(tournament.status) }}</span>
+              <small class="tournament-dates">{{ tournament.dateStart | date:"mediumDate" }} — {{ tournament.dateEnd | date:"mediumDate" }}</small>
+            </article>
+          }
+        </div>
+      } @else { <p class="panel-empty">This team is not currently registered in a tournament.</p> }
+    </section>
+
+    @if (data.unavailableSources.length) {
+      <p class="source-warning"><i class="bi bi-info-circle"></i> Some integrations are temporarily unavailable: {{ data.unavailableSources.join(", ") }}. The rest of the overview is still available.</p>
+    }
   }
 </div>
