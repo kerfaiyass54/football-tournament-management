@@ -4,4 +4,4 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 public record TournamentMatchDetailsResponse(String id, LocalDate date, LocalTime time,
         String homeTeamName, String awayTeamName, String stadiumName,
-        String refereeId, String refereeName, String round, MatchStatus status) {}
+        String refereeName, String round, MatchStatus status) {}
