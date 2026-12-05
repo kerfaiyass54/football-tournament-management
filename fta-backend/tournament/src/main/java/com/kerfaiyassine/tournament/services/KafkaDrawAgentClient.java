@@ -84,7 +84,7 @@ public class KafkaDrawAgentClient {
 
     @KafkaListener(
             topics = "${app.kafka.topics.tournament-draw-results:tournament.draw.completed}",
-            groupId = "${app.kafka.draw-result-group:tournament-service-draw-results}",
+            groupId = "${app.kafka.draw-result-group:tournament-service-draw-results-${random.uuid}}",
             containerFactory = "drawResultKafkaListenerContainerFactory"
     )
     public void receiveResult(String rawMessage) {
