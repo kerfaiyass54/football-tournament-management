@@ -24,9 +24,21 @@ app = FastAPI(title="Team Match Analytics Service", version="2.0.0", lifespan=li
 def health():
     try:
         mongo.admin.command("ping")
-        return {"status": "UP", "service": "team-statistics-agent"}
+        return {"status": "UP", "service": "team-statistics-agent", "consumer": worker.status()}
     except Exception as exc:
         raise HTTPException(status_code=503, detail="MongoDB unavailable") from exc
+
+@app.get("/ready")
+def readiness():
+    try:
+        mongo.admin.command("ping")
+        return {"ready": True, "consumer": worker.status()}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Dependencies are not ready") from exc
+
+@app.get("/worker/status")
+def worker_status():
+    return worker.status()
 
 @app.get("/matches/{match_id}/statistics")
 def match_statistics(match_id: str):
