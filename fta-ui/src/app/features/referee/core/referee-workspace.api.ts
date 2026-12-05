@@ -17,6 +17,8 @@ export interface RefereeMatchDetails {
   stadiumName: string;
   round: string | null;
   matchNumber: number | null;
+  homeGoals: number | null;
+  awayGoals: number | null;
   status: string;
 }
 export interface RefereeEventRequest {
