@@ -2,6 +2,7 @@ package com.kerfaiyassine.train.services;
 
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
+import com.kerfaiyassine.train.events.TrainingScheduleEventPublisher;
 import com.kerfaiyassine.train.repositories.FieldRepository;
 import com.kerfaiyassine.train.repositories.TrainingRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.List;
 public class TrainingService {
     private final FieldRepository fieldRepository;
     private final TrainingRepository trainingRepository;
+    private final TrainingScheduleEventPublisher scheduleEventPublisher;
 
     public Field createField(Field field) { return fieldRepository.save(field); }
     public Field getField(String id) {
@@ -34,7 +36,9 @@ public class TrainingService {
         getField(training.getFieldId());
         if (training.getDate().isBefore(LocalDate.now()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Training date cannot be in the past");
-        return trainingRepository.save(training);
+        Training saved = trainingRepository.save(training);
+        scheduleEventPublisher.publish("TRAINING_CREATED", saved);
+        return saved;
     }
     public List<Training> findByField(String fieldId) { getField(fieldId); return trainingRepository.findByFieldIdOrderByDateDesc(fieldId); }
     public List<Training> findByTeam(String teamId) { return trainingRepository.findByTeamIdOrderByDateDesc(teamId); }
