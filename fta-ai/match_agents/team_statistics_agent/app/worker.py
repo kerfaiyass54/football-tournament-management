@@ -130,7 +130,7 @@ class TeamStatisticsWorker:
     def _get_producer(self) -> KafkaProducer:
         if self.producer is None:
             self.producer = KafkaProducer(
-                bootstrap_servers=self.bootstrap, acks="all", retries=5, enable_idempotence=True,
+                bootstrap_servers=self.bootstrap, acks="all", retries=5,
                 key_serializer=lambda value: value if isinstance(value, bytes) else str(value).encode("utf-8"),
                 value_serializer=lambda value: json.dumps(value, default=str).encode("utf-8"),
             )
