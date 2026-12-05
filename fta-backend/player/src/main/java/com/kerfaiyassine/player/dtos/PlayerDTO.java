@@ -13,6 +13,7 @@ import lombok.*;
 @Setter
 public class PlayerDTO {
     private String id;
+    private String teamId;
     private String name;
     private int age;
     private String nationality;
