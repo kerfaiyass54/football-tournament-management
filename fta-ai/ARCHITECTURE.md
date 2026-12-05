@@ -58,6 +58,9 @@ Uses separate draw, fixture, referee/stadium assignment and validation agents. T
 ### Platform analytics
 Read-only aggregation over configured service APIs. Unconfigured or unavailable upstreams are represented as unavailable, not as zero counts.
 
+### Structured data explainer
+A deterministic FastAPI utility for explaining service JSON responses. It bounds request/output size and nesting, redacts common credential and contact fields, and does not invent facts or claim to use an LLM.
+
 ## Local infrastructure
 
 `fta-environment/docker-compose.yml` now provisions a single-node Kafka KRaft broker, explicit topics, MongoDB-backed Python agents, the draw service and platform analytics.
