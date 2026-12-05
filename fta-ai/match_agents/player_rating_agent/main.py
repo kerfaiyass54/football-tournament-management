@@ -1,48 +1,113 @@
-import json, logging, os, threading, time
-from datetime import datetime, timezone
+import json
+import logging
+import os
+import threading
+import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+
 from fastapi import FastAPI
 from kafka import KafkaConsumer
-from pymongo import MongoClient, ASCENDING
+from pymongo import ASCENDING, MongoClient
 
-logging.basicConfig(level=os.getenv("LOG_LEVEL","INFO"))
-db=MongoClient(os.getenv("MONGODB_URI","mongodb://localhost:27017"),serverSelectionTimeoutMS=3000)[os.getenv("MONGODB_DATABASE","football_match_ai")]
-ratings=db["player_match_ratings"]; inbox=db["processed_events"]
-inbox.create_index([("agent",ASCENDING),("eventId",ASCENDING)],unique=True)
-WEIGHTS={"GOAL":1.8,"OWN_GOAL":-1.5,"SHOT_ON_TARGET":.25,"SHOT":.10,"SAVE":.45,"PASS_COMPLETED":.03,"CROSS":.08,"TACKLE":.12,"FOUL":-.12,"YELLOW_CARD":-.45,"RED_CARD":-1.2}
-stop=threading.Event()
+from rating_logic import calculate_rating
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+log = logging.getLogger(__name__)
+client = MongoClient(os.getenv("MONGODB_URI", "mongodb://localhost:27017"), serverSelectionTimeoutMS=3000)
+db = client[os.getenv("MONGODB_DATABASE", "football_match_ai")]
+ratings = db["player_match_ratings"]
+event_ledger = db["player_rating_events"]
+inbox = db["processed_events"]
+event_ledger.create_index([("matchId", ASCENDING), ("playerId", ASCENDING), ("eventId", ASCENDING)], unique=True)
+inbox.create_index([("agent", ASCENDING), ("eventId", ASCENDING)], unique=True)
+stop = threading.Event()
+
+
 def consume():
- while not stop.is_set():
-  consumer=None
-  try:
-   consumer=KafkaConsumer(os.getenv("MATCH_EVENTS_TOPIC","match.events.raw"),bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP_SERVERS","localhost:9092"),group_id="player-rating-agent-v1",enable_auto_commit=False,auto_offset_reset="earliest",value_deserializer=lambda x:json.loads(x.decode()),consumer_timeout_ms=1000)
-   for e in consumer:
-    event=e.value; eid=event["eventId"]; pid=event.get("playerId")
-    if inbox.find_one({"agent":"player-rating-agent-v1","eventId":eid}):
-     consumer.commit(); continue
-    if pid and event.get("decision","CONFIRMED")=="CONFIRMED":
-     key={"matchId":event["matchId"],"playerId":pid}
-     current=ratings.find_one(key) or {"matchId":event["matchId"],"playerId":pid,"rating":6.0,"events":0,"positiveContributions":0,"negativeContributions":0}
-     delta=WEIGHTS.get(event["type"],0.0)
-     current["rating"]=round(max(1.0,min(10.0,current["rating"]+delta)),2); current["events"]+=1
-     if delta>0: current["positiveContributions"]+=1
-     if delta<0: current["negativeContributions"]+=1
-     current.update(lastEventId=eid,updatedAt=datetime.now(timezone.utc))
-     ratings.replace_one(key,current,upsert=True)
-    inbox.insert_one({"agent":"player-rating-agent-v1","eventId":eid,"matchId":event["matchId"],"processedAt":time.time()})
-    consumer.commit()
-  except Exception: logging.exception("Player rating consumer failed; retrying"); time.sleep(5)
-  finally:
-   if consumer: consumer.close()
+    while not stop.is_set():
+        consumer = None
+        try:
+            consumer = KafkaConsumer(
+                os.getenv("MATCH_EVENTS_TOPIC", "match.events.raw"),
+                bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
+                group_id="player-rating-agent-v2",
+                enable_auto_commit=False,
+                auto_offset_reset="earliest",
+                value_deserializer=lambda raw: json.loads(raw.decode()),
+                consumer_timeout_ms=1000,
+            )
+            for message in consumer:
+                event = message.value
+                event_id = event.get("eventId")
+                match_id = event.get("matchId")
+                player_id = event.get("playerId")
+                if not event_id or not match_id:
+                    log.warning("Ignoring malformed match event without eventId/matchId")
+                    consumer.commit()
+                    continue
+                if player_id and event.get("decision", "CONFIRMED") == "CONFIRMED":
+                    event_ledger.update_one(
+                        {"eventId": event_id},
+                        {"$setOnInsert": {
+                            "eventId": event_id,
+                            "matchId": match_id,
+                            "playerId": player_id,
+                            "type": event.get("type", "OTHER"),
+                            "decision": event.get("decision", "CONFIRMED"),
+                            "occurredAt": event.get("occurredAt"),
+                        }},
+                        upsert=True,
+                    )
+                    contributions = list(event_ledger.find({"matchId": match_id, "playerId": player_id}))
+                    result = calculate_rating(contributions)
+                    ratings.replace_one(
+                        {"matchId": match_id, "playerId": player_id},
+                        {
+                            "matchId": match_id,
+                            "playerId": player_id,
+                            **result,
+                            "updatedAt": datetime.now(timezone.utc),
+                        },
+                        upsert=True,
+                    )
+                inbox.update_one(
+                    {"agent": "player-rating-agent-v2", "eventId": event_id},
+                    {"$setOnInsert": {"agent": "player-rating-agent-v2", "eventId": event_id, "matchId": match_id, "processedAt": time.time()}},
+                    upsert=True,
+                )
+                consumer.commit()
+        except Exception:
+            log.exception("Player rating consumer failed; reconnecting")
+            time.sleep(5)
+        finally:
+            if consumer:
+                consumer.close()
+
+
 @asynccontextmanager
 async def lifespan(app):
- threading.Thread(target=consume,daemon=True).start()
- yield
- stop.set()
-app=FastAPI(title="Player Rating Agent",version="1.0.0",lifespan=lifespan)
+    thread = threading.Thread(target=consume, daemon=True)
+    thread.start()
+    yield
+    stop.set()
+    thread.join(timeout=5)
+    client.close()
+
+
+app = FastAPI(title="Player Rating Agent", version="2.0.0", lifespan=lifespan)
+
+
 @app.get("/health")
-def health(): return {"status":"UP","agent":"player-rating-agent","inputTopic":"match.events.raw"}
+def health():
+    return {"status": "UP", "agent": "player-rating-agent", "consumerGroup": "player-rating-agent-v2"}
+
+
 @app.get("/matches/{match_id}/ratings")
-def match_ratings(match_id:str): return list(ratings.find({"matchId":match_id},{"_id":0}).sort("rating",-1))
+def match_ratings(match_id: str):
+    return list(ratings.find({"matchId": match_id}, {"_id": 0}).sort("rating", -1))
+
+
 @app.get("/players/{player_id}/ratings")
-def player_ratings(player_id:str): return list(ratings.find({"playerId":player_id},{"_id":0}).sort("updatedAt",-1))
+def player_ratings(player_id: str):
+    return list(ratings.find({"playerId": player_id}, {"_id": 0}).sort("updatedAt", -1))
