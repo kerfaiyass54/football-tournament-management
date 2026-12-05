@@ -1,5 +1,4 @@
 package com.kerfaiyassine.supporter.repositories;
-
 import com.kerfaiyassine.supporter.entities.Supporter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
