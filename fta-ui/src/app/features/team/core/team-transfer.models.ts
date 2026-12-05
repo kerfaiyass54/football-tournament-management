@@ -22,8 +22,14 @@ export interface PlayerCandidate {
 }
 
 export type TransferStatus =
-  | "OPENED" | "PROPOSED" | "NEGOTIATING" | "ACCEPTED"
-  | "REFUSED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+  | "OPENED"
+  | "PROPOSED"
+  | "NEGOTIATING"
+  | "ACCEPTED"
+  | "REFUSED"
+  | "COMPLETED"
+  | "REJECTED"
+  | "CANCELLED";
 
 export interface TeamTransferRecord {
   id: string;

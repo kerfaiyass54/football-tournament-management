@@ -1,51 +1,232 @@
 <div class="transfers-page">
   <header class="transfers-heading" appReveal>
-    <div><span class="eyebrow"><i class="bi bi-arrow-left-right"></i> SQUAD PLANNING</span><h1>Transfer <span>desk.</span></h1><p>Send terms to players, review their decisions and finalize accepted offers.</p></div>
+    <div>
+      <span class="eyebrow"
+        ><i class="bi bi-arrow-left-right"></i> SQUAD PLANNING</span
+      >
+      <h1>Transfer <span>desk.</span></h1>
+      <p>
+        Send terms to players, review their decisions and finalize accepted
+        offers.
+      </p>
+    </div>
     <div class="heading-controls">
-      <label class="team-picker"><span>TEAM</span><select [ngModel]="selectedTeamId" (ngModelChange)="selectTeam($event)" [disabled]="loading || !teams.length" aria-label="Select team">
-        @for (team of teams; track team.id) { <option [value]="team.id">{{ team.name }} · {{ team.city }}</option> }
-      </select></label>
-      <button class="primary-button" type="button" (click)="wizardOpen = true" [disabled]="!selectedTeamId"><i class="bi bi-plus-lg"></i> New offers</button>
+      <label class="team-picker"
+        ><span>TEAM</span
+        ><select
+          [ngModel]="selectedTeamId"
+          (ngModelChange)="selectTeam($event)"
+          [disabled]="loading || !teams.length"
+          aria-label="Select team"
+        >
+          @for (team of teams; track team.id) {
+            <option [value]="team.id">{{ team.name }} · {{ team.city }}</option>
+          }
+        </select></label
+      >
+      <button
+        class="primary-button"
+        type="button"
+        (click)="wizardOpen = true"
+        [disabled]="!selectedTeamId"
+      >
+        <i class="bi bi-plus-lg"></i> New offers
+      </button>
     </div>
   </header>
   @if (loading || loadingTransfers) {
-    <section class="loading-panel"><span class="loader"></span><span>{{ loading ? "Loading teams…" : "Loading transfer desk…" }}</span></section>
+    <section class="loading-panel">
+      <span class="loader"></span
+      ><span>{{ loading ? "Loading teams…" : "Loading transfer desk…" }}</span>
+    </section>
   } @else if (error && !transfers.length) {
-    <section class="empty-panel" appReveal><i class="bi bi-cloud-slash"></i><h2>Transfer desk unavailable</h2><p>{{ error }}</p></section>
+    <section class="empty-panel" appReveal>
+      <i class="bi bi-cloud-slash"></i>
+      <h2>Transfer desk unavailable</h2>
+      <p>{{ error }}</p>
+    </section>
   } @else {
     <section class="transfer-stats" appReveal>
-      <article class="stat-card"><span class="stat-icon lime"><i class="bi bi-inbox"></i></span><small>Awaiting player</small><strong>{{ openCount }}</strong></article>
-      <article class="stat-card"><span class="stat-icon violet"><i class="bi bi-check2-circle"></i></span><small>Accepted offers</small><strong>{{ acceptedCount }}</strong></article>
-      <article class="stat-card"><span class="stat-icon cyan"><i class="bi bi-trophy"></i></span><small>Completed moves</small><strong>{{ completedCount }}</strong></article>
-      <article class="stat-card"><span class="stat-icon orange"><i class="bi bi-cash-stack"></i></span><small>Offer value · EUR only</small><strong>{{ totalValue | currency:"EUR":"symbol":"1.0-0" }}</strong></article>
+      <article class="stat-card">
+        <span class="stat-icon lime"><i class="bi bi-inbox"></i></span
+        ><small>Awaiting player</small><strong>{{ openCount }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon violet"><i class="bi bi-check2-circle"></i></span
+        ><small>Accepted offers</small><strong>{{ acceptedCount }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon cyan"><i class="bi bi-trophy"></i></span
+        ><small>Completed moves</small><strong>{{ completedCount }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon orange"><i class="bi bi-cash-stack"></i></span
+        ><small>Offer value · EUR only</small
+        ><strong>{{
+          totalValue | currency: "EUR" : "symbol" : "1.0-0"
+        }}</strong>
+      </article>
     </section>
     <section class="transfer-panel" appReveal>
-      <div class="panel-heading"><div><span class="eyebrow">TRANSFER REGISTER</span><h2>Player offers</h2></div><span class="record-count">{{ filteredTransfers.length }} records</span></div>
-      <div class="toolbar">
-        <label class="search-box"><i class="bi bi-search"></i><input [(ngModel)]="search" (ngModelChange)="page = 1" placeholder="Search player or ID…" aria-label="Search transfer records"></label>
-        <select [(ngModel)]="statusFilter" (ngModelChange)="page = 1" aria-label="Filter by status"><option value="ALL">All statuses</option><option value="OPENED">Opened</option><option value="PROPOSED">Proposed</option><option value="NEGOTIATING">Negotiating</option><option value="ACCEPTED">Accepted</option><option value="REFUSED">Refused</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="REJECTED">Rejected</option></select>
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">TRANSFER REGISTER</span>
+          <h2>Player offers</h2>
+        </div>
+        <span class="record-count">{{ filteredTransfers.length }} records</span>
       </div>
-      <div class="table-scroll"><table><thead><tr><th>PLAYER</th><th>OFFER TERMS</th><th>TRANSFER DATE</th><th>STATUS</th><th>TEAM DECISION</th></tr></thead><tbody>
-        @for (transfer of pageItems; track transfer.id) {
-          <tr appReveal>
-            <td><div class="player-cell"><span class="player-avatar">{{ initials(transfer.playerName) }}</span><span><strong>{{ transfer.playerName }}</strong><small>{{ transfer.playerNationality }} · {{ transfer.playerId }}</small></span></div></td>
-            <td><strong>{{ transfer.transferFee | currency:transfer.currency }}</strong><small class="subline">Ref. {{ transfer.id }}</small></td>
-            <td>{{ transfer.transferDate | date:"mediumDate" }}</td>
-            <td><span class="status-chip" [class]="transfer.status.toLowerCase()">{{ statusLabel(transfer.status) }}</span></td>
-            <td>
-              @if (transfer.status === "ACCEPTED") {
-                <div class="decision-actions"><button type="button" class="pay-button" (click)="decide(transfer, 'PAY')" [disabled]="decidingId === transfer.id"><i class="bi bi-credit-card"></i> Pay</button><button type="button" class="close-offer-button" (click)="decide(transfer, 'CLOSE')" [disabled]="decidingId === transfer.id"><i class="bi bi-x-circle"></i> Close</button></div>
-              } @else if (transfer.status === "COMPLETED") { <span class="final-note"><i class="bi bi-check-circle"></i> Paid & completed</span> }
-              @else if (transfer.status === "CANCELLED") { <span class="final-note">Closed</span> }
-              @else if (transfer.status === "REFUSED" || transfer.status === "REJECTED") { <span class="final-note">Player refused</span> }
-              @else { <span class="waiting-note"><i class="bi bi-hourglass-split"></i> Awaiting player</span> }
-            </td>
-          </tr>
-        } @empty { <tr><td colspan="5"><div class="empty-row"><i class="bi bi-arrow-left-right"></i><strong>No transfer offers found</strong><small>Send a new offer to start a negotiation.</small></div></td></tr> }
-      </tbody></table></div>
-      <footer class="pagination"><span>Page {{ page }} of {{ totalPages }} <small>· {{ filteredTransfers.length }} records</small></span><div><button (click)="changePage(page - 1)" [disabled]="page <= 1" aria-label="Previous page"><i class="bi bi-chevron-left"></i></button><button (click)="changePage(page + 1)" [disabled]="page >= totalPages" aria-label="Next page"><i class="bi bi-chevron-right"></i></button></div></footer>
+      <div class="toolbar">
+        <label class="search-box"
+          ><i class="bi bi-search"></i
+          ><input
+            [(ngModel)]="search"
+            (ngModelChange)="page = 1"
+            placeholder="Search player or ID…"
+            aria-label="Search transfer records"
+        /></label>
+        <select
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="page = 1"
+          aria-label="Filter by status"
+        >
+          <option value="ALL">All statuses</option>
+          <option value="OPENED">Opened</option>
+          <option value="PROPOSED">Proposed</option>
+          <option value="NEGOTIATING">Negotiating</option>
+          <option value="ACCEPTED">Accepted</option>
+          <option value="REFUSED">Refused</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>PLAYER</th>
+              <th>OFFER TERMS</th>
+              <th>TRANSFER DATE</th>
+              <th>STATUS</th>
+              <th>TEAM DECISION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (transfer of pageItems; track transfer.id) {
+              <tr appReveal>
+                <td>
+                  <div class="player-cell">
+                    <span class="player-avatar">{{
+                      initials(transfer.playerName)
+                    }}</span
+                    ><span
+                      ><strong>{{ transfer.playerName }}</strong
+                      ><small
+                        >{{ transfer.playerNationality }} ·
+                        {{ transfer.playerId }}</small
+                      ></span
+                    >
+                  </div>
+                </td>
+                <td>
+                  <strong>{{
+                    transfer.transferFee | currency: transfer.currency
+                  }}</strong
+                  ><small class="subline">Ref. {{ transfer.id }}</small>
+                </td>
+                <td>{{ transfer.transferDate | date: "mediumDate" }}</td>
+                <td>
+                  <span
+                    class="status-chip"
+                    [class]="transfer.status.toLowerCase()"
+                    >{{ statusLabel(transfer.status) }}</span
+                  >
+                </td>
+                <td>
+                  @if (transfer.status === "ACCEPTED") {
+                    <div class="decision-actions">
+                      <button
+                        type="button"
+                        class="pay-button"
+                        (click)="decide(transfer, 'PAY')"
+                        [disabled]="decidingId === transfer.id"
+                      >
+                        <i class="bi bi-credit-card"></i> Pay</button
+                      ><button
+                        type="button"
+                        class="close-offer-button"
+                        (click)="decide(transfer, 'CLOSE')"
+                        [disabled]="decidingId === transfer.id"
+                      >
+                        <i class="bi bi-x-circle"></i> Close
+                      </button>
+                    </div>
+                  } @else if (transfer.status === "COMPLETED") {
+                    <span class="final-note"
+                      ><i class="bi bi-check-circle"></i> Paid & completed</span
+                    >
+                  } @else if (transfer.status === "CANCELLED") {
+                    <span class="final-note">Closed</span>
+                  } @else if (
+                    transfer.status === "REFUSED" ||
+                    transfer.status === "REJECTED"
+                  ) {
+                    <span class="final-note">Player refused</span>
+                  } @else {
+                    <span class="waiting-note"
+                      ><i class="bi bi-hourglass-split"></i> Awaiting
+                      player</span
+                    >
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  <div class="empty-row">
+                    <i class="bi bi-arrow-left-right"></i
+                    ><strong>No transfer offers found</strong
+                    ><small>Send a new offer to start a negotiation.</small>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="pagination">
+        <span
+          >Page {{ page }} of {{ totalPages }}
+          <small>· {{ filteredTransfers.length }} records</small></span
+        >
+        <div>
+          <button
+            (click)="changePage(page - 1)"
+            [disabled]="page <= 1"
+            aria-label="Previous page"
+          >
+            <i class="bi bi-chevron-left"></i></button
+          ><button
+            (click)="changePage(page + 1)"
+            [disabled]="page >= totalPages"
+            aria-label="Next page"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </footer>
     </section>
-    @if (error) { <p class="page-error"><i class="bi bi-exclamation-circle"></i>{{ error }}</p> }
+    @if (error) {
+      <p class="page-error">
+        <i class="bi bi-exclamation-circle"></i>{{ error }}
+      </p>
+    }
   }
-  @if (wizardOpen) { <app-team-transfer-wizard [teamId]="selectedTeamId" (cancelled)="wizardOpen = false" (submitted)="onWizardSubmitted()"></app-team-transfer-wizard> }
+  @if (wizardOpen) {
+    <app-team-transfer-wizard
+      [teamId]="selectedTeamId"
+      (cancelled)="wizardOpen = false"
+      (submitted)="onWizardSubmitted()"
+    ></app-team-transfer-wizard>
+  }
 </div>

@@ -1,54 +1,207 @@
 <div class="schedule-page">
   <header class="schedule-heading" appReveal>
-    <div><span class="eyebrow"><i class="bi bi-calendar3"></i> TEAM OPERATIONS</span><h1>Matchday <span>planner.</span></h1><p>Full monthly calendar with fixtures, training and completed match events.</p></div>
-    <label class="team-picker"><span>TEAM</span><select [ngModel]="selectedTeamId" (ngModelChange)="selectTeam($event)" [disabled]="loading || !teams.length" aria-label="Select team">
-      @for (team of teams; track team.id) { <option [value]="team.id">{{ team.name }} · {{ team.city }}</option> }
-    </select></label>
+    <div>
+      <span class="eyebrow"
+        ><i class="bi bi-calendar3"></i> TEAM OPERATIONS</span
+      >
+      <h1>Matchday <span>planner.</span></h1>
+      <p>
+        Full monthly calendar with fixtures, training and completed match
+        events.
+      </p>
+    </div>
+    <label class="team-picker"
+      ><span>TEAM</span
+      ><select
+        [ngModel]="selectedTeamId"
+        (ngModelChange)="selectTeam($event)"
+        [disabled]="loading || !teams.length"
+        aria-label="Select team"
+      >
+        @for (team of teams; track team.id) {
+          <option [value]="team.id">{{ team.name }} · {{ team.city }}</option>
+        }
+      </select></label
+    >
   </header>
   @if (loading || loadingSchedule) {
-    <section class="loading-panel"><span class="loader"></span><span>{{ loading ? "Loading teams…" : "Aggregating fixtures and training sessions…" }}</span></section>
+    <section class="loading-panel">
+      <span class="loader"></span
+      ><span>{{
+        loading
+          ? "Loading teams…"
+          : "Aggregating fixtures and training sessions…"
+      }}</span>
+    </section>
   } @else if (error) {
-    <section class="empty-panel" appReveal><i class="bi bi-cloud-slash"></i><h2>Schedule unavailable</h2><p>{{ error }}</p></section>
+    <section class="empty-panel" appReveal>
+      <i class="bi bi-cloud-slash"></i>
+      <h2>Schedule unavailable</h2>
+      <p>{{ error }}</p>
+    </section>
   } @else if (data; as schedule) {
     <section class="schedule-summary" appReveal>
-      <div><span class="summary-icon match"><i class="bi bi-dribbble"></i></span><small>MATCHES THIS MONTH</small><strong>{{ schedule.matches.length }}</strong></div>
-      <div><span class="summary-icon training"><i class="bi bi-lightning-charge"></i></span><small>TRAINING SESSIONS</small><strong>{{ schedule.trainings.length }}</strong></div>
-      <div><span class="summary-icon finished"><i class="bi bi-flag"></i></span><small>FINISHED MATCH EVENTS</small><strong>{{ schedule.finishedEvents.length }}</strong></div>
+      <div>
+        <span class="summary-icon match"><i class="bi bi-dribbble"></i></span
+        ><small>MATCHES THIS MONTH</small
+        ><strong>{{ schedule.matches.length }}</strong>
+      </div>
+      <div>
+        <span class="summary-icon training"
+          ><i class="bi bi-lightning-charge"></i></span
+        ><small>TRAINING SESSIONS</small
+        ><strong>{{ schedule.trainings.length }}</strong>
+      </div>
+      <div>
+        <span class="summary-icon finished"><i class="bi bi-flag"></i></span
+        ><small>FINISHED MATCH EVENTS</small
+        ><strong>{{ schedule.finishedEvents.length }}</strong>
+      </div>
     </section>
     <section class="calendar-layout">
       <div class="calendar-panel" appReveal>
-        <header class="calendar-toolbar"><div><span class="eyebrow">MONTH VIEW</span><h2>{{ monthLabel }}</h2></div><div class="month-controls"><button type="button" (click)="changeMonth(-1)" aria-label="Previous month"><i class="bi bi-chevron-left"></i></button><button type="button" (click)="changeMonth(1)" aria-label="Next month"><i class="bi bi-chevron-right"></i></button></div></header>
-        <div class="weekday-grid"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+        <header class="calendar-toolbar">
+          <div>
+            <span class="eyebrow">MONTH VIEW</span>
+            <h2>{{ monthLabel }}</h2>
+          </div>
+          <div class="month-controls">
+            <button
+              type="button"
+              (click)="changeMonth(-1)"
+              aria-label="Previous month"
+            >
+              <i class="bi bi-chevron-left"></i></button
+            ><button
+              type="button"
+              (click)="changeMonth(1)"
+              aria-label="Next month"
+            >
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </header>
+        <div class="weekday-grid">
+          <span>MON</span><span>TUE</span><span>WED</span><span>THU</span
+          ><span>FRI</span><span>SAT</span><span>SUN</span>
+        </div>
         <div class="calendar-grid">
           @for (day of calendarDays; track day.key) {
-            <button type="button" class="calendar-day" [class.outside]="!day.inCurrentMonth" [class.selected]="isSelected(day)" [class.has-events]="day.matchCount + day.trainingCount > 0" (click)="selectDay(day)">
+            <button
+              type="button"
+              class="calendar-day"
+              [class.outside]="!day.inCurrentMonth"
+              [class.selected]="isSelected(day)"
+              [class.has-events]="day.matchCount + day.trainingCount > 0"
+              (click)="selectDay(day)"
+            >
               <span class="day-number">{{ day.date.getDate() }}</span>
-              @if (day.matchCount + day.trainingCount > 0) { <span class="day-dots">@if (day.matchCount) { <i class="match-dot"></i> } @if (day.trainingCount) { <i class="training-dot"></i> }</span> }
-              @if (day.finishedCount) { <span class="finished-marker"><i class="bi bi-check2"></i></span> }
+              @if (day.matchCount + day.trainingCount > 0) {
+                <span class="day-dots">
+                  @if (day.matchCount) {
+                    <i class="match-dot"></i>
+                  }
+                  @if (day.trainingCount) {
+                    <i class="training-dot"></i>
+                  }
+                </span>
+              }
+              @if (day.finishedCount) {
+                <span class="finished-marker"
+                  ><i class="bi bi-check2"></i
+                ></span>
+              }
             </button>
           }
         </div>
-        <footer class="calendar-legend"><span><i class="match-dot"></i> Match</span><span><i class="training-dot"></i> Training</span><span><i class="finished-dot"></i> Completed match</span></footer>
+        <footer class="calendar-legend">
+          <span><i class="match-dot"></i> Match</span
+          ><span><i class="training-dot"></i> Training</span
+          ><span><i class="finished-dot"></i> Completed match</span>
+        </footer>
       </div>
       <aside class="day-panel" appReveal>
-        <header class="day-panel-heading"><span class="eyebrow">DAILY AGENDA</span><h2>{{ selectedDate | date:"EEEE, d MMMM" }}</h2><p>{{ selectedEventCount }} scheduled item{{ selectedEventCount === 1 ? "" : "s" }}</p></header>
+        <header class="day-panel-heading">
+          <span class="eyebrow">DAILY AGENDA</span>
+          <h2>{{ selectedDate | date: "EEEE, d MMMM" }}</h2>
+          <p>
+            {{ selectedEventCount }} scheduled item{{
+              selectedEventCount === 1 ? "" : "s"
+            }}
+          </p>
+        </header>
         @if (selectedMatches.length || selectedTrainings.length) {
           <div class="daily-events">
             @for (match of selectedMatches; track match.id) {
-              <article class="daily-event match-event"><div class="event-time">{{ timeLabel(match.time) }}</div><div class="event-content"><span class="event-kind"><i class="bi bi-dribbble"></i> MATCH</span><h3>{{ matchTitle(match) }}</h3><p>{{ label(match.type) }} · {{ label(match.status) }}</p>@if (match.stadiumId) { <small><i class="bi bi-geo-alt"></i> Stadium {{ match.stadiumId }}</small> } @if (match.delayReason) { <small class="delay-note">{{ match.delayReason }}</small> }</div></article>
+              <article class="daily-event match-event">
+                <div class="event-time">{{ timeLabel(match.time) }}</div>
+                <div class="event-content">
+                  <span class="event-kind"
+                    ><i class="bi bi-dribbble"></i> MATCH</span
+                  >
+                  <h3>{{ matchTitle(match) }}</h3>
+                  <p>{{ label(match.type) }} · {{ label(match.status) }}</p>
+                  @if (match.stadiumId) {
+                    <small
+                      ><i class="bi bi-geo-alt"></i> Stadium
+                      {{ match.stadiumId }}</small
+                    >
+                  }
+                  @if (match.delayReason) {
+                    <small class="delay-note">{{ match.delayReason }}</small>
+                  }
+                </div>
+              </article>
             }
             @for (training of selectedTrainings; track training.id) {
-              <article class="daily-event training-event"><div class="event-time">TRAIN</div><div class="event-content"><span class="event-kind"><i class="bi bi-lightning-charge"></i> TRAINING</span><h3>{{ label(training.exerciseType) }}</h3><p>{{ training.duration }} minutes · Field {{ training.fieldId }}</p></div></article>
+              <article class="daily-event training-event">
+                <div class="event-time">TRAIN</div>
+                <div class="event-content">
+                  <span class="event-kind"
+                    ><i class="bi bi-lightning-charge"></i> TRAINING</span
+                  >
+                  <h3>{{ label(training.exerciseType) }}</h3>
+                  <p>
+                    {{ training.duration }} minutes · Field
+                    {{ training.fieldId }}
+                  </p>
+                </div>
+              </article>
             }
           </div>
-        } @else { <div class="day-empty"><i class="bi bi-calendar2-check"></i><strong>No scheduled activities</strong><small>Select another date to inspect its agenda.</small></div> }
+        } @else {
+          <div class="day-empty">
+            <i class="bi bi-calendar2-check"></i
+            ><strong>No scheduled activities</strong
+            ><small>Select another date to inspect its agenda.</small>
+          </div>
+        }
         @if (selectedFinishedEvents.length) {
-          <section class="finished-timeline"><div class="timeline-heading"><span class="eyebrow">MATCH REPORT</span><span>{{ selectedFinishedEvents.length }} events</span></div>
-            @for (event of selectedFinishedEvents; track event.eventId) { <div class="timeline-event"><span class="timeline-minute">{{ eventTime(event) }}</span><span class="timeline-dot"></span><div><strong>{{ label(event.type) }}</strong><small>{{ event.description }}</small></div></div> }
+          <section class="finished-timeline">
+            <div class="timeline-heading">
+              <span class="eyebrow">MATCH REPORT</span
+              ><span>{{ selectedFinishedEvents.length }} events</span>
+            </div>
+            @for (event of selectedFinishedEvents; track event.eventId) {
+              <div class="timeline-event">
+                <span class="timeline-minute">{{ eventTime(event) }}</span
+                ><span class="timeline-dot"></span>
+                <div>
+                  <strong>{{ label(event.type) }}</strong
+                  ><small>{{ event.description }}</small>
+                </div>
+              </div>
+            }
           </section>
         }
       </aside>
     </section>
-    @if (schedule.unavailableSources.length) { <p class="source-warning"><i class="bi bi-info-circle"></i> Live data unavailable from {{ schedule.unavailableSources.join(", ") }}. The calendar is using the latest Kafka schedule snapshots where available.</p> }
+    @if (schedule.unavailableSources.length) {
+      <p class="source-warning">
+        <i class="bi bi-info-circle"></i> Live data unavailable from
+        {{ schedule.unavailableSources.join(", ") }}. The calendar is using the
+        latest Kafka schedule snapshots where available.
+      </p>
+    }
   }
 </div>

@@ -24,6 +24,8 @@ services:
       PGDATA: /data/postgres
     volumes:
       - postgres:/data/postgres
+      - ../fta-database:/seed:ro
+      - ../fta-database/seed-postgres.sh:/docker-entrypoint-initdb.d/10-seed-databases.sh:ro
     ports:
       - "5433:5432"
     networks:
@@ -55,6 +57,13 @@ services:
       - 27018:27017
     volumes:
       - mongo:/data
+      - ../fta-database/team/init.js:/docker-entrypoint-initdb.d/10-team.js:ro
+      - ../fta-database/player/init.js:/docker-entrypoint-initdb.d/20-player.js:ro
+      - ../fta-database/manager/init.js:/docker-entrypoint-initdb.d/30-manager.js:ro
+      - ../fta-database/supporter/init.js:/docker-entrypoint-initdb.d/40-supporter.js:ro
+      - ../fta-database/stadium/init.js:/docker-entrypoint-initdb.d/50-stadium.js:ro
+      - ../fta-database/train/init.js:/docker-entrypoint-initdb.d/60-train.js:ro
+      - ../fta-database/init.js:/docker-entrypoint-initdb.d/70-match-ticket-tournament.js:ro
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=admin

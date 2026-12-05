@@ -1,6 +1,7 @@
 // Ticket service: 24 match-linked tickets and 48 purchases linked to Supporter IDs.
 // Run: mongosh "$MONGO_URI" --file fta-database/init.js (MONGO_URI must match this service's config-server MongoDB URI).
 // Safe to rerun: deterministic IDs are upserted; unrelated documents are preserved.
+(() => {
 const database = db.getSiblingDB("ticket");
 function seed(collectionName, documents) { if (!database.getCollectionNames().includes(collectionName)) database.createCollection(collectionName); const collection=database.getCollection(collectionName); if(documents.length) collection.bulkWrite(documents.map(document=>({replaceOne:{filter:{_id:document._id},replacement:document,upsert:true}})),{ordered:true}); }
 
@@ -11,6 +12,8 @@ print("Seeded "+tickets.length+" tickets and "+buyings.length+" buying records."
 // Tournament service: 4 tournaments, 8 groups and 32 team group entries; organizerId references Organizer PostgreSQL IDs.
 // Run: mongosh "$MONGO_URI" --file fta-database/init.js (MONGO_URI must match this service's config-server MongoDB URI).
 // Safe to rerun: deterministic IDs are upserted; unrelated documents are preserved.
+})();
+(() => {
 const database = db.getSiblingDB("tournament");
 function seed(collectionName, documents) { if (!database.getCollectionNames().includes(collectionName)) database.createCollection(collectionName); const collection=database.getCollection(collectionName); if(documents.length) collection.bulkWrite(documents.map(document=>({replaceOne:{filter:{_id:document._id},replacement:document,upsert:true}})),{ordered:true}); }
 
@@ -21,6 +24,8 @@ print("Seeded "+tournaments.length+" tournaments, "+groups.length+" groups and "
 // Match service: 24 matches, 24 results and 96 player participations. Team/player/tournament/referee IDs align with their service seeds.
 // Run: mongosh "$MONGO_URI" --file fta-database/init.js (MONGO_URI must match this service's config-server MongoDB URI).
 // Safe to rerun: deterministic IDs are upserted; unrelated documents are preserved.
+})();
+(() => {
 const database = db.getSiblingDB("match");
 function seed(collectionName, documents) { if (!database.getCollectionNames().includes(collectionName)) database.createCollection(collectionName); const collection=database.getCollection(collectionName); if(documents.length) collection.bulkWrite(documents.map(document=>({replaceOne:{filter:{_id:document._id},replacement:document,upsert:true}})),{ordered:true}); }
 
@@ -28,3 +33,4 @@ const matches = [{"_id":"6f0000000000000000000001",date: new Date("2026-03-02T00
 seed("matches",matches); seed("results",results); seed("participations",participations);
 database.matches.createIndex({date:1,time:1}); database.matches.createIndex({teamId:1,date:1}); database.matches.createIndex({tournamentId:1}); database.matches.createIndex({refereeId:1}); database.results.createIndex({matchId:1},{unique:true}); database.participations.createIndex({matchId:1}); database.participations.createIndex({playerId:1});
 print("Seeded "+matches.length+" matches, "+results.length+" results and "+participations.length+" participations.");
+})();

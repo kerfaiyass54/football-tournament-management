@@ -1,7 +1,11 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { TeamManagerInfoResponse, TeamOption, TeamPage } from "./team-manager.models";
+import {
+  TeamManagerInfoResponse,
+  TeamOption,
+  TeamPage,
+} from "./team-manager.models";
 
 @Injectable({ providedIn: "root" })
 export class TeamManagerService {

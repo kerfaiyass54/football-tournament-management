@@ -21,20 +21,36 @@ export class TeamTransferService {
     );
   }
 
-  getTransfers(teamId: string, page = 0, size = 100): Observable<TeamTransferPage> {
+  getTransfers(
+    teamId: string,
+    page = 0,
+    size = 100,
+  ): Observable<TeamTransferPage> {
     return this.http.get<TeamTransferPage>(
       `${this.teamUrl}/${encodeURIComponent(teamId)}/transfers?page=${page}&size=${size}`,
     );
   }
 
-  searchPlayers(teamId: string, name: string): Observable<TeamPage<PlayerCandidate>> {
-    const params = new URLSearchParams({ name, excludeTeamId: teamId, page: "0", size: "50" });
+  searchPlayers(
+    teamId: string,
+    name: string,
+  ): Observable<TeamPage<PlayerCandidate>> {
+    const params = new URLSearchParams({
+      name,
+      excludeTeamId: teamId,
+      page: "0",
+      size: "50",
+    });
     return this.http.get<TeamPage<PlayerCandidate>>(
       `${this.teamUrl}/${encodeURIComponent(teamId)}/transfers/players/search?${params.toString()}`,
     );
   }
 
-  createTransfer(teamId: string, playerId: string, terms: TransferTerms): Observable<TeamTransferRecord> {
+  createTransfer(
+    teamId: string,
+    playerId: string,
+    terms: TransferTerms,
+  ): Observable<TeamTransferRecord> {
     return this.http.post<TeamTransferRecord>(
       `${this.teamUrl}/${encodeURIComponent(teamId)}/transfers`,
       {
@@ -48,7 +64,11 @@ export class TeamTransferService {
     );
   }
 
-  decide(teamId: string, transferId: string, action: "PAY" | "CLOSE"): Observable<TeamTransferRecord> {
+  decide(
+    teamId: string,
+    transferId: string,
+    action: "PAY" | "CLOSE",
+  ): Observable<TeamTransferRecord> {
     return this.http.patch<TeamTransferRecord>(
       `${this.teamUrl}/${encodeURIComponent(teamId)}/transfers/${encodeURIComponent(transferId)}/decision`,
       { action },

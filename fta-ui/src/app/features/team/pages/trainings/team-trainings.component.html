@@ -1,47 +1,210 @@
 <div class="training-page">
   <header class="training-heading" appReveal>
-    <div><span class="eyebrow"><i class="bi bi-lightning-charge"></i> PERFORMANCE & PREPARATION</span><h1>Training <span>ground.</span></h1><p>Explore the squad's sessions and monitor training workload.</p></div>
-    <label class="team-picker"><span>TEAM</span><select [ngModel]="selectedTeamId" (ngModelChange)="selectTeam($event)" [disabled]="loading || !teams.length" aria-label="Select team">
-      @for (team of teams; track team.id) { <option [value]="team.id">{{ team.name }} · {{ team.city }}</option> }
-    </select></label>
+    <div>
+      <span class="eyebrow"
+        ><i class="bi bi-lightning-charge"></i> PERFORMANCE & PREPARATION</span
+      >
+      <h1>Training <span>ground.</span></h1>
+      <p>Explore the squad's sessions and monitor training workload.</p>
+    </div>
+    <label class="team-picker"
+      ><span>TEAM</span
+      ><select
+        [ngModel]="selectedTeamId"
+        (ngModelChange)="selectTeam($event)"
+        [disabled]="loading || !teams.length"
+        aria-label="Select team"
+      >
+        @for (team of teams; track team.id) {
+          <option [value]="team.id">{{ team.name }} · {{ team.city }}</option>
+        }
+      </select></label
+    >
   </header>
   @if (loading || loadingPage) {
-    <section class="loading-panel"><span class="loader"></span><span>{{ loading ? "Loading teams…" : "Loading training analytics…" }}</span></section>
+    <section class="loading-panel">
+      <span class="loader"></span
+      ><span>{{
+        loading ? "Loading teams…" : "Loading training analytics…"
+      }}</span>
+    </section>
   } @else if (error) {
-    <section class="empty-panel" appReveal><i class="bi bi-cloud-slash"></i><h2>Training data unavailable</h2><p>{{ error }}</p></section>
+    <section class="empty-panel" appReveal>
+      <i class="bi bi-cloud-slash"></i>
+      <h2>Training data unavailable</h2>
+      <p>{{ error }}</p>
+    </section>
   } @else if (statistics; as stats) {
     <section class="training-stats" appReveal>
-      <article><span class="stat-icon cyan"><i class="bi bi-calendar-week"></i></span><small>TOTAL SESSIONS</small><strong>{{ stats.totalSessions }}</strong></article>
-      <article><span class="stat-icon violet"><i class="bi bi-hourglass-split"></i></span><small>UPCOMING</small><strong>{{ stats.upcomingSessions }}</strong></article>
-      <article><span class="stat-icon lime"><i class="bi bi-check2-circle"></i></span><small>COMPLETED</small><strong>{{ stats.completedSessions }}</strong></article>
-      <article><span class="stat-icon orange"><i class="bi bi-stopwatch"></i></span><small>TRAINING HOURS</small><strong>{{ stats.totalHours | number:"1.1-1" }}h</strong></article>
+      <article>
+        <span class="stat-icon cyan"><i class="bi bi-calendar-week"></i></span
+        ><small>TOTAL SESSIONS</small><strong>{{ stats.totalSessions }}</strong>
+      </article>
+      <article>
+        <span class="stat-icon violet"
+          ><i class="bi bi-hourglass-split"></i></span
+        ><small>UPCOMING</small><strong>{{ stats.upcomingSessions }}</strong>
+      </article>
+      <article>
+        <span class="stat-icon lime"><i class="bi bi-check2-circle"></i></span
+        ><small>COMPLETED</small><strong>{{ stats.completedSessions }}</strong>
+      </article>
+      <article>
+        <span class="stat-icon orange"><i class="bi bi-stopwatch"></i></span
+        ><small>TRAINING HOURS</small
+        ><strong>{{ stats.totalHours | number: "1.1-1" }}h</strong>
+      </article>
     </section>
     <section class="training-insights" appReveal>
-      <div class="insights-heading"><div><span class="eyebrow">SESSION SPOTLIGHT</span><h2>Training <span>carousel.</span></h2><p>Browse sessions three at a time with live backend analytics.</p></div>
-        <div class="carousel-controls"><button type="button" (click)="previousPage()" [disabled]="page <= 0" aria-label="Previous training sessions"><i class="bi bi-chevron-left"></i></button><span>{{ pageLabel }}</span><button type="button" (click)="nextPage()" [disabled]="page + 1 >= totalPages" aria-label="Next training sessions"><i class="bi bi-chevron-right"></i></button></div>
+      <div class="insights-heading">
+        <div>
+          <span class="eyebrow">SESSION SPOTLIGHT</span>
+          <h2>Training <span>carousel.</span></h2>
+          <p>Browse sessions three at a time with live backend analytics.</p>
+        </div>
+        <div class="carousel-controls">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="page <= 0"
+            aria-label="Previous training sessions"
+          >
+            <i class="bi bi-chevron-left"></i></button
+          ><span>{{ pageLabel }}</span
+          ><button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="page + 1 >= totalPages"
+            aria-label="Next training sessions"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
       </div>
       <div class="carousel-track">
         @for (session of sessions; track session.id) {
           <article class="session-card" appReveal>
-            <div class="session-card-top"><span class="session-avatar">{{ initials(label(session.exerciseType)) }}</span><span class="session-status" [class.upcoming]="status(session) === 'UPCOMING'" [class.completed]="status(session) === 'COMPLETED'">{{ status(session) }}</span></div>
-            <div class="session-date"><strong>{{ session.date | date:"dd" }}</strong><span>{{ session.date | date:"MMM" }}</span><small>{{ session.date | date:"EEEE" }}</small></div>
+            <div class="session-card-top">
+              <span class="session-avatar">{{
+                initials(label(session.exerciseType))
+              }}</span
+              ><span
+                class="session-status"
+                [class.upcoming]="status(session) === 'UPCOMING'"
+                [class.completed]="status(session) === 'COMPLETED'"
+                >{{ status(session) }}</span
+              >
+            </div>
+            <div class="session-date">
+              <strong>{{ session.date | date: "dd" }}</strong
+              ><span>{{ session.date | date: "MMM" }}</span
+              ><small>{{ session.date | date: "EEEE" }}</small>
+            </div>
             <h3>{{ label(session.exerciseType) }}</h3>
-            <div class="session-meta"><span><i class="bi bi-clock"></i>{{ session.duration }} min</span><span><i class="bi bi-geo-alt"></i>Field {{ session.fieldId }}</span></div>
-            <div class="session-footer"><span>Session ID</span><code>{{ session.id }}</code></div>
+            <div class="session-meta">
+              <span><i class="bi bi-clock"></i>{{ session.duration }} min</span
+              ><span
+                ><i class="bi bi-geo-alt"></i>Field {{ session.fieldId }}</span
+              >
+            </div>
+            <div class="session-footer">
+              <span>Session ID</span><code>{{ session.id }}</code>
+            </div>
           </article>
         } @empty {
-          <div class="empty-carousel"><i class="bi bi-calendar2-x"></i><strong>No training sessions found</strong><small>Sessions will appear here once they are registered by the Training service.</small></div>
+          <div class="empty-carousel">
+            <i class="bi bi-calendar2-x"></i
+            ><strong>No training sessions found</strong
+            ><small
+              >Sessions will appear here once they are registered by the
+              Training service.</small
+            >
+          </div>
         }
       </div>
-      <footer class="carousel-footer"><span>Showing {{ pageStart }}–{{ pageEnd }} of {{ totalElements }} sessions</span><div class="carousel-dots">@for (dot of pageDots; track dot) { <button type="button" [class.active]="dot === page" (click)="goToPage(dot)" [attr.aria-label]="'Go to page ' + (dot + 1)"></button> }</div></footer>
+      <footer class="carousel-footer">
+        <span
+          >Showing {{ pageStart }}–{{ pageEnd }} of
+          {{ totalElements }} sessions</span
+        >
+        <div class="carousel-dots">
+          @for (dot of pageDots; track dot) {
+            <button
+              type="button"
+              [class.active]="dot === page"
+              (click)="goToPage(dot)"
+              [attr.aria-label]="'Go to page ' + (dot + 1)"
+            ></button>
+          }
+        </div>
+      </footer>
     </section>
     <section class="analytics-grid" appReveal>
-      <article class="analytics-card"><span class="eyebrow">WORKLOAD</span><h3>{{ stats.totalMinutes | number }} min</h3><p>Total scheduled training time</p><div class="analytics-pair"><span>Average session</span><strong>{{ stats.averageDurationMinutes }} min</strong></div><div class="analytics-pair"><span>Last 30 days</span><strong>{{ stats.sessionsLast30Days }} sessions</strong></div><div class="analytics-pair"><span>This month</span><strong>{{ stats.sessionsThisMonth }} sessions</strong></div></article>
-      <article class="analytics-card"><span class="eyebrow">COMPLETION</span><h3>{{ stats.completionRate }}%</h3><p>Sessions dated before today</p><div class="completion-track"><i [style.width.%]="stats.completionRate"></i></div><div class="analytics-pair"><span>Next session</span><strong>{{ nextSessionDate ? (nextSessionDate | date:"mediumDate") : "Not scheduled" }}</strong></div></article>
-      <article class="analytics-card focus-card"><span class="eyebrow">TRAINING MIX</span><h3>Exercise focus</h3><p>Distribution across recorded sessions</p>
-        @for (item of distributionEntries(); track item.name) { <div class="focus-row"><div><span>{{ label(item.name) }}</span><strong>{{ item.count }}</strong></div><div class="focus-track"><i [style.width.%]="stats.totalSessions ? item.count / stats.totalSessions * 100 : 0"></i></div></div> }
+      <article class="analytics-card">
+        <span class="eyebrow">WORKLOAD</span>
+        <h3>{{ stats.totalMinutes | number }} min</h3>
+        <p>Total scheduled training time</p>
+        <div class="analytics-pair">
+          <span>Average session</span
+          ><strong>{{ stats.averageDurationMinutes }} min</strong>
+        </div>
+        <div class="analytics-pair">
+          <span>Last 30 days</span
+          ><strong>{{ stats.sessionsLast30Days }} sessions</strong>
+        </div>
+        <div class="analytics-pair">
+          <span>This month</span
+          ><strong>{{ stats.sessionsThisMonth }} sessions</strong>
+        </div>
+      </article>
+      <article class="analytics-card">
+        <span class="eyebrow">COMPLETION</span>
+        <h3>{{ stats.completionRate }}%</h3>
+        <p>Sessions dated before today</p>
+        <div class="completion-track">
+          <i [style.width.%]="stats.completionRate"></i>
+        </div>
+        <div class="analytics-pair">
+          <span>Next session</span
+          ><strong>{{
+            nextSessionDate
+              ? (nextSessionDate | date: "mediumDate")
+              : "Not scheduled"
+          }}</strong>
+        </div>
+      </article>
+      <article class="analytics-card focus-card">
+        <span class="eyebrow">TRAINING MIX</span>
+        <h3>Exercise focus</h3>
+        <p>Distribution across recorded sessions</p>
+        @for (item of distributionEntries(); track item.name) {
+          <div class="focus-row">
+            <div>
+              <span>{{ label(item.name) }}</span
+              ><strong>{{ item.count }}</strong>
+            </div>
+            <div class="focus-track">
+              <i
+                [style.width.%]="
+                  stats.totalSessions
+                    ? (item.count / stats.totalSessions) * 100
+                    : 0
+                "
+              ></i>
+            </div>
+          </div>
+        }
       </article>
     </section>
-    <div class="search-footer"><label><i class="bi bi-search"></i><input [(ngModel)]="search" (keyup.enter)="searchSessions()" placeholder="Search exercise, field or session ID…" aria-label="Search training sessions"></label><button type="button" (click)="searchSessions()">Search</button></div>
+    <div class="search-footer">
+      <label
+        ><i class="bi bi-search"></i
+        ><input
+          [(ngModel)]="search"
+          (keyup.enter)="searchSessions()"
+          placeholder="Search exercise, field or session ID…"
+          aria-label="Search training sessions" /></label
+      ><button type="button" (click)="searchSessions()">Search</button>
+    </div>
   }
 </div>

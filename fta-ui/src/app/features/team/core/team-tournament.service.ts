@@ -9,6 +9,8 @@ export class TeamTournamentService {
   private readonly tournamentUrl = "http://localhost:8056/tournaments";
 
   getDashboard(): Observable<TournamentDashboardResponse> {
-    return this.http.get<TournamentDashboardResponse>(`${this.tournamentUrl}/dashboard`);
+    return this.http.get<TournamentDashboardResponse>(
+      `${this.tournamentUrl}/dashboard`,
+    );
   }
 }

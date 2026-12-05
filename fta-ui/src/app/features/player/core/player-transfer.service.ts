@@ -14,7 +14,11 @@ export class PlayerTransferService {
     );
   }
 
-  decide(playerId: string, transferId: string, accepted: boolean): Observable<PlayerTransferRecord> {
+  decide(
+    playerId: string,
+    transferId: string,
+    accepted: boolean,
+  ): Observable<PlayerTransferRecord> {
     const params = new HttpParams().set("accepted", String(accepted));
     return this.http.patch<PlayerTransferRecord>(
       `${this.baseUrl}/${encodeURIComponent(transferId)}/players/${encodeURIComponent(playerId)}/decision`,

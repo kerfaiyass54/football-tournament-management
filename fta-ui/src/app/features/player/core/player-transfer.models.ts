@@ -1,6 +1,12 @@
 export type PlayerTransferStatus =
-  | "OPENED" | "PROPOSED" | "NEGOTIATING" | "ACCEPTED"
-  | "REFUSED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+  | "OPENED"
+  | "PROPOSED"
+  | "NEGOTIATING"
+  | "ACCEPTED"
+  | "REFUSED"
+  | "COMPLETED"
+  | "REJECTED"
+  | "CANCELLED";
 
 export interface PlayerTransferRecord {
   id: string;

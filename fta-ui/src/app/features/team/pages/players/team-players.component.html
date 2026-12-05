@@ -45,8 +45,7 @@
         </p>
       </div>
       <div class="squad-summary">
-        <strong>{{ data.totalPlayers }}</strong
-        ><small>PLAYERS</small>
+        <strong>{{ data.totalPlayers }}</strong><small>PLAYERS</small>
       </div>
     </section>
 
@@ -139,8 +138,7 @@
                   <div class="player-cell">
                     <span class="player-avatar">{{
                       initials(player.name)
-                    }}</span
-                    ><span
+                    }}</span><span
                       ><strong>{{ player.name }}</strong
                       ><small
                         >#{{ player.number || "—" }} ·
@@ -157,8 +155,8 @@
                 <td>{{ player.age }}</td>
                 <td>
                   <div class="ability-cell">
-                    <strong>{{ player.ability ?? "—" }}</strong
-                    ><span class="ability-track"
+                    <strong>{{ player.ability ?? "—" }}</strong><span
+                      class="ability-track"
                       ><i [style.width.%]="player.ability ?? 0"></i
                     ></span>
                   </div>

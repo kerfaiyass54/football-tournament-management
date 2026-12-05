@@ -1,59 +1,298 @@
 <div class="tournaments-page">
   <header class="tournaments-heading" appReveal>
-    <div><span class="eyebrow"><i class="bi bi-trophy"></i> COMPETITION CENTRE</span><h1>Tournament <span>overview.</span></h1><p>Live competition status, standings and team statistics.</p></div>
-    <label class="search-box"><i class="bi bi-search"></i><input [(ngModel)]="search" placeholder="Search tournaments…" aria-label="Search tournaments"></label>
+    <div>
+      <span class="eyebrow"
+        ><i class="bi bi-trophy"></i> COMPETITION CENTRE</span
+      >
+      <h1>Tournament <span>overview.</span></h1>
+      <p>Live competition status, standings and team statistics.</p>
+    </div>
+    <label class="search-box"
+      ><i class="bi bi-search"></i
+      ><input
+        [(ngModel)]="search"
+        placeholder="Search tournaments…"
+        aria-label="Search tournaments"
+    /></label>
   </header>
   @if (loading) {
-    <section class="loading-panel"><span class="loader"></span><span>Aggregating tournaments and team statistics…</span></section>
+    <section class="loading-panel">
+      <span class="loader"></span
+      ><span>Aggregating tournaments and team statistics…</span>
+    </section>
   } @else if (error) {
-    <section class="empty-panel" appReveal><i class="bi bi-cloud-slash"></i><h2>Tournament data unavailable</h2><p>{{ error }}</p></section>
+    <section class="empty-panel" appReveal>
+      <i class="bi bi-cloud-slash"></i>
+      <h2>Tournament data unavailable</h2>
+      <p>{{ error }}</p>
+    </section>
   } @else if (data; as dashboard) {
     <section class="overview-stats" appReveal>
-      <article><span class="stat-icon running"><i class="bi bi-activity"></i></span><small>RUNNING</small><strong>{{ dashboard.running.length }}</strong></article>
-      <article><span class="stat-icon upcoming"><i class="bi bi-calendar-event"></i></span><small>UPCOMING</small><strong>{{ dashboard.upcoming.length }}</strong></article>
-      <article><span class="stat-icon finished"><i class="bi bi-flag"></i></span><small>FINISHED</small><strong>{{ dashboard.finished.length }}</strong></article>
-      <article><span class="stat-icon total"><i class="bi bi-trophy"></i></span><small>ALL COMPETITIONS</small><strong>{{ totalCount }}</strong></article>
+      <article>
+        <span class="stat-icon running"><i class="bi bi-activity"></i></span
+        ><small>RUNNING</small><strong>{{ dashboard.running.length }}</strong>
+      </article>
+      <article>
+        <span class="stat-icon upcoming"
+          ><i class="bi bi-calendar-event"></i></span
+        ><small>UPCOMING</small><strong>{{ dashboard.upcoming.length }}</strong>
+      </article>
+      <article>
+        <span class="stat-icon finished"><i class="bi bi-flag"></i></span
+        ><small>FINISHED</small><strong>{{ dashboard.finished.length }}</strong>
+      </article>
+      <article>
+        <span class="stat-icon total"><i class="bi bi-trophy"></i></span
+        ><small>ALL COMPETITIONS</small><strong>{{ totalCount }}</strong>
+      </article>
     </section>
     @if (running.length) {
-      <section class="category-section" appReveal><div class="category-heading"><div><span class="eyebrow">IN PLAY</span><h2>Running tournaments</h2></div><span class="category-count">{{ running.length }} active</span></div><div class="tournament-grid">
-        @for (tournament of running; track tournament.tournamentId) { <article class="tournament-card running-card" appReveal>
-          <div class="card-top"><span class="competition-icon"><i class="bi bi-trophy-fill"></i></span><span class="status-pill running">RUNNING</span></div><h3>{{ tournament.name }}</h3><p>{{ formatLabel(tournament.type) }} · {{ formatLabel(tournament.format) }}</p>
-          <div class="date-row"><i class="bi bi-calendar3"></i>{{ tournament.dateStart | date:"mediumDate" }} — {{ tournament.dateEnd | date:"mediumDate" }}</div>
-          <div class="progress-label"><span>Competition timeline</span><strong>{{ tournament.completionPercent }}%</strong></div><div class="progress-track"><i [style.width.%]="tournament.completionPercent"></i></div>
-          <div class="card-metrics"><div><small>TEAMS</small><strong>{{ tournament.registeredTeams }}/{{ tournament.expectedTeams }}</strong></div><div><small>MATCHES</small><strong>{{ tournament.totalMatchesPlayed }}</strong></div><div><small>SQUAD</small><strong>{{ tournament.totalSquadPlayers }}</strong></div></div>
-          @if (topTeam(tournament); as leader) { <div class="leader-row"><i class="bi bi-award"></i><span>Standings leader</span><strong>{{ leader.name }} · {{ leader.points }} pts</strong></div> }
-          @if (tournament.insights.length) { <p class="insight-line"><i class="bi bi-stars"></i>{{ tournament.insights[0] }}</p> }
-          @if (tournament.unavailableTeams?.length) { <p class="insight-line"><i class="bi bi-info-circle"></i>Statistics unavailable for {{ tournament.unavailableTeams.length }} team(s)</p> }
-        </article> }
-      </div></section>
+      <section class="category-section" appReveal>
+        <div class="category-heading">
+          <div>
+            <span class="eyebrow">IN PLAY</span>
+            <h2>Running tournaments</h2>
+          </div>
+          <span class="category-count">{{ running.length }} active</span>
+        </div>
+        <div class="tournament-grid">
+          @for (tournament of running; track tournament.tournamentId) {
+            <article class="tournament-card running-card" appReveal>
+              <div class="card-top">
+                <span class="competition-icon"
+                  ><i class="bi bi-trophy-fill"></i></span
+                ><span class="status-pill running">RUNNING</span>
+              </div>
+              <h3>{{ tournament.name }}</h3>
+              <p>
+                {{ formatLabel(tournament.type) }} ·
+                {{ formatLabel(tournament.format) }}
+              </p>
+              <div class="date-row">
+                <i class="bi bi-calendar3"></i
+                >{{ tournament.dateStart | date: "mediumDate" }} —
+                {{ tournament.dateEnd | date: "mediumDate" }}
+              </div>
+              <div class="progress-label">
+                <span>Competition timeline</span
+                ><strong>{{ tournament.completionPercent }}%</strong>
+              </div>
+              <div class="progress-track">
+                <i [style.width.%]="tournament.completionPercent"></i>
+              </div>
+              <div class="card-metrics">
+                <div>
+                  <small>TEAMS</small
+                  ><strong
+                    >{{ tournament.registeredTeams }}/{{
+                      tournament.expectedTeams
+                    }}</strong
+                  >
+                </div>
+                <div>
+                  <small>MATCHES</small
+                  ><strong>{{ tournament.totalMatchesPlayed }}</strong>
+                </div>
+                <div>
+                  <small>SQUAD</small
+                  ><strong>{{ tournament.totalSquadPlayers }}</strong>
+                </div>
+              </div>
+              @if (topTeam(tournament); as leader) {
+                <div class="leader-row">
+                  <i class="bi bi-award"></i><span>Standings leader</span
+                  ><strong>{{ leader.name }} · {{ leader.points }} pts</strong>
+                </div>
+              }
+              @if (tournament.insights.length) {
+                <p class="insight-line">
+                  <i class="bi bi-stars"></i>{{ tournament.insights[0] }}
+                </p>
+              }
+              @if (tournament.unavailableTeams?.length) {
+                <p class="insight-line">
+                  <i class="bi bi-info-circle"></i>Statistics unavailable for
+                  {{ tournament.unavailableTeams.length }} team(s)
+                </p>
+              }
+            </article>
+          }
+        </div>
+      </section>
     }
     @if (upcoming.length) {
-      <section class="category-section" appReveal><div class="category-heading"><div><span class="eyebrow">ON THE HORIZON</span><h2>Upcoming tournaments</h2></div><span class="category-count">{{ upcoming.length }} scheduled</span></div><div class="tournament-grid">
-        @for (tournament of upcoming; track tournament.tournamentId) { <article class="tournament-card upcoming-card" appReveal>
-          <div class="card-top"><span class="competition-icon"><i class="bi bi-calendar-event"></i></span><span class="status-pill upcoming">UPCOMING</span></div><h3>{{ tournament.name }}</h3><p>{{ formatLabel(tournament.type) }} · {{ formatLabel(tournament.format) }}</p>
-          <div class="date-row"><i class="bi bi-calendar3"></i>{{ tournament.dateStart | date:"mediumDate" }} — {{ tournament.dateEnd | date:"mediumDate" }}</div>
-          <div class="card-metrics"><div><small>REGISTERED</small><strong>{{ tournament.registeredTeams }}/{{ tournament.expectedTeams }}</strong></div><div><small>SQUAD PLAYERS</small><strong>{{ tournament.totalSquadPlayers }}</strong></div><div><small>TEAM BUDGET</small><strong>{{ tournament.totalTeamBudget | currency:"EUR":"symbol":"1.0-0" }}</strong></div></div>
-          <div class="progress-track"><i [style.width.%]="tournament.expectedTeams ? (tournament.registeredTeams / tournament.expectedTeams) * 100 : 0"></i></div><p class="insight-line"><i class="bi bi-info-circle"></i>{{ tournament.registeredTeams }} of {{ tournament.expectedTeams }} team places filled</p>
-        </article> }
-      </div></section>
+      <section class="category-section" appReveal>
+        <div class="category-heading">
+          <div>
+            <span class="eyebrow">ON THE HORIZON</span>
+            <h2>Upcoming tournaments</h2>
+          </div>
+          <span class="category-count">{{ upcoming.length }} scheduled</span>
+        </div>
+        <div class="tournament-grid">
+          @for (tournament of upcoming; track tournament.tournamentId) {
+            <article class="tournament-card upcoming-card" appReveal>
+              <div class="card-top">
+                <span class="competition-icon"
+                  ><i class="bi bi-calendar-event"></i></span
+                ><span class="status-pill upcoming">UPCOMING</span>
+              </div>
+              <h3>{{ tournament.name }}</h3>
+              <p>
+                {{ formatLabel(tournament.type) }} ·
+                {{ formatLabel(tournament.format) }}
+              </p>
+              <div class="date-row">
+                <i class="bi bi-calendar3"></i
+                >{{ tournament.dateStart | date: "mediumDate" }} —
+                {{ tournament.dateEnd | date: "mediumDate" }}
+              </div>
+              <div class="card-metrics">
+                <div>
+                  <small>REGISTERED</small
+                  ><strong
+                    >{{ tournament.registeredTeams }}/{{
+                      tournament.expectedTeams
+                    }}</strong
+                  >
+                </div>
+                <div>
+                  <small>SQUAD PLAYERS</small
+                  ><strong>{{ tournament.totalSquadPlayers }}</strong>
+                </div>
+                <div>
+                  <small>TEAM BUDGET</small
+                  ><strong>{{
+                    tournament.totalTeamBudget
+                      | currency: "EUR" : "symbol" : "1.0-0"
+                  }}</strong>
+                </div>
+              </div>
+              <div class="progress-track">
+                <i
+                  [style.width.%]="
+                    tournament.expectedTeams
+                      ? (tournament.registeredTeams /
+                          tournament.expectedTeams) *
+                        100
+                      : 0
+                  "
+                ></i>
+              </div>
+              <p class="insight-line">
+                <i class="bi bi-info-circle"></i
+                >{{ tournament.registeredTeams }} of
+                {{ tournament.expectedTeams }} team places filled
+              </p>
+            </article>
+          }
+        </div>
+      </section>
     }
     @if (finished.length) {
-      <section class="category-section" appReveal><div class="category-heading"><div><span class="eyebrow">FINAL WHISTLE</span><h2>Finished tournaments</h2></div><span class="category-count">{{ finished.length }} completed</span></div><div class="tournament-grid">
-        @for (tournament of finished; track tournament.tournamentId) { <article class="tournament-card finished-card" appReveal>
-          <div class="card-top"><span class="competition-icon"><i class="bi bi-flag-fill"></i></span><span class="status-pill finished">FINISHED</span></div><h3>{{ tournament.name }}</h3><p>{{ formatLabel(tournament.type) }} · {{ formatLabel(tournament.format) }}</p>
-          <div class="date-row"><i class="bi bi-calendar3"></i>{{ tournament.dateStart | date:"mediumDate" }} — {{ tournament.dateEnd | date:"mediumDate" }}</div>
-          <div class="card-metrics"><div><small>TEAMS</small><strong>{{ tournament.registeredTeams }}</strong></div><div><small>MATCHES</small><strong>{{ tournament.totalMatchesPlayed }}</strong></div><div><small>TOP POINTS</small><strong>{{ topTeam(tournament)?.points ?? 0 }}</strong></div></div>
-          @if (topTeam(tournament); as winner) { <div class="leader-row"><i class="bi bi-trophy"></i><span>Top ranked team</span><strong>{{ winner.name }}</strong></div> }
-        </article> }
-      </div></section>
+      <section class="category-section" appReveal>
+        <div class="category-heading">
+          <div>
+            <span class="eyebrow">FINAL WHISTLE</span>
+            <h2>Finished tournaments</h2>
+          </div>
+          <span class="category-count">{{ finished.length }} completed</span>
+        </div>
+        <div class="tournament-grid">
+          @for (tournament of finished; track tournament.tournamentId) {
+            <article class="tournament-card finished-card" appReveal>
+              <div class="card-top">
+                <span class="competition-icon"
+                  ><i class="bi bi-flag-fill"></i></span
+                ><span class="status-pill finished">FINISHED</span>
+              </div>
+              <h3>{{ tournament.name }}</h3>
+              <p>
+                {{ formatLabel(tournament.type) }} ·
+                {{ formatLabel(tournament.format) }}
+              </p>
+              <div class="date-row">
+                <i class="bi bi-calendar3"></i
+                >{{ tournament.dateStart | date: "mediumDate" }} —
+                {{ tournament.dateEnd | date: "mediumDate" }}
+              </div>
+              <div class="card-metrics">
+                <div>
+                  <small>TEAMS</small
+                  ><strong>{{ tournament.registeredTeams }}</strong>
+                </div>
+                <div>
+                  <small>MATCHES</small
+                  ><strong>{{ tournament.totalMatchesPlayed }}</strong>
+                </div>
+                <div>
+                  <small>TOP POINTS</small
+                  ><strong>{{ topTeam(tournament)?.points ?? 0 }}</strong>
+                </div>
+              </div>
+              @if (topTeam(tournament); as winner) {
+                <div class="leader-row">
+                  <i class="bi bi-trophy"></i><span>Top ranked team</span
+                  ><strong>{{ winner.name }}</strong>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      </section>
     }
     @if (cancelled.length) {
-      <section class="category-section" appReveal><div class="category-heading"><div><span class="eyebrow">STATUS UPDATE</span><h2>Cancelled</h2></div><span class="category-count">{{ cancelled.length }}</span></div><div class="tournament-grid">
-        @for (tournament of cancelled; track tournament.tournamentId) { <article class="tournament-card cancelled-card" appReveal><div class="card-top"><span class="competition-icon"><i class="bi bi-calendar-x"></i></span><span class="status-pill cancelled">CANCELLED</span></div><h3>{{ tournament.name }}</h3><p>{{ formatLabel(tournament.type) }} · {{ formatLabel(tournament.format) }}</p><div class="date-row">{{ tournament.dateStart | date:"mediumDate" }} — {{ tournament.dateEnd | date:"mediumDate" }}</div></article> }
-      </div></section>
+      <section class="category-section" appReveal>
+        <div class="category-heading">
+          <div>
+            <span class="eyebrow">STATUS UPDATE</span>
+            <h2>Cancelled</h2>
+          </div>
+          <span class="category-count">{{ cancelled.length }}</span>
+        </div>
+        <div class="tournament-grid">
+          @for (tournament of cancelled; track tournament.tournamentId) {
+            <article class="tournament-card cancelled-card" appReveal>
+              <div class="card-top">
+                <span class="competition-icon"
+                  ><i class="bi bi-calendar-x"></i></span
+                ><span class="status-pill cancelled">CANCELLED</span>
+              </div>
+              <h3>{{ tournament.name }}</h3>
+              <p>
+                {{ formatLabel(tournament.type) }} ·
+                {{ formatLabel(tournament.format) }}
+              </p>
+              <div class="date-row">
+                {{ tournament.dateStart | date: "mediumDate" }} —
+                {{ tournament.dateEnd | date: "mediumDate" }}
+              </div>
+            </article>
+          }
+        </div>
+      </section>
     }
-    @if (!running.length && !upcoming.length && !finished.length && !cancelled.length) { <section class="empty-panel" appReveal><i class="bi bi-search"></i><h2>No tournaments found</h2><p>Try a different search term.</p></section> }
-    @if (dashboard.unavailableSources.length) { <p class="source-warning"><i class="bi bi-info-circle"></i> The statistics agent was unavailable for some competitions. Their status and registration totals are shown without AI team statistics.</p> }
-    @if (totalCount === 0) { <p class="empty-caption">No competitions have been registered yet.</p> }
+    @if (
+      !running.length &&
+      !upcoming.length &&
+      !finished.length &&
+      !cancelled.length
+    ) {
+      <section class="empty-panel" appReveal>
+        <i class="bi bi-search"></i>
+        <h2>No tournaments found</h2>
+        <p>Try a different search term.</p>
+      </section>
+    }
+    @if (dashboard.unavailableSources.length) {
+      <p class="source-warning">
+        <i class="bi bi-info-circle"></i> The statistics agent was unavailable
+        for some competitions. Their status and registration totals are shown
+        without AI team statistics.
+      </p>
+    }
+    @if (totalCount === 0) {
+      <p class="empty-caption">No competitions have been registered yet.</p>
+    }
   }
 </div>
