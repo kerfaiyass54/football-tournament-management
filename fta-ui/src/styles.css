@@ -2257,3 +2257,12 @@ body{
 @media(max-width:720px){.player-app .manager-heading{align-items:flex-start;flex-direction:column}.player-app .manager-grid-2{grid-template-columns:1fr}.player-app .manager-card{padding:17px}.player-app .manager-card-head{align-items:flex-start;flex-direction:column}.player-app .manager-card-head>.form-select{max-width:100%!important;width:100%}.player-app .manager-session,.player-app .player-session{align-items:flex-start}.player-app .manager-stats{gap:10px}.player-app .manager-stat{padding:15px}.player-app .manager-stat strong{font-size:24px}}
 @media(max-width:420px){.player-app .manager-stats{grid-template-columns:1fr 1fr}.player-app .manager-stat{padding:12px}.player-app .manager-stat small{font-size:8px}.player-app .manager-stat strong{font-size:21px}.player-app .manager-card{padding:14px}}
 @media(prefers-reduced-motion:reduce){.player-app *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.player-app .player-profile-name{font-size:clamp(21px,2.4vw,27px);line-height:1.15}
+.player-app .player-registration-line{border-color:rgba(230,242,235,.1)!important}
+.player-app .player-positive-trend{color:#d9ff91}
+.player-app .player-attribute-progress{height:7px}
+.player-app .player-attribute-progress .progress-bar{background:linear-gradient(90deg,#9fcf4c,#d8fa8a)}
+.player-app .player-money{color:#f4f7f2;font:700 clamp(21px,2.2vw,27px)/1.2 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.player-app .player-contract-status{background:rgba(184,245,106,.08);color:#d9ff91}
+@media(max-width:720px){.player-app .player-profile-mark{width:62px;height:62px;border-radius:17px;font-size:22px}}
