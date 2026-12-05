@@ -64,10 +64,13 @@ class RefereeAssignmentAgent:
         daily_capacity = per_slot_capacity * len(self.TIME_SLOTS)
         for round_row in sorted(rounds, key=lambda item: (item["date"], item["roundNumber"], item["groupName"])):
             for home, away in round_row["pairings"]:
-                slot_index = used_slots[round_row["date"]]
-                used_slots[round_row["date"]] += 1
-                scheduled_date = round_row["date"] + timedelta(days=slot_index // daily_capacity)
-                daily_slot = slot_index % daily_capacity
+                scheduled_date = round_row["date"]
+                slot_index = used_slots[scheduled_date]
+                while slot_index >= daily_capacity:
+                    scheduled_date += timedelta(days=1)
+                    slot_index = used_slots[scheduled_date]
+                used_slots[scheduled_date] += 1
+                daily_slot = slot_index
                 time_index = daily_slot // per_slot_capacity
                 referee_index = daily_slot % len(request.refereeIds)
                 stadium_index = daily_slot % len(request.stadiumIds)
