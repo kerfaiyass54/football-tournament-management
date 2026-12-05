@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { ActorHomeComponent } from '../../shared/components/actor-home/actor-home.component';
-
-export const REFEREE_ROUTES: Routes = [
-  { path: '', component: ActorHomeComponent, data: { title: 'Referee' } }
-];
+import { RefereeShellComponent } from './layout/referee-shell.component';
+import { RefereeWorkspacePageComponent } from './shared/referee-workspace-page.component';
+export const REFEREE_ROUTES: Routes = [{path:'',component:RefereeShellComponent,children:[{path:'',pathMatch:'full',redirectTo:'details'},{path:'details',component:RefereeWorkspacePageComponent,data:{eyebrow:'OFFICIAL PROFILE',title:'Referee details',description:'Your credentials, officiating profile and professional information in one place.',metrics:[{label:'Matches officiated',value:'148',note:'Career total',icon:'bi-flag'},{label:'Average rating',value:'4.9',note:'Supervisor feedback',icon:'bi-star'},{label:'Years active',value:'8',note:'Since 2018',icon:'bi-calendar2-check'},{label:'Upcoming duties',value:'03',note:'Next 14 days',icon:'bi-calendar-event'}],profile:{name:'Daniel Weber',grade:'Senior match official',summary:'Licensed referee focused on consistent decisions, match integrity and clear communication.',location:'Stuttgart, Germany',experience:'8 seasons of experience',status:'License active',fields:[{label:'Official ID',value:'REF-0248'},{label:'Email',value:'daniel.weber@officials.example'},{label:'Phone',value:'+49 711 555 0248'},{label:'License level',value:'National · Level 1'},{label:'Preferred language',value:'German / English'},{label:'Availability',value:'Weekends · Evenings'}]}}}, {path:'**',redirectTo:'details'}]}];
