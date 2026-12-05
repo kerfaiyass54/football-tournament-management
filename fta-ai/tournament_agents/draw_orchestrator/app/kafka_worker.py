@@ -171,6 +171,7 @@ class DrawKafkaWorker:
                                     self._producer().send(self.result_topic, key=tournament_id, value=failure).get(timeout=10)
                                 self.failed_count += 1
                             else:
+                                self.last_error = None
                                 self.processed_count += 1
                                 self.last_processed_at = datetime.now(timezone.utc).isoformat()
                                 self.last_error = None
