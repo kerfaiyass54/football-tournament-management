@@ -14,6 +14,7 @@ import lombok.*;
 public class PlayerDTO {
     private String id;
     private String teamId;
+    private int number;
     private String name;
     private int age;
     private String nationality;
