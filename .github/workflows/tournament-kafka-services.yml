@@ -1,0 +1,40 @@
+name: Tournament Kafka services
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "fta-backend/match/**"
+      - "fta-backend/tournament/**"
+      - "fta-backend/config-server/**"
+      - ".github/workflows/tournament-kafka-services.yml"
+  pull_request:
+    paths:
+      - "fta-backend/match/**"
+      - "fta-backend/tournament/**"
+      - "fta-backend/config-server/**"
+      - ".github/workflows/tournament-kafka-services.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: match
+            pom: fta-backend/match/pom.xml
+          - service: tournament
+            pom: fta-backend/tournament/pom.xml
+          - service: config-server
+            pom: fta-backend/config-server/pom.xml
+    name: Test ${{ matrix.service }} service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run Maven tests
+        run: mvn --batch-mode --no-transfer-progress -f ${{ matrix.pom }} test
