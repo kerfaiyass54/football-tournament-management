@@ -550,3 +550,70 @@ h2 span {
     transition: none !important;
   }
 }
+
+/* Responsive session layout: a single result must use the available width. */
+.training-page,
+.training-insights,
+.analytics-grid,
+.training-stats,
+.session-card,
+.analytics-card { min-width: 0; }
+.carousel-track {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: stretch;
+}
+.session-card {
+  width: 100%;
+  min-height: 214px;
+  display: flex;
+  flex-direction: column;
+  animation: training-card-enter 420ms cubic-bezier(.2,.8,.2,1) both;
+}
+.session-card h3 {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.session-meta span,
+.session-footer code { min-width: 0; overflow-wrap: anywhere; }
+.session-footer { margin-top: auto; }
+.training-stats article,
+.analytics-card,
+.training-insights { animation: training-card-enter 480ms cubic-bezier(.2,.8,.2,1) both; }
+.training-stats article:nth-child(2) { animation-delay: 45ms; }
+.training-stats article:nth-child(3) { animation-delay: 90ms; }
+.training-stats article:nth-child(4) { animation-delay: 135ms; }
+@keyframes training-card-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 900px) {
+  .training-page { padding: clamp(.85rem, 2.5vw, 1.35rem); }
+  .training-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .focus-card { grid-column: 1 / -1; }
+  .carousel-track { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+}
+@media (max-width: 600px) {
+  .training-heading, .insights-heading { align-items: stretch; }
+  .training-heading h1 { font-size: clamp(1.9rem, 10vw, 2.5rem); }
+  .team-picker { min-width: 0; width: 100%; }
+  .training-stats { gap: .65rem; }
+  .training-stats article { padding: .8rem; gap: .25rem .55rem; }
+  .stat-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .training-stats strong { font-size: 1.25rem; }
+  .training-stats small { font-size: .53rem; }
+  .training-insights { padding: .9rem; }
+  .carousel-controls { align-self: flex-end; }
+  .carousel-track { grid-template-columns: minmax(0, 1fr); }
+  .session-card { min-height: 0; }
+  .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+  .focus-card { grid-column: auto; }
+  .search-footer { flex-direction: column; }
+  .search-footer button { width: 100%; }
+  .carousel-footer { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session-card, .training-stats article, .analytics-card, .training-insights {
+    animation: none !important;
+  }
+}
