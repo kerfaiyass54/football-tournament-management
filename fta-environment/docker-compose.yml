@@ -273,6 +273,17 @@ services:
       - env_network
     restart: unless-stopped
 
+  ai-explainer:
+    build:
+      context: ../fta-ai/ai_explainer
+    environment:
+      ALLOWED_ORIGINS: ${AI_EXPLAINER_ALLOWED_ORIGINS:-http://localhost:4200}
+    ports:
+      - "8021:8021"
+    networks:
+      - env_network
+    restart: unless-stopped
+
   platform-analytics:
     build:
       context: ../fta-ai/platform_analytics
