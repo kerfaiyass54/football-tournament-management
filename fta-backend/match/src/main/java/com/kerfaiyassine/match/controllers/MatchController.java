@@ -18,6 +18,7 @@ public class MatchController {
  @GetMapping("/{id}/tickets") public JsonNode tickets(@PathVariable String id){return service.tickets(id);}
  @GetMapping("/tournament/{id}") public List<Match> tournament(@PathVariable String id){return service.tournament(id);}
  @PutMapping("/{id}") public Match update(@PathVariable String id,@Valid @RequestBody Match m){return service.update(id,m);}
+ @PatchMapping("/{id}/referee/{refereeId}") public Match assignReferee(@PathVariable String id,@PathVariable String refereeId){return service.assignReferee(id,refereeId);}
  @PatchMapping("/{id}/status") public Match status(@PathVariable String id,@RequestParam MatchStatus status){return service.status(id,status);}
  @PatchMapping("/{id}/delay") public Match delay(@PathVariable String id,@Valid @RequestBody DelayMatchRequest r){return service.delay(id,r);}
  @PatchMapping("/{id}/repeat") public Match repeat(@PathVariable String id){return service.status(id,MatchStatus.TO_BE_REPEATED);}
