@@ -22,6 +22,7 @@ public class SupporterPortalService {
  @Value("${services.team.url:http://localhost:8054}") private String teamUrl;
  @Value("${services.ticket.url:http://localhost:8058}") private String ticketUrl;
  @Value("${services.stadium.url:http://localhost:8059}") private String stadiumUrl;
+ @Value("${services.organizer.url:http://localhost:8084}") private String organizerUrl;
  public SupporterProfileDTO profile(String id){Supporter s=getSupporter(id);Location l=s.getLocationId()==null?null:locations.findById(s.getLocationId()).orElse(null);return new SupporterProfileDTO(s.getId(),s.getName(),s.getAge(),s.getNationality(),s.getLocationId(),l);}
  public SupporterProfileDTO update(String id,SupporterUpdateRequest r){Supporter s=getSupporter(id);Location next=locations.findById(r.locationId()).orElseThrow(()->new ResponseStatusException(HttpStatus.BAD_REQUEST,"Location not found"));String previous=s.getLocationId();s.setName(r.name());s.setAge(r.age());s.setNationality(r.nationality());s.setLocationId(next.getId());supporters.save(s);refreshLocationCount(previous);refreshLocationCount(next.getId());return profile(id);}
  public SupporterProfileDTO updateLocation(String id,LocationUpdateRequest r){Supporter s=getSupporter(id);Location next=locations.findById(r.locationId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Location not found"));String previous=s.getLocationId();s.setLocationId(next.getId());supporters.save(s);refreshLocationCount(previous);refreshLocationCount(next.getId());return profile(id);}
@@ -29,6 +30,34 @@ public class SupporterPortalService {
  public Location location(String id){return locations.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Location not found"));}
  public JsonNode matches(){return get(matchUrl,"/matches");}
  public JsonNode tournaments(){return get(tournamentUrl,"/tournaments");}
+ public List<JsonNode> matchDetails(){
+  JsonNode rows=get(matchUrl,"/matches"); if(rows==null||!rows.isArray())return List.of();
+  List<JsonNode> result=new ArrayList<>();
+  for(JsonNode match:rows){
+   ObjectNode item=objectMapper.createObjectNode(); item.put("id",match.path("id").asText());
+   String home=name(teamUrl,"/team/{id}",match.path("homeTeamId").asText(),"Home team");
+   String away=name(teamUrl,"/team/{id}",match.path("awayTeamId").asText(),"Away team");
+   item.put("homeTeamName",home);item.put("awayTeamName",away);
+   item.put("tournamentName",name(tournamentUrl,"/tournaments/{id}",match.path("tournamentId").asText(),"Competition"));
+   item.put("venueName",name(stadiumUrl,"/stadiums/{id}",match.path("stadiumId").asText(),"Venue not assigned"));
+   item.put("date",match.path("date").asText());item.put("time",match.path("time").asText());item.put("status",match.path("status").asText());
+   result.add(item);
+  }
+  return List.copyOf(result);
+ }
+ public List<JsonNode> tournamentDetails(){
+  JsonNode rows=get(tournamentUrl,"/tournaments");if(rows==null||!rows.isArray())return List.of();
+  List<JsonNode> result=new ArrayList<>();
+  for(JsonNode tournament:rows){
+   ObjectNode item=objectMapper.createObjectNode();item.put("id",tournament.path("id").asText());item.put("name",tournament.path("name").asText());
+   item.put("format",tournament.path("format").asText());item.put("status",tournament.path("status").asText());
+   item.put("dateStart",tournament.path("dateStart").asText());item.put("dateEnd",tournament.path("dateEnd").asText());
+   item.put("teamCount",tournament.path("teamIds").size());
+   item.put("organizerName",name(organizerUrl,"/organizer/{id}",tournament.path("organizerId").asText(),"Organizer unavailable"));
+   result.add(item);
+  }
+  return List.copyOf(result);
+ }
  public JsonNode teams(int page,int size){try{return clients.baseUrl(teamUrl).build().get().uri(uri->uri.path("/team").queryParam("page",page).queryParam("size",size).build()).retrieve().body(JsonNode.class);}catch(Exception e){throw unavailable("Team");}}
  public List<JsonNode> availableTickets(){
   JsonNode inventory=get(ticketUrl,"/tickets");
