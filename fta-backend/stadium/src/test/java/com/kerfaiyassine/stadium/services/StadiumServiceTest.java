@@ -71,7 +71,7 @@ class StadiumServiceTest {
     }
 
     private Operation operation(String id, String start, String end, OperationStatus status) {
-        return Operation.builder().id(id).name("Operation " + id).type(OperationType.MAINTENANCE)
+        return Operation.builder().id(id).name("Operation " + id).type(OperationType.TURF_MAINTENANCE)
                 .startTime(Instant.parse(start)).endTime(Instant.parse(end))
                 .status(status).stadiumId("stadium-1").build();
     }
