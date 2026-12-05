@@ -111,7 +111,7 @@ async def readiness() -> dict[str, bool]:
         try:
             await asyncio.gather(
                 get_json(client, f"{TOURNAMENT_SERVICE_URL}/tournaments"),
-                get_json(client, f"{TEAM_SERVICE_URL}/team/"),
+                get_json(client, f"{TEAM_SERVICE_URL}/team"),
             )
         except httpx.HTTPError as exc:
             raise HTTPException(status_code=503, detail="Tournament or Team service is unavailable") from exc
