@@ -156,8 +156,9 @@ class DrawKafkaWorker:
                                         time.sleep(min(2 ** attempt, 8))
                             if error is not None:
                                 self._publish_dlq(message, error)
-                                request_id = (message.value or {}).get("requestId") or (message.value or {}).get("correlationId")
-                                tournament_id = (message.value or {}).get("tournamentId")
+                                source_payload = message.value if isinstance(message.value, dict) else {}
+                                request_id = source_payload.get("requestId") or source_payload.get("correlationId") or source_payload.get("eventId")
+                                tournament_id = source_payload.get("tournamentId")
                                 if request_id and tournament_id:
                                     failure = {
                                         "requestId": request_id,
