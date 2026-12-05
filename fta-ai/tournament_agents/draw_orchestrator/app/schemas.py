@@ -40,6 +40,7 @@ class Fixture(BaseModel):
     roundNumber: int
     matchNumber: int
     date: date
+    kickoffTime: str
     homeTeamId: str
     awayTeamId: str
     homeTeamName: str
