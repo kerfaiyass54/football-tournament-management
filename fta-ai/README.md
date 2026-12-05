@@ -21,6 +21,7 @@ Match event and participation records retain publication state in MongoDB until 
 | Team Statistics Agent | 8032 | Event-driven score, possession and team performance aggregation |
 | Tournament Statistics Agent | 8033 | Standings, squad, budget and stadium analysis using owning service APIs |
 | Platform Analytics | 8020 | Cross-service counts and entity pages; no cross-database reads |
+| Structured Data Explainer | 8021 | Bounded, privacy-aware explanations of service JSON responses |
 | Tournament Draw Orchestrator | 8121 | Seeded group distribution, fixture generation, venue/referee allocation and validation |
 
 ## Player rating model
@@ -33,7 +34,7 @@ The Compose file in `fta-environment` starts Kafka in KRaft mode, provisions top
 
 ```bash
 cd fta-environment
-docker compose up -d --build kafka mongodb kafka-init event-agent player-rating-agent team-statistics-agent tournament-statistics-agent tournament-draw-agent platform-analytics
+docker compose up -d --build kafka mongodb kafka-init ai-explainer event-agent player-rating-agent team-statistics-agent tournament-statistics-agent tournament-draw-agent platform-analytics
 docker compose ps
 docker compose logs -f event-agent player-rating-agent team-statistics-agent
 ```
