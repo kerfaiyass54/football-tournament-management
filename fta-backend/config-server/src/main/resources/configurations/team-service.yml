@@ -7,6 +7,9 @@ spring:
 gemini:
   api-key: ${GEMINI_API_KEY}
 
+services:
+  player:
+    url: ${PLAYER_SERVICE_URL:http://localhost:8051}
 
 services:
   match:

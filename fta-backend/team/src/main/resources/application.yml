@@ -14,3 +14,4 @@ app:
   kafka:
     topics:
       player-injuries: player.injuries.events
+      player-events: player.events

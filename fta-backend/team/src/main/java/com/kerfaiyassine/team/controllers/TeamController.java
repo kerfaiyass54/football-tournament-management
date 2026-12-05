@@ -3,6 +3,7 @@ package com.kerfaiyassine.team.controllers;
 import com.kerfaiyassine.team.dto.*;
 import com.kerfaiyassine.team.enums.TeamStatus;
 import com.kerfaiyassine.team.services.TeamService;
+import com.kerfaiyassine.team.services.TeamRosterService;
 import com.kerfaiyassine.team.services.TeamDetailsService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -22,6 +23,7 @@ import java.math.BigDecimal;
 @Validated
 public class TeamController {
     private final TeamService teamService;
+    private final TeamRosterService teamRosterService;
     private final TeamDetailsService teamDetailsService;
 
     @GetMapping
@@ -73,6 +75,9 @@ public class TeamController {
     public void updateBudget(@PathVariable String id, @RequestParam BigDecimal budget) {
         teamService.updateBudget(id, budget);
     }
+
+    @GetMapping("/{id}/roster")
+    public TeamRosterResponse roster(@PathVariable String id) { return teamRosterService.getRoster(id); }
 
     @GetMapping("/{id}/statistics")
     public TeamStatistics statistics(@PathVariable String id) { return teamService.statistics(id); }
