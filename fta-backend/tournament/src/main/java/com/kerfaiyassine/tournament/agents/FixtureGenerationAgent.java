@@ -32,7 +32,11 @@ public class FixtureGenerationAgent {
   List<Fixture> out=new ArrayList<>(); int nextNo=firstNo,roundMatches=qualifiers/2,round=1;
   List<String> previous=new ArrayList<>();
   for(int i=0;i<roundMatches;i++){String a="QUALIFIER_"+(2*i+1),b="QUALIFIER_"+(2*i+2);Fixture f=fixture(a,b,"KNOCKOUT-R"+round,nextNo++,start.plusDays(i/4),LocalTime.of(15+(i%4)*2,0),refs,grounds);out.add(f);previous.add("WINNER_OF_"+f.matchNumber());}
-  while(previous.size()>1){round++;List<String>winners=new ArrayList<>();for(int i=0;i<previous.size();i+=2){Fixture f=fixture(previous.get(i),previous.get(i+1),"KNOCKOUT-R"+round,nextNo++,start.plusDays(i/8),LocalTime.of(15+(i%4)*2,0),refs,grounds);out.add(f);winners.add("WINNER_OF_"+f.matchNumber());}previous=winners;}
+  long roundDayOffset=(long)Math.ceil(roundMatches/4.0);
+  while(previous.size()>1){round++;List<String>winners=new ArrayList<>();int matchesThisRound=previous.size()/2;
+   for(int i=0;i<matchesThisRound;i++){Fixture f=fixture(previous.get(2*i),previous.get(2*i+1),"KNOCKOUT-R"+round,nextNo++,start.plusDays(roundDayOffset+i/4),LocalTime.of(15+(i%4)*2,0),refs,grounds);out.add(f);winners.add("WINNER_OF_"+f.matchNumber());}
+   roundDayOffset+=Math.max(1,(long)Math.ceil(matchesThisRound/4.0));previous=winners;
+  }
   return out;
  }
  private Fixture fixture(String a,String b,String round,int no,LocalDate date,LocalTime time,List<String> refs,List<String> grounds){return new Fixture(a,b,round,no,date,time,pick(refs,no),pick(grounds,no));}
