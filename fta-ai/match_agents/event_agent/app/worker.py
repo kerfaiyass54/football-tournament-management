@@ -33,7 +33,9 @@ class AgentWorker:
         self.db = self.client[os.getenv("MONGODB_DATABASE", "football_match_ai")]
         self.records = self.db[collection]
         self.inbox = self.db["processed_events"]
+        self.outbox = self.db["match_event_outbox"]
         self.inbox.create_index([("agent", ASCENDING), ("eventId", ASCENDING)], unique=True)
+        self.outbox.create_index([("status", ASCENDING), ("createdAt", ASCENDING)])
         self.producer = None
         self.processed_count = 0
         self.dead_letter_count = 0
@@ -88,6 +90,19 @@ class AgentWorker:
 
     def publish(self, topic: str, payload: dict):
         self._get_producer().send(topic, key=payload["matchId"], value=payload).get(timeout=10)
+
+    def dispatch_outbox(self, limit: int = 100):
+        """At-least-once publication; downstream consumers deduplicate by eventId."""
+        for record in self.outbox.find({"status": "PENDING"}).sort("createdAt", 1).limit(limit):
+            try:
+                self.publish(record["topic"], record["payload"])
+                self.outbox.update_one(
+                    {"_id": record["_id"], "status": "PENDING"},
+                    {"$set": {"status": "SENT", "sentAt": datetime.now(timezone.utc)}},
+                )
+            except Exception:
+                log.exception("Unable to publish enriched match event %s", record.get("eventId"))
+                break
 
     def _process_message(self, message):
         event = MatchEvent.model_validate(message.value)
@@ -153,6 +168,7 @@ class AgentWorker:
                             if last_error is not None:
                                 self._publish_dlq(message, last_error)
                                 self._commit_message(consumer, message)
+                    self.dispatch_outbox()
             except Exception:
                 if not self.stop_event.is_set():
                     log.exception("Kafka worker %s unavailable; retrying", self.group_id)
@@ -178,4 +194,12 @@ class EventAgent(AgentWorker):
             "analyzedAt": datetime.now(timezone.utc).isoformat(),
         })
         self.records.update_one({"_id": event.eventId}, {"$setOnInsert": enriched}, upsert=True)
-        self.publish(ENRICHED_TOPIC, enriched)
+        self.outbox.update_one(
+            {"_id": event.eventId},
+            {"$setOnInsert": {
+                "eventId": event.eventId, "matchId": event.matchId,
+                "topic": ENRICHED_TOPIC, "payload": enriched,
+                "status": "PENDING", "createdAt": datetime.now(timezone.utc),
+            }},
+            upsert=True,
+        )
