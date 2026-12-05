@@ -62,6 +62,19 @@ export class TeamTrainingsComponent {
       status: "Completed",
     },
   ];
+  carouselIndex = 0;
+  get carouselItems() {
+    return [...this.trainings].filter((session) => session.status !== "Cancelled").sort((a, b) => a.date.localeCompare(b.date));
+  }
+  get focusBreakdown() {
+    const totals = new Map<string, number>();
+    this.trainings.forEach((session) => totals.set(session.focus, (totals.get(session.focus) ?? 0) + 1));
+    return [...totals.entries()].map(([focus, count]) => ({ focus, count, share: Math.round((count / Math.max(1, this.trainings.length)) * 100) }));
+  }
+  get completionRate() { return Math.round((this.count("Completed") / Math.max(1, this.trainings.length)) * 100); }
+  get plannedCount() { return this.count("Planned"); }
+  previousSession() { this.carouselIndex = Math.max(0, this.carouselIndex - 1); }
+  nextSession() { this.carouselIndex = Math.min(Math.max(0, this.carouselItems.length - 1), this.carouselIndex + 1); }
   search = "";
   statusFilter = "All statuses";
   dialogOpen = false;
@@ -123,6 +136,7 @@ export class TeamTrainingsComponent {
     if (this.editing)
       this.trainings = this.trainings.map((t) => (t.id === item.id ? item : t));
     else this.trainings = [item, ...this.trainings];
+    this.carouselIndex = 0;
     this.dialogOpen = false;
   }
   complete(t: TeamTraining) {
@@ -132,5 +146,6 @@ export class TeamTrainingsComponent {
   }
   remove(id: string) {
     this.trainings = this.trainings.filter((t) => t.id !== id);
+    this.carouselIndex = Math.min(this.carouselIndex, Math.max(0, this.carouselItems.length - 1));
   }
 }
