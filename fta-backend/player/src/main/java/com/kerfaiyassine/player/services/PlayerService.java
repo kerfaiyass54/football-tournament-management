@@ -35,6 +35,7 @@ public class PlayerService {
 
         PlayerDTO playerDTO = new PlayerDTO();
         playerDTO.setId(player.getId());
+        playerDTO.setTeamId(player.getTeamId());
         playerDTO.setName(player.getName());
         playerDTO.setNationality(player.getNationality());
         playerDTO.setPosition(player.getPosition());
