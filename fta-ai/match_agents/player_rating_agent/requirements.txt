@@ -1,1 +1,5 @@
-fastapi>=0.115,<1\nuvicorn[standard]>=0.30,<1\nkafka-python>=2.0,<3\npymongo>=4.8,<5\n
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+kafka-python>=2.0,<3
+pymongo>=4.8,<5
+pytest>=8,<9
