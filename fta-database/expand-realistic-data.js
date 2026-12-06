@@ -527,8 +527,11 @@
   const teamRows = teamDb.teams.find().toArray();
   const playerRows = playerDb.players.find().toArray();
   const managerRows = managerDb.managers.find().toArray();
+  const careerRows = managerDb.careers.find().toArray();
   const contractRows = playerDb.contracts.find().toArray();
+  const transferRows = playerDb.transferts.find().toArray();
   const stadiumRows = stadiumDb.stadiums.find().toArray();
+  const operationRows = stadiumDb.operations.find().toArray();
   const fieldRows = trainDb.fields.find().toArray();
   const trainingRows = trainDb.trainings.find().toArray();
   const locationRows = supporterDb.locations.find().toArray();
@@ -543,71 +546,134 @@
   const ticketRows = ticketDb.tickets.find().toArray();
   const buyingRows = ticketDb.buyings.find().toArray();
   const setOf = rows => new Set(rows.map(row => row._id));
-  const playerSet = setOf(playerRows), managerSet = setOf(managerRows), contractSet = setOf(contractRows);
-  const stadiumSet = setOf(stadiumRows), fieldSet = setOf(fieldRows), locationSet = setOf(locationRows);
-  const supporterSet = setOf(supporterRows), tournamentSet = setOf(tournamentRows), groupSet = setOf(groupRows);
-  const inclusionSet = setOf(inclusionRows), matchSet = setOf(matchRows), resultSet = setOf(resultRows);
-  const participationSet = setOf(participationRows), ticketSet = setOf(ticketRows);
+  const playerSet = setOf(playerRows), managerSet = setOf(managerRows), careerSet = setOf(careerRows);
+  const contractSet = setOf(contractRows), transferSet = setOf(transferRows);
+  const stadiumSet = setOf(stadiumRows), operationSet = setOf(operationRows);
+  const fieldSet = setOf(fieldRows), locationSet = setOf(locationRows);
+  const supporterSet = setOf(supporterRows), tournamentSet = setOf(tournamentRows);
+  const groupSet = setOf(groupRows), inclusionSet = setOf(inclusionRows);
+  const matchSet = setOf(matchRows), resultSet = setOf(resultRows);
+  const ticketSet = setOf(ticketRows), buyingSet = setOf(buyingRows);
+  const teamSet = setOf(teamRows);
+  const tournamentById = new Map(tournamentRows.map(row => [row._id, row]));
+  const matchById = new Map(matchRows.map(row => [row._id, row]));
   const invalidRosters = teamRows.filter(team =>
     (team.playerIds || []).length < 22 || (team.playerIds || []).length > 30 ||
-    (team.managerIds || []).length !== 1 || (team.contractIds || []).length !== (team.playerIds || []).length ||
+    (team.managerIds || []).length !== 1 || (team.careerIds || []).length !== 1 ||
+    (team.contractIds || []).length !== (team.playerIds || []).length ||
+    (team.transferIds || []).length !== 1 ||
     !stadiumSet.has(team.stadiumId) || !managerSet.has(team.managerIds[0]) ||
+    !careerSet.has(team.careerIds[0]) || !transferSet.has(team.transferIds[0]) ||
     (team.playerIds || []).some(playerId => !playerSet.has(playerId)) ||
     (team.contractIds || []).some(contractId => !contractSet.has(contractId)));
   const invalidPlayers = playerRows.filter(player =>
-    !teamRows.some(team => team._id === player.teamId) ||
-    (player.contractIds || []).some(contractId => !contractSet.has(contractId)));
+    !teamSet.has(player.teamId) ||
+    (player.contractIds || []).length !== 1 ||
+    (player.contractIds || []).some(contractId => {
+      const contract = contractRows.find(row => row._id === contractId);
+      return !contract || contract.playerId !== player._id || contract.teamId !== player.teamId;
+    }) ||
+    (player.transferIds || []).some(transferId => !transferSet.has(transferId)));
   const invalidManagers = managerRows.filter(manager =>
     (manager.teamIds || []).length !== 1 ||
-    !(manager.teamIds || []).every(teamId => teamRows.some(team => team._id === teamId)) ||
-    !(manager.careerIds || []).every(careerId => managerDb.careers.countDocuments({ _id: careerId }) === 1));
-  const invalidStadiums = stadiumRows.filter(stadium => !teamRows.some(team => team._id === stadium.teamId) || Number(stadium.builderId) < 1 || Number(stadium.builderId) > 300);
-  const invalidTrainings = trainingRows.filter(training => !teamRows.some(team => team._id === training.teamId) || !fieldSet.has(training.fieldId));
+    !(manager.teamIds || []).every(teamId => teamSet.has(teamId)) ||
+    !(manager.careerIds || []).every(careerId => careerSet.has(careerId)));
+  const invalidCareers = careerRows.filter(career =>
+    !managerSet.has(career.managerId) || !teamSet.has(career.teamId) ||
+    !managerRows.some(manager => manager._id === career.managerId && manager.teamIds.includes(career.teamId)));
+  const invalidContracts = contractRows.filter(contract =>
+    !playerSet.has(contract.playerId) || !teamSet.has(contract.teamId) ||
+    !playerRows.some(player => player._id === contract.playerId && player.teamId === contract.teamId && player.contractIds.includes(contract._id)));
+  const invalidTransfers = transferRows.filter(transfer =>
+    !playerSet.has(transfer.playerId) || !teamSet.has(transfer.teamId) ||
+    !contractSet.has(transfer.contractId) ||
+    !playerRows.some(player => player._id === transfer.playerId && player.teamId === transfer.teamId && player.transferIds.includes(transfer._id)));
+  const invalidStadiums = stadiumRows.filter(stadium =>
+    !teamRows.some(team => team._id === stadium.teamId && team.stadiumId === stadium._id) ||
+    !Number.isInteger(Number(stadium.builderId)) || Number(stadium.builderId) < 1 || Number(stadium.builderId) > 300);
+  const invalidOperations = operationRows.filter(operation =>
+    !stadiumSet.has(operation.stadiumId) ||
+    !(operation.startTime instanceof Date) || !(operation.endTime instanceof Date) ||
+    operation.endTime <= operation.startTime);
+  const invalidFields = fieldRows.filter(field =>
+    !teamRows.some(team => team._id === field.teamId) ||
+    !Number.isInteger(Number(field.builderId)) || Number(field.builderId) < 1 || Number(field.builderId) > 300);
+  const invalidTrainings = trainingRows.filter(training =>
+    !teamSet.has(training.teamId) || !fieldSet.has(training.fieldId) ||
+    !fieldRows.some(field => field._id === training.fieldId && field.teamId === training.teamId));
   const invalidSupporters = supporterRows.filter(supporter => !locationSet.has(supporter.locationId));
   const invalidTournaments = tournamentRows.filter(tournament =>
     tournament.nbrTeams !== (tournament.teamIds || []).length ||
-    (tournament.teamIds || []).some(teamId => !teamRows.some(team => team._id === teamId)) ||
+    new Set(tournament.teamIds || []).size !== (tournament.teamIds || []).length ||
+    (tournament.teamIds || []).some(teamId => !teamSet.has(teamId)) ||
     (tournament.groupIds || []).some(groupId => !groupSet.has(groupId)));
   const invalidGroups = groupRows.filter(group =>
     (group.groupIncludeIds || []).length !== group.nbrTeams ||
-    (group.groupIncludeIds || []).some(includeId => !inclusionSet.has(includeId)));
+    (group.groupIncludeIds || []).some(includeId => !inclusionSet.has(includeId)) ||
+    !tournamentRows.some(tournament => tournament._id === group.tournamentId && tournament.groupIds.includes(group._id)));
   const invalidInclusions = inclusionRows.filter(item =>
-    !groupSet.has(item.groupId) || !teamRows.some(team => team._id === item.teamId));
-  const invalidMatches = matchRows.filter(match =>
-    !tournamentSet.has(match.tournamentId) ||
-    !teamRows.some(team => team._id === match.homeTeamId) ||
-    !teamRows.some(team => team._id === match.awayTeamId) ||
-    (match.resultId && !resultSet.has(match.resultId)) ||
-    (match.status === "COMPLETED" && !match.resultId));
-  const invalidResults = resultRows.filter(result => !matchSet.has(result.matchId));
+    !groupSet.has(item.groupId) || !teamSet.has(item.teamId) ||
+    !groupRows.some(group => group._id === item.groupId && group.tournamentId &&
+      tournamentById.get(group.tournamentId)?.teamIds.includes(item.teamId)));
+  const invalidMatches = matchRows.filter(match => {
+    const tournament = tournamentById.get(match.tournamentId);
+    return !tournament || !teamSet.has(match.homeTeamId) || !teamSet.has(match.awayTeamId) ||
+      match.homeTeamId === match.awayTeamId ||
+      !stadiumRows.some(stadium => stadium._id === match.stadiumId && stadium.teamId === match.homeTeamId) ||
+      !Number.isInteger(Number(match.refereeId)) || Number(match.refereeId) < 1 || Number(match.refereeId) > 300 ||
+      (match.groupId && !groupRows.some(group => group._id === match.groupId && group.tournamentId === match.tournamentId)) ||
+      (match.resultId && !resultSet.has(match.resultId)) ||
+      (match.status === "COMPLETED" && !match.resultId) ||
+      (match.resultId && resultRows.every(result => result._id !== match.resultId || result.matchId !== match._id)) ||
+      !tournament.teamIds.includes(match.homeTeamId) || !tournament.teamIds.includes(match.awayTeamId);
+  });
+  const invalidResults = resultRows.filter(result => {
+    const match = matchById.get(result.matchId);
+    return !match || match.resultId !== result._id ||
+      result.homeTeamId !== match.homeTeamId || result.awayTeamId !== match.awayTeamId;
+  });
   const invalidParticipations = participationRows.filter(item =>
-    !matchSet.has(item.matchId) || !playerSet.has(item.playerId) || !teamRows.some(team => team._id === item.teamId));
-  const invalidEvents = eventRows.filter(event => !matchSet.has(event.matchId));
-  const invalidTickets = ticketRows.filter(ticket => !matchSet.has(ticket.matchId));
-  const invalidBuyings = buyingRows.filter(buying => !ticketSet.has(buying.ticketId) || !supporterSet.has(buying.supporterId));
+    !matchSet.has(item.matchId) || !playerSet.has(item.playerId) || !teamSet.has(item.teamId) ||
+    !playerRows.some(player => player._id === item.playerId && player.teamId === item.teamId) ||
+    !matchRows.some(match => match._id === item.matchId &&
+      (match.homeTeamId === item.teamId || match.awayTeamId === item.teamId)));
+  const invalidEvents = eventRows.filter(event =>
+    !matchSet.has(event.matchId) ||
+    (event.teamId && !teamRows.some(team => team._id === event.teamId)) ||
+    (event.playerId && !playerSet.has(event.playerId)));
+  const invalidTickets = ticketRows.filter(ticket =>
+    !matchSet.has(ticket.matchId) || ticket.soldQuantity !== (ticket.buyingIds || []).length ||
+    ticket.soldQuantity > ticket.quantity ||
+    (ticket.buyingIds || []).some(buyingId => !buyingSet.has(buyingId)));
+  const invalidBuyings = buyingRows.filter(buying =>
+    !ticketSet.has(buying.ticketId) || !supporterSet.has(buying.supporterId) ||
+    !ticketRows.some(ticket => ticket._id === buying.ticketId && ticket.buyingIds.includes(buying._id)));
   const checks = {
     teams: teamRows.length, players: playerRows.length, managers: managerRows.length,
-    contracts: contractRows.length, transfers: playerDb.transferts.countDocuments(),
-    stadiums: stadiumRows.length, operations: stadiumDb.operations.countDocuments(),
-    fields: fieldRows.length, trainings: trainingRows.length, locations: locationRows.length,
-    supporters: supporterRows.length, tournaments: tournamentRows.length, groups: groupRows.length,
-    groupInclusions: inclusionRows.length, matches: matchRows.length, results: resultRows.length,
-    participations: participationRows.length, matchEvents: eventRows.length,
-    tickets: ticketRows.length, buyings: buyingRows.length
+    careers: careerRows.length, contracts: contractRows.length, transfers: transferRows.length,
+    stadiums: stadiumRows.length, operations: operationRows.length, fields: fieldRows.length,
+    trainings: trainingRows.length, locations: locationRows.length, supporters: supporterRows.length,
+    tournaments: tournamentRows.length, groups: groupRows.length, groupInclusions: inclusionRows.length,
+    matches: matchRows.length, results: resultRows.length, participations: participationRows.length,
+    matchEvents: eventRows.length, tickets: ticketRows.length, buyings: buyingRows.length
   };
-  const underfilled = Object.entries(checks).filter(([name, count]) => count < 300 && name !== "players" && name !== "contracts");
-  const invalidLinks = invalidRosters.length + invalidPlayers.length + invalidManagers.length +
-    invalidStadiums.length + invalidTrainings.length + invalidSupporters.length + invalidTournaments.length +
-    invalidGroups.length + invalidInclusions.length + invalidMatches.length + invalidResults.length +
-    invalidParticipations.length + invalidEvents.length + invalidTickets.length + invalidBuyings.length;
+  const underfilled = Object.entries(checks).filter(([name, count]) => count < 300);
+  const invalidLinks = [
+    invalidRosters, invalidPlayers, invalidManagers, invalidCareers, invalidContracts, invalidTransfers,
+    invalidStadiums, invalidOperations, invalidFields, invalidTrainings, invalidSupporters,
+    invalidTournaments, invalidGroups, invalidInclusions, invalidMatches, invalidResults,
+    invalidParticipations, invalidEvents, invalidTickets, invalidBuyings
+  ].reduce((total, rows) => total + rows.length, 0);
   if (underfilled.length || invalidLinks) {
     throw new Error("Seed validation failed. Underfilled=" + JSON.stringify(underfilled) +
       "; invalid relationship counts=" + JSON.stringify({
         rosters: invalidRosters.length, players: invalidPlayers.length, managers: invalidManagers.length,
-        stadiums: invalidStadiums.length, trainings: invalidTrainings.length, supporters: invalidSupporters.length,
-        tournaments: invalidTournaments.length, groups: invalidGroups.length, inclusions: invalidInclusions.length,
-        matches: invalidMatches.length, results: invalidResults.length, participations: invalidParticipations.length,
-        events: invalidEvents.length, tickets: invalidTickets.length, buyings: invalidBuyings.length
+        careers: invalidCareers.length, contracts: invalidContracts.length, transfers: invalidTransfers.length,
+        stadiums: invalidStadiums.length, operations: invalidOperations.length, fields: invalidFields.length,
+        trainings: invalidTrainings.length, supporters: invalidSupporters.length, tournaments: invalidTournaments.length,
+        groups: invalidGroups.length, inclusions: invalidInclusions.length, matches: invalidMatches.length,
+        results: invalidResults.length, participations: invalidParticipations.length, events: invalidEvents.length,
+        tickets: invalidTickets.length, buyings: invalidBuyings.length
       }));
   }
   print("Validated relational football seed: " + JSON.stringify(checks));
