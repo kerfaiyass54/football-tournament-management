@@ -694,3 +694,6 @@
 @media (max-width: 720px) {
   :host .insights-meta { display: grid; }
 }
+
+
+:host .tournament-stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:0 0 1.25rem}:host .step-track{display:flex;align-items:center;gap:.65rem;padding:.7rem .8rem;border:1px solid rgba(226,240,232,.1);border-radius:12px;color:var(--muted,#a1aaa8);background:rgba(8,15,17,.45)}:host .step-track b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);font-size:.75rem}:host .step-track.active{color:var(--ink,#f4f6f1);border-color:rgba(207,244,115,.45);background:rgba(184,245,106,.08)}:host .step-track.active b{color:#101714;background:var(--lime,#b8f56a)}:host .tournament-detail-panel{margin:1.25rem 0}:host .tournament-detail-panel h4{margin:1.2rem 0 .7rem}@media(max-width:560px){:host .tournament-stepper{grid-template-columns:1fr}:host .step-track{padding:.55rem .7rem}}@media(prefers-reduced-motion:reduce){:host .step-track{transition:none}}
