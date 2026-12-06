@@ -646,9 +646,22 @@
     (group.groupIncludeIds || []).some(includeId => !inclusionSet.has(includeId)) ||
     !(tournamentById.get(group.tournamentId)?.groupIds || []).includes(group._id));
   print("Validation: group relationships " + invalidGroups.length);
-  const invalidInclusions = inclusionRows.filter(item =>
-    !groupSet.has(item.groupId) || !teamSet.has(item.teamId) ||
-    !((tournamentById.get(groupById.get(item.groupId)?.tournamentId)?.teamIds || []).includes(item.teamId)));
+  const invalidInclusions = [];
+  for (const item of inclusionRows) {
+    if (!item) {
+      invalidInclusions.push("null-inclusion");
+      continue;
+    }
+    const group = groupById.get(item.groupId);
+    if (!group || !teamSet.has(item.teamId)) {
+      invalidInclusions.push(item._id);
+      continue;
+    }
+    const tournament = tournamentById.get(group.tournamentId);
+    if (!tournament || !Array.isArray(tournament.teamIds) || !tournament.teamIds.includes(item.teamId)) {
+      invalidInclusions.push(item._id);
+    }
+  }
   print("Validation: group inclusion relationships " + invalidInclusions.length);
   const invalidMatches = matchRows.filter(match => {
     const tournament = tournamentById.get(match.tournamentId);
