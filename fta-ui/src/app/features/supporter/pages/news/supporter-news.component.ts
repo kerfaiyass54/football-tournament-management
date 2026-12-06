@@ -33,8 +33,8 @@ export class SupporterNewsComponent implements OnInit {
             managers:this.http.get<any>(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/managers`).pipe(catchError(()=>of({managers:[]})))
           }).pipe(map(data => ({ team, ...data })));
         })).subscribe({
-          next:groups=>{
-            this.items=groups.flatMap((group:any)=>{
+          next:(groups:any[])=>{
+            this.items=groups.flatMap((group:any):NewsItem[]=>{
               const teamName=group.team.name??group.team.teamName??"Team";
               const transfers=Array.isArray(group.transfers)?group.transfers:(group.transfers?.content??[]);
               const injuries=Array.isArray(group.injuries)?group.injuries:[];
@@ -44,7 +44,7 @@ export class SupporterNewsComponent implements OnInit {
               const injuryNews=injuries.map((inj:any)=>{const player=players.find((p:any)=>String(p.id)===String(inj.playerId));return{id:`injury-${inj.id}`,category:"INJURY" as const,title:`${player?.name??"Player update"} · ${teamName}`,summary:`${inj.type??"Injury"} · ${inj.status??"Current"} · ${inj.duration??"—"} days`,teamName,date:inj.dateOfInjury??inj.createdAt??""};});
               const managerNews=managers.map((m:any)=>({id:`manager-${m.id??m.name}-${group.team.id}`,category:"MANAGER" as const,title:`${m.name??m.managerName??"Manager"} leads ${teamName}`,summary:`Current manager assignment · ${m.status??"Active"}`,teamName,date:m.startDate??m.assignedAt??""}));
               return [...transferNews,...injuryNews,...managerNews];
-            }).sort((a,b)=>(b.date??"").localeCompare(a.date??""));
+            }).sort((a:NewsItem,b:NewsItem)=>(b.date??"").localeCompare(a.date??""));
             this.loading=false;
           },
           error:()=>{this.loading=false;this.error="Club updates could not be aggregated from the existing services.";}
