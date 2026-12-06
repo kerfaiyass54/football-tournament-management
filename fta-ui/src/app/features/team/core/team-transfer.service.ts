@@ -2,7 +2,6 @@ import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import {
-import { API_CONFIG } from "../../../shared/config/api.config";
   PlayerCandidate,
   TeamOption,
   TeamPage,
@@ -10,6 +9,7 @@ import { API_CONFIG } from "../../../shared/config/api.config";
   TeamTransferRecord,
   TransferTerms,
 } from "./team-transfer.models";
+import { API_CONFIG } from "../../../shared/config/api.config";
 
 @Injectable({ providedIn: "root" })
 export class TeamTransferService {
