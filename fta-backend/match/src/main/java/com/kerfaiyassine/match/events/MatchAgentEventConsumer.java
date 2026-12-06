@@ -1,5 +1,6 @@
 package com.kerfaiyassine.match.events;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
@@ -33,8 +34,8 @@ public class MatchAgentEventConsumer {
                     .set("agentAnalyzedAt", Instant.now());
             mongoTemplate.updateFirst(Query.query(Criteria.where("_id").is(eventId)), update,
                     com.kerfaiyassine.match.entities.MatchEvent.class);
-        } catch (Exception exception) {
-            log.warn("Could not apply match-event agent enrichment", exception);
+        } catch (JsonProcessingException exception) {
+            log.warn("Ignoring malformed match-event enrichment payload", exception);
         }
     }
 
@@ -57,8 +58,8 @@ public class MatchAgentEventConsumer {
             if (result.getMatchedCount() == 0) {
                 log.debug("Player rating arrived before participation {} / {}", matchId, playerId);
             }
-        } catch (Exception exception) {
-            log.warn("Could not apply player-rating agent event", exception);
+        } catch (JsonProcessingException exception) {
+            log.warn("Ignoring malformed player-rating event payload", exception);
         }
     }
 }
