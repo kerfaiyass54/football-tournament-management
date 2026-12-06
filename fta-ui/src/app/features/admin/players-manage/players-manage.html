@@ -1,11 +1,12 @@
 <div class="team-page admin-entity-page">
   <section class="page-heading">
-    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / PLAYERS</div><h1>Players<span>.</span></h1><p class="page-subtitle">Player microservice · registry</p></div>
-    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} players</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div>
+    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / PLAYERS</div><h1>Players<span>.</span></h1><p class="page-subtitle">Players microservice · live registry</p></div>
+    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} players</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button><button class="btn-primary" type="button" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Player</button></div>
   </section>
   @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
   <section class="panel-card">
     <div class="panel-heading"><div><span class="eyebrow">LIVE SERVICE DATA</span><h3>Players directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
-    <app-paginated-table [columns]="columns" [rows]="players" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowAction)="remove($any($event))" />
+    <app-paginated-table [columns]="columns" [rows]="players" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowEdit)="edit($event)" (rowDelete)="remove($event)" />
   </section>
+  <app-admin-record-editor [open]="editorOpen" [title]="editingId === null ? 'Create Player' : 'Edit Player'" [fields]="editorFields" [value]="editorValue" [saving]="saving" (save)="saveRecord($event)" (cancel)="editorOpen = false" />
 </div>
