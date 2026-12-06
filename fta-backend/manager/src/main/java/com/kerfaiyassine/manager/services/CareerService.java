@@ -49,24 +49,29 @@ public class CareerService {
 
     public Career changeStatus(String careerId, String managerId, CareerStatus status) {
         if (status == null || (status != CareerStatus.PENDING && status != CareerStatus.ACCEPTED
-                && status != CareerStatus.REFUSED && status != CareerStatus.CANCELLED)) {
+                && status != CareerStatus.REFUSED && status != CareerStatus.CANCELLED
+                && status != CareerStatus.FINISHED)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported career status transition");
         }
         Career career = careerRepository.findByIdAndManagerId(careerId, managerId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Career offer not found for manager"));
-        if (career.getStatus() == CareerStatus.ACCEPTED || career.getStatus() == CareerStatus.REFUSED
-                || career.getStatus() == CareerStatus.CANCELLED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Final career offers cannot be changed");
+        if (career.getStatus() == CareerStatus.REFUSED || career.getStatus() == CareerStatus.CANCELLED
+                || career.getStatus() == CareerStatus.FINISHED
+                || (career.getStatus() == CareerStatus.ACCEPTED && status != CareerStatus.FINISHED)
+                || (status == CareerStatus.FINISHED && career.getStatus() != CareerStatus.ACCEPTED)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Invalid career status transition");
         }
         career.setStatus(status);
         Career saved = careerRepository.save(career);
-        if (status == CareerStatus.ACCEPTED) {
+        if (status == CareerStatus.ACCEPTED || status == CareerStatus.FINISHED) {
             Manager manager = managerRepository.findById(managerId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Manager not found"));
             if (manager.getTeamIds() == null) manager.setTeamIds(new ArrayList<>());
-            if (!manager.getTeamIds().contains(career.getTeamId())) {
+            if (status == CareerStatus.ACCEPTED && !manager.getTeamIds().contains(career.getTeamId())) {
                 manager.getTeamIds().add(career.getTeamId());
+                managerRepository.save(manager);
+            } else if (status == CareerStatus.FINISHED && manager.getTeamIds().remove(career.getTeamId())) {
                 managerRepository.save(manager);
             }
         }
