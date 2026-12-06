@@ -24,7 +24,7 @@ export class SupporterTicketsLiveComponent implements OnInit {
   query = "";
   ngOnInit(): void {
     this.supporterId = this.route.snapshot.queryParamMap.get("supporterId") ?? "";
-    if (!this.supporterId) { this.error = "Open ticketing with a supporterId query parameter."; return; }
+    if (!this.supporterId) { this.error = "Open ticketing from your supporter profile to view your available tickets."; return; }
     this.load();
   }
   load(): void {
