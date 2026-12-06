@@ -1,8 +1,8 @@
 <section class="manager-heading">
   <div>
-    <div class="manager-eyebrow">MANAGER OVERVIEW / 01</div>
+    <div class="manager-eyebrow">MANAGER WORKSPACE / PROFILE & CAREER</div>
     <h1>Manager profile<span>.</span></h1>
-    <p class="manager-subtitle">Profile and team assignments returned by the Manager service.</p>
+    <p class="manager-subtitle">Your registered details, club assignments and professional career history.</p>
   </div>
   <span class="manager-pill">{{ profile.status }}</span>
 </section>
@@ -10,7 +10,7 @@
 @if (loading) { <section class="manager-card"><p class="manager-muted">Loading manager profile…</p></section> }
 @if (error) { <section class="manager-card"><p class="manager-error" role="alert">{{ error }}</p></section> }
 
-<section class="manager-card">
+<section class="manager-card manager-profile-hero">
   <div class="d-flex align-items-center gap-3 flex-wrap">
     <div class="manager-profile-mark">{{ initials }}</div>
     <div class="flex-grow-1">
@@ -18,19 +18,22 @@
       <h2 class="m-0 fw-bold">{{ profile.name || "Manager" }}</h2>
       <p class="manager-muted mb-0 mt-1">{{ profile.nationality || "Nationality not provided" }} · {{ profile.experienceYears }} years since birth year</p>
     </div>
+    <div class="manager-profile-status"><span class="manager-status-dot"></span>{{ profile.status }}</div>
   </div>
 </section>
 
 <section class="manager-grid-2">
   <article class="manager-card">
-    <div class="manager-card-head"><div><h3>Registered information</h3><p>Fields returned by GET /manager/:id</p></div></div>
+    <div class="manager-card-head"><div><h3>Registered information</h3><p>Verified fields returned by the Manager service</p></div></div>
     <div class="contract-line"><span>Name</span><b>{{ profile.name || "Not available" }}</b></div>
     <div class="contract-line"><span>Nationality</span><b>{{ profile.nationality || "Not available" }}</b></div>
     <div class="contract-line"><span>Experience estimate</span><b>{{ profile.experienceYears }} years</b></div>
     <div class="contract-line"><span>Status</span><b>{{ profile.status }}</b></div>
   </article>
   <article class="manager-card">
-    <div class="manager-card-head"><div><h3>Managed teams</h3><p>Resolved from GET /manager/:managerId/teams</p></div></div>
+    <div class="manager-card-head"><div><h3>Managed teams</h3><p>Current assignments from the Manager service</p></div></div>
     <p class="manager-muted mb-0">{{ profile.currentTeam }}</p>
   </article>
 </section>
+
+<app-manager-career-offers />
