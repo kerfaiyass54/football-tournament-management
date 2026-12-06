@@ -119,11 +119,53 @@ public class MatchEventService {
                 .build();
 
         events.save(event);
+        if ("CONFIRMED".equals(decision)) refreshParticipationStats(matchId);
 
         if ("FULL_TIME".equals(type) && "CONFIRMED".equals(decision)) {
             complete(match);
         }
         return event;
+    }
+
+    private void refreshParticipationStats(String matchId) {
+        Map<String, Integer> goals = new HashMap<>();
+        Map<String, Integer> assists = new HashMap<>();
+        Map<String, List<String>> cards = new HashMap<>();
+        for (MatchEvent matchEvent : events.findByMatchIdOrderBySequenceAsc(matchId)) {
+            if (!"CONFIRMED".equalsIgnoreCase(matchEvent.getDecision()) || matchEvent.getPlayerId() == null) continue;
+            switch (matchEvent.getType().toUpperCase(Locale.ROOT)) {
+                case "GOAL" -> {
+                    goals.merge(matchEvent.getPlayerId(), 1, Integer::sum);
+                    if (matchEvent.getRelatedPlayerId() != null && !matchEvent.getRelatedPlayerId().isBlank())
+                        assists.merge(matchEvent.getRelatedPlayerId(), 1, Integer::sum);
+                }
+                case "YELLOW_CARD", "RED_CARD" ->
+                        cards.computeIfAbsent(matchEvent.getPlayerId(), ignored -> new ArrayList<>())
+                                .add(matchEvent.getType().toUpperCase(Locale.ROOT));
+                default -> { }
+            }
+        }
+
+        for (Participation participation : mongo.find(
+                Query.query(Criteria.where("matchId").is(matchId)), Participation.class)) {
+            String playerId = participation.getPlayerId();
+            int playerGoals = goals.getOrDefault(playerId, 0);
+            int playerAssists = assists.getOrDefault(playerId, 0);
+            List<String> playerCards = List.copyOf(cards.getOrDefault(playerId, List.of()));
+            boolean changed = !Objects.equals(participation.getGoals(), playerGoals)
+                    || !Objects.equals(participation.getAssists(), playerAssists)
+                    || !Objects.equals(participation.getCards(), playerCards);
+            if (!changed) continue;
+            participation.setGoals(playerGoals);
+            participation.setAssists(playerAssists);
+            participation.setCards(playerCards);
+            participation.setEventVersion((participation.getEventVersion() == null ? 1
+                    : participation.getEventVersion()) + 1);
+            participation.setEventPublished(false);
+            participation.setEventPublishedAt(null);
+            participation.setUpdatedAt(Instant.now());
+            mongo.save(participation);
+        }
     }
 
     public List<MatchEvent> events(String matchId) {
