@@ -30,6 +30,7 @@ export interface TeamRecord {
   establishYear?: number; budget?: number; stadiumId?: string; playerIds?: string[];
   managerIds?: string[];
 }
+export interface ManagerCreationRequest { name: string; yearOfBirth: number; nationality: string; }
 export interface ManagerRecord {
   id: string; name: string; yearOfBirth: number; status: string; nationality: string;
 }
@@ -77,7 +78,7 @@ export class AdminWorkspaceApi {
   managers(page = 0, size = 20): Observable<PageResponse<ManagerRecord>> {
     return this.http.get<PageResponse<ManagerRecord>>(`${this.managersUrl}/`, { params: new HttpParams().set("page", page).set("size", size) });
   }
-  createManager(request: Partial<ManagerRecord>): Observable<ManagerRecord> { return this.http.post<ManagerRecord>(`${this.managersUrl}/`, request); }
+  createManager(request: ManagerCreationRequest): Observable<ManagerRecord> { return this.http.post<ManagerRecord>(`${this.managersUrl}/`, request); }
   updateManager(id: string, request: Partial<ManagerRecord>): Observable<ManagerRecord> { return this.http.put<ManagerRecord>(`${this.managersUrl}/${encodeURIComponent(id)}`, request); }
   deleteManager(id: string): Observable<void> { return this.http.delete<void>(`${this.managersUrl}/${encodeURIComponent(id)}`); }
   managerCountByStatus(status: string): Observable<number> { return this.http.get<number>(`${this.managersUrl}/stats`, { params: new HttpParams().set("managerStatus", status) }); }
