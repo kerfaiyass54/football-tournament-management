@@ -14,63 +14,72 @@ export class OrganizerWorkspaceApi {
   private readonly http = inject(HttpClient);
   private readonly tournamentUrl = API_CONFIG.services.tournament;
   private readonly matchUrl = API_CONFIG.services.match;
-  private readonly participationUrl = API_CONFIG.services.match;
   private readonly teamUrl = API_CONFIG.services.team;
 
-  details(id: string): Observable<{ id: string; name: string }> { return this.http.get<{ id: string; name: string }>(`${API_CONFIG.services.organizer}/${encodeURIComponent(id)}`); }
-  updateDetails(id: string, request: { name: string }): Observable<void> { return this.http.put<void>(`${API_CONFIG.services.organizer}/${encodeURIComponent(id)}`, request); }
+  details(id: string): Observable<{ id: string; name: string }> {
+    return this.http.get<{ id: string; name: string }>(`${API_CONFIG.services.organizer}/${encodeURIComponent(id)}`);
+  }
+
+  updateDetails(id: string, request: { name: string }): Observable<void> {
+    return this.http.put<void>(`${API_CONFIG.services.organizer}/${encodeURIComponent(id)}`, request);
+  }
+
   tournaments(): Observable<unknown[]> {
     return this.http.get<unknown[]>(this.tournamentUrl);
   }
+
   updateTournament(id: string, request: unknown): Observable<unknown> {
     return this.http.put(`${this.tournamentUrl}/${encodeURIComponent(id)}`, request);
   }
+
   cancelTournament(id: string): Observable<unknown> {
     return this.http.patch(`${this.tournamentUrl}/${encodeURIComponent(id)}/cancel`, {});
   }
-  stadiums(): Observable<any> {
+
+  stadiums(): Observable<unknown> {
     return this.http.get(API_CONFIG.services.stadium, { params: { page: 0, size: 100 } });
   }
-  referees(): Observable<any> {
+
+  referees(): Observable<unknown> {
     return this.http.get(API_CONFIG.services.referee, { params: { page: 0, size: 100 } });
   }
+
   tournament(id: string): Observable<unknown> {
-    return this.http.get<unknown>(`${this.tournamentUrl}/${encodeURIComponent(id)}`);
+    return this.http.get(`${this.tournamentUrl}/${encodeURIComponent(id)}`);
   }
+
   createTournament(request: unknown): Observable<unknown> {
     return this.http.post(this.tournamentUrl, request);
   }
+
   assignTeam(tournamentId: string, teamId: string): Observable<unknown> {
-    return this.http.post(
-      `${this.tournamentUrl}/${encodeURIComponent(tournamentId)}/teams/${encodeURIComponent(teamId)}`,
-      {},
-    );
+    return this.http.post(`${this.tournamentUrl}/${encodeURIComponent(tournamentId)}/teams/${encodeURIComponent(teamId)}`, {});
   }
+
   searchTeams(params: Record<string, string | number>): Observable<unknown> {
     return this.http.get(`${this.tournamentUrl}/teams/search`, { params: params as any });
   }
+
   generateDraw(tournamentId: string, request: FixtureGenerationRequest): Observable<unknown> {
-    return this.http.post(
-      `${this.tournamentUrl}/${encodeURIComponent(tournamentId)}/orchestration/fixtures`,
-      request,
-    );
+    return this.http.post(`${this.tournamentUrl}/${encodeURIComponent(tournamentId)}/orchestration/fixtures`, request);
   }
+
   fixtures(tournamentId: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(
-      `${this.matchUrl}/tournament/${encodeURIComponent(tournamentId)}/details`,
-    );
+    return this.http.get<unknown[]>(`${this.matchUrl}/tournament/${encodeURIComponent(tournamentId)}/details`);
   }
+
+  updateMatchStatus(matchId: string, status: "IN_PROGRESS" | "COMPLETED" | "POSTPONED" | "CANCELLED"): Observable<unknown> {
+    return this.http.patch(`${this.matchUrl}/${encodeURIComponent(matchId)}/status`, {}, { params: { status } });
+  }
+
   assignReferee(matchId: string, refereeId: string): Observable<unknown> {
-    return this.http.patch(
-      `${this.matchUrl}/${encodeURIComponent(matchId)}/referee/${encodeURIComponent(refereeId)}`,
-      {},
-    );
+    return this.http.patch(`${this.matchUrl}/${encodeURIComponent(matchId)}/referee/${encodeURIComponent(refereeId)}`, {});
   }
+
   matchParticipations(matchId: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(
-      `${this.participationUrl}/participations/match/${encodeURIComponent(matchId)}/details`,
-    );
+    return this.http.get<unknown[]>(`${this.matchUrl}/participations/match/${encodeURIComponent(matchId)}/details`);
   }
+
   team(teamId: string): Observable<unknown> {
     return this.http.get(`${this.teamUrl}/${encodeURIComponent(teamId)}`);
   }
