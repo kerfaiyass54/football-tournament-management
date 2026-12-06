@@ -6,6 +6,7 @@ const GATEWAY = "http://localhost:8080";
 
 export const SERVICE_BASE_URLS = {
   admin: `${GATEWAY}/api/admin`,
+  identity: `${GATEWAY}/api/identity`,
   builder: `${GATEWAY}/api/builder`,
   team: `${GATEWAY}/api/team`,
   player: `${GATEWAY}/api/player`,
