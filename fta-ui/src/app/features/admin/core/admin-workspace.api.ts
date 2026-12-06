@@ -25,6 +25,7 @@ export interface PlayerRecord {
   marketValue: number; status: string; yearOfBirth?: number;
 }
 export interface TeamCreationRequest { name: string; city: string; establishYear: number; color1: string; color2: string; budget: number; }
+export interface TeamRankingRecord { name: string; establishYear: number; rank: number; }
 export interface TeamRecord {
   id: string; name: string; city: string; ranking?: number; status: string;
   establishYear?: number; budget?: number; stadiumId?: string; playerIds?: string[];
@@ -77,6 +78,7 @@ export class AdminWorkspaceApi {
     return this.http.get<PageResponse<TeamRecord>>(this.teamsUrl, { params: new HttpParams().set("page", page).set("size", size) });
   }
   getTeam(id: string): Observable<TeamRecord> { return this.http.get<TeamRecord>(`${this.teamsUrl}/${encodeURIComponent(id)}`); }
+  teamRankings(page = 0, size = 5): Observable<PageResponse<TeamRankingRecord>> { return this.http.get<PageResponse<TeamRankingRecord>>(`${this.teamsUrl}/ranking`, { params: new HttpParams().set("page", page).set("size", size) }); }
   createTeam(request: TeamCreationRequest): Observable<TeamRecord> { return this.http.post<TeamRecord>(this.teamsUrl, request); }
   updateTeam(id: string, request: TeamCreationRequest): Observable<TeamRecord> { return this.http.put<TeamRecord>(`${this.teamsUrl}/${encodeURIComponent(id)}`, request); }
   deleteTeam(id: string): Observable<void> { return this.http.delete<void>(`${this.teamsUrl}/${encodeURIComponent(id)}`); }
