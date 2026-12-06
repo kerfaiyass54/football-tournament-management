@@ -1,6 +1,7 @@
 package com.kerfaiyassine.match.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kerfaiyassine.match.dtos.DelayMatchRequest;
 import com.kerfaiyassine.match.entities.*;
 import com.kerfaiyassine.match.repositories.MatchRepository;
@@ -8,6 +9,7 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class MatchService {
     private final MatchRepository repository;
+    private final ObjectMapper objectMapper;
     private final RestClient.Builder restClientBuilder;
     private final MatchScheduleEventPublisher scheduleEvents;
 
@@ -31,6 +34,41 @@ public class MatchService {
         Match saved = repository.save(m);
         scheduleEvents.publish("MATCH_CREATED", saved);
         return saved;
+    }
+
+    @KafkaListener(topics = "${app.kafka.topics.tournament-fixtures:tournament.fixtures.generated}",
+            groupId = "${app.kafka.tournament-fixtures-group:match-service-tournament-fixtures}")
+    public void consumeTournamentFixtureBatch(String rawEvent) {
+        try {
+            JsonNode event = objectMapper.readTree(rawEvent);
+            String batchId = event.path("eventId").asText();
+            String tournamentId = event.path("tournamentId").asText();
+            JsonNode fixtures = event.path("fixtures");
+            if (batchId.isBlank() || tournamentId.isBlank() || !fixtures.isArray())
+                throw new IllegalArgumentException("Invalid tournament fixture batch");
+            for (int index = 0; index < fixtures.size(); index++) {
+                String sourceEventId = batchId + ":" + index;
+                if (repository.findBySourceEventId(sourceEventId).isPresent()) continue;
+                JsonNode fixture = fixtures.get(index);
+                Match match = Match.builder()
+                        .sourceEventId(sourceEventId)
+                        .tournamentId(tournamentId)
+                        .homeTeamId(fixture.path("homeTeamId").asText())
+                        .awayTeamId(fixture.path("awayTeamId").asText())
+                        .round(fixture.path("round").asText())
+                        .matchNumber(fixture.path("matchNumber").asInt())
+                        .date(java.time.LocalDate.parse(fixture.path("date").asText()))
+                        .time(java.time.LocalTime.parse(fixture.path("time").asText()))
+                        .type("OFFICIAL")
+                        .refereeId(fixture.path("refereeId").asText(null))
+                        .stadiumId(fixture.path("stadiumId").asText(null))
+                        .status(MatchStatus.SCHEDULED)
+                        .build();
+                create(match);
+            }
+        } catch (Exception exception) {
+            throw new IllegalStateException("Could not consume tournament fixture batch", exception);
+        }
     }
 
     public Match get(String id) {
