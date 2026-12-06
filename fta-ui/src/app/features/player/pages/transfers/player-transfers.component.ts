@@ -38,7 +38,7 @@ export class PlayerTransfersComponent implements OnInit {
   loadTransfers(): void {
     const id = this.playerId.trim();
     if (!id) {
-      this.error = "Enter your player record ID to load transfer offers.";
+      this.error = "Open this page from your player profile to load its transfer offers.";
       return;
     }
     this.loading = true;
@@ -50,7 +50,7 @@ export class PlayerTransfersComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-        this.error = "Unable to load transfer offers for this player ID.";
+        this.error = "Unable to load transfer offers for the selected player profile.";
       },
     });
   }

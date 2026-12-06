@@ -1,0 +1,90 @@
+name: Actor backend tests and compilation
+
+on:
+  pull_request:
+    paths:
+      - "fta-backend/**"
+      - ".github/workflows/actor-backend-services.yml"
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "fta-backend/**"
+      - ".github/workflows/actor-backend-services.yml"
+
+jobs:
+  test:
+    name: Test and package ${{ matrix.service }} service
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fta_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fta_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SPRING_CLOUD_CONFIG_ENABLED: "false"
+      SPRING_CLOUD_CONFIG_IMPORT_CHECK_ENABLED: "false"
+      EUREKA_CLIENT_ENABLED: "false"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/fta_ci
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATA_MONGODB_URI: mongodb://localhost:27017/fta_ci
+      SPRING_APPLICATION_JSON: '{"gemini":{"api-key":"ci-test-key"}}'
+      GEMINI_API_KEY: ci-test-key
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - service: player
+            pom: fta-backend/player/pom.xml
+          - service: injury
+            pom: fta-backend/injury/pom.xml
+          - service: manager
+            pom: fta-backend/manager/pom.xml
+          - service: team
+            pom: fta-backend/team/pom.xml
+          - service: match
+            pom: fta-backend/match/pom.xml
+          - service: tournament
+            pom: fta-backend/tournament/pom.xml
+          - service: builder
+            pom: fta-backend/builder/pom.xml
+          - service: stadium
+            pom: fta-backend/stadium/pom.xml
+          - service: supporter
+            pom: fta-backend/supporter/pom.xml
+          - service: ticket
+            pom: fta-backend/ticket/pom.xml
+          - service: organizer
+            pom: fta-backend/organizer/pom.xml
+          - service: referee
+            pom: fta-backend/referee/pom.xml
+          - service: train
+            pom: fta-backend/Train/pom.xml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Test and package Maven module
+        run: mvn --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=5 -f ${{ matrix.pom }} verify
