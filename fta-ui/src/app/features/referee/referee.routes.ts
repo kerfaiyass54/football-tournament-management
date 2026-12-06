@@ -5,7 +5,7 @@ import { RefereeDetailsComponent } from "./pages/details/referee-details.compone
 import { RefereeUpcomingMatchesComponent } from "./pages/upcoming-matches/referee-upcoming-matches.component";
 import { RefereeTournamentsComponent } from "./pages/tournaments/referee-tournaments.component";
 import { RefereeMatchesComponent } from "./pages/matches/referee-matches.component";
-import { RefereeMatchdayComponent } from "./pages/matchday/referee-matchday.component";
+import { RefereeMatchdayComponent } from "./pages/matchday/referee-matchday.component";\nimport { RefereeParticipationsPage } from "./participations-page/participations-page";
 
 export const REFEREE_ROUTES: Routes = [
   {
@@ -16,7 +16,7 @@ export const REFEREE_ROUTES: Routes = [
       { path: "details", component: RefereeDetailsComponent },
       { path: "upcoming-matches", component: RefereeUpcomingMatchesComponent },
       { path: "tournaments", component: RefereeTournamentsComponent },
-      { path: "matches", component: RefereeMatchesComponent },
+      { path: "matches", component: RefereeMatchesComponent },\n      { path: "participations", component: RefereeParticipationsPage },
       { path: "matchday", component: RefereeMatchdayComponent },
       { path: "calendar", component: CalendarPage },
       { path: "**", redirectTo: "details" },
