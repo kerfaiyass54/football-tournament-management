@@ -3,6 +3,7 @@
     <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / TEAMS</div><h1>Teams<span>.</span></h1><p class="page-subtitle">Teams microservice · live registry</p></div>
     <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} teams</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button><button class="btn-primary" type="button" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Team</button></div>
   </section>
+  @if (topTeams.length) { <section class="stats-strip"><article class="mini-stat" *ngFor="let team of topTeams"><small>RANK #{{ team.rank }}</small><strong>{{ team.name }}</strong><span>Established {{ team.establishYear }}</span></article></section> }
   @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
   <section class="panel-card">
     <div class="panel-heading"><div><span class="eyebrow">LIVE SERVICE DATA</span><h3>Teams directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
