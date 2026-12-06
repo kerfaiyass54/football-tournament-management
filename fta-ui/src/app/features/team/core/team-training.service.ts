@@ -2,12 +2,12 @@ import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import {
-import { API_CONFIG } from "../../../shared/config/api.config";
   TeamOption,
   TeamPage,
   TeamTrainingSession,
   TeamTrainingStatistics,
 } from "./team-training.models";
+import { API_CONFIG } from "../../../shared/config/api.config";
 
 @Injectable({ providedIn: "root" })
 export class TeamTrainingService {
