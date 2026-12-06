@@ -44,6 +44,7 @@ export class OrganizerTournamentsComponent implements OnInit {
   tournamentStatistics: TournamentStatisticsResponse | null = null;
   statisticsLoading = false;
   statisticsError = "";
+  formStep = 1;
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
@@ -110,8 +111,17 @@ export class OrganizerTournamentsComponent implements OnInit {
   empty(): OrganizerTournament {
     return { id: "", name: "", season: "2026/27", format: "Round robin", startDate: "2027-01-01", endDate: "2027-05-31", teams: 16, status: "Upcoming" };
   }
-  create() { this.editing = false; this.draft = this.empty(); this.dialogOpen = true; }
-  edit(t: OrganizerTournament) { this.editing = true; this.draft = { ...t }; this.dialogOpen = true; }
+  create() { this.editing = false; this.formStep = 1; this.draft = this.empty(); this.dialogOpen = true; }
+  edit(t: OrganizerTournament) { this.editing = true; this.formStep = 1; this.draft = { ...t }; this.dialogOpen = true; }
+
+  nextFormStep(): void {
+    if (this.formStep === 1 && !this.draft.name.trim()) return;
+    if (this.formStep === 2 && (!Number.isInteger(this.draft.teams) || this.draft.teams < 2 || this.draft.teams > 128)) return;
+    if (this.formStep === 3 && (!this.draft.startDate || !this.draft.endDate || this.draft.endDate < this.draft.startDate)) return;
+    this.formStep = Math.min(3, this.formStep + 1);
+  }
+
+  previousFormStep(): void { this.formStep = Math.max(1, this.formStep - 1); }
 
   save(): void {
     if (!this.organizerId || !this.draft.name.trim() || this.saving) return;
@@ -121,7 +131,6 @@ export class OrganizerTournamentsComponent implements OnInit {
       "Group stage + knockout": "GROUPS_AND_KNOCKOUT",
       Knockout: "SINGLE_ELIMINATION",
     };
-    const [startYear, endYear] = this.draft.season.split("/");
     const request = {
       name: this.draft.name.trim(),
       type: "FOOTBALL",
