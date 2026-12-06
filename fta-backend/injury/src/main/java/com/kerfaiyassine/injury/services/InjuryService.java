@@ -51,6 +51,11 @@ public class InjuryService {
             throw new IllegalArgumentException("A generated injury requires event, player, type and positive duration");
         }
         return repository.findBySourceEventId(sourceEventId).orElseGet(() -> {
+            JsonNode player = clients.build().get().uri(playerUrl + "/player/{id}", playerId)
+                    .retrieve().body(JsonNode.class);
+            if (player == null || player.path("teamId").asText().isBlank()) {
+                throw new IllegalArgumentException("Generated injury player must belong to a team");
+            }
             Injury injury = Injury.builder()
                     .sourceEventId(sourceEventId)
                     .playerId(playerId)
