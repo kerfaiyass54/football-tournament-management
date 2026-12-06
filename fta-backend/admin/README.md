@@ -10,6 +10,7 @@ Set these environment variables before starting the service:
 - `KEYCLOAK_REALM` (required)
 - `KEYCLOAK_ISSUER_URI` (required; must exactly match the realm token issuer)
 - `KEYCLOAK_ADMIN_CLIENT_ID` (defaults to `fta-admin-service`)
+- `FRONTEND_ALLOWED_ORIGINS` (comma-separated exact browser origins; defaults to `http://localhost:4200`)
 - `KEYCLOAK_ADMIN_CLIENT_SECRET` (required)
 
 Create a confidential Keycloak client with service accounts enabled. Grant its service account the minimum required realm-management roles: `view-users`, `query-users`, `manage-users`, and `manage-realm` for realm-role assignments. Do not commit the client secret.

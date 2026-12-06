@@ -20,6 +20,10 @@ export STADIUM_SERVICE_URL=http://localhost:8059
 uvicorn main:app --host 0.0.0.0 --port 8033
 ```
 
+## Browser access
+
+Set `ALLOWED_ORIGINS` to a comma-separated list of exact frontend origins (default: `http://localhost:4200`). In Compose, configure `TOURNAMENT_STATISTICS_ALLOWED_ORIGINS`.
+
 ## Endpoints
 - `GET /health`
 - `GET /ready`

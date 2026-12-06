@@ -6,11 +6,12 @@ import {
   TeamPage,
   TeamSummary,
 } from "./team-details.models";
+import { API_CONFIG } from "../../../shared/config/api.config";
 
 @Injectable({ providedIn: "root" })
 export class TeamDetailsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "/proxy-team/team";
+  private readonly baseUrl = API_CONFIG.services.team;
 
   getTeams(): Observable<TeamPage<TeamSummary>> {
     return this.http.get<TeamPage<TeamSummary>>(

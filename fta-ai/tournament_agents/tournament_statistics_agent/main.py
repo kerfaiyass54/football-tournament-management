@@ -8,13 +8,22 @@ from typing import Any
 
 import httpx
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 TOURNAMENT_SERVICE_URL = os.getenv("TOURNAMENT_SERVICE_URL", "http://localhost:8056")
 TEAM_SERVICE_URL = os.getenv("TEAM_SERVICE_URL", "http://localhost:8054")
 STADIUM_SERVICE_URL = os.getenv("STADIUM_SERVICE_URL", "http://localhost:8059")
+ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:4200").split(",") if origin.strip()]
 TIMEOUT = httpx.Timeout(8.0, connect=3.0)
 
 app = FastAPI(title="Tournament Statistics Agent", version="2.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 
 def classify_tournament(tournament: dict[str, Any], today: date | None = None) -> str:

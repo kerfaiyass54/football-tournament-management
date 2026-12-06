@@ -2,13 +2,14 @@ import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Operation, OperationStatus, OperationVerification, Stadium, PageResponse } from "./stadium.models";
+import { API_CONFIG } from "../../../shared/config/api.config";
 export interface BuilderDetailsResponse { id: number; name: string; nationality: string; expertise: string; yearEstablished: number; price: number; stadiumNames: string[]; fieldNames: string[]; }
 @Injectable({ providedIn: "root" })
 export class BuilderWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly builderUrl = "/proxy-builder/builder";
-  private readonly stadiumUrl = "/proxy-stadium/stadiums";
-  private readonly trainUrl = "/proxy-train";
+  private readonly builderUrl = API_CONFIG.services.builder;
+  private readonly stadiumUrl = API_CONFIG.services.stadium;
+  private readonly trainUrl = API_CONFIG.services.training;
   details(id: number): Observable<BuilderDetailsResponse> { return this.http.get<BuilderDetailsResponse>(`${this.builderUrl}/${id}/details`); }
   stadiums(page = 0, size = 100): Observable<PageResponse<Stadium>> { return this.http.get<PageResponse<Stadium>>(this.stadiumUrl, { params: new HttpParams().set("page", page).set("size", size) }); }
   createStadium(request: unknown): Observable<Stadium> { return this.http.post<Stadium>(this.stadiumUrl, request); }
