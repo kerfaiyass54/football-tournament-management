@@ -30,6 +30,11 @@ services:
       - ../fta-database/seed-postgres.sh:/docker-entrypoint-initdb.d/10-seed-databases.sh:ro
     ports:
       - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     networks:
       - env_network
     restart: unless-stopped
@@ -321,14 +326,35 @@ services:
 
 
 
+  user-management-db-init:
+    image: postgres:17
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: admin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if ! psql -h postgresql -U admin -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='user_management'" | grep -q 1; then
+          createdb -h postgresql -U admin user_management
+        fi
+    networks:
+      - env_network
+    restart: "no"
+
   user-management:
     build:
       context: ../fta-backend/user-management
       dockerfile: Dockerfile
     depends_on:
-      - postgresql
-      - kafka
-      - keycloak
+      user-management-db-init:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_started
     environment:
       SERVER_PORT: 8110
       USER_DB_URL: jdbc:postgresql://postgresql:5432/user_management
@@ -337,6 +363,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       KEYCLOAK_BASE_URL: http://keycloak:7080
       KEYCLOAK_ISSUER_URI: http://localhost:7080/realms/football-app
+      KEYCLOAK_JWK_SET_URI: http://keycloak:7080/realms/football-app/protocol/openid-connect/certs
       KEYCLOAK_REALM: football-app
       KEYCLOAK_ADMIN_CLIENT_ID: user-management-admin
       KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-change-me}
@@ -352,7 +379,10 @@ services:
       context: ../fta-backend/gateway
       dockerfile: Dockerfile
     depends_on:
-      - keycloak
+      keycloak:
+        condition: service_started
+      user-management:
+        condition: service_started
     environment:
       SERVER_PORT: 8080
       SPRING_CONFIG_IMPORT: optional:configserver:http://host.docker.internal:8888
