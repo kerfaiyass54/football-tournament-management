@@ -110,17 +110,18 @@ public class TeamLineupService {
     private TeamLineupResponse response(TeamLineup lineup) {
         TeamRosterResponse roster = rosterService.getRoster(lineup.getTeamId());
         List<JsonNode> currentPlayers = roster.players();
-        List<String> starterIds = currentPlayers.stream()
-                .filter(player -> "LINEUP".equalsIgnoreCase(player.path("situation").asText()))
-                .map(player -> player.path("id").asText())
-                .toList();
-        List<String> benchIds = currentPlayers.stream()
-                .filter(player -> "BENCH".equalsIgnoreCase(player.path("situation").asText()))
-                .map(player -> player.path("id").asText())
-                .toList();
         Map<String, JsonNode> players = currentPlayers.stream()
                 .filter(player -> player.hasNonNull("id"))
                 .collect(Collectors.toMap(player -> player.path("id").asText(), Function.identity(), (a, b) -> a));
+        // Persisted IDs scope the lineup to this match; current Player situations determine membership.
+        List<String> starterIds = (lineup.getStartingPlayerIds() == null ? List.<String>of() : lineup.getStartingPlayerIds())
+                .stream().filter(id -> players.containsKey(id)
+                        && "LINEUP".equalsIgnoreCase(players.get(id).path("situation").asText()))
+                .toList();
+        List<String> benchIds = (lineup.getBenchPlayerIds() == null ? List.<String>of() : lineup.getBenchPlayerIds())
+                .stream().filter(id -> players.containsKey(id)
+                        && "BENCH".equalsIgnoreCase(players.get(id).path("situation").asText()))
+                .toList();
         return new TeamLineupResponse(
                 lineup.getTeamId(), roster.team().getName(), lineup.getMatchId(), lineup.getFormation(),
                 items(starterIds, players), items(benchIds, players), lineup.getUpdatedAt());
