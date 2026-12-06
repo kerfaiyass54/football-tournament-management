@@ -5,8 +5,8 @@
       <h1>Platform statistics<span>.</span></h1>
       <p class="page-subtitle">Live operational overview from Java domain services and Python analytics.</p>
     </div>
-    <button class="btn-quiet" type="button" (click)="load()" [disabled]="loading || analyticsLoading">
-      <i class="bi bi-arrow-clockwise"></i> {{ loading || analyticsLoading ? "Refreshing…" : "Refresh" }}
+    <button class="btn-quiet" type="button" (click)="load()" [disabled]="analyticsLoading">
+      <i class="bi bi-arrow-clockwise"></i> {{ analyticsLoading ? "Refreshing…" : "Refresh" }}
     </button>
   </section>
 
