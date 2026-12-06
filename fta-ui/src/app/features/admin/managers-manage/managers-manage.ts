@@ -20,6 +20,8 @@ export class ManagersManage implements OnInit {
   ];
   private readonly api = inject(AdminWorkspaceApi);
   managers: any[] = [];
+  readonly managerStatuses = ["TAKEN", "FREE", "RETIRED", "BANNED"];
+  statusStats: Array<{ status: string; count: number | null }> = this.managerStatuses.map((status) => ({ status, count: null }));
   loading = false;
   saving = false;
   error = "";
@@ -30,7 +32,15 @@ export class ManagersManage implements OnInit {
   editingId: string | number | null = null;
   editorValue: Record<string, unknown> = {name:"",yearOfBirth:1980,nationality:""};
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.loadStats(); }
+  loadStats(): void {
+    for (const status of this.managerStatuses) {
+      this.api.managerCountByStatus(status).subscribe({
+        next: (count) => this.statusStats = this.statusStats.map((item) => item.status === status ? { ...item, count } : item),
+        error: () => this.statusStats = this.statusStats.map((item) => item.status === status ? { ...item, count: null } : item),
+      });
+    }
+  }
 
   load(): void {
     this.loading = true;
