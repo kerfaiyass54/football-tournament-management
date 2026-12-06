@@ -332,11 +332,45 @@ services:
 
 
 
-  user-management-db-init:
+  mongo-seed:
+    image: mongo:7
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ../fta-database/expand-realistic-data.js:/seed/expand-realistic-data.js:ro
+    entrypoint: ["mongosh"]
+    command:
+      - mongodb://admin:admin@mongodb:27017/admin?authSource=admin
+      - --quiet
+      - --file
+      - /seed/expand-realistic-data.js
+    networks:
+      - env_network
+    restart: "no"
+
+  postgres-seed:
     image: postgres:17
     depends_on:
       postgresql:
         condition: service_healthy
+    volumes:
+      - ../fta-database:/seed:ro
+    environment:
+      POSTGRES_USER: admin
+      PGHOST: postgresql
+      PGPORT: 5432
+      PGPASSWORD: admin
+    entrypoint: ["/bin/bash", "/seed/seed-postgres.sh"]
+    networks:
+      - env_network
+    restart: "no"
+
+  user-management-db-init:
+    image: postgres:17
+    depends_on:
+      postgres-seed:
+        condition: service_completed_successfully
     environment:
       PGPASSWORD: admin
     entrypoint: ["/bin/sh", "-c"]
