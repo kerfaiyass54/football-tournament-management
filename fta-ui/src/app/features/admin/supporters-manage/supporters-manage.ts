@@ -1,38 +1,13 @@
-import { Component } from "@angular/core";
-@Component({
-  selector: "app-supporters-manage",
-  standalone: true,
-  templateUrl: "./supporters-manage.html",
-  styleUrl: "./supporters-manage.css",
-})
-export class SupportersManage {
-  readonly supporters = [
-    {
-      id: "SUP-0001",
-      name: "Anna Keller",
-      city: "Stuttgart",
-      country: "Germany",
-      favorite: "Stuttgart United",
-      tickets: 12,
-      status: "Active",
-    },
-    {
-      id: "SUP-0018",
-      name: "David Braun",
-      city: "Esslingen",
-      country: "Germany",
-      favorite: "Riverside FC",
-      tickets: 7,
-      status: "Active",
-    },
-    {
-      id: "SUP-0042",
-      name: "Mia Schneider",
-      city: "Ludwigsburg",
-      country: "Germany",
-      favorite: "Northside Athletic",
-      tickets: 0,
-      status: "Restricted",
-    },
-  ];
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
+import { AdminWorkspaceApi, SupporterRecord } from "../core/admin-workspace.api";
+@Component({ selector:"app-supporters-manage", standalone:true, imports:[CommonModule], templateUrl:"./supporters-manage.html", styleUrl:"./supporters-manage.css" })
+export class SupportersManage implements OnInit {
+ private readonly api=inject(AdminWorkspaceApi);
+ supporters:Array<{id:string;name:string;city:string;country:string;favorite:string;tickets:string;status:string}>=[];
+ loading=false;error="";total=0;page=0;totalPages=0;
+ ngOnInit():void{this.load();}
+ load():void{this.loading=true;this.error="";this.api.supporters(this.page,20).subscribe({next:r=>{this.supporters=(r.content??[]).map((s:SupporterRecord)=>({id:s.id,name:s.name,city:s.locationId?"Location assigned":"—",country:s.nationality,favorite:"—",tickets:"—",status:"Registered"}));this.total=r.totalElements??this.supporters.length;this.totalPages=r.totalPages??1;this.loading=false;},error:()=>{this.error="Supporter service is unavailable. Check the configured Supporter service URL.";this.loading=false;}});}
+ remove(s:{id:string;name:string}):void{if(!confirm("Delete supporter "+s.name+"?"))return;this.api.deleteSupporter(s.id).subscribe({next:()=>this.load(),error:()=>this.error="Supporter could not be deleted."});}
+ previous():void{if(this.page>0){this.page--;this.load();}} next():void{if(this.page+1<this.totalPages){this.page++;this.load();}}
 }
