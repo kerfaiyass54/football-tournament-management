@@ -19,7 +19,12 @@ export class PlayerWorkspaceApi {
   private readonly playerUrl = API_CONFIG.services.player;
   private readonly matchUrl = API_CONFIG.services.match;
   private readonly injuryUrl = API_CONFIG.services.injury;
+  private readonly contractUrl = API_CONFIG.services.contract;
+  private readonly teamUrl = API_CONFIG.services.team;
   private readonly trainingUrl = API_CONFIG.services.training;
+  contracts(id: string): Observable<any[]> { return this.http.get<any[]>(`${this.contractUrl}/players/${encodeURIComponent(id)}`); }
+  signContract(playerId: string, contractId: string): Observable<any> { return this.http.patch(`${this.contractUrl}/${encodeURIComponent(contractId)}/players/${encodeURIComponent(playerId)}/sign`, {}); }
+  team(teamId: string): Observable<any> { return this.http.get<any>(`${this.teamUrl}/${encodeURIComponent(teamId)}`); }
   details(id: string): Observable<PlayerDetailsResponse> { return this.http.get<PlayerDetailsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/details`); }
   statistics(id: string): Observable<PlayerStatisticsResponse> { return this.http.get<PlayerStatisticsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/statistics`); }
   career(id: string): Observable<PlayerCareerResponse> { return this.http.get<PlayerCareerResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/career`); }
