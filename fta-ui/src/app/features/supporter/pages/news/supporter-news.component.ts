@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
-import { forkJoin, of } from "rxjs";
+import { forkJoin, Observable, of } from "rxjs";
 import { catchError, map } from "rxjs/operators";
 import { API_CONFIG } from "../../../../shared/config/api.config";
 import { SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
@@ -23,7 +23,7 @@ export class SupporterNewsComponent implements OnInit {
       next:(response:any)=>{
         const teams=Array.isArray(response)?response:(response?.content??response?.teams??[]);
         if(!teams.length){this.items=[];this.loading=false;return;}
-        forkJoin(teams.map((team:any)=>{
+        const teamRequests: Observable<any>[] = teams.map((team:any): Observable<any> => {
           const teamId=String(team.id??"");
           if(!teamId)return of({team,transfers:[],injuries:[],roster:null,managers:[]});
           return forkJoin({
