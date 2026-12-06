@@ -33,7 +33,7 @@ export class SupporterNewsComponent implements OnInit {
             managers:this.http.get<any>(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/managers`).pipe(catchError(()=>of({managers:[]})))
           }).pipe(map(data => ({ team, ...data })));
         });
-        forkJoin<any>(teamRequests).subscribe({
+        forkJoin(teamRequests).pipe(map((groups): any[] => groups as any[])).subscribe({
           next:(groups)=>{
             this.items=groups.flatMap((group:any):NewsItem[]=>{
               const teamName=group.team.name??group.team.teamName??"Team";
