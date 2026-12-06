@@ -160,11 +160,13 @@ public class TransfertService {
                         .salary(terms.getSalary())
                         .transferId(transferId)
                         .build());
-                if (player.getContractIds() == null) player.setContractIds(new ArrayList<>());
-                player.getContractIds().add(created.getId());
-                playerRepository.save(player);
                 return created;
             });
+            if (player.getContractIds() == null) player.setContractIds(new ArrayList<>());
+            if (!player.getContractIds().contains(contract.getId())) {
+                player.getContractIds().add(contract.getId());
+                playerRepository.save(player);
+            }
             transfer.setContractId(contract.getId());
             transfer.setStatus(TransfertStatus.ACCEPTED);
         } else {
