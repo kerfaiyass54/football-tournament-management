@@ -125,6 +125,9 @@ export class ManagerCareerOffersComponent implements OnInit {
     });
   }
 
+  get openRequestsCount(): number { return this.requests.filter((request) => request.status === "ASKED" || request.status === "PENDING").length; }
+  get renewableCareerCount(): number { return this.careers.filter((career) => career.renewable).length; }
+
   label(value: string): string {
     return value.toLowerCase().split("_").map((part) =>
       part.charAt(0).toUpperCase() + part.slice(1),
