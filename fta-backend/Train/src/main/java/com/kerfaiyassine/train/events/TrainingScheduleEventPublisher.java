@@ -33,9 +33,12 @@ public class TrainingScheduleEventPublisher {
 
     private void send(TrainingScheduleEvent event, String key) {
         try {
-            kafkaTemplate.send(topic, key, objectMapper.writeValueAsString(event));
-        } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Could not serialize training schedule event", exception);
+            kafkaTemplate.send(topic, key, objectMapper.writeValueAsString(event)).get(10, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Publishing training schedule event was interrupted", exception);
+        } catch (Exception exception) {
+            throw new IllegalStateException("Could not publish training schedule event", exception);
         }
     }
 }
