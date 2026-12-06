@@ -16,7 +16,7 @@ export interface TableColumn {
 })
 export class PaginatedTableComponent {
   @Input() columns: TableColumn[] = [];
-  @Input() rows: ReadonlyArray<Record<string, unknown>> = [];
+  @Input() rows: ReadonlyArray<any> = [];
   @Input() page = 0;
   @Input() totalPages = 1;
   @Input() totalElements = 0;
@@ -34,7 +34,7 @@ export class PaginatedTableComponent {
   sortKey = "";
   sortDirection: "asc" | "desc" = "asc";
 
-  get visibleRows(): ReadonlyArray<Record<string, unknown>> {
+  get visibleRows(): ReadonlyArray<any> {
     const query = this.searchTerm.trim().toLocaleLowerCase();
     const filtered = this.rows.filter((row) =>
       !query || this.columns.some((column) =>
@@ -65,7 +65,7 @@ export class PaginatedTableComponent {
     }
   }
 
-  trackRow(index: number, row: Record<string, unknown>): unknown {
+  trackRow(index: number, row: any): unknown {
     return row["id"] ?? index;
   }
 }
