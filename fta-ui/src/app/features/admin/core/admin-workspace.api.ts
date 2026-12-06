@@ -24,6 +24,7 @@ export interface PlayerRecord {
   nationality: string; position: string; ability?: number; situation?: string;
   marketValue: number; status: string; yearOfBirth?: number;
 }
+export interface TeamCreationRequest { name: string; city: string; establishYear: number; color1: string; color2: string; budget: number; }
 export interface TeamRecord {
   id: string; name: string; city: string; ranking?: number; status: string;
   establishYear?: number; budget?: number; stadiumId?: string; playerIds?: string[];
@@ -64,12 +65,13 @@ export class AdminWorkspaceApi {
   createPlayer(request: Partial<PlayerRecord>): Observable<PlayerRecord> { return this.http.post<PlayerRecord>(`${this.playersUrl}/`, request); }
   updatePlayer(id: string, request: Partial<PlayerRecord>): Observable<PlayerRecord> { return this.http.put<PlayerRecord>(`${this.playersUrl}/${encodeURIComponent(id)}`, request); }
   deletePlayer(id: string): Observable<void> { return this.http.delete<void>(`${this.playersUrl}/${encodeURIComponent(id)}`); }
+  highestPlayerMarketValue(): Observable<number> { return this.http.get<number>(`${this.playersUrl}/highest`); }
 
   teams(page = 0, size = 20): Observable<PageResponse<TeamRecord>> {
     return this.http.get<PageResponse<TeamRecord>>(this.teamsUrl, { params: new HttpParams().set("page", page).set("size", size) });
   }
-  createTeam(request: Partial<TeamRecord>): Observable<TeamRecord> { return this.http.post<TeamRecord>(this.teamsUrl, request); }
-  updateTeam(id: string, request: Partial<TeamRecord>): Observable<TeamRecord> { return this.http.put<TeamRecord>(`${this.teamsUrl}/${encodeURIComponent(id)}`, request); }
+  createTeam(request: TeamCreationRequest): Observable<TeamRecord> { return this.http.post<TeamRecord>(this.teamsUrl, request); }
+  updateTeam(id: string, request: TeamCreationRequest): Observable<TeamRecord> { return this.http.put<TeamRecord>(`${this.teamsUrl}/${encodeURIComponent(id)}`, request); }
   deleteTeam(id: string): Observable<void> { return this.http.delete<void>(`${this.teamsUrl}/${encodeURIComponent(id)}`); }
 
   managers(page = 0, size = 20): Observable<PageResponse<ManagerRecord>> {
@@ -78,6 +80,7 @@ export class AdminWorkspaceApi {
   createManager(request: Partial<ManagerRecord>): Observable<ManagerRecord> { return this.http.post<ManagerRecord>(`${this.managersUrl}/`, request); }
   updateManager(id: string, request: Partial<ManagerRecord>): Observable<ManagerRecord> { return this.http.put<ManagerRecord>(`${this.managersUrl}/${encodeURIComponent(id)}`, request); }
   deleteManager(id: string): Observable<void> { return this.http.delete<void>(`${this.managersUrl}/${encodeURIComponent(id)}`); }
+  managerCountByStatus(status: string): Observable<number> { return this.http.get<number>(`${this.managersUrl}/stats`, { params: new HttpParams().set("managerStatus", status) }); }
 
   referees(page = 0, size = 20): Observable<PageResponse<RefereeRecord>> {
     return this.http.get<PageResponse<RefereeRecord>>(this.refereesUrl, { params: new HttpParams().set("page", page).set("size", size) });
@@ -106,6 +109,9 @@ export class AdminWorkspaceApi {
   createBuilder(request: Partial<BuilderRecord>): Observable<BuilderRecord> { return this.http.post<BuilderRecord>(`${this.buildersUrl}/`, request); }
   updateBuilder(id: number, request: Partial<BuilderRecord>): Observable<BuilderRecord> { return this.http.put<BuilderRecord>(`${this.buildersUrl}/${id}`, request); }
   deleteBuilder(id: number): Observable<void> { return this.http.delete<void>(`${this.buildersUrl}/${id}`); }
+  builderExpertiseStats(expertise: string): Observable<{ expertise: string; numberOfBuilders: number }> { return this.http.get<{ expertise: string; numberOfBuilders: number }>(`${this.buildersUrl}/stats`, { params: new HttpParams().set("expertise", expertise) }); }
+  builderAgeRange(): Observable<{ minYear: number; maxYear: number }> { return this.http.get<{ minYear: number; maxYear: number }>(`${this.buildersUrl}/aged`); }
+  mostCommonBuilderNationality(): Observable<string> { return this.http.get(`${this.buildersUrl}/nations`, { responseType: "text" }); }
 
   locations(): Observable<AdminLocation[]> { return this.http.get<AdminLocation[]>(`${this.supporterServiceUrl}/location`); }
   createLocation(request: Omit<AdminLocation, "id">): Observable<AdminLocation> { return this.http.post<AdminLocation>(`${this.supporterServiceUrl}/location`, request); }
