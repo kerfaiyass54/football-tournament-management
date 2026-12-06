@@ -27,7 +27,8 @@ export class PaginatedTableComponent {
   @Input() searchable = true;
 
   @Output() pageChange = new EventEmitter<number>();
-  @Output() rowAction = new EventEmitter<Record<string, unknown>>();
+  @Output() rowEdit = new EventEmitter<Record<string, unknown>>();
+  @Output() rowDelete = new EventEmitter<Record<string, unknown>>();
 
   searchTerm = "";
   sortKey = "";
