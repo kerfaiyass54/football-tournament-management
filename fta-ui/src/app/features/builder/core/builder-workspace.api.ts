@@ -6,9 +6,9 @@ export interface BuilderDetailsResponse { id: number; name: string; nationality:
 @Injectable({ providedIn: "root" })
 export class BuilderWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly builderUrl = "http://localhost:8053/builder";
-  private readonly stadiumUrl = "http://localhost:8059/stadiums";
-  private readonly trainUrl = "http://localhost:8040";
+  private readonly builderUrl = "/proxy-builder/builder";
+  private readonly stadiumUrl = "/proxy-stadium/stadiums";
+  private readonly trainUrl = "/proxy-train";
   details(id: number): Observable<BuilderDetailsResponse> { return this.http.get<BuilderDetailsResponse>(`${this.builderUrl}/${id}/details`); }
   stadiums(page = 0, size = 100): Observable<PageResponse<Stadium>> { return this.http.get<PageResponse<Stadium>>(this.stadiumUrl, { params: new HttpParams().set("page", page).set("size", size) }); }
   createStadium(request: unknown): Observable<Stadium> { return this.http.post<Stadium>(this.stadiumUrl, request); }
