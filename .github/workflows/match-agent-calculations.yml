@@ -1,0 +1,41 @@
+name: Match agent calculations
+
+on:
+  pull_request:
+    paths:
+      - "fta-ai/match_agents/player_rating_agent/**"
+      - "fta-ai/match_agents/team_statistics_agent/**"
+      - ".github/workflows/match-agent-calculations.yml"
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "fta-ai/match_agents/player_rating_agent/**"
+      - "fta-ai/match_agents/team_statistics_agent/**"
+      - ".github/workflows/match-agent-calculations.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - agent: player-rating
+            directory: fta-ai/match_agents/player_rating_agent
+          - agent: team-statistics
+            directory: fta-ai/match_agents/team_statistics_agent
+    name: Test ${{ matrix.agent }} calculations
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ${{ matrix.directory }}/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m pytest -q
