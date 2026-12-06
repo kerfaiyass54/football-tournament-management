@@ -35,8 +35,8 @@ public class TeamPlayerController {
         return teamPlayerService.getPlayersOfTeam(teamId, PageRequest.of(page, size, sorting));
     }
 
-    @GetMapping("/{playerId}/details")
-    public PlayerDTO getPlayer(@PathVariable String playerId) {
+    @GetMapping("/{playerId}/summary")
+    public PlayerDTO getPlayerSummary(@PathVariable String playerId) {
         return teamPlayerService.getPlayer(playerId);
     }
 
