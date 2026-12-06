@@ -1,32 +1,26 @@
-import { Component } from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { RefereeMatchDetails, RefereeWorkspaceApi } from "../../core/referee-workspace.api";
+
 @Component({
   selector: "app-referee-matches",
   standalone: true,
   templateUrl: "./referee-matches.component.html",
   styleUrl: "./referee-matches.component.css",
 })
-export class RefereeMatchesComponent {
-  readonly matches = [
-    {
-      match: "Stuttgart United vs Riverside FC",
-      competition: "Continental Premier League",
-      date: "06 Dec 2026",
-      result: "2 – 1",
-      report: "Submitted",
-    },
-    {
-      match: "East Borough vs Northside Athletic",
-      competition: "Continental Premier League",
-      date: "29 Nov 2026",
-      result: "0 – 0",
-      report: "Submitted",
-    },
-    {
-      match: "Old Town FC vs Westfield",
-      competition: "North District Cup",
-      date: "22 Nov 2026",
-      result: "1 – 3",
-      report: "Draft",
-    },
-  ];
+export class RefereeMatchesComponent implements OnInit {
+  private readonly api = inject(RefereeWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  matches: RefereeMatchDetails[] = [];
+  loading = false;
+  error = "";
+  ngOnInit(): void {
+    const refereeId = this.route.snapshot.queryParamMap.get("refereeId");
+    if (!refereeId) { this.error = "Open match history from your referee workspace to review completed fixtures."; return; }
+    this.loading = true;
+    this.api.assignedMatches(refereeId).subscribe({
+      next: (matches) => { this.matches = (matches ?? []).filter((match) => match.status === "COMPLETED"); this.loading = false; },
+      error: () => { this.loading = false; this.error = "Referee match history could not be loaded."; },
+    });
+  }
 }
