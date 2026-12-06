@@ -53,7 +53,7 @@ export class ManagerTrainingLiveComponent implements OnInit {
   loadTrainings(): void {
     if (!this.selectedTeamId) { this.trainings = []; return; }
     this.api.trainings(this.selectedTeamId).subscribe({
-      next: (items) => this.trainings = items ?? [],
+      next: (response: any) => this.trainings = Array.isArray(response) ? response : (response?.content ?? []),
       error: () => this.error = "Training sessions could not be loaded.",
     });
   }

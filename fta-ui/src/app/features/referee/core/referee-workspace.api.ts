@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
-import { Observable } from "rxjs";
+import { Observable, forkJoin } from "rxjs";
 import { API_CONFIG } from "../../../shared/config/api.config";
 
 export interface RefereeMatchDetails {
@@ -59,8 +59,8 @@ export class RefereeWorkspaceApi {
   participations(matchId: string): Observable<unknown[]> {
     return this.http.get<unknown[]>(`${this.matchUrl}/participations/match/${encodeURIComponent(matchId)}`);
   }
-  saveParticipation(matchId: string, request: unknown): Observable<unknown> { return this.http.post(`${this.matchUrl}/matches/${encodeURIComponent(matchId)}/participations`, request); }
-  saveParticipations(matchId: string, requests: unknown[]): Observable<unknown[]> { return this.http.post<unknown[]>(`${this.matchUrl}/matches/${encodeURIComponent(matchId)}/participations/batch`, requests); }
+  saveParticipation(matchId: string, request: Record<string, unknown>): Observable<unknown> { return this.http.post(`${this.matchUrl}/participations`, { ...request, matchId }); }
+  saveParticipations(matchId: string, requests: Record<string, unknown>[]): Observable<unknown[]> { return forkJoin(requests.map((request) => this.saveParticipation(matchId, request))); }
   saveResult(request: unknown): Observable<unknown> {
     return this.http.post(`${this.matchUrl}/results`, request);
   }

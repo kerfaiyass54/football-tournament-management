@@ -1,8 +1,8 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
+import { forkJoin } from "rxjs";
 
 @Component({
   selector: "app-manager-details",
@@ -13,7 +13,6 @@ import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 export class ManagerDetailsComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
   private readonly actorIdentity = inject(ActorIdentityService);
   loading = false;
   error = "";
@@ -33,17 +32,18 @@ export class ManagerDetailsComponent implements OnInit {
     status: "Unknown",
   };
 
+  get initials(): string { return this.profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "M"; }
+
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
-      const managerId = this.route.snapshot.paramMap.get("id") ?? this.actorIdentity.resolve("manager", this.actorIdentity.resolve("manager", params.get("managerId")));
+      const managerId = this.route.snapshot.paramMap.get("id") ?? this.actorIdentity.resolve("manager", params.get("managerId"));
       if (!managerId) {
         this.error = "Open this page with a managerId query parameter to load the real manager record.";
         return;
       }
       this.loading = true;
-      this.api.details(managerId).subscribe({
-        next: (manager) => {
-          const teams = manager.teamNames ?? [];
+      forkJoin({ manager: this.api.details(managerId), teams: this.api.teamsForManager(managerId) }).subscribe({
+        next: ({ manager, teams }) => {
           this.profile = {
             id: manager.id,
             name: manager.name,
@@ -51,13 +51,13 @@ export class ManagerDetailsComponent implements OnInit {
             nationality: manager.nationality,
             experienceYears: manager.yearOfBirth ? new Date().getFullYear() - manager.yearOfBirth : 0,
             license: "Not provided",
-            currentTeam: teams.join(", ") || "No team assigned",
+            currentTeam: teams.map((team) => team.teamName).filter(Boolean).join(", ") || "No team assigned",
             role: "Manager",
             joinedAt: "Not provided",
             winRate: 0,
             matchesManaged: 0,
             trophies: 0,
-            status: manager.status ?? manager.careerStatus ?? "Unknown",
+            status: manager.status ?? "Unknown",
           };
           this.loading = false;
         },

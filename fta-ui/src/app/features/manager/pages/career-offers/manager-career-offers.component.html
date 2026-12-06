@@ -1,9 +1,50 @@
-<section class="manager-heading"><div><div class="manager-eyebrow">PROFESSIONAL JOURNEY / 03</div><h1>Career & offers<span>.</span></h1><p class="manager-subtitle">Review your coaching history, incoming offers and contract renewal requests.</p></div></section>
-@if(error){<p class="manager-error">{{error}}</p>}
-<section class="manager-stats"><article class="manager-stat"><small>CAREER APPOINTMENTS</small><strong>{{careers.length}}</strong><em>Recorded contracts</em></article><article class="manager-stat"><small>PENDING OFFERS</small><strong>{{countOffers("Pending")}}</strong><em>Require your decision</em></article><article class="manager-stat"><small>ACCEPTED OFFERS</small><strong>{{countOffers("Accepted")}}</strong><em>Confirmed opportunities</em></article><article class="manager-stat"><small>RENEWAL REQUESTS</small><strong>{{renewalRequests.length}}</strong><em>Awaiting response</em></article></section>
-<section class="manager-card"><div class="manager-card-head"><div><h3>Career history</h3><p>Appointments recorded by the Manager service</p></div><span class="manager-pill">{{careers.length}} appointments</span></div>
-@if(loading){<p class="manager-muted">Loading career history…</p>}@else{@for(c of careers;track c.id){<article class="manager-career-row"><div class="manager-career-mark"><i class="bi bi-shield-fill"></i></div><div class="manager-career-copy"><b>{{c.teamName}}</b><small>{{c.startDate}} · {{c.duration}} · {{label(c.status)}}</small></div><span class="manager-pill">{{c.renewable ? "Renewable" : "Fixed term"}}</span></article>}@empty{<p class="manager-muted">No career history is available.</p>}}</section>
-<section class="manager-card"><div class="manager-card-head"><div><h3>Renewal requests</h3><p>Accept or refuse contract renewal requests</p></div></div>
-@for(r of renewalRequests;track r.id){<article class="manager-career-row"><div class="manager-career-copy"><b>{{r.teamName}}</b><small>{{r.yearStart}} · {{r.duration}} months · {{label(r.status)}}</small></div>@if(r.status === "ASKED" || r.status === "PENDING"){<button class="manager-btn" [disabled]="actionPending === r.id" (click)="acceptRenewal(r)">{{actionPending === r.id ? "Saving…" : "Accept renewal"}}</button>}</article>}@empty{<p class="manager-muted">No renewal requests are waiting for your decision.</p>}</section>
-<section class="manager-card"><div class="manager-card-head"><div><h3>Incoming club offers</h3><p>Offers sent to your manager account</p></div></div><div class="manager-toolbar"><input class="manager-input" placeholder="Search club…" [(ngModel)]="search"><select class="manager-select" [(ngModel)]="statusFilter"><option>All</option><option>Pending</option><option>Accepted</option><option>Rejected</option></select></div>
-<div class="manager-table-wrap"><table class="manager-table"><thead><tr><th>CLUB</th><th>ROLE</th><th>PACKAGE</th><th>RECEIVED</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>@for(o of filteredOffers;track o.id){<tr><td><b>{{o.teamName}}</b></td><td>{{o.role}}</td><td>€{{o.salary.toLocaleString("en-US")}}<small class="d-block manager-muted">{{o.duration}}</small></td><td>{{o.sentAt}}</td><td><span class="manager-pill" [class.pending]="o.status === 'Pending'">{{o.status}}</span></td><td>@if(o.status === "Pending"){<div class="manager-row-actions"><button class="manager-btn" [disabled]="actionPending === o.id" (click)="respond(o,'Accepted')">Accept</button><button class="manager-icon-btn" [disabled]="actionPending === o.id" (click)="respond(o,'Rejected')" title="Reject">×</button></div>}@else{<span class="manager-muted">—</span>}</td></tr>}@empty{<tr><td colspan="6"><div class="manager-empty">No offers match your filters.</div></td></tr>}</tbody></table></div></section>
+<section class="manager-heading">
+  <div>
+    <div class="manager-eyebrow">PROFESSIONAL JOURNEY / 03</div>
+    <h1>Career history & requests<span>.</span></h1>
+    <p class="manager-subtitle">Career records and requests returned by the Manager service.</p>
+  </div>
+</section>
+@if (error) { <p class="manager-error" role="alert">{{ error }}</p> }
+<section class="manager-stats">
+  <article class="manager-stat"><small>CAREER RECORDS</small><strong>{{ careers.length }}</strong><em>Persisted career history</em></article>
+  <article class="manager-stat"><small>OPEN REQUESTS</small><strong>{{ openRequestsCount }}</strong><em>Awaiting your decision</em></article>
+  <article class="manager-stat"><small>RENEWABLE RECORDS</small><strong>{{ renewableCareerCount }}</strong><em>Marked renewable</em></article>
+</section>
+
+<section class="manager-card">
+  <div class="manager-card-head"><div><h3>Career history</h3><p>GET /manager/careers/managers/managerId/history</p></div><span class="manager-pill">{{ careers.length }} records</span></div>
+  @if (loading) { <p class="manager-muted">Loading career history…</p> }
+  @for (career of careers; track career.id) {
+    <article class="manager-career-row">
+      <div class="manager-career-mark"><i class="bi bi-shield-fill"></i></div>
+      <div class="manager-career-copy"><b>{{ career.teamName }}</b><small>{{ career.startYear }} · {{ career.duration }}</small></div>
+      <span class="manager-pill">{{ career.renewable ? "Renewable" : "Fixed term" }}</span>
+    </article>
+  } @empty {
+    @if (!loading) { <p class="manager-muted">No career history is available.</p> }
+  }
+</section>
+
+<section class="manager-card">
+  <div class="manager-card-head"><div><h3>Career requests</h3><p>GET /manager/careers/managers/managerId</p></div><span class="manager-pill">{{ requests.length }} requests</span></div>
+  @for (request of requests; track request.id) {
+    <article class="manager-career-row">
+      <div class="manager-career-copy"><b>{{ request.teamName }}</b><small>{{ request.startYear }} · {{ request.duration }} · {{ label(request.status) }}</small></div>
+      <span class="manager-pill">{{ label(request.status) }}</span>
+      @if (request.status === "ASKED" || request.status === "PENDING") {
+        <div class="manager-row-actions">
+          <button class="manager-btn" [disabled]="actionPending === request.id" (click)="decide(request, 'ACCEPTED')">Accept</button>
+          <button class="manager-icon-btn" [disabled]="actionPending === request.id" (click)="decide(request, 'REFUSED')" title="Refuse">×</button>
+        </div>
+      }
+    </article>
+  } @empty {
+    @if (!loading) { <p class="manager-muted">No career requests are waiting for your decision.</p> }
+  }
+</section>
+
+<section class="manager-card">
+  <div class="manager-card-head"><div><h3>Incoming club offers</h3><p>Not connected yet</p></div></div>
+  <p class="manager-muted mb-0">The backend contains a ManagerOffer service, but the current ManagerOfferController does not expose list or decision endpoints. This section stays informational instead of calling a route that returns 404.</p>
+</section>

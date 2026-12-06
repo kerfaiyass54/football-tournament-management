@@ -1,7 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { PlayerTransferRecord } from "./player-transfer.models";
 import { API_CONFIG } from "../../../shared/config/api.config";
 
 export interface PlayerDetailsResponse {
@@ -25,7 +24,6 @@ export class PlayerWorkspaceApi {
   statistics(id: string): Observable<PlayerStatisticsResponse> { return this.http.get<PlayerStatisticsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/statistics`); }
   career(id: string): Observable<PlayerCareerResponse> { return this.http.get<PlayerCareerResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/career`); }
   calendar(id: string): Observable<PlayerTimelineEntry[]> { return this.http.get<PlayerTimelineEntry[]>(`${this.playerUrl}/${encodeURIComponent(id)}/calendar`); }
-  offers(id: string): Observable<PlayerTransferRecord[]> { return this.http.get<PlayerTransferRecord[]>(`${API_CONFIG.services.player}/players/${encodeURIComponent(id)}`); }
   participations(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.matchUrl}/participations/player/${encodeURIComponent(id)}`); }
   injuries(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(this.injuryUrl, { params: new HttpParams().set("playerId", id) }); }
   trainings(teamId: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.trainingUrl}/trainings/teams/${encodeURIComponent(teamId)}`); }

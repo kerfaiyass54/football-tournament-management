@@ -17,6 +17,8 @@ export class OrganizerWorkspaceApi {
   private readonly participationUrl = API_CONFIG.services.match;
   private readonly teamUrl = API_CONFIG.services.team;
 
+  details(id: string): Observable<{ id: string; name: string }> { return this.http.get<{ id: string; name: string }>(`${API_CONFIG.services.organizer}/${encodeURIComponent(id)}`); }
+  updateDetails(id: string, request: { name: string }): Observable<void> { return this.http.put<void>(`${API_CONFIG.services.organizer}/${encodeURIComponent(id)}`, request); }
   tournaments(): Observable<unknown[]> {
     return this.http.get<unknown[]>(this.tournamentUrl);
   }

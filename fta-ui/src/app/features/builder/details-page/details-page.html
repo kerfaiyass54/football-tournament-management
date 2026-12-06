@@ -1,107 +1,57 @@
 <div class="team-page">
   <section class="page-heading">
     <div>
-      <div class="eyebrow">
-        <span class="eyebrow-line"></span> BUILDER WORKSPACE / PROFILE
-      </div>
-      <h1>Builder <span>overview.</span></h1>
-      <p class="page-subtitle">
-        Your company profile, facility portfolio and operational readiness.
-      </p>
+      <div class="eyebrow"><span class="eyebrow-line"></span> BUILDER WORKSPACE / PROFILE</div>
+      <h1>Builder overview<span>.</span></h1>
+      <p class="page-subtitle">Profile information and linked facilities returned by the Builder service.</p>
     </div>
-    <span class="status-pill status-available">Verified provider</span>
+    <span class="status-pill status-available">{{ profile.status }}</span>
   </section>
+
+  @if (loading) { <section class="panel-card"><p>Loading builder profile…</p></section> }
+  @if (error) { <section class="panel-card"><p role="alert">{{ error }}</p></section> }
+
   <section class="hero-match">
     <div class="hero-noise"></div>
     <div class="hero-match-copy">
-      <span class="match-kicker"
-        ><i class="bi bi-cone-striped"></i> INFRASTRUCTURE PARTNER</span
-      >
-      <h2>{{profile.company}}<br /><span>venue operations.</span></h2>
-      <p>{{profile.expertise}} · {{profile.region}}</p>
+      <span class="match-kicker"><i class="bi bi-cone-striped"></i> BUILDER PROFILE</span>
+      <h2>{{ profile.name || "Builder profile" }}<br /><span>infrastructure services.</span></h2>
+      <p>{{ profile.expertise || "Expertise not provided" }} · {{ profile.region || "Nationality not provided" }}</p>
       <div class="match-meta">
-        <span
-          ><i class="bi bi-calendar-check"></i> {{profile.years}} years in
-          service</span
-        ><span
-          ><i class="bi bi-patch-check"></i> {{profile.certification}}</span
-        >
+        <span><i class="bi bi-calendar-check"></i> Established {{ profile.yearEstablished || "Year not provided" }}</span>
+        <span><i class="bi bi-currency-euro"></i> Registered price {{ profile.price }}</span>
       </div>
     </div>
     <div class="match-versus">
       <div class="versus-team">
-        <span class="versus-crest"><i class="bi bi-buildings"></i></span
-        ><b>BUILDER</b>
+        <span class="versus-crest"><i class="bi bi-buildings"></i></span>
+        <b>BUILDER</b>
       </div>
     </div>
   </section>
+
   <section class="stats-grid">
-    @for(m of metrics;track m.label){
-    <article class="stat-card">
-      <div class="stat-top">
-        {{m.label}}
-        <span class="stat-icon lime"><i [class]="'bi '+m.icon"></i></span>
-      </div>
-      <strong>{{m.value}}</strong><small>{{m.note}}</small>
-    </article>
+    @for (metric of metrics; track metric.label) {
+      <article class="stat-card">
+        <div class="stat-top">{{ metric.label }} <span class="stat-icon lime"><i [class]="'bi ' + metric.icon"></i></span></div>
+        <strong>{{ metric.value }}</strong><small>{{ metric.note }}</small>
+      </article>
     }
   </section>
+
   <section class="dashboard-columns">
     <article class="panel-card">
-      <div class="panel-heading">
-        <div>
-          <span class="eyebrow">COMPANY PROFILE</span>
-          <h3>Contact & credentials</h3>
-        </div>
-      </div>
-      <div class="contract-line">
-        <span>Contact person</span><b>{{profile.name}}</b>
-      </div>
-      <div class="contract-line">
-        <span>Email</span><b>{{profile.email}}</b>
-      </div>
-      <div class="contract-line">
-        <span>Phone</span><b>{{profile.phone}}</b>
-      </div>
-      <div class="contract-line">
-        <span>Service region</span><b>{{profile.region}}</b>
-      </div>
-      <div class="contract-line">
-        <span>Certification</span><b>{{profile.certification}}</b>
-      </div>
+      <div class="panel-heading"><div><span class="eyebrow">REGISTERED DATA</span><h3>Builder information</h3></div></div>
+      <div class="contract-line"><span>Name</span><b>{{ profile.name || "Not available" }}</b></div>
+      <div class="contract-line"><span>Expertise</span><b>{{ profile.expertise || "Not available" }}</b></div>
+      <div class="contract-line"><span>Nationality</span><b>{{ profile.region || "Not available" }}</b></div>
+      <div class="contract-line"><span>Year established</span><b>{{ profile.yearEstablished || "Not available" }}</b></div>
+      <div class="contract-line"><span>Price</span><b>{{ profile.price }}</b></div>
     </article>
     <article class="panel-card">
-      <div class="panel-heading">
-        <div>
-          <span class="eyebrow">NEXT ACTIONS</span>
-          <h3>Operational priorities</h3>
-        </div>
-      </div>
-      <div class="activity-row">
-        <span class="activity-icon green"
-          ><i class="bi bi-clipboard-check"></i
-        ></span>
-        <div>
-          <b>Complete venue inspections</b
-          ><small>3 inspections due this month</small>
-        </div>
-      </div>
-      <div class="activity-row">
-        <span class="activity-icon purple"><i class="bi bi-tools"></i></span>
-        <div>
-          <b>Close open work orders</b
-          ><small>4 maintenance tasks in progress</small>
-        </div>
-      </div>
-      <div class="activity-row">
-        <span class="activity-icon amber"
-          ><i class="bi bi-file-earmark-check"></i
-        ></span>
-        <div>
-          <b>Review compliance documents</b
-          ><small>All current · next review in 30 days</small>
-        </div>
-      </div>
+      <div class="panel-heading"><div><span class="eyebrow">FACILITY LINKS</span><h3>Assigned portfolio</h3></div></div>
+      <div class="contract-line"><span>Linked stadiums</span><b>{{ metrics[0].value }}</b></div>
+      <p class="page-subtitle">The Builder facility endpoints return linked resource identifiers. The page uses them only to calculate counts and does not display raw IDs as names.</p>
     </article>
   </section>
 </div>

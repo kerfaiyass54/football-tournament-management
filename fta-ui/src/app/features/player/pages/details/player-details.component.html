@@ -1,94 +1,48 @@
-@if (error) { <p class="manager-error">{{ error }}</p> }
+@if (error) { <p class="manager-error" role="alert">{{ error }}</p> }
 @if (loading) { <p class="manager-muted">Loading player profile and statistics…</p> }
 <section class="manager-heading">
   <div>
     <div class="manager-eyebrow">PLAYER SPACE / 01</div>
     <h1>Player profile<span>.</span></h1>
-    <p class="manager-subtitle">
-      Your player identity, club information and career snapshot.
-    </p>
+    <p class="manager-subtitle">Registered player details and statistics returned by the Player service.</p>
   </div>
-  <span class="manager-pill">PROFESSIONAL PLAYER</span>
+  <span class="manager-pill">{{ label(profile.status) }}</span>
 </section>
+
 <section class="manager-card mb-4">
   <div class="d-flex align-items-center gap-3 flex-wrap">
     <div class="player-profile-mark">{{ profile.shirtNumber }}</div>
     <div class="flex-grow-1">
-      <div class="manager-eyebrow mb-1">
-        {{ profile.position }} · {{ profile.nationality }}
-      </div>
-      <h2 class="m-0 fw-bold player-profile-name">
-        {{ profile.name }}
-      </h2>
-      <p class="manager-muted mb-0 mt-1">
-        {{ profile.currentTeam }} · Joined {{ profile.joinedAt }}
-      </p>
+      <div class="manager-eyebrow mb-1">{{ label(profile.position) }} · {{ profile.nationality }}</div>
+      <h2 class="m-0 fw-bold player-profile-name">{{ profile.name || "Player" }}</h2>
+      <p class="manager-muted mb-0 mt-1">{{ profile.currentTeam || "No team assigned" }} · {{ label(profile.situation) }}</p>
     </div>
-    <span class="manager-pill">{{ profile.status }}</span>
+    <span class="manager-pill">#{{ profile.shirtNumber }}</span>
   </div>
 </section>
+
 <section class="manager-stats">
-  <article class="manager-stat">
-    <small>APPEARANCES</small><strong>{{ profile.appearances }}</strong
-    ><em>First team matches</em>
-  </article>
-  <article class="manager-stat">
-    <small>GOALS</small><strong>{{ profile.goals }}</strong
-    ><em>Career total</em>
-  </article>
-  <article class="manager-stat">
-    <small>ASSISTS</small><strong>{{ profile.assists }}</strong
-    ><em>Career total</em>
-  </article>
-  <article class="manager-stat">
-    <small>SHIRT NUMBER</small><strong>#{{ profile.shirtNumber }}</strong
-    ><em>Registered number</em>
-  </article>
+  <article class="manager-stat"><small>APPEARANCES</small><strong>{{ profile.appearances }}</strong><em>Recorded match participations</em></article>
+  <article class="manager-stat"><small>GOALS</small><strong>{{ profile.goals }}</strong><em>Recorded career total</em></article>
+  <article class="manager-stat"><small>ASSISTS</small><strong>{{ profile.assists }}</strong><em>Recorded career total</em></article>
+  <article class="manager-stat"><small>AVERAGE RATING</small><strong>{{ profile.averageRating | number: "1.1-2" }}</strong><em>From player statistics</em></article>
 </section>
+
 <div class="manager-grid-2 mt-4">
   <section class="manager-card">
-    <div class="manager-card-head">
-      <div>
-        <h3>Personal information</h3>
-        <p>Registered player details</p>
-      </div>
-
-    </div>
-    <div class="row g-4">
-      <div class="col-6">
-        <small class="manager-muted">Age</small>
-        <div class="fw-semibold mt-1">{{ profile.dateOfBirth }}</div>
-      </div>
-      <div class="col-6">
-        <small class="manager-muted">Height</small>
-        <div class="fw-semibold mt-1">{{ profile.heightCm }} cm</div>
-      </div>
-      <div class="col-6">
-        <small class="manager-muted">Preferred foot</small>
-        <div class="fw-semibold mt-1">{{ profile.preferredFoot }}</div>
-      </div>
-      <div class="col-6">
-        <small class="manager-muted">Position</small>
-        <div class="fw-semibold mt-1">{{ profile.position }}</div>
-      </div>
-    </div>
+    <div class="manager-card-head"><div><h3>Player information</h3><p>Fields returned by GET /player/:id/details</p></div></div>
+    <div class="contract-line"><span>Age</span><b>{{ profile.age }} years</b></div>
+    <div class="contract-line"><span>Height</span><b>{{ profile.heightCm }} cm</b></div>
+    <div class="contract-line"><span>Weight</span><b>{{ profile.weightKg }} kg</b></div>
+    <div class="contract-line"><span>Ability</span><b>{{ profile.ability ?? "Not rated" }}</b></div>
+    <div class="contract-line"><span>Market value</span><b>{{ profile.marketValue | number: "1.0-0" }}</b></div>
+    <div class="contract-line"><span>Minutes played</span><b>{{ profile.minutesPlayed }}</b></div>
   </section>
   <section class="manager-card">
-    <div class="manager-card-head">
-      <div>
-        <h3>Club registration</h3>
-        <p>Current sporting affiliation</p>
-      </div>
-    </div>
-    <div class="player-club-crest">{{ profile.currentTeam.slice(0, 2).toUpperCase() }}</div>
-    <h4 class="fw-bold mt-3">{{ profile.currentTeam }}</h4>
-    <p class="manager-muted small">First-team squad · Season 2026/27</p>
-    <div
-      class="d-flex justify-content-between border-top pt-3 mt-3"
-      class="player-registration-line"
-    >
-      <span class="manager-muted small">Registration status</span
-      ><b class="small">{{ profile.status }}</b>
-    </div>
+    <div class="manager-card-head"><div><h3>Club affiliation</h3><p>Resolved team name from PlayerDetailsResponse</p></div></div>
+    <div class="player-club-crest">{{ profile.currentTeam ? profile.currentTeam.slice(0, 2).toUpperCase() : "—" }}</div>
+    <h4 class="fw-bold mt-3">{{ profile.currentTeam || "No team assigned" }}</h4>
+    <div class="contract-line"><span>Registration status</span><b>{{ profile.status }}</b></div>
+    <div class="contract-line"><span>Player situation</span><b>{{ profile.situation }}</b></div>
   </section>
 </div>

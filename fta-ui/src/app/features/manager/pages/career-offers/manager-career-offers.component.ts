@@ -3,11 +3,25 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { forkJoin, of } from "rxjs";
 import { catchError, map } from "rxjs/operators";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 
-interface CareerRow { id: string; teamName: string; startDate: string; endDate: string; duration: string; renewable: boolean; status: string; }
-interface OfferRow { id: string; teamName: string; competition: string; role: string; salary: number; duration: string; sentAt: string; status: "Pending" | "Accepted" | "Rejected"; }
-interface RenewalRow { id: string; teamName: string; status: string; yearStart: number; duration: number; }
+interface CareerRow {
+  id: string;
+  teamName: string;
+  startYear: number | string;
+  duration: string;
+  renewable: boolean;
+  status: string;
+}
+interface CareerRequestRow {
+  id: string;
+  teamName: string;
+  startYear: number | string;
+  duration: string;
+  renewable: boolean;
+  status: string;
+}
 
 @Component({
   selector: "app-manager-career-offers",
@@ -19,98 +33,104 @@ interface RenewalRow { id: string; teamName: string; status: string; yearStart: 
 export class ManagerCareerOffersComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
+
   managerId = "";
   careers: CareerRow[] = [];
-  offers: OfferRow[] = [];
-  renewalRequests: RenewalRow[] = [];
-  search = "";
-  statusFilter = "All";
+  requests: CareerRequestRow[] = [];
   loading = false;
   error = "";
   actionPending = "";
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
-      this.managerId = params.get("managerId") ?? "";
-      if (!this.managerId) { this.error = "Open this page from your manager profile to view career history and incoming offers."; return; }
+      this.managerId = this.actorIdentity.resolve("manager", params.get("managerId"));
+      if (!this.managerId) {
+        this.error = "No manager identity is configured. Set managerId in the actor configuration or pass it in the URL.";
+        return;
+      }
       this.load();
     });
   }
 
-
   private load(): void {
-    this.loading = true; this.error = "";
+    this.loading = true;
+    this.error = "";
     forkJoin({
-      offers: this.api.offers(this.managerId),
       history: this.api.career(this.managerId),
-      renewals: this.api.renewalRequests(this.managerId),
+      requests: this.api.renewalRequests(this.managerId),
     }).subscribe({
-      next: ({ offers, history, renewals }) => {
-        const offerRows = offers as any[];
-        const historyRows = history as any[];
-        const renewalRows = renewals as any[];
-        const allRows = [...offerRows, ...historyRows, ...renewalRows];
-        if (!allRows.length) { this.offers = []; this.careers = []; this.renewalRequests = []; this.loading = false; return; }
-        forkJoin(allRows.map((row) => this.api.team(String(row.teamId)).pipe(
-          map((team: any) => team?.name || "Team unavailable"),
-          catchError(() => of("Team unavailable")),
-        ))).subscribe({
+      next: ({ history, requests }) => {
+        const historyRows = (history ?? []) as any[];
+        const requestRows = (requests ?? []) as any[];
+        const allRows = [...historyRows, ...requestRows];
+        if (!allRows.length) {
+          this.careers = [];
+          this.requests = [];
+          this.loading = false;
+          return;
+        }
+        forkJoin(allRows.map((row) =>
+          this.api.team(String(row.teamId)).pipe(
+            map((team: any) => team?.name || "Team details unavailable"),
+            catchError(() => of("Team details unavailable")),
+          ),
+        )).subscribe({
           next: (names) => {
-            let index = 0;
-            const offerNames = names.slice(index, index += offerRows.length);
-            const historyNames = names.slice(index, index += historyRows.length);
-            const renewalNames = names.slice(index, index + renewalRows.length);
-            this.offers = offerRows.map((row, i) => ({
-              id: row.id, teamName: offerNames[i] as string, competition: "—", role: "Manager",
-              salary: Number(row.salary ?? 0), duration: `${row.duration ?? 0} months`,
-              sentAt: row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "—",
-              status: ({ PENDING: "Pending", ACCEPTED: "Accepted", REJECTED: "Rejected", WITHDRAWN: "Rejected" } as Record<string, OfferRow["status"]>)[row.status] ?? "Pending",
+            const historyNames = names.slice(0, historyRows.length);
+            const requestNames = names.slice(historyRows.length);
+            this.careers = historyRows.map((row, index) => ({
+              id: String(row.id),
+              teamName: historyNames[index] as string,
+              startYear: row.yearStart ?? "—",
+              duration: row.duration == null ? "Not provided" : `${row.duration} months`,
+              renewable: Boolean(row.renewable),
+              status: "Recorded career",
             }));
-            this.careers = historyRows.map((row, i) => ({
-              id: row.id, teamName: historyNames[i] as string,
-              startDate: String(row.yearStart ?? "—"), endDate: "Present",
-              duration: `${row.duration ?? 0} months`, renewable: !!row.renewable, status: "Active",
-            }));
-            this.renewalRequests = renewalRows.map((row, i) => ({
-              id: row.id, teamName: renewalNames[i] as string, status: row.status,
-              yearStart: row.yearStart, duration: row.duration,
+            this.requests = requestRows.map((row, index) => ({
+              id: String(row.id),
+              teamName: requestNames[index] as string,
+              startYear: row.yearStart ?? "—",
+              duration: row.duration == null ? "Not provided" : `${row.duration} months`,
+              renewable: Boolean(row.renewable),
+              status: String(row.status ?? "UNKNOWN"),
             }));
             this.loading = false;
           },
-          error: () => { this.loading = false; this.error = "Related team names could not be resolved."; },
+          error: () => {
+            this.loading = false;
+            this.error = "Related team names could not be resolved.";
+          },
         });
       },
-      error: () => { this.loading = false; this.error = "Career history and incoming offers could not be loaded."; },
+      error: () => {
+        this.loading = false;
+        this.error = "Career history or incoming career requests could not be loaded.";
+      },
     });
   }
 
-  get filteredOffers(): OfferRow[] {
-    return this.offers.filter((offer) =>
-      (offer.teamName + " " + offer.competition + " " + offer.role).toLowerCase().includes(this.search.toLowerCase()) &&
-      (this.statusFilter === "All" || offer.status === this.statusFilter));
-  }
-  countOffers(status: string): number { return this.offers.filter((offer) => offer.status === status).length; }
-
-  label(value: string | null | undefined): string {
-    return (value ?? "").split("_").map((part) =>
-      part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
-  }
-
-  respond(offer: OfferRow, status: "Accepted" | "Rejected"): void {
+  decide(request: CareerRequestRow, status: "ACCEPTED" | "REFUSED"): void {
     if (this.actionPending) return;
-    this.actionPending = offer.id;
-    this.api.respondToOffer(this.managerId, offer.id, status === "Accepted" ? "ACCEPTED" : "REJECTED").subscribe({
-      next: () => { this.actionPending = ""; this.load(); },
-      error: () => { this.actionPending = ""; this.error = "The offer decision could not be saved."; },
+    this.actionPending = request.id;
+    this.api.decideCareer(this.managerId, request.id, status).subscribe({
+      next: () => {
+        this.actionPending = "";
+        this.load();
+      },
+      error: () => {
+        this.actionPending = "";
+        this.error = "The career request decision could not be saved.";
+      },
     });
   }
 
-  acceptRenewal(renewal: RenewalRow): void {
-    if (this.actionPending) return;
-    this.actionPending = renewal.id;
-    this.api.acceptRenewal(this.managerId, renewal.id).subscribe({
-      next: () => { this.actionPending = ""; this.load(); },
-      error: () => { this.actionPending = ""; this.error = "The renewal request could not be accepted."; },
-    });
+  get openRequestsCount(): number { return this.requests.filter((request) => request.status === "ASKED" || request.status === "PENDING").length; }
+  get renewableCareerCount(): number { return this.careers.filter((career) => career.renewable).length; }
+
+  label(value: string): string {
+    return value.toLowerCase().split("_").map((part) =>
+      part.charAt(0).toUpperCase() + part.slice(1),
+    ).join(" ");
   }
 }
