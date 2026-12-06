@@ -16,15 +16,15 @@ export interface PlayerStatisticsResponse {
 @Injectable({ providedIn: "root" })
 export class PlayerWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly playerUrl = "http://localhost:8051/player";
-  private readonly matchUrl = "http://localhost:8057";
-  private readonly injuryUrl = "http://localhost:8090/injuries";
-  private readonly trainingUrl = "http://localhost:8040";
+  private readonly playerUrl = "/proxy-player/player";
+  private readonly matchUrl = "/proxy-match";
+  private readonly injuryUrl = "/proxy-injury/injuries";
+  private readonly trainingUrl = "/proxy-train";
   details(id: string): Observable<PlayerDetailsResponse> { return this.http.get<PlayerDetailsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/details`); }
   statistics(id: string): Observable<PlayerStatisticsResponse> { return this.http.get<PlayerStatisticsResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/statistics`); }
   career(id: string): Observable<PlayerCareerResponse> { return this.http.get<PlayerCareerResponse>(`${this.playerUrl}/${encodeURIComponent(id)}/career`); }
   calendar(id: string): Observable<PlayerTimelineEntry[]> { return this.http.get<PlayerTimelineEntry[]>(`${this.playerUrl}/${encodeURIComponent(id)}/calendar`); }
-  offers(id: string): Observable<PlayerTransferRecord[]> { return this.http.get<PlayerTransferRecord[]>(`http://localhost:8051/transfers/players/${encodeURIComponent(id)}`); }
+  offers(id: string): Observable<PlayerTransferRecord[]> { return this.http.get<PlayerTransferRecord[]>(`/proxy-player/transfers/players/${encodeURIComponent(id)}`); }
   participations(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.matchUrl}/participations/player/${encodeURIComponent(id)}`); }
   injuries(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(this.injuryUrl, { params: new HttpParams().set("playerId", id) }); }
   trainings(teamId: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.trainingUrl}/trainings/teams/${encodeURIComponent(teamId)}`); }
