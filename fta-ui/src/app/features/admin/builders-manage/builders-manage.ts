@@ -2,7 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { PaginatedTableComponent, TableColumn } from "../../../shared/components/paginated-table/paginated-table.component";
 import { AdminRecordEditorComponent, AdminEditorField } from "../shared/admin-record-editor.component";
-import { AdminWorkspaceApi } from "../core/admin-workspace.api";
+import { AdminWorkspaceApi, BuilderUpsertRequest } from "../core/admin-workspace.api";
 
 @Component({
   selector: "app-builders-manage",
