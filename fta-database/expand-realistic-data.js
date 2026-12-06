@@ -524,15 +524,91 @@
   ticketDb.tickets.createIndex({ matchId: 1 }, { unique: true });
   ticketDb.buyings.createIndex({ supporterId: 1, date: -1 });
 
-  const teamCount = teamDb.teams.countDocuments();
-  const playerCount = playerDb.players.countDocuments();
-  const rosterCounts = teamDb.teams.find({}, { _id: 1, playerIds: 1, managerIds: 1 }).toArray();
-  const invalidRosters = rosterCounts.filter(team => (team.playerIds || []).length < 22 || (team.playerIds || []).length > 30 || (team.managerIds || []).length !== 1);
-  if (teamCount < 300 || playerCount < 300 || invalidRosters.length) {
-    throw new Error("Relationship validation failed: teams=" + teamCount + ", players=" + playerCount + ", invalid rosters=" + invalidRosters.length);
+  const teamRows = teamDb.teams.find().toArray();
+  const playerRows = playerDb.players.find().toArray();
+  const managerRows = managerDb.managers.find().toArray();
+  const contractRows = playerDb.contracts.find().toArray();
+  const stadiumRows = stadiumDb.stadiums.find().toArray();
+  const fieldRows = trainDb.fields.find().toArray();
+  const trainingRows = trainDb.trainings.find().toArray();
+  const locationRows = supporterDb.locations.find().toArray();
+  const supporterRows = supporterDb.supporters.find().toArray();
+  const tournamentRows = tournamentDb.tournaments.find().toArray();
+  const groupRows = tournamentDb.groups.find().toArray();
+  const inclusionRows = tournamentDb.group_inclusions.find().toArray();
+  const matchRows = matchDb.matches.find().toArray();
+  const resultRows = matchDb.results.find().toArray();
+  const participationRows = matchDb.participations.find().toArray();
+  const eventRows = matchDb.match_events.find().toArray();
+  const ticketRows = ticketDb.tickets.find().toArray();
+  const buyingRows = ticketDb.buyings.find().toArray();
+  const setOf = rows => new Set(rows.map(row => row._id));
+  const playerSet = setOf(playerRows), managerSet = setOf(managerRows), contractSet = setOf(contractRows);
+  const stadiumSet = setOf(stadiumRows), fieldSet = setOf(fieldRows), locationSet = setOf(locationRows);
+  const supporterSet = setOf(supporterRows), tournamentSet = setOf(tournamentRows), groupSet = setOf(groupRows);
+  const inclusionSet = setOf(inclusionRows), matchSet = setOf(matchRows), resultSet = setOf(resultRows);
+  const participationSet = setOf(participationRows), ticketSet = setOf(ticketRows);
+  const invalidRosters = teamRows.filter(team =>
+    (team.playerIds || []).length < 22 || (team.playerIds || []).length > 30 ||
+    (team.managerIds || []).length !== 1 || (team.contractIds || []).length !== (team.playerIds || []).length ||
+    !stadiumSet.has(team.stadiumId) || !managerSet.has(team.managerIds[0]) ||
+    (team.playerIds || []).some(playerId => !playerSet.has(playerId)) ||
+    (team.contractIds || []).some(contractId => !contractSet.has(contractId)));
+  const invalidPlayers = playerRows.filter(player =>
+    !teamRows.some(team => team._id === player.teamId) ||
+    (player.contractIds || []).some(contractId => !contractSet.has(contractId)));
+  const invalidManagers = managerRows.filter(manager =>
+    (manager.teamIds || []).length !== 1 ||
+    !(manager.teamIds || []).every(teamId => teamRows.some(team => team._id === teamId)) ||
+    !(manager.careerIds || []).every(careerId => managerDb.careers.countDocuments({ _id: careerId }) === 1));
+  const invalidStadiums = stadiumRows.filter(stadium => !teamRows.some(team => team._id === stadium.teamId) || Number(stadium.builderId) < 1 || Number(stadium.builderId) > 300);
+  const invalidTrainings = trainingRows.filter(training => !teamRows.some(team => team._id === training.teamId) || !fieldSet.has(training.fieldId));
+  const invalidSupporters = supporterRows.filter(supporter => !locationSet.has(supporter.locationId));
+  const invalidTournaments = tournamentRows.filter(tournament =>
+    tournament.nbrTeams !== (tournament.teamIds || []).length ||
+    (tournament.teamIds || []).some(teamId => !teamRows.some(team => team._id === teamId)) ||
+    (tournament.groupIds || []).some(groupId => !groupSet.has(groupId)));
+  const invalidGroups = groupRows.filter(group =>
+    (group.groupIncludeIds || []).length !== group.nbrTeams ||
+    (group.groupIncludeIds || []).some(includeId => !inclusionSet.has(includeId)));
+  const invalidInclusions = inclusionRows.filter(item =>
+    !groupSet.has(item.groupId) || !teamRows.some(team => team._id === item.teamId));
+  const invalidMatches = matchRows.filter(match =>
+    !tournamentSet.has(match.tournamentId) ||
+    !teamRows.some(team => team._id === match.homeTeamId) ||
+    !teamRows.some(team => team._id === match.awayTeamId) ||
+    (match.resultId && !resultSet.has(match.resultId)) ||
+    (match.status === "COMPLETED" && !match.resultId));
+  const invalidResults = resultRows.filter(result => !matchSet.has(result.matchId));
+  const invalidParticipations = participationRows.filter(item =>
+    !matchSet.has(item.matchId) || !playerSet.has(item.playerId) || !teamRows.some(team => team._id === item.teamId));
+  const invalidEvents = eventRows.filter(event => !matchSet.has(event.matchId));
+  const invalidTickets = ticketRows.filter(ticket => !matchSet.has(ticket.matchId));
+  const invalidBuyings = buyingRows.filter(buying => !ticketSet.has(buying.ticketId) || !supporterSet.has(buying.supporterId));
+  const checks = {
+    teams: teamRows.length, players: playerRows.length, managers: managerRows.length,
+    contracts: contractRows.length, transfers: playerDb.transferts.countDocuments(),
+    stadiums: stadiumRows.length, operations: stadiumDb.operations.countDocuments(),
+    fields: fieldRows.length, trainings: trainingRows.length, locations: locationRows.length,
+    supporters: supporterRows.length, tournaments: tournamentRows.length, groups: groupRows.length,
+    groupInclusions: inclusionRows.length, matches: matchRows.length, results: resultRows.length,
+    participations: participationRows.length, matchEvents: eventRows.length,
+    tickets: ticketRows.length, buyings: buyingRows.length
+  };
+  const underfilled = Object.entries(checks).filter(([name, count]) => count < 300 && name !== "players" && name !== "contracts");
+  const invalidLinks = invalidRosters.length + invalidPlayers.length + invalidManagers.length +
+    invalidStadiums.length + invalidTrainings.length + invalidSupporters.length + invalidTournaments.length +
+    invalidGroups.length + invalidInclusions.length + invalidMatches.length + invalidResults.length +
+    invalidParticipations.length + invalidEvents.length + invalidTickets.length + invalidBuyings.length;
+  if (underfilled.length || invalidLinks) {
+    throw new Error("Seed validation failed. Underfilled=" + JSON.stringify(underfilled) +
+      "; invalid relationship counts=" + JSON.stringify({
+        rosters: invalidRosters.length, players: invalidPlayers.length, managers: invalidManagers.length,
+        stadiums: invalidStadiums.length, trainings: invalidTrainings.length, supporters: invalidSupporters.length,
+        tournaments: invalidTournaments.length, groups: invalidGroups.length, inclusions: invalidInclusions.length,
+        matches: invalidMatches.length, results: invalidResults.length, participations: invalidParticipations.length,
+        events: invalidEvents.length, tickets: invalidTickets.length, buyings: invalidBuyings.length
+      }));
   }
-  print("Expanded football data: " + teamCount + " teams, " + playerCount + " players, " +
-    managers.length + " managers, " + tournaments.length + " tournaments, " + matches.length +
-    " matches, " + results.length + " results, " + participations.length + " participations, " +
-    matchEvents.length + " match events, " + tickets.length + " tickets and " + buyings.length + " ticket purchases.");
+  print("Validated relational football seed: " + JSON.stringify(checks));
 })();
