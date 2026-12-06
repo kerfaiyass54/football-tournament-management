@@ -68,6 +68,22 @@ spring:
               uri: ${INJURY_URL:http://localhost:8090}
               predicates: [Path=/api/injury/**]
               filters: [StripPrefix=2]
+            - id: analytics
+              uri: ${PLATFORM_ANALYTICS_URL:http://localhost:8020}
+              predicates: [Path=/api/analytics/**]
+              filters: [StripPrefix=2]
+            - id: ai-explainer
+              uri: ${AI_EXPLAINER_URL:http://localhost:8021}
+              predicates: [Path=/api/ai-explainer/**]
+              filters: [StripPrefix=2]
+            - id: tournament-statistics
+              uri: ${TOURNAMENT_STATISTICS_AGENT_URL:http://localhost:8033}
+              predicates: [Path=/api/tournament-statistics/**]
+              filters: [StripPrefix=2]
+            - id: team-statistics
+              uri: ${TEAM_STATISTICS_AGENT_URL:http://localhost:8032}
+              predicates: [Path=/api/team-statistics/**]
+              filters: [StripPrefix=2]
             - id: user-management
               uri: ${USER_MANAGEMENT_URL:http://localhost:8110}
               predicates: [Path=/api/identity/**]
