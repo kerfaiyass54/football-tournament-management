@@ -3,10 +3,12 @@ import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 import { forkJoin } from "rxjs";
+import { ManagerCareerOffersComponent } from "../career-offers/manager-career-offers.component";
 
 @Component({
   selector: "app-manager-details",
   standalone: true,
+  imports: [ManagerCareerOffersComponent],
   templateUrl: "./manager-details.component.html",
   styleUrl: "./manager-details.component.css",
 })
@@ -32,13 +34,16 @@ export class ManagerDetailsComponent implements OnInit {
     status: "Unknown",
   };
 
-  get initials(): string { return this.profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "M"; }
+  get initials(): string {
+    return this.profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "M";
+  }
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
-      const managerId = this.route.snapshot.paramMap.get("id") ?? this.actorIdentity.resolve("manager", params.get("managerId"));
+      const managerId = this.route.snapshot.paramMap.get("id") ??
+        this.actorIdentity.resolve("manager", params.get("managerId"));
       if (!managerId) {
-        this.error = "Open this page with a managerId query parameter to load the real manager record.";
+        this.error = "No manager identity is configured. Set managerId in the actor configuration or pass it in the URL.";
         return;
       }
       this.loading = true;
@@ -49,7 +54,7 @@ export class ManagerDetailsComponent implements OnInit {
             name: manager.name,
             email: "",
             nationality: manager.nationality,
-            experienceYears: manager.yearOfBirth ? new Date().getFullYear() - manager.yearOfBirth : 0,
+            experienceYears: manager.yearOfBirth ? Math.max(0, new Date().getFullYear() - manager.yearOfBirth) : 0,
             license: "Not provided",
             currentTeam: teams.map((team) => team.teamName).filter(Boolean).join(", ") || "No team assigned",
             role: "Manager",

@@ -1,0 +1,46 @@
+<section class="manager-heading">
+  <div>
+    <div class="manager-eyebrow">CLUB INTELLIGENCE / ACTIVITY FEED</div>
+    <h1>Latest news<span>.</span></h1>
+    <p class="manager-subtitle">Recent transfer activity and current injury updates from the services that own those records.</p>
+  </div>
+  <button class="manager-btn secondary" type="button" (click)="loadNews()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh feed</button>
+</section>
+
+<section class="manager-news-stats">
+  <article class="manager-news-stat"><span class="manager-news-stat-icon transfer"><i class="bi bi-arrow-left-right"></i></span><div><small>TRANSFER RECORDS</small><strong>{{ recentTransfers }}</strong></div></article>
+  <article class="manager-news-stat"><span class="manager-news-stat-icon injury"><i class="bi bi-heart-pulse"></i></span><div><small>CURRENT INJURIES</small><strong>{{ currentInjuries }}</strong></div></article>
+  <article class="manager-news-stat"><span class="manager-news-stat-icon activity"><i class="bi bi-broadcast"></i></span><div><small>FEED ITEMS</small><strong>{{ news.length }}</strong></div></article>
+</section>
+
+<section class="manager-card manager-news-toolbar">
+  <label>Team
+    <select class="manager-select" [(ngModel)]="selectedTeamId" (ngModelChange)="selectTeam($event)">
+      @for (team of teams; track team.teamId) { <option [value]="team.teamId">{{ team.teamName }}</option> }
+    </select>
+  </label>
+  <span class="manager-news-source">Live records · Player & Injury services</span>
+</section>
+
+@if (error) { <p class="manager-feedback error" role="alert">{{ error }}</p> }
+
+<section class="manager-card manager-news-feed">
+  <div class="manager-card-head"><div><h3>Team activity</h3><p>Newest records appear first</p></div><span class="manager-pill">{{ news.length }} updates</span></div>
+  @if (loading) {
+    <div class="manager-news-loading"><span></span><span></span><span></span></div>
+  } @else {
+    @for (item of news; track item.id) {
+      <article class="manager-news-item">
+        <span class="manager-news-icon" [class.injury]="item.kind === 'INJURY'"><i class="bi" [ngClass]="item.icon"></i></span>
+        <div class="manager-news-copy">
+          <div class="manager-news-title"><b>{{ item.title }}</b><span class="manager-news-kind">{{ item.kind }}</span></div>
+          <p>{{ item.description }}</p>
+          <small>{{ item.date ? (item.date | date:'mediumDate') : "Date not provided" }}</small>
+        </div>
+        <span class="manager-news-status">{{ labelStatus(item.status) }}</span>
+      </article>
+    } @empty {
+      <div class="manager-news-empty"><i class="bi bi-inbox"></i><b>No recent updates</b><p>There are no transfer or current injury records for this team.</p></div>
+    }
+  }
+</section>

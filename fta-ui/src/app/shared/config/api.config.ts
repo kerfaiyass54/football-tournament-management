@@ -28,5 +28,6 @@ export const API_CONFIG = {
     analytics: `${SERVICE_BASE_URLS.platformAnalytics}/api/v1/analytics`,
     explainer: SERVICE_BASE_URLS.aiExplainer,
     tournamentStatistics: SERVICE_BASE_URLS.tournamentStatistics,
+    teamStatistics: SERVICE_BASE_URLS.teamStatistics,
   },
 } as const satisfies ApiConfig;

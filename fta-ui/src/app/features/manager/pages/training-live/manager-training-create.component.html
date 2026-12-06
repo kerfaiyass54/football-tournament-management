@@ -1,0 +1,35 @@
+<section class="manager-card manager-create-card">
+  <div class="manager-card-head">
+    <div><h3><i class="bi bi-calendar-plus"></i> Add training session</h3><p>Create a session using the existing Train service contract.</p></div>
+    <span class="manager-pill">NEW SESSION</span>
+  </div>
+
+  @if (error) { <p class="manager-feedback error" role="alert">{{ error }}</p> }
+  @if (success) { <p class="manager-feedback success" role="status">{{ success }}</p> }
+
+  <form class="manager-training-form" (ngSubmit)="submit()">
+    <label>Training date
+      <input class="manager-select" type="date" name="date" [(ngModel)]="draft.date" required />
+    </label>
+    <label>Duration (minutes)
+      <input class="manager-select" type="number" name="duration" min="15" max="300" step="5" [(ngModel)]="draft.duration" required />
+    </label>
+    <label>Registered training field
+      <select class="manager-select" name="fieldId" [(ngModel)]="draft.fieldId" required>
+        @for (field of fields; track field.id) {
+          <option [value]="field.id">{{ field.city || "Training facility" }} · {{ field.name || "Registered field" }}</option>
+        }
+      </select>
+    </label>
+    <label>Exercise / session focus
+      <input class="manager-select" name="exerciseType" maxlength="100" placeholder="e.g. Tactical pressing and transitions" [(ngModel)]="draft.exerciseType" required />
+    </label>
+    <div class="manager-form-footer">
+      <small>{{ teamId ? "This session will be assigned to the selected team." : "Select a team before creating a session." }}</small>
+      <button class="manager-btn" type="submit" [disabled]="saving || !teamId || !fields.length">
+        <i class="bi bi-plus-lg"></i> {{ saving ? "Assigning…" : "Assign training" }}
+      </button>
+    </div>
+  </form>
+  @if (!fields.length) { <p class="manager-empty">No registered training fields are available from the Train service.</p> }
+</section>

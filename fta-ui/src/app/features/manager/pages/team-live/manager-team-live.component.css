@@ -1,1 +1,35 @@
-:host{display:block;color:var(--ink,#f3f6f1);font-family:Manrope,sans-serif}.manager-card{background:#17221f;border:1px solid #2c3c35;border-radius:18px;padding:22px;margin:18px 0}.manager-team-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 0 22px;border-bottom:1px solid #304239}.manager-team-hero h2{font:700 28px "Space Grotesk",sans-serif;margin:8px 0}.manager-team-hero p,.manager-muted{color:#9ba9a4}.manager-team-count{width:90px;height:90px;border-radius:22px;background:#29392f;display:grid;place-content:center;text-align:center}.manager-team-count b{font:700 30px "Space Grotesk",sans-serif;color:#c9f36a}.manager-team-count small{font-size:9px;color:#aab8b0}.manager-team-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 24px}.manager-team-stats article{background:#1d2b25;border-radius:12px;padding:14px}.manager-team-stats small{display:block;color:#9ba9a4;font-size:10px}.manager-team-stats strong{display:block;font:700 24px "Space Grotesk",sans-serif;margin-top:6px}.manager-position-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.manager-position{display:flex;justify-content:space-between;background:#1d2b25;border:1px solid #304239;border-radius:10px;padding:12px}.manager-position b{color:#c9f36a}.manager-table{color:#edf5e9}.manager-table th{color:#9ba9a4;font-size:10px;letter-spacing:.1em}.manager-table td{border-color:#304239}.manager-pill{border-radius:999px;border:1px solid #40564a;padding:5px 9px;color:#c9f36a;font-size:11px}.manager-error{color:#ffb2b2}@media(max-width:600px){.manager-team-stats{grid-template-columns:1fr}.manager-team-hero{align-items:flex-start;flex-direction:column}}
+:host { display:block; min-width:0; color:var(--manager-text,#f3f6f1); font-family:"Manrope",sans-serif; animation:manager-page-enter .48s cubic-bezier(.2,.8,.2,1) both; }
+.manager-card { margin:18px 0; padding:clamp(18px,2.4vw,26px); border:1px solid var(--manager-line,rgba(230,242,235,.09)); border-radius:20px; background:linear-gradient(145deg,rgba(26,39,39,.96),rgba(16,25,27,.96)); box-shadow:0 18px 48px rgba(0,0,0,.16); transition:transform .28s,border-color .25s,box-shadow .28s; }
+.manager-card:hover { transform:translateY(-3px); border-color:rgba(184,245,106,.25); box-shadow:0 22px 54px rgba(0,0,0,.22); }
+.manager-team-hero { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:8px 0 22px; border-bottom:1px solid var(--manager-line,rgba(230,242,235,.09)); }
+.manager-team-hero h2 { margin:8px 0; color:var(--manager-text,#f3f6f1); font:700 clamp(1.5rem,3vw,2rem) "Space Grotesk",sans-serif; letter-spacing:-.04em; }
+.manager-team-hero p,.manager-muted { color:var(--manager-muted,#9aa7a0); }
+.manager-team-count { display:grid; place-content:center; width:90px; height:90px; flex:0 0 90px; border:1px solid rgba(184,245,106,.14); border-radius:22px; background:rgba(184,245,106,.08); text-align:center; }
+.manager-team-count b { color:#c9f36a; font:700 30px "Space Grotesk",sans-serif; }
+.manager-team-count small { color:#aab8b0; font-size:9px; font-weight:800; letter-spacing:.08em; }
+.manager-team-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0 24px; }
+.manager-team-stats article { padding:14px; border:1px solid var(--manager-line,rgba(230,242,235,.09)); border-radius:14px; background:rgba(255,255,255,.025); }
+.manager-team-stats small { display:block; color:var(--manager-muted,#9aa7a0); font-size:10px; font-weight:800; letter-spacing:.1em; }
+.manager-team-stats strong { display:block; margin-top:6px; color:var(--manager-text,#f3f6f1); font:700 24px "Space Grotesk",sans-serif; }
+.manager-position-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+.manager-position { display:flex; justify-content:space-between; padding:12px; border:1px solid var(--manager-line,rgba(230,242,235,.09)); border-radius:12px; background:rgba(255,255,255,.025); }
+.manager-position b { color:#c9f36a; }
+.manager-table { width:100%; color:#edf5e9; --bs-table-bg:transparent; --bs-table-color:#edf5e9; --bs-table-border-color:var(--manager-line,rgba(230,242,235,.09)); }
+.manager-table th { color:var(--manager-muted,#9aa7a0); font-size:10px; letter-spacing:.1em; }
+.manager-table td { color:#e0e8e2; vertical-align:middle; }
+.manager-pill { border:1px solid rgba(184,245,106,.2); border-radius:999px; padding:5px 10px; color:#d9ff91; background:rgba(184,245,106,.07); font-size:11px; font-weight:800; }
+.manager-error { color:#ffb6b6; }
+@keyframes manager-page-enter { from {opacity:0;transform:translateY(14px)} to {opacity:1;transform:translateY(0)} }
+@media(max-width:600px) { .manager-team-stats { grid-template-columns:1fr; } .manager-team-hero { align-items:flex-start; flex-direction:column; } }
+@media(prefers-reduced-motion:reduce) { :host,:host * { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+
+.manager-python-analytics { margin:22px 0 26px; padding:18px; border:1px solid rgba(184,245,106,.16); border-radius:17px; background:linear-gradient(135deg,rgba(184,245,106,.055),rgba(255,255,255,.018)); }
+.manager-analytics-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.manager-analytics-heading h3 { margin:6px 0 0; color:var(--manager-text,#f3f6f1); font:700 1.15rem "Space Grotesk",sans-serif; }
+.manager-analytics-source { color:var(--manager-muted,#9aa7a0); font-size:.68rem; font-weight:800; letter-spacing:.06em; }
+.manager-analytics-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.manager-analytics-grid article { padding:12px; border:1px solid var(--manager-line,rgba(230,242,235,.09)); border-radius:12px; background:rgba(8,15,17,.42); }
+.manager-analytics-grid small,.manager-analytics-grid strong { display:block; }
+.manager-analytics-grid small { color:var(--manager-muted,#9aa7a0); font-size:.62rem; font-weight:850; letter-spacing:.09em; }
+.manager-analytics-grid strong { margin-top:5px; color:#d9ff91; font:700 1.2rem "Space Grotesk",sans-serif; }
+@media(max-width:650px) { .manager-analytics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .manager-analytics-heading { align-items:flex-start; flex-direction:column; } }
