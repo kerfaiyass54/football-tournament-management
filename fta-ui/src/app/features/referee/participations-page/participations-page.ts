@@ -4,7 +4,7 @@ import { ActivatedRoute } from "@angular/router";
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { ActorIdentityService } from "../../../shared/services/actor-identity.service";
-import { RefereeMatchDetails, RefereeWorkspaceApi } from "../core/referee-workspace.api";
+import { RefereeWorkspaceApi } from "../core/referee-workspace.api";
 
 interface ParticipationView {
   playerName: string; teamName: string; matchName: string; tournamentName: string;
