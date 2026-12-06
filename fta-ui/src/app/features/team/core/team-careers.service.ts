@@ -30,6 +30,9 @@ export class TeamCareersService {
       managerId, teamId, duration, yearStart, renewable, salary
     });
   }
+  appointManager(teamId: string, careerId: string, managerId: string): Observable<void> {
+    return this.http.put<void>(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/careers/${encodeURIComponent(careerId)}/managers/${encodeURIComponent(managerId)}`, null);
+  }
   removeManager(teamId: string, managerId: string): Observable<void> {
     return this.http.delete<void>(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/managers/${encodeURIComponent(managerId)}`);
   }
