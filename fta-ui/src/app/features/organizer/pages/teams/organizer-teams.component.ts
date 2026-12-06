@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
 
 interface TeamOption { id: string; name: string; city: string; playerCount: number; status: string; }
@@ -17,6 +18,7 @@ interface TournamentOption { id: string; name: string; teamIds: string[]; status
 export class OrganizerTeamsComponent implements OnInit {
   private readonly api = inject(OrganizerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   organizerId = "";
   tournaments: TournamentOption[] = [];
   selectedTournamentId = "";
@@ -30,7 +32,7 @@ export class OrganizerTeamsComponent implements OnInit {
   assigningId = "";
 
   ngOnInit(): void {
-    this.organizerId = this.route.snapshot.queryParamMap.get("organizerId") ?? "";
+    this.organizerId = this.actorIdentity.resolve("organizer", this.route.snapshot.queryParamMap.get("organizerId")) ?? "";
     if (!this.organizerId) { this.error = "Open team assignment from your organizer workspace to manage tournament registrations."; return; }
     this.loading = true;
     this.api.tournaments().subscribe({
