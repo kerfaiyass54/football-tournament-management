@@ -1,7 +1,6 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 
 @Component({
@@ -13,7 +12,6 @@ import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 export class ManagerDetailsComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
   private readonly actorIdentity = inject(ActorIdentityService);
   loading = false;
   error = "";
@@ -35,7 +33,7 @@ export class ManagerDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
-      const managerId = this.route.snapshot.paramMap.get("id") ?? this.actorIdentity.resolve("manager", this.actorIdentity.resolve("manager", params.get("managerId")));
+      const managerId = this.route.snapshot.paramMap.get("id") ?? this.actorIdentity.resolve("manager", params.get("managerId"));
       if (!managerId) {
         this.error = "Open this page with a managerId query parameter to load the real manager record.";
         return;
@@ -57,7 +55,7 @@ export class ManagerDetailsComponent implements OnInit {
             winRate: 0,
             matchesManaged: 0,
             trophies: 0,
-            status: manager.status ?? manager.careerStatus ?? "Unknown",
+            status: manager.status ?? "Unknown",
           };
           this.loading = false;
         },
