@@ -44,7 +44,7 @@
       </article>
       <article>
         <span class="stat-icon total"><i class="bi bi-trophy"></i></span
-        ><small>ALL COMPETITIONS</small><strong>{{ totalCount }}</strong>
+        ><small>PARTICIPATED</small><strong>{{ totalCount }}</strong>
       </article>
     </section>
     @if (running.length) {
@@ -140,6 +140,7 @@
                 ><span class="status-pill upcoming">UPCOMING</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}
@@ -209,6 +210,7 @@
                 ><span class="status-pill finished">FINISHED</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}
@@ -261,6 +263,7 @@
                 ><span class="status-pill cancelled">CANCELLED</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}
