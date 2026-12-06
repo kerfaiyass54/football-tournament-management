@@ -43,7 +43,7 @@ export class OrganizerTournamentsComponent implements OnInit {
     this.route.queryParamMap.subscribe((params) => {
       this.organizerId = params.get("organizerId") ?? "";
       if (!this.organizerId) {
-        this.error = "Open this workspace with an organizerId query parameter.";
+        this.error = "Open this workspace from your organizer profile to manage your tournaments.";
         return;
       }
       this.load();
