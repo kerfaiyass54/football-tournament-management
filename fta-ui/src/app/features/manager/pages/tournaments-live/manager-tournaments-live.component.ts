@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { forkJoin } from "rxjs";
 import { ManagerTeamWorkspace, ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 
@@ -17,6 +18,7 @@ interface TournamentRow { id: string; name: string; format: string; dateStart: s
 export class ManagerTournamentsLiveComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   teams: ManagerTeamWorkspace[] = [];
   selectedTeamId = "";
   tournaments: TournamentRow[] = [];
@@ -25,7 +27,7 @@ export class ManagerTournamentsLiveComponent implements OnInit {
   filter = "ALL";
 
   ngOnInit(): void {
-    const managerId = this.route.snapshot.queryParamMap.get("managerId");
+    const managerId = this.actorIdentity.resolve("manager", this.route.snapshot.queryParamMap.get("managerId"));
     if (!managerId) { this.error = "Open this page with a managerId query parameter."; return; }
     this.loading = true;
     forkJoin({ teams: this.api.teamsForManager(managerId), tournaments: this.api.tournaments() }).subscribe({
