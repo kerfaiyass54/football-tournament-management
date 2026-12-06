@@ -1,69 +1,66 @@
-package com.kerfaiyassine.Train.controllers;
+package com.kerfaiyassine.train.controllers;
 
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
 import com.kerfaiyassine.train.services.TrainingService;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 @CrossOrigin
 public class TrainingController {
-    // use response entity and exception handling to return proper status codes and messages
-    // use meaningful name
-    // the api should be used by the relevant actor
     private final TrainingService trainingService;
 
     @PostMapping("/fields")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Field createField(@Valid @RequestBody Field field) {
-        return trainingService.createField(field);
+    public ResponseEntity<Field> createField(@Valid @RequestBody Field field) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(trainingService.createField(field));
     }
 
     @GetMapping("/fields")
-    public List<Field> getFields(@RequestParam(required = false) String city) {
-        return trainingService.findFields(city);
+    public ResponseEntity<List<Field>> getFields(@RequestParam(required = false) String city) {
+        return ResponseEntity.ok(trainingService.findFields(city));
     }
 
-    @GetMapping("/fields/{id}")
-    public Field getField(@PathVariable String id) {
-        return trainingService.getField(id);
+    @GetMapping("/fields/{fieldId}")
+    public ResponseEntity<Field> getField(@PathVariable String fieldId) {
+        return ResponseEntity.ok(trainingService.getField(fieldId));
     }
 
-    @DeleteMapping("/fields/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteField(@PathVariable String id) {
-        trainingService.deleteField(id);
+    @DeleteMapping("/fields/{fieldId}")
+    public ResponseEntity<Void> deleteField(@PathVariable String fieldId) {
+        trainingService.deleteField(fieldId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/trainings")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Training createTraining(@Valid @RequestBody Training training) {
-        return trainingService.createTraining(training);
+    public ResponseEntity<Training> createTraining(@Valid @RequestBody Training training) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(trainingService.createTraining(training));
     }
 
     @GetMapping("/trainings/fields/{fieldId}")
-    public List<Training> getByField(@PathVariable String fieldId) {
-        return trainingService.findByField(fieldId);
+    public ResponseEntity<List<Training>> getTrainingsForField(@PathVariable String fieldId) {
+        return ResponseEntity.ok(trainingService.findByField(fieldId));
     }
 
     @GetMapping("/trainings/teams/{teamId}")
-    public List<Training> getByTeam(@PathVariable String teamId) {
-        return trainingService.findByTeam(teamId);
+    public ResponseEntity<List<Training>> getTrainingsForTeam(@PathVariable String teamId) {
+        return ResponseEntity.ok(trainingService.findByTeam(teamId));
     }
 
     @PutMapping("/fields/{fieldId}/builder/{builderId}")
-    public Field assignBuilder(@PathVariable String fieldId, @PathVariable String builderId) {
-        return trainingService.assignBuilder(fieldId, builderId);
+    public ResponseEntity<Field> assignFieldToBuilder(
+            @PathVariable String fieldId, @PathVariable String builderId) {
+        return ResponseEntity.ok(trainingService.assignBuilder(fieldId, builderId));
     }
 
     @DeleteMapping("/fields/{fieldId}/builder/{builderId}")
-    public Field unassignBuilder(@PathVariable String fieldId, @PathVariable String builderId) {
-        return trainingService.unassignBuilder(fieldId, builderId);
+    public ResponseEntity<Field> removeBuilderFromField(
+            @PathVariable String fieldId, @PathVariable String builderId) {
+        return ResponseEntity.ok(trainingService.unassignBuilder(fieldId, builderId));
     }
 }
