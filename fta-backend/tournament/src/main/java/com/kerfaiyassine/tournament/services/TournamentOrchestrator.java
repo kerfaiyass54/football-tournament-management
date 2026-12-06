@@ -103,8 +103,17 @@ public class TournamentOrchestrator {
 
         JsonNode existingMatches = clients.baseUrl(matchUrl).build()
                 .get().uri("/matches/tournament/{id}", tournamentId).retrieve().body(JsonNode.class);
-        int expectedCount = (existingMatches != null && existingMatches.isArray() ? existingMatches.size() : 0)
-                + allFixtures.size();
+        int baselineCount = existingMatches != null && existingMatches.isArray() ? existingMatches.size() : 0;
+        long missingFixtures = allFixtures.stream().filter(fixture -> {
+            if (existingMatches == null || !existingMatches.isArray()) return true;
+            for (JsonNode existing : existingMatches) {
+                if (fixture.round().equals(existing.path("round").asText())
+                        && Objects.equals(fixture.matchNumber(), existing.path("matchNumber").isNumber()
+                                ? existing.path("matchNumber").asInt() : null)) return false;
+            }
+            return true;
+        }).count();
+        int expectedCount = baselineCount + (int) missingFixtures;
         fixtureEventPublisher.publish(tournamentId, allFixtures);
         List<JsonNode> savedMatches = awaitGeneratedMatches(tournamentId, expectedCount);
 
