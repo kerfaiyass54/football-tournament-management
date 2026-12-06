@@ -30,7 +30,7 @@ export class FieldsPage implements OnInit {
   ngOnInit(): void {
     this.builderId = Number(this.route.snapshot.queryParamMap.get("builderId"));
     if (!Number.isInteger(this.builderId) || this.builderId <= 0) {
-      this.error = "Open field management with a valid builderId query parameter.";
+      this.error = "Open field management from your builder workspace to manage your assigned training facilities.";
       return;
     }
     this.load();
@@ -80,7 +80,7 @@ export class FieldsPage implements OnInit {
     this.creating = true; this.error = ""; this.success = "";
     this.api.createField({ city }).subscribe({
       next: (created: any) => {
-        if (!created?.id) { this.creating = false; this.error = "Train service did not return the new field identifier."; return; }
+        if (!created?.id) { this.creating = false; this.error = "Train service did not return the new field details."; return; }
         this.api.linkField(this.builderId, String(created.id)).subscribe({
           next: (ids) => { this.linkedIds = new Set(ids ?? []); this.creating = false; this.newCity = ""; this.success = `Training field in ${city} created and linked.`; this.load(); },
           error: () => { this.creating = false; this.newCity = ""; this.error = "Field was created but could not be linked to this builder profile."; this.load(); },
