@@ -10,6 +10,7 @@ export const API_CONFIG = {
   baseUrl: "",
   services: {
     admin: `${SERVICE_BASE_URLS.admin}/admin`,
+    identity: SERVICE_BASE_URLS.identity,
     builder: `${SERVICE_BASE_URLS.builder}/builder`,
     team: `${SERVICE_BASE_URLS.team}/team`,
     player: `${SERVICE_BASE_URLS.player}/player`,
