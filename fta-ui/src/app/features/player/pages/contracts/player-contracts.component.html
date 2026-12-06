@@ -15,7 +15,7 @@
       <h2 class="fw-bold mt-2">{{ active.team }}</h2>
       <p class="manager-muted">Professional player agreement</p>
     </div>
-    <span class="player-contract-status">ACTIVE CONTRACT</span>
+    <span class="player-contract-status">{{ active.status.toUpperCase() }} CONTRACT</span>
   </div>
   <div class="row g-4 mt-2">
     <div class="col-md-4">
@@ -44,13 +44,13 @@
     ><em>Career records</em>
   </article>
   <article class="manager-stat">
-    <small>STATUS</small><strong>Active</strong><em>Current registration</em>
+    <small>STATUS</small><strong>{{ active.status }}</strong><em>Contract status from Player service</em>
   </article>
   <article class="manager-stat">
-    <small>REMAINING</small><strong>1.5 yrs</strong><em>Until expiry</em>
+    <small>START DATE</small><strong>{{ active.startDate }}</strong><em>Registered contract start</em>
   </article>
   <article class="manager-stat">
-    <small>REVIEW</small><strong>Jan 2027</strong><em>Renewal milestone</em>
+    <small>END DATE</small><strong>{{ active.endDate }}</strong><em>Registered contract expiry</em>
   </article>
 </section>
 <section class="manager-card mt-4">
