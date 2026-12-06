@@ -49,3 +49,6 @@
 @media(max-width:900px) { .manager-layout { grid-template-columns:210px minmax(0,1fr); } .manager-main { padding:26px 20px; } }
 @media(max-width:720px) { .manager-layout { display:block; } .manager-sidebar { position:static; height:auto; padding:12px; border-right:0; border-bottom:1px solid var(--manager-line); } .manager-nav { display:flex; gap:7px; overflow-x:auto; padding-bottom:4px; } .manager-nav a { flex:0 0 auto; min-height:40px; white-space:nowrap; } .manager-nav a.active { box-shadow:inset 0 -3px #b8f56a; } .manager-main { padding:24px 16px; } .manager-heading { align-items:flex-start; flex-direction:column; } }
 @media(prefers-reduced-motion:reduce) { :host,:host * { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+
+.manager-reveal { opacity:0; transform:translateY(12px); transition:opacity .42s ease,transform .42s cubic-bezier(.2,.8,.2,1); }
+.manager-reveal.is-visible { opacity:1; transform:translateY(0); }
