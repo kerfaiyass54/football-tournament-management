@@ -24,7 +24,7 @@ export class OrganizerParticipationsComponent implements OnInit {
   error = "";
   ngOnInit(): void {
     const organizerId = this.route.snapshot.queryParamMap.get("organizerId");
-    if (!organizerId) { this.error = "Open player participations with an organizerId query parameter."; return; }
+    if (!organizerId) { this.error = "Open player participations from your organizer workspace to review match appearances."; return; }
     this.loading = true;
     this.api.tournaments().subscribe({
       next: (rows) => {
