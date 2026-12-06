@@ -6,16 +6,16 @@
     <h1>Player profile<span>.</span></h1>
     <p class="manager-subtitle">Registered player details and statistics returned by the Player service.</p>
   </div>
-  <span class="manager-pill">{{ profile.status }}</span>
+  <span class="manager-pill">{{ label(profile.status) }}</span>
 </section>
 
 <section class="manager-card mb-4">
   <div class="d-flex align-items-center gap-3 flex-wrap">
     <div class="player-profile-mark">{{ profile.shirtNumber }}</div>
     <div class="flex-grow-1">
-      <div class="manager-eyebrow mb-1">{{ profile.position }} · {{ profile.nationality }}</div>
+      <div class="manager-eyebrow mb-1">{{ label(profile.position) }} · {{ profile.nationality }}</div>
       <h2 class="m-0 fw-bold player-profile-name">{{ profile.name || "Player" }}</h2>
-      <p class="manager-muted mb-0 mt-1">{{ profile.currentTeam || "No team assigned" }} · {{ profile.situation }}</p>
+      <p class="manager-muted mb-0 mt-1">{{ profile.currentTeam || "No team assigned" }} · {{ label(profile.situation) }}</p>
     </div>
     <span class="manager-pill">#{{ profile.shirtNumber }}</span>
   </div>
