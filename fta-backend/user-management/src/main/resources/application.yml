@@ -17,7 +17,7 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
   security:
     oauth2:
       resourceserver:
@@ -29,8 +29,10 @@ app:
     realm: ${KEYCLOAK_REALM:football-app}
     client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:user-management-admin}
     client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:change-me}
+    reconciliation-delay-ms: ${KEYCLOAK_RECONCILIATION_DELAY_MS:60000}
   kafka:
     user-events-topic: identity.user-events
+    outbox-poll-ms: 1000
 eureka:
   client:
     service-url:
