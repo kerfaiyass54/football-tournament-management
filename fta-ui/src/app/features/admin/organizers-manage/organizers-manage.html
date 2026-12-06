@@ -1,1 +1,12 @@
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow">COMPETITION OPERATORS / ADMIN</div><h1>Organizer <span>management.</span></h1><p class="page-subtitle">The Organizer microservice currently exposes organizer name only.</p></div><span class="subtle-count">{{total}} organizers</span></section>@if(error){<p class="admin-error">{{error}}</p>}@if(loading){<p>Loading…</p>}<section class="panel-card"><div class="panel-heading"><h3>Organizer directory</h3><button class="admin-btn" (click)="load()">Refresh</button></div><div class="table-wrap"><table class="team-table"><thead><tr><th>NAME</th><th>DETAILS</th><th></th></tr></thead><tbody>@for(o of organizers;track o.id){<tr><td>{{o.name}}</td><td>{{o.organization}}</td><td><button class="admin-btn danger small" (click)="remove(o)">Delete</button></td></tr>}@empty{<tr><td colspan="3">No records.</td></tr>}</tbody></table></div><div class="admin-pagination"><span>Page {{page+1}} / {{totalPages||1}}</span><button class="admin-btn small" [disabled]="page===0" (click)="previous()">Previous</button><button class="admin-btn small" [disabled]="page+1>=totalPages" (click)="next()">Next</button></div></section></div>
+<div class="team-page admin-entity-page">
+  <section class="page-heading">
+    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / ORGANIZERS</div><h1>Organizers<span>.</span></h1><p class="page-subtitle">Organizers microservice · live registry</p></div>
+    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} organizers</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button><button class="btn-primary" type="button" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Organizer</button></div>
+  </section>
+  @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
+  <section class="panel-card">
+    <div class="panel-heading"><div><span class="eyebrow">LIVE SERVICE DATA</span><h3>Organizers directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
+    <app-paginated-table [columns]="columns" [rows]="organizers" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowEdit)="edit($event)" (rowDelete)="remove($event)" />
+  </section>
+  <app-admin-record-editor [open]="editorOpen" [title]="editingId === null ? 'Create Organizer' : 'Edit Organizer'" [fields]="editorFields" [value]="editorValue" [saving]="saving" (save)="saveRecord($event)" (cancel)="editorOpen = false" />
+</div>

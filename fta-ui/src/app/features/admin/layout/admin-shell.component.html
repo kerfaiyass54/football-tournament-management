@@ -1,69 +1,38 @@
-<div class="team-app">
-  <header class="team-topbar">
-    <a class="team-brand" routerLink="/admin"
-      ><span class="brand-mark"><i class="bi bi-speedometer2"></i></span
-      ><span
-        >TOURNAMENT<span class="brand-light">HQ</span
-        ><small>ADMINISTRATION CONSOLE</small></span
-      ></a
-    >
-    <div class="topbar-center">
-      <span class="live-dot"></span> PLATFORM CONTROL
-      <span class="topbar-divider">/</span> ADMINISTRATOR
-    </div>
-    <div class="topbar-actions">
-      <button class="icon-action" aria-label="Notifications">
-        <i class="bi bi-bell"></i><span class="notification-dot"></span>
-      </button>
-      <div class="user-chip">
-        <span class="user-avatar">AD</span
-        ><span
-          ><b>System administrator</b><small>Platform management</small></span
-        >
-      </div>
+<div class="admin-app">
+  <header class="admin-topbar">
+    <a class="brand" routerLink="/admin" aria-label="Tournament HQ admin home">
+      <span class="brand-mark"><i class="bi bi-shield-shaded"></i></span>
+      <span class="brand-copy">TOURNAMENT<span>HQ</span><small>ADMIN CONSOLE</small></span>
+    </a>
+    <div class="topbar-context"><span class="live-indicator"></span> PLATFORM CONTROL <span class="context-divider">/</span> ADMINISTRATOR</div>
+    <div class="topbar-right">
+      <span class="system-status"><i class="bi bi-activity"></i> Workspace</span>
+      <div class="account-chip"><span class="avatar">AD</span><span><b>Administrator</b><small>Platform management</small></span></div>
     </div>
   </header>
-  <div class="team-frame">
-    <aside class="team-sidebar">
-      <div class="club-identity">
-        <div class="club-crest"><i class="bi bi-shield-lock"></i></div>
-        <div><b>Admin console</b><small>Global platform access</small></div>
-      </div>
-      <div class="nav-caption">PLATFORM MANAGEMENT</div>
-      <nav class="team-nav" aria-label="Admin navigation">
-        <a
-          routerLink="/admin"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ><i class="bi bi-grid-1x2"></i><span>Stats & details</span></a
-        ><a routerLink="/admin/users" routerLinkActive="active"><i class="bi bi-person-gear"></i><span>Users</span></a>
-        <a routerLink="/admin/players" routerLinkActive="active"
-          ><i class="bi bi-person"></i><span>Players</span></a
-        ><a routerLink="/admin/teams" routerLinkActive="active"
-          ><i class="bi bi-shield"></i><span>Teams</span></a
-        ><a routerLink="/admin/managers" routerLinkActive="active"
-          ><i class="bi bi-person-badge"></i><span>Managers</span></a
-        ><a routerLink="/admin/referees" routerLinkActive="active"
-          ><i class="bi bi-whistle"></i><span>Referees</span></a
-        ><a routerLink="/admin/organizers" routerLinkActive="active"
-          ><i class="bi bi-calendar2-event"></i><span>Organizers</span></a
-        ><a routerLink="/admin/supporters" routerLinkActive="active"
-          ><i class="bi bi-people"></i><span>Supporters</span></a
-        ><a routerLink="/admin/builders" routerLinkActive="active"
-          ><i class="bi bi-buildings"></i><span>Builders</span></a
-        ><a routerLink="/admin/locations" routerLinkActive="active"
-          ><i class="bi bi-geo-alt"></i><span>Locations</span></a
-        >
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="sidebar-heading"><span class="sidebar-emblem"><i class="bi bi-grid-1x2-fill"></i></span><span><b>Workspace</b><small>Global administration</small></span></div>
+      <nav class="admin-nav" aria-label="Admin pages">
+        <span class="nav-section">OVERVIEW</span>
+        <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><i class="bi bi-bar-chart-line"></i><span>Details & statistics</span></a>
+        <span class="nav-section">ACTOR SERVICES</span>
+        <a routerLink="/admin/players" routerLinkActive="active"><i class="bi bi-person"></i><span>Players</span></a>
+        <a routerLink="/admin/teams" routerLinkActive="active"><i class="bi bi-shield"></i><span>Teams</span></a>
+        <a routerLink="/admin/managers" routerLinkActive="active"><i class="bi bi-person-badge"></i><span>Managers</span></a>
+        <a routerLink="/admin/referees" routerLinkActive="active"><i class="bi bi-flag"></i><span>Referees</span></a>
+        <a routerLink="/admin/organizers" routerLinkActive="active"><i class="bi bi-calendar2-event"></i><span>Organizers</span></a>
+        <a routerLink="/admin/supporters" routerLinkActive="active"><i class="bi bi-people"></i><span>Supporters</span></a>
+        <a routerLink="/admin/builders" routerLinkActive="active"><i class="bi bi-buildings"></i><span>Builders</span></a>
+        <span class="nav-section">SUPPORTER SERVICE</span>
+        <a routerLink="/admin/locations" routerLinkActive="active"><i class="bi bi-geo-alt"></i><span>Locations</span><span class="nav-tag">SUPPORTER</span></a>
       </nav>
-      <div class="sidebar-bottom">
-        <div class="season-card">
-          <span class="season-kicker">PLATFORM STATUS</span
-          ><b>All systems operational</b
-          ><span class="season-progress"><i></i></span
-          ><small>Administration workspace</small>
-        </div>
-      </div>
+      <div class="sidebar-footer"><span class="footer-pulse"></span><span><b>Service workspace</b><small>Live API connections</small></span></div>
     </aside>
-    <main class="team-main" appOrganizerReveal><router-outlet /></main>
+
+    <main class="admin-main" appOrganizerReveal>
+      <router-outlet />
+    </main>
   </div>
 </div>

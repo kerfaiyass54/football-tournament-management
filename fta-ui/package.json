@@ -6,7 +6,9 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "format:admin": "prettier --write \"src/app/features/admin/**/*.{ts,html,css}\" \"src/app/shared/components/paginated-table/**/*.{ts,html,css}\"",
+    "format:check": "prettier --check \"src/app/features/admin/**/*.{ts,html,css}\" \"src/app/shared/components/paginated-table/**/*.{ts,html,css}\""
   },
   "dependencies": {
     "@angular/common": "^21.1.0",
