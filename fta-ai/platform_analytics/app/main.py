@@ -2,12 +2,20 @@ from datetime import datetime, timezone
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .schemas import AnalyticsOverview, EntityPage
 from .upstream import SERVICE_URLS, collect_overview, fetch_entity_page
 
 app = FastAPI(title=settings.app_name, version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in settings.allowed_origins.split(",") if origin.strip()],
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 
 @app.get("/health", tags=["operations"])

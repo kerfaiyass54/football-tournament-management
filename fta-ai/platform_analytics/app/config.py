@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     app_name: str = "Football Tournament Platform Analytics"
     api_prefix: str = "/api/v1"
     request_timeout_seconds: float = 4.0
+    allowed_origins: str = "http://localhost:4200"
     users_service_url: str | None = None
     builder_service_url: str | None = None
     team_service_url: str | None = None
