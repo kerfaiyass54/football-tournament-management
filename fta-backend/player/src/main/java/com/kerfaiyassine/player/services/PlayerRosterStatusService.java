@@ -22,9 +22,10 @@ public class PlayerRosterStatusService {
     public void changeSituation(String playerId, PlayerSituation situation) {
         if (situation != PlayerSituation.LINEUP
                 && situation != PlayerSituation.BENCH
-                && situation != PlayerSituation.FREE) {
+                && situation != PlayerSituation.FREE
+                && situation != PlayerSituation.AVAILABLE) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Only LINEUP, BENCH or FREE are valid manager roster decisions");
+                    HttpStatus.BAD_REQUEST, "Only LINEUP, BENCH, AVAILABLE or FREE are valid manager roster decisions");
         }
         Player player = players.findById(playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
