@@ -1,220 +1,141 @@
-import { Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { OrganizerDialogComponent } from "../../shared/organizer-dialog.component";
-import { OrganizerMatch, TicketBatch } from "../../models/organizer.models";
+import { ActivatedRoute } from "@angular/router";
+import { forkJoin, of } from "rxjs";
+import { catchError } from "rxjs/operators";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
+import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
+
+type MatchStatus = "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "POSTPONED" | "TO_BE_REPEATED" | "CANCELLED";
+interface OrganizerFixture {
+  id: string;
+  tournamentName: string;
+  date: string;
+  time: string;
+  homeTeamName: string;
+  awayTeamName: string;
+  stadiumName: string;
+  refereeName: string;
+  round: string;
+  status: MatchStatus;
+}
+
 @Component({
   selector: "app-organizer-matches-ticketing",
   standalone: true,
-  imports: [FormsModule, OrganizerDialogComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: "./organizer-matches-ticketing.component.html",
   styleUrl: "./organizer-matches-ticketing.component.css",
 })
-export class OrganizerMatchesTicketingComponent {
-  activeTab: "matches" | "tickets" = "matches";
+export class OrganizerMatchesTicketingComponent implements OnInit {
+  private readonly api = inject(OrganizerWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
+
+  fixtures: OrganizerFixture[] = [];
+  loading = false;
+  savingId = "";
+  error = "";
+  success = "";
   search = "";
-  matchDialog = false;
-  ticketDialog = false;
-  editing = false;
-  editingTicket = false;
-  matches: OrganizerMatch[] = [
-    {
-      id: "MAT-081",
-      homeTeam: "Stuttgart United",
-      awayTeam: "Riverside FC",
-      tournament: "Continental Premier League",
-      date: "2026-12-12",
-      time: "18:30",
-      venue: "Central Arena",
-      referee: "Daniel Weber",
-      status: "Scheduled",
-    },
-    {
-      id: "MAT-082",
-      homeTeam: "Northside Athletic",
-      awayTeam: "Old Town FC",
-      tournament: "Continental Premier League",
-      date: "2026-12-13",
-      time: "15:00",
-      venue: "North Park",
-      referee: "Sofia Laurent",
-      status: "Scheduled",
-    },
-    {
-      id: "MAT-076",
-      homeTeam: "Riverside FC",
-      awayTeam: "East Borough",
-      tournament: "Continental Premier League",
-      date: "2026-12-06",
-      time: "17:00",
-      venue: "Riverside Ground",
-      referee: "Elena Rossi",
-      status: "Completed",
-      homeScore: 2,
-      awayScore: 1,
-    },
-  ];
-  tickets: TicketBatch[] = [
-    {
-      id: "TKT-401",
-      matchId: "MAT-081",
-      category: "Premium",
-      price: 48,
-      capacity: 800,
-      sold: 612,
-      status: "On sale",
-    },
-    {
-      id: "TKT-402",
-      matchId: "MAT-081",
-      category: "General admission",
-      price: 22,
-      capacity: 4200,
-      sold: 3010,
-      status: "On sale",
-    },
-    {
-      id: "TKT-403",
-      matchId: "MAT-082",
-      category: "VIP lounge",
-      price: 95,
-      capacity: 160,
-      sold: 160,
-      status: "Sold out",
-    },
-    {
-      id: "TKT-404",
-      matchId: "MAT-076",
-      category: "Away supporters",
-      price: 18,
-      capacity: 500,
-      sold: 275,
-      status: "Paused",
-    },
-  ];
-  matchDraft = this.emptyMatch();
-  ticketDraft = this.emptyTicket();
-  get filteredMatches() {
-    return this.matches.filter((m) =>
-      (m.homeTeam + " " + m.awayTeam + " " + m.tournament + " " + m.venue)
-        .toLowerCase()
-        .includes(this.search.toLowerCase()),
-    );
-  }
-  get filteredTickets() {
-    return this.tickets.filter((t) =>
-      (t.category + " " + this.matchName(t.matchId))
-        .toLowerCase()
-        .includes(this.search.toLowerCase()),
-    );
-  }
-  get ticketsSold() {
-    return this.tickets.reduce((n, t) => n + t.sold, 0);
-  }
-  get revenue() {
-    return this.tickets.reduce((n, t) => n + t.sold * t.price, 0);
-  }
-  countMatches(s: string) {
-    return this.matches.filter((m) => m.status === s).length;
-  }
-  matchName(id: string) {
-    const m = this.matches.find((x) => x.id === id);
-    return m ? m.homeTeam + " vs " + m.awayTeam : id;
-  }
-  percent(t: TicketBatch) {
-    return t.capacity ? Math.round((t.sold / t.capacity) * 100) : 0;
-  }
-  emptyMatch(): OrganizerMatch {
-    return {
-      id: "",
-      homeTeam: "",
-      awayTeam: "",
-      tournament: "Continental Premier League",
-      date: "2026-12-20",
-      time: "18:00",
-      venue: "",
-      referee: "Unassigned",
-      status: "Scheduled",
-    };
-  }
-  emptyTicket(): TicketBatch {
-    return {
-      id: "",
-      matchId: this.matches[0]?.id || "",
-      category: "General admission",
-      price: 20,
-      capacity: 1000,
-      sold: 0,
-      status: "On sale",
-    };
-  }
-  createMatch() {
-    this.editing = false;
-    this.matchDraft = this.emptyMatch();
-    this.matchDialog = true;
-  }
-  editMatch(m: OrganizerMatch) {
-    this.editing = true;
-    this.matchDraft = { ...m };
-    this.matchDialog = true;
-  }
-  saveMatch() {
-    if (!this.matchDraft.homeTeam.trim() || !this.matchDraft.awayTeam.trim())
+  statusFilter = "ALL";
+
+  ngOnInit(): void {
+    const organizerId = this.actorIdentity.resolve("organizer", this.route.snapshot.queryParamMap.get("organizerId"));
+    if (!organizerId) {
+      this.error = "No organizer identity is configured. Set organizerId in the actor configuration or pass it in the URL.";
       return;
-    if (this.editing)
-      this.matches = this.matches.map((m) =>
-        m.id === this.matchDraft.id ? { ...this.matchDraft } : m,
-      );
-    else
-      this.matches = [
-        { ...this.matchDraft, id: "MAT-" + String(Date.now()).slice(-4) },
-        ...this.matches,
-      ];
-    this.matchDialog = false;
+    }
+    this.load(organizerId);
   }
-  advance(m: OrganizerMatch) {
-    const order: OrganizerMatch["status"][] = [
-      "Scheduled",
-      "Live",
-      "Completed",
-    ];
-    const next = order.indexOf(m.status);
-    if (next >= 0 && next < 2)
-      this.matches = this.matches.map((x) =>
-        x.id === m.id ? { ...x, status: order[next + 1] } : x,
-      );
+
+  load(organizerId: string): void {
+    this.loading = true;
+    this.error = "";
+    this.api.tournaments().subscribe({
+      next: (rows) => {
+        const tournaments = (rows as any[] ?? []).filter((row) => String(row.organizerId) === organizerId);
+        if (!tournaments.length) {
+          this.fixtures = [];
+          this.loading = false;
+          return;
+        }
+        forkJoin(tournaments.map((tournament) => this.api.fixtures(String(tournament.id)).pipe(catchError(() => of([]))))).subscribe({
+          next: (fixtureGroups) => {
+            this.fixtures = fixtureGroups.flatMap((group, index) => (group as any[]).map((match) => ({
+              id: String(match.id),
+              tournamentName: String(tournaments[index].name ?? "Tournament"),
+              date: String(match.date ?? ""),
+              time: String(match.time ?? ""),
+              homeTeamName: String(match.homeTeamName ?? "Home team pending"),
+              awayTeamName: String(match.awayTeamName ?? "Away team pending"),
+              stadiumName: String(match.stadiumName ?? "Venue to be confirmed"),
+              refereeName: String(match.refereeName ?? "Unassigned"),
+              round: String(match.round ?? "Fixture"),
+              status: match.status as MatchStatus,
+            }))).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+            this.loading = false;
+          },
+          error: () => {
+            this.loading = false;
+            this.error = "Tournament fixtures could not be aggregated.";
+          },
+        });
+      },
+      error: () => {
+        this.loading = false;
+        this.error = "Organizer tournaments could not be loaded.";
+      },
+    });
   }
-  createTicket() {
-    this.editingTicket = false;
-    this.ticketDraft = this.emptyTicket();
-    this.ticketDialog = true;
+
+  get filtered(): OrganizerFixture[] {
+    return this.fixtures.filter((fixture) => {
+      const text = [fixture.homeTeamName, fixture.awayTeamName, fixture.tournamentName, fixture.stadiumName, fixture.round]
+        .join(" ").toLowerCase();
+      return text.includes(this.search.toLowerCase()) &&
+        (this.statusFilter === "ALL" || fixture.status === this.statusFilter);
+    });
   }
-  editTicket(t: TicketBatch) {
-    this.editingTicket = true;
-    this.ticketDraft = { ...t };
-    this.ticketDialog = true;
+
+  count(status: MatchStatus): number {
+    return this.fixtures.filter((fixture) => fixture.status === status).length;
   }
-  saveTicket() {
-    if (
-      !this.ticketDraft.category.trim() ||
-      this.ticketDraft.sold > this.ticketDraft.capacity
-    )
-      return;
-    if (this.editingTicket)
-      this.tickets = this.tickets.map((t) =>
-        t.id === this.ticketDraft.id ? { ...this.ticketDraft } : t,
-      );
-    else
-      this.tickets = [
-        { ...this.ticketDraft, id: "TKT-" + String(Date.now()).slice(-4) },
-        ...this.tickets,
-      ];
-    this.ticketDialog = false;
+
+  label(status: MatchStatus): string {
+    return ({
+      SCHEDULED: "Scheduled",
+      IN_PROGRESS: "In progress",
+      COMPLETED: "Completed",
+      POSTPONED: "Postponed",
+      TO_BE_REPEATED: "To be replayed",
+      CANCELLED: "Cancelled",
+    } as Record<MatchStatus, string>)[status] ?? status;
   }
-  toggleTicket(t: TicketBatch) {
-    this.tickets = this.tickets.map((x) =>
-      x.id === t.id
-        ? { ...x, status: x.status === "On sale" ? "Paused" : "On sale" }
-        : x,
-    );
+
+  nextAction(status: MatchStatus): { label: string; value: "IN_PROGRESS" | "COMPLETED" | null } {
+    if (status === "SCHEDULED") return { label: "Kick off", value: "IN_PROGRESS" };
+    if (status === "IN_PROGRESS") return { label: "Complete match", value: "COMPLETED" };
+    return { label: "—", value: null };
+  }
+
+  advance(fixture: OrganizerFixture): void {
+    const action = this.nextAction(fixture.status);
+    if (!action.value || this.savingId) return;
+    this.savingId = fixture.id;
+    this.error = "";
+    this.success = "";
+    this.api.updateMatchStatus(fixture.id, action.value).subscribe({
+      next: () => {
+        fixture.status = action.value!;
+        this.success = `${fixture.homeTeamName} vs ${fixture.awayTeamName}: status updated to ${this.label(fixture.status)}.`;
+        this.savingId = "";
+      },
+      error: (error) => {
+        this.savingId = "";
+        this.error = error?.error?.message ?? "The Match service rejected this status transition.";
+      },
+    });
   }
 }
