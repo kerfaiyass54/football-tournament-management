@@ -46,9 +46,9 @@ interface SupporterTeamView {
       <input class="form-control" placeholder="Search teams or cities…" [value]="query" (input)="query = $any($event.target).value" />
       <select class="form-select" [value]="statusFilter" (change)="statusFilter = $any($event.target).value">
         <option value="ALL">All statuses</option>
-        <option value="ACTIVE">Active</option>
-        <option value="INACTIVE">Inactive</option>
-        <option value="SUSPENDED">Suspended</option>
+        <option value="CAN_PLAY">Can play</option>
+        <option value="CLOSED">Closed</option>
+        <option value="BANNED">Banned</option>
       </select>
     </div>
 
