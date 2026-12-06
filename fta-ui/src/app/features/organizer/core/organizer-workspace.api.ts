@@ -40,7 +40,7 @@ export class OrganizerWorkspaceApi {
     return this.http.get(API_CONFIG.services.stadium, { params: { page: 0, size: 100 } });
   }
 
-  referees(): Observable<unknown> {
+  referees(): Observable<any> {
     return this.http.get(API_CONFIG.services.referee, { params: { page: 0, size: 100 } });
   }
 
