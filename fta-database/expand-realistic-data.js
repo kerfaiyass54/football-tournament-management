@@ -533,6 +533,7 @@
   ticketDb.tickets.createIndex({ matchId: 1 });
   ticketDb.buyings.createIndex({ supporterId: 1, date: -1 });
 
+  print("Validation: loading collections");
   const teamRows = teamDb.teams.find().toArray();
   const playerRows = playerDb.players.find().toArray();
   const managerRows = managerDb.managers.find().toArray();
@@ -554,6 +555,7 @@
   const eventRows = matchDb.match_events.find().toArray();
   const ticketRows = ticketDb.tickets.find().toArray();
   const buyingRows = ticketDb.buyings.find().toArray();
+  print("Validation: loaded " + teamRows.length + " teams, " + playerRows.length + " players and " + matchRows.length + " matches");
   const setOf = rows => new Set(rows.map(row => row._id));
   const playerSet = setOf(playerRows), managerSet = setOf(managerRows), careerSet = setOf(careerRows);
   const contractSet = setOf(contractRows), transferSet = setOf(transferRows);
@@ -566,6 +568,7 @@
   const teamSet = setOf(teamRows);
   const tournamentById = new Map(tournamentRows.map(row => [row._id, row]));
   const matchById = new Map(matchRows.map(row => [row._id, row]));
+  print("Validation: built relationship lookup sets");
   const invalidRosters = teamRows.filter(team =>
     (team.playerIds || []).length < 22 || (team.playerIds || []).length > 30 ||
     (team.managerIds || []).length !== 1 || (team.careerIds || []).length !== 1 ||
@@ -575,6 +578,7 @@
     !careerSet.has(team.careerIds[0]) || !transferSet.has(team.transferIds[0]) ||
     (team.playerIds || []).some(playerId => !playerSet.has(playerId)) ||
     (team.contractIds || []).some(contractId => !contractSet.has(contractId)));
+  print("Validation: roster relationships " + invalidRosters.length);
   const invalidPlayers = playerRows.filter(player =>
     !teamSet.has(player.teamId) ||
     (player.contractIds || []).length !== 1 ||
@@ -583,47 +587,60 @@
       return !contract || contract.playerId !== player._id || contract.teamId !== player.teamId;
     }) ||
     (player.transferIds || []).some(transferId => !transferSet.has(transferId)));
+  print("Validation: player relationships " + invalidPlayers.length);
   const invalidManagers = managerRows.filter(manager =>
     (manager.teamIds || []).length !== 1 ||
     !(manager.teamIds || []).every(teamId => teamSet.has(teamId)) ||
     !(manager.careerIds || []).every(careerId => careerSet.has(careerId)));
+  print("Validation: manager relationships " + invalidManagers.length);
   const invalidCareers = careerRows.filter(career =>
     !managerSet.has(career.managerId) || !teamSet.has(career.teamId) ||
     !managerRows.some(manager => manager._id === career.managerId && manager.teamIds.includes(career.teamId)));
+  print("Validation: career relationships " + invalidCareers.length);
   const invalidContracts = contractRows.filter(contract =>
     !playerSet.has(contract.playerId) || !teamSet.has(contract.teamId) ||
     !playerRows.some(player => player._id === contract.playerId && player.teamId === contract.teamId && player.contractIds.includes(contract._id)));
+  print("Validation: contract relationships " + invalidContracts.length);
   const invalidTransfers = transferRows.filter(transfer =>
     !playerSet.has(transfer.playerId) || !teamSet.has(transfer.teamId) ||
     !contractSet.has(transfer.contractId) ||
     !playerRows.some(player => player._id === transfer.playerId && player.teamId === transfer.teamId && player.transferIds.includes(transfer._id)));
+  print("Validation: transfer relationships " + invalidTransfers.length);
   const invalidStadiums = stadiumRows.filter(stadium =>
     !teamRows.some(team => team._id === stadium.teamId && team.stadiumId === stadium._id) ||
     !Number.isInteger(Number(stadium.builderId)) || Number(stadium.builderId) < 1 || Number(stadium.builderId) > 300);
+  print("Validation: stadium relationships " + invalidStadiums.length);
   const invalidOperations = operationRows.filter(operation =>
     !stadiumSet.has(operation.stadiumId) ||
     !(operation.startTime instanceof Date) || !(operation.endTime instanceof Date) ||
     operation.endTime <= operation.startTime);
+  print("Validation: operation relationships " + invalidOperations.length);
   const invalidFields = fieldRows.filter(field =>
     !teamRows.some(team => team._id === field.teamId) ||
     !Number.isInteger(Number(field.builderId)) || Number(field.builderId) < 1 || Number(field.builderId) > 300);
+  print("Validation: field relationships " + invalidFields.length);
   const invalidTrainings = trainingRows.filter(training =>
     !teamSet.has(training.teamId) || !fieldSet.has(training.fieldId) ||
     !fieldRows.some(field => field._id === training.fieldId && field.teamId === training.teamId));
+  print("Validation: training relationships " + invalidTrainings.length);
   const invalidSupporters = supporterRows.filter(supporter => !locationSet.has(supporter.locationId));
+  print("Validation: supporter relationships " + invalidSupporters.length);
   const invalidTournaments = tournamentRows.filter(tournament =>
     tournament.nbrTeams !== (tournament.teamIds || []).length ||
     new Set(tournament.teamIds || []).size !== (tournament.teamIds || []).length ||
     (tournament.teamIds || []).some(teamId => !teamSet.has(teamId)) ||
     (tournament.groupIds || []).some(groupId => !groupSet.has(groupId)));
+  print("Validation: tournament relationships " + invalidTournaments.length);
   const invalidGroups = groupRows.filter(group =>
     (group.groupIncludeIds || []).length !== group.nbrTeams ||
     (group.groupIncludeIds || []).some(includeId => !inclusionSet.has(includeId)) ||
     !tournamentRows.some(tournament => tournament._id === group.tournamentId && tournament.groupIds.includes(group._id)));
+  print("Validation: group relationships " + invalidGroups.length);
   const invalidInclusions = inclusionRows.filter(item =>
     !groupSet.has(item.groupId) || !teamSet.has(item.teamId) ||
     !groupRows.some(group => group._id === item.groupId && group.tournamentId &&
       tournamentById.get(group.tournamentId)?.teamIds.includes(item.teamId)));
+  print("Validation: group inclusion relationships " + invalidInclusions.length);
   const invalidMatches = matchRows.filter(match => {
     const tournament = tournamentById.get(match.tournamentId);
     return !tournament || !teamSet.has(match.homeTeamId) || !teamSet.has(match.awayTeamId) ||
@@ -636,27 +653,33 @@
       (match.resultId && resultRows.every(result => result._id !== match.resultId || result.matchId !== match._id)) ||
       !tournament.teamIds.includes(match.homeTeamId) || !tournament.teamIds.includes(match.awayTeamId);
   });
+  print("Validation: match relationships " + invalidMatches.length);
   const invalidResults = resultRows.filter(result => {
     const match = matchById.get(result.matchId);
     return !match || match.resultId !== result._id ||
       result.homeTeamId !== match.homeTeamId || result.awayTeamId !== match.awayTeamId;
   });
+  print("Validation: result relationships " + invalidResults.length);
   const invalidParticipations = participationRows.filter(item =>
     !matchSet.has(item.matchId) || !playerSet.has(item.playerId) || !teamSet.has(item.teamId) ||
     !playerRows.some(player => player._id === item.playerId && player.teamId === item.teamId) ||
     !matchRows.some(match => match._id === item.matchId &&
       (match.homeTeamId === item.teamId || match.awayTeamId === item.teamId)));
+  print("Validation: participation relationships " + invalidParticipations.length);
   const invalidEvents = eventRows.filter(event =>
     !matchSet.has(event.matchId) ||
     (event.teamId && !teamRows.some(team => team._id === event.teamId)) ||
     (event.playerId && !playerSet.has(event.playerId)));
+  print("Validation: event relationships " + invalidEvents.length);
   const invalidTickets = ticketRows.filter(ticket =>
     !matchSet.has(ticket.matchId) || ticket.soldQuantity !== (ticket.buyingIds || []).length ||
     ticket.soldQuantity > ticket.quantity ||
     (ticket.buyingIds || []).some(buyingId => !buyingSet.has(buyingId)));
+  print("Validation: ticket relationships " + invalidTickets.length);
   const invalidBuyings = buyingRows.filter(buying =>
     !ticketSet.has(buying.ticketId) || !supporterSet.has(buying.supporterId) ||
     !ticketRows.some(ticket => ticket._id === buying.ticketId && ticket.buyingIds.includes(buying._id)));
+  print("Validation: buying relationships " + invalidBuyings.length);
   const checks = {
     teams: teamRows.length, players: playerRows.length, managers: managerRows.length,
     careers: careerRows.length, contracts: contractRows.length, transfers: transferRows.length,
@@ -666,6 +689,7 @@
     matches: matchRows.length, results: resultRows.length, participations: participationRows.length,
     matchEvents: eventRows.length, tickets: ticketRows.length, buyings: buyingRows.length
   };
+  print("Validation: row counts collected");
   const underfilled = Object.entries(checks).filter(([name, count]) => count < 300);
   const invalidLinks = [
     invalidRosters, invalidPlayers, invalidManagers, invalidCareers, invalidContracts, invalidTransfers,
