@@ -20,6 +20,7 @@ export class DetailsPage implements OnInit {
     id: 0,
     name: "",
     company: "",
+    price: 0,
     expertise: "",
     email: "",
     phone: "",
@@ -57,6 +58,7 @@ export class DetailsPage implements OnInit {
           id: details.id,
           name: details.name,
           company: details.name,
+          price: Number(details.price),
           expertise: details.expertise,
           email: "",
           phone: "",
@@ -65,10 +67,11 @@ export class DetailsPage implements OnInit {
           certification: "Not provided",
           status: "Registered provider",
         };
-        this.stadiumNames = details.stadiumNames;
-        this.fieldNames = details.fieldNames;
-        this.metrics[0].value = String(details.stadiumNames.length + details.fieldNames.length);
-        this.metrics[1].value = String(details.stadiumNames.length + details.fieldNames.length);
+        this.stadiumNames = [];
+        this.fieldNames = [];
+        const linkedFacilities = stadiums.length + fields.length;
+        this.metrics[0].value = String(linkedFacilities);
+        this.metrics[1].value = String(linkedFacilities);
         this.loading = false;
       },
       error: () => {
