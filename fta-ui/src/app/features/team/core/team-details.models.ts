@@ -1,4 +1,4 @@
-// Mirrors TeamDTO returned by the Team service.
+// Presentation DTOs returned by the Team details endpoint.
 export interface TeamSummary {
   id: string;
   name: string;
@@ -10,29 +10,21 @@ export interface TeamSummary {
   status: string;
   establishYear: number;
   budget: number;
-  stadiumId: string | null;
-  playerIds: string[] | null;
-  contractIds: string[] | null;
-  managerIds: string[] | null;
-  careerIds: string[] | null;
-  transferIds: string[] | null;
+  stadiumName: string | null;
+  playerNames: string[];
+  managerNames: string[];
 }
 
-export interface TeamPage<T> {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-}
+export interface TeamPage<T> { content: T[]; totalElements: number; totalPages: number; }
 
 export interface MatchResultSummary {
   id: string;
-  matchId: string;
-  tournamentId: string;
-  homeTeamId: string;
-  awayTeamId: string;
+  match?: string;
+  homeTeamName?: string;
+  awayTeamName?: string;
+  winnerTeamName?: string | null;
   homeGoals: number;
   awayGoals: number;
-  winnerTeamId?: string | null;
 }
 
 export interface TournamentSummary {
@@ -43,13 +35,14 @@ export interface TournamentSummary {
   dateStart: string;
   dateEnd: string;
   status: string;
-  teamIds: string[];
+  teamNames: string[];
+  organizerName?: string;
 }
 
 export interface PlayerMatchPerformance {
   id: string;
-  playerId: string;
-  matchId: string;
+  playerName?: string;
+  match?: string;
   minutesPlayed: number;
   rating: number;
   cards: string[];
@@ -57,8 +50,13 @@ export interface PlayerMatchPerformance {
   assists: number;
 }
 
+export interface PlayerPerformanceDetails {
+  playerName: string;
+  performances: PlayerMatchPerformance[];
+}
+
 export interface PlayerPerformanceSummary {
-  playerId: string;
+  playerName: string;
   appearances: number;
   minutesPlayed: number;
   averageRating: number;
@@ -67,22 +65,18 @@ export interface PlayerPerformanceSummary {
   cards: number;
 }
 
-// Mirrors TeamStatistics returned as clubStatistics by TeamDetailsService.
 export interface TeamClubStatistics {
-  teamId: string;
   players: number;
   managers: number;
   contracts: number;
   transfers: number;
   careers: number;
-  stadiumId: string | null;
+  stadiumName: string | null;
   ranking: number | null;
   budget: number | null;
 }
 
-// Shape returned by the configured team-statistics service integration.
 export interface TeamPerformanceStatistics {
-  teamId?: string;
   matchesPlayed?: number;
   wins?: number;
   draws?: number;
@@ -101,7 +95,7 @@ export interface TeamDetailsResponse {
   clubStatistics: TeamClubStatistics;
   matchResults: MatchResultSummary[];
   tournaments: TournamentSummary[];
-  playerPerformances: Record<string, PlayerMatchPerformance[]>;
+  playerPerformances: PlayerPerformanceDetails[];
   performanceStatistics: TeamPerformanceStatistics | null;
   unavailableSources: string[];
 }
