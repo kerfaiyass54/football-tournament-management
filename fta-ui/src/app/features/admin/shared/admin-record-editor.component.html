@@ -1,0 +1,30 @@
+@if (open) {
+  <div class="editor-backdrop" role="presentation" (click)="cancel.emit()">
+    <section class="editor-dialog" role="dialog" aria-modal="true" [attr.aria-label]="title" (click)="$event.stopPropagation()">
+      <header class="editor-header">
+        <div><span class="eyebrow">ADMIN / RECORD</span><h2>{{ title }}</h2></div>
+        <button class="editor-close" type="button" aria-label="Close editor" (click)="cancel.emit()"><i class="bi bi-x-lg"></i></button>
+      </header>
+      <form (ngSubmit)="submit()">
+        <div class="editor-fields">
+          @for (field of fields; track field.key) {
+            <label>
+              <span>{{ field.label }} @if (field.required) { <b>*</b> }</span>
+              @if (field.type === "select") {
+                <select [(ngModel)]="draft[field.key]" [name]="field.key" [required]="!!field.required">
+                  @for (option of field.options ?? []; track option) { <option [value]="option">{{ option.replaceAll("_", " ") }}</option> }
+                </select>
+              } @else {
+                <input [type]="field.type ?? 'text'" [(ngModel)]="draft[field.key]" [name]="field.key" [required]="!!field.required" [min]="field.min ?? null" [max]="field.max ?? null" [step]="field.step ?? null" />
+              }
+            </label>
+          }
+        </div>
+        <footer class="editor-actions">
+          <button type="button" class="editor-secondary" (click)="cancel.emit()">Cancel</button>
+          <button type="submit" class="editor-primary" [disabled]="saving">{{ saving ? "Saving…" : "Save changes" }}</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
