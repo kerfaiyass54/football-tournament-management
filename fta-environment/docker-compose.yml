@@ -20,7 +20,8 @@ services:
     volumes:
       - ./keycloak/football-app-realm.json:/opt/keycloak/data/import/football-app-realm.json:ro
       - ./keycloak/configure-realm.sh:/opt/keycloak/bin/configure-realm.sh:ro
-    command: ["/bin/bash", "/opt/keycloak/bin/configure-realm.sh"]
+    entrypoint: ["/bin/bash"]
+    command: ["/opt/keycloak/bin/configure-realm.sh"]
 
   postgresql:
     container_name: ms_pg_sql
