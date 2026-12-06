@@ -2875,3 +2875,328 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .shared-data-table tbody tr { transition: none !important; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Cross-actor workspace system
+   Align every non-manager actor with the manager workspace visual language.
+   Keep the existing feature markup, route structure and data contracts intact.
+   -------------------------------------------------------------------------- */
+:root {
+  --workspace-bg: #090f12;
+  --workspace-panel: #111b1d;
+  --workspace-panel-raised: #182528;
+  --workspace-line: rgba(230, 242, 235, .09);
+  --workspace-text: #f3f6f1;
+  --workspace-muted: #9aa7a0;
+  --workspace-accent: #b8f56a;
+  --workspace-accent-soft: rgba(184, 245, 106, .09);
+}
+
+.admin-app,
+.team-app,
+.player-app,
+.supporter-shell {
+  color: var(--workspace-text);
+  background:
+    radial-gradient(ellipse at 82% -8%, rgba(184,245,106,.085), transparent 31%),
+    radial-gradient(ellipse at 4% 92%, rgba(184,245,106,.035), transparent 27%),
+    var(--workspace-bg);
+  font-family: "Manrope", sans-serif;
+}
+
+.admin-app :is(h1,h2,h3,h4),
+.team-app :is(h1,h2,h3,h4),
+.player-app :is(h1,h2,h3,h4),
+.supporter-shell :is(h1,h2,h3,h4) {
+  font-family: "Space Grotesk", "Manrope", sans-serif;
+  letter-spacing: -.04em;
+}
+
+:where(.admin-topbar,.team-topbar,.player-topbar,.supporter-topbar) {
+  border-bottom: 1px solid var(--workspace-line);
+  background: rgba(9,15,18,.86);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+:where(.admin-sidebar,.team-sidebar,.player-sidebar,.supporter-sidebar) {
+  border-color: var(--workspace-line);
+  background: rgba(12,20,22,.86);
+  backdrop-filter: blur(18px);
+}
+
+:where(.admin-nav a,.team-nav a,.player-sidebar nav a,.supporter-sidebar nav a) {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1),
+    color .22s ease, background .22s ease, border-color .22s ease,
+    box-shadow .22s ease;
+}
+
+:where(.admin-nav a:hover,.team-nav a:hover,.player-sidebar nav a:hover,.supporter-sidebar nav a:hover) {
+  transform: translateX(3px);
+  border-color: rgba(184,245,106,.12);
+  background: rgba(184,245,106,.055);
+  color: #f4f8ef;
+}
+
+:where(.admin-nav a.active,.team-nav a.active,.player-sidebar nav a.active,.supporter-sidebar nav a.active) {
+  border-color: rgba(184,245,106,.18);
+  background: linear-gradient(90deg,rgba(184,245,106,.13),rgba(184,245,106,.025));
+  color: #dfff9b;
+  box-shadow: inset 3px 0 var(--workspace-accent);
+}
+
+:where(.admin-main,.team-main,.player-main,.supporter-main) {
+  min-width: 0;
+  color: var(--workspace-text);
+}
+
+:where(.admin-main,.team-main,.player-main,.supporter-main) > router-outlet + * {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  animation: actor-workspace-enter .48s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes actor-workspace-enter {
+  from { opacity: 0; transform: translate3d(0,14px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  .stat-card,.manager-stat,.supporter-stat,.metric-card,.panel-card,
+  .manager-card,.supporter-card,.player-card,.entity-card,.data-card,
+  .glass-panel,.shared-data-surface,.admin-card,.admin-panel,
+  .admin-stat-card,.workspace-card,.quick-card,.fixture-card,.event-card
+) {
+  border-color: var(--workspace-line);
+  border-radius: 18px;
+  background: linear-gradient(145deg,rgba(25,38,37,.96),rgba(15,24,26,.98));
+  box-shadow: 0 16px 42px rgba(0,0,0,.17);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1),
+    border-color .25s ease, box-shadow .28s ease, background .25s ease;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  .stat-card,.manager-stat,.supporter-stat,.metric-card,.panel-card,
+  .manager-card,.supporter-card,.player-card,.entity-card,.data-card,
+  .glass-panel,.shared-data-surface,.admin-card,.admin-panel,
+  .admin-stat-card,.workspace-card,.quick-card,.fixture-card,.event-card
+):hover {
+  transform: translateY(-4px);
+  border-color: rgba(184,245,106,.24);
+  box-shadow: 0 22px 52px rgba(0,0,0,.27), 0 0 24px rgba(184,245,106,.035);
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  .page-heading,.manager-heading,.player-heading,.supporter-heading
+) {
+  gap: 18px;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  .page-heading h1,.manager-heading h1,.player-heading h1,.supporter-heading h1
+) {
+  color: var(--workspace-text);
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -.055em;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  .page-heading p,.page-subtitle,.manager-subtitle,.subtitle,.muted
+) {
+  color: var(--workspace-muted);
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,
+  .row-action,.page-btn,.icon-action
+) {
+  border-radius: 11px;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1),
+    background .2s ease, border-color .2s ease, color .2s ease,
+    box-shadow .2s ease;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  button,.btn,.btn-accent,.btn-quiet,.manager-btn,.supporter-btn,
+  .row-action,.page-btn,.icon-action
+):hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgba(0,0,0,.2);
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  input,select,textarea,.form-control,.form-select
+) {
+  border-color: rgba(230,242,235,.13);
+  border-radius: 11px;
+  background-color: rgba(8,15,17,.72);
+  color: var(--workspace-text);
+  font-family: "Manrope", sans-serif;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  input,select,textarea,.form-control,.form-select
+):focus {
+  border-color: rgba(184,245,106,.62);
+  background-color: rgba(8,15,17,.9);
+  color: var(--workspace-text);
+  box-shadow: 0 0 0 4px rgba(184,245,106,.1);
+  outline: 0;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main table {
+  color: #dce5dc;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(th,thead th) {
+  color: #94a198;
+  border-color: var(--workspace-line);
+  background-color: rgba(184,245,106,.045);
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(td,tbody td) {
+  border-color: rgba(230,242,235,.07);
+  color: #dce5dc;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main tbody tr {
+  transition: background-color .18s ease;
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main tbody tr:hover {
+  background: rgba(184,245,106,.035);
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main a:not([class*="btn"]):hover {
+  color: var(--workspace-accent);
+}
+
+:where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+  .loading-panel,.empty-panel,.placeholder-panel,.error-panel
+) {
+  border: 1px solid var(--workspace-line);
+  border-radius: 18px;
+  background: linear-gradient(145deg,rgba(25,38,37,.9),rgba(15,24,26,.96));
+}
+
+@media (max-width: 900px) {
+  :where(.admin-main,.team-main,.player-main,.supporter-main) {
+    padding: 24px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  :where(.admin-main,.team-main,.player-main,.supporter-main) {
+    padding: 20px 13px;
+  }
+  :where(.admin-app,.team-app,.player-app,.supporter-shell) main :is(
+    .page-heading,.manager-heading,.player-heading,.supporter-heading
+  ) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.admin-app,.team-app,.player-app,.supporter-shell) *,
+  :where(.admin-app,.team-app,.player-app,.supporter-shell) *::before,
+  :where(.admin-app,.team-app,.player-app,.supporter-shell) *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* High-specificity alignment for actor shells with legacy per-feature colors. */
+.admin-app { --lime:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+.team-app { --lime:#b8f56a; --team-lime:#b8f56a; --team-mint:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+.player-app { --lime:#b8f56a; --player-lime:#b8f56a; --player-mint:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+.supporter-shell { --lime:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+
+.admin-app .admin-topbar,
+.team-app .team-topbar,
+.player-app .player-topbar,
+.supporter-shell .supporter-topbar {
+  border-color: rgba(230,242,235,.09);
+  background: rgba(9,15,18,.86);
+}
+
+.admin-app .admin-sidebar,
+.team-app .team-sidebar,
+.player-app .player-sidebar,
+.supporter-shell .supporter-sidebar {
+  border-color: rgba(230,242,235,.08);
+  background: rgba(12,20,22,.86);
+}
+
+.admin-app .admin-nav a.active,
+.team-app .team-nav a.active,
+.player-app .player-sidebar nav a.active,
+.supporter-shell .supporter-sidebar nav a.active {
+  border-color: rgba(184,245,106,.2);
+  background: linear-gradient(90deg,rgba(184,245,106,.13),rgba(184,245,106,.025));
+  color: #dfff9b;
+  box-shadow: inset 3px 0 #b8f56a;
+}
+
+.admin-app .admin-nav a:hover,
+.team-app .team-nav a:hover,
+.player-app .player-sidebar nav a:hover,
+.supporter-shell .supporter-sidebar nav a:hover {
+  border-color: rgba(184,245,106,.13);
+  background: rgba(184,245,106,.055);
+  color: #f4f8ef;
+}
+
+.admin-app .brand-mark,
+.team-app .brand-mark,
+.player-app .player-mark,
+.supporter-shell .supporter-mark {
+  background: linear-gradient(145deg,#dcff8a,#83d34f);
+  color: #14200d;
+  box-shadow: 0 8px 26px rgba(184,245,106,.2);
+}
+
+.admin-app main :is(.stat-card,.panel-card,.admin-card,.admin-panel,.admin-stat-card),
+.team-app main :is(.stat-card,.panel-card,.metric-card,.glass-panel,.data-card,.entity-card),
+.player-app main :is(.manager-stat,.manager-card,.player-card,.stat-card,.panel-card),
+.supporter-shell main :is(.supporter-stat,.supporter-card,.stat-card,.panel-card,.entity-card) {
+  border-color: rgba(230,242,235,.09);
+  background: linear-gradient(145deg,rgba(25,38,37,.96),rgba(15,24,26,.98));
+}
+
+.admin-app main :is(.stat-card,.panel-card,.admin-card,.admin-panel,.admin-stat-card):hover,
+.team-app main :is(.stat-card,.panel-card,.metric-card,.glass-panel,.data-card,.entity-card):hover,
+.player-app main :is(.manager-stat,.manager-card,.player-card,.stat-card,.panel-card):hover,
+.supporter-shell main :is(.supporter-stat,.supporter-card,.stat-card,.panel-card,.entity-card):hover {
+  border-color: rgba(184,245,106,.26);
+  box-shadow: 0 22px 52px rgba(0,0,0,.27),0 0 24px rgba(184,245,106,.035);
+}
+
+.admin-app main :is(.eyebrow,.page-eyebrow,.section-kicker),
+.team-app main :is(.eyebrow,.page-eyebrow,.section-kicker),
+.player-app main :is(.manager-eyebrow,.eyebrow,.section-kicker),
+.supporter-shell main :is(.eyebrow,.page-eyebrow,.section-kicker) {
+  color: #c9ef91;
+}
+
+.admin-app main :is(button,.btn,.btn-accent,.primary-action),
+.team-app main :is(button,.btn,.btn-accent,.primary-action),
+.player-app main :is(button,.btn,.manager-btn.primary,.primary-action),
+.supporter-shell main :is(button,.btn,.supporter-btn.primary,.primary-action) {
+  font-family: "Manrope", sans-serif;
+}
+
+.admin-app main :is(input,select,textarea,.form-control,.form-select):focus,
+.team-app main :is(input,select,textarea,.form-control,.form-select):focus,
+.player-app main :is(input,select,textarea,.form-control,.form-select):focus,
+.supporter-shell main :is(input,select,textarea,.form-control,.form-select):focus {
+  border-color: rgba(184,245,106,.65);
+  box-shadow: 0 0 0 4px rgba(184,245,106,.1);
+}
