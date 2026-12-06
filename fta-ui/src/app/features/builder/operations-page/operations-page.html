@@ -17,7 +17,7 @@
         <div class="verification-right"><strong>{{ check.overlappingOperationIds.length }}</strong><small>Scheduling conflicts</small><button type="button" (click)="verifyReadiness()" [disabled]="loadingVerification">Re-verify</button></div>
       </section>
     }
-    <div class="table-toolbar"><label class="search-box"><i class="bi bi-search"></i><input [(ngModel)]="search" placeholder="Search work order, venue or ID…" aria-label="Search work orders"></label><select [(ngModel)]="statusFilter" aria-label="Filter work orders"><option value="ALL">All statuses</option><option value="PLANNED">Planned</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></div>
+    <div class="table-toolbar"><label class="search-box"><i class="bi bi-search"></i><input [(ngModel)]="search" placeholder="Search work order or venue…" aria-label="Search work orders"></label><select [(ngModel)]="statusFilter" aria-label="Filter work orders"><option value="ALL">All statuses</option><option value="PLANNED">Planned</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></div>
     @if (loading) { <div class="empty-state"><span class="loader"></span><small>Loading work orders…</small></div> }
     @else { <div class="table-wrap"><table class="team-table"><thead><tr><th>OPERATION</th><th>VENUE</th><th>TYPE</th><th>SCHEDULE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>
       @for (work of filteredWorkOrders; track work.id) {
