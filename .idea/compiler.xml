@@ -10,37 +10,36 @@
         <module name="gateway" />
         <module name="discover-server" />
       </profile>
-      <profile name="Annotation profile for tournament" enabled="true">
+      <profile name="Annotation profile for Train" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
         </processorPath>
+        <module name="ticket" />
         <module name="manager" />
         <module name="match (1)" />
+        <module name="match" />
         <module name="Train (1)" />
         <module name="injury (1)" />
         <module name="tournament" />
+        <module name="team" />
         <module name="referee" />
         <module name="supporter" />
         <module name="team (1)" />
         <module name="builder (1)" />
         <module name="player (1)" />
         <module name="organizer" />
+        <module name="builder" />
         <module name="stadium" />
+        <module name="injury" />
+        <module name="Train" />
+        <module name="player" />
         <module name="ticket (1)" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="builder" target="21" />
-      <module name="injury" target="21" />
-      <module name="match" target="21" />
-      <module name="player" target="21" />
-      <module name="team" target="21" />
-      <module name="ticket" target="21" />
-      <module name="Train" target="21" />
-    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
