@@ -38,7 +38,8 @@ fi
   --cclientid realm-management \
   --rolename manage-users \
   --rolename view-users \
-  --rolename query-users
+  --rolename query-users \
+  --rolename view-realm
 
 # Optional first application administrator. Supply a strong password through .env.
 if [[ -n "${FTA_BOOTSTRAP_ADMIN_PASSWORD:-}" ]]; then
