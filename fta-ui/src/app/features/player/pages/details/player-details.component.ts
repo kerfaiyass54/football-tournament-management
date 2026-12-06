@@ -24,7 +24,7 @@ export class PlayerDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const playerId = params.get("id") ?? this.route.snapshot.queryParamMap.get("playerId");
-      if (!playerId) { this.error = "Open this page with a playerId query parameter to load the real player record."; return; }
+      if (!playerId) { this.error = "Open this page from your player workspace to load your registered player profile."; return; }
       this.load(playerId);
     });
   }

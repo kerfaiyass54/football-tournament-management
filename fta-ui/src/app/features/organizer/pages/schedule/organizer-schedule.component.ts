@@ -14,7 +14,7 @@ export class OrganizerScheduleComponent implements OnInit {
  private readonly api=inject(OrganizerWorkspaceApi); private readonly route=inject(ActivatedRoute);
  organizerId=""; tournaments:TournamentOption[]=[]; referees:RefereeOption[]=[]; fixtures:FixtureRow[]=[]; participations:ParticipationRow[]=[];
  selectedTournamentId=""; selectedMatchId=""; selectedRefereeId=""; search=""; statusFilter="ALL"; loading=false; assigning=false; error=""; success="";
- ngOnInit():void { this.route.queryParamMap.subscribe(params=>{this.organizerId=params.get("organizerId")??"";if(!this.organizerId){this.error="Open the organizer calendar with an organizerId query parameter.";return;}this.loadWorkspace();});}
+ ngOnInit():void { this.route.queryParamMap.subscribe(params=>{this.organizerId=params.get("organizerId")??"";if(!this.organizerId){this.error="Open the organizer calendar from your organizer workspace to manage fixtures and officials.";return;}this.loadWorkspace();});}
  loadWorkspace():void {this.loading=true;this.error="";forkJoin({tournaments:this.api.tournaments(),referees:this.api.referees().pipe(catchError(()=>of({content:[]})))}).subscribe({
   next:({tournaments,referees})=>{this.tournaments=(tournaments as any[]??[]).filter(row=>String(row.organizerId)===this.organizerId).map(row=>({id:String(row.id),name:row.name}));
    const rows=Array.isArray(referees)?referees:referees?.content??[];this.referees=rows.map((row:any)=>({id:String(row.id??row.Id),name:row.name??"Unnamed referee",nationality:row.nationality??""}));
