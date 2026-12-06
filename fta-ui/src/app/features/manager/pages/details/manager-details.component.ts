@@ -32,6 +32,8 @@ export class ManagerDetailsComponent implements OnInit {
     status: "Unknown",
   };
 
+  get initials(): string { return this.profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "M"; }
+
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const managerId = this.route.snapshot.paramMap.get("id") ?? this.actorIdentity.resolve("manager", params.get("managerId"));
