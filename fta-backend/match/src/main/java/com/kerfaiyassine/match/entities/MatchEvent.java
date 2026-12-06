@@ -27,4 +27,9 @@ public class MatchEvent {
     private Boolean eventPublished = false;
 
     private Instant eventPublishedAt;
+
+    private String agentCategory;
+    private String agentAnalysis;
+    private String agentImportance;
+    private Instant agentAnalyzedAt;
 }
