@@ -86,7 +86,7 @@ export class AdminWorkspaceApi {
   }
   getManager(id: string): Observable<ManagerRecord> { return this.http.get<ManagerRecord>(`${this.managersUrl}/${encodeURIComponent(id)}`); }
   createManager(request: ManagerCreationRequest): Observable<ManagerRecord> { return this.http.post<ManagerRecord>(`${this.managersUrl}/`, request); }
-  updateManager(id: string, request: Partial<ManagerRecord>): Observable<ManagerRecord> { return this.http.put<ManagerRecord>(`${this.managersUrl}/${encodeURIComponent(id)}`, request); }
+  updateManager(id: string, request: ManagerCreationRequest): Observable<ManagerRecord> { return this.http.put<ManagerRecord>(`${this.managersUrl}/${encodeURIComponent(id)}`, request); }
   deleteManager(id: string): Observable<void> { return this.http.delete<void>(`${this.managersUrl}/${encodeURIComponent(id)}`); }
   managerCountByStatus(status: string): Observable<number> { return this.http.get<number>(`${this.managersUrl}/stats`, { params: new HttpParams().set("managerStatus", status) }); }
 
