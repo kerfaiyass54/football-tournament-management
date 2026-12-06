@@ -50,6 +50,7 @@ jobs:
       GEMINI_API_KEY: ci-test-key
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - service: player
@@ -88,4 +89,4 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Test and package Maven module
-        run: mvn --batch-mode --no-transfer-progress -f ${{ matrix.pom }} verify
+        run: mvn --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=5 -f ${{ matrix.pom }} verify
