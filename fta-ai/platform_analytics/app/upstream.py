@@ -21,7 +21,7 @@ SERVICE_URLS = {
     "locations": settings.location_service_url,
 }
 METRIC_PATHS = {
-    "users": "/admin/stats",
+    "users": "/identity/users",
     "builders": "/builder/",
     "teams": "/team",
     "players": "/player/",
@@ -34,7 +34,7 @@ METRIC_PATHS = {
     "supporters": "/supporter/page",
     "locations": "/location",
 }
-ENTITY_PATHS = {**METRIC_PATHS, "users": "/admin/users"}
+ENTITY_PATHS = {**METRIC_PATHS, "users": "/identity/users"}
 
 
 def _headers(service: str, authorization: str | None = None) -> dict[str, str]:
