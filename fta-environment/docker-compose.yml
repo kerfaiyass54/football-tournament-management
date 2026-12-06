@@ -159,8 +159,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      mongodb:
-        condition: service_healthy
+      mongo-seed:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -187,8 +187,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      mongodb:
-        condition: service_healthy
+      mongo-seed:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -221,8 +221,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      mongodb:
-        condition: service_healthy
+      mongo-seed:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -335,8 +335,8 @@ services:
   mongo-seed:
     image: mongo:7
     depends_on:
-      mongodb:
-        condition: service_healthy
+      mongo-seed:
+        condition: service_completed_successfully
     volumes:
       - ../fta-database/expand-realistic-data.js:/seed/expand-realistic-data.js:ro
     entrypoint: ["mongosh"]
