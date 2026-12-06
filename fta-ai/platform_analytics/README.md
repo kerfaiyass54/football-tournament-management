@@ -14,6 +14,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8020
 
 ## Configuration
 
+- `ALLOWED_ORIGINS` — comma-separated browser origins allowed to call this read-only API (default: `http://localhost:4200`). In Compose, configure `AI_ANALYTICS_ALLOWED_ORIGINS`.
 Set upstream base URLs for the services that are running:
 
 - `USERS_SERVICE_URL` (Admin service base URL)
