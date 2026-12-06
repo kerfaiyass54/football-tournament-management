@@ -87,8 +87,9 @@ export class TeamTransfersComponent implements OnInit {
     return this.transfers.filter(
       (transfer) =>
         (!query ||
-          transfer.playerName.toLowerCase().includes(query) ||
-          (transfer.playerNationality ?? "").toLowerCase().includes(query)) &&
+          (transfer.playerName ?? "Unknown player").toLowerCase().includes(query) ||
+          (transfer.playerNationality ?? "").toLowerCase().includes(query) ||
+          (transfer.playerPosition ?? "").toLowerCase().includes(query)) &&
         (this.statusFilter === "ALL" || transfer.status === this.statusFilter),
     );
   }
