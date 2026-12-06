@@ -1,5 +1,6 @@
 package com.kerfaiyassine.usermanagement.service;
 
+import java.time.Instant;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -13,6 +14,8 @@ public class KeycloakAdminClient {
     private final String realm;
     private final String clientId;
     private final String clientSecret;
+    private volatile String cachedAdminToken;
+    private volatile Instant tokenExpiresAt = Instant.EPOCH;
 
     public KeycloakAdminClient(
             RestClient.Builder builder,
@@ -26,7 +29,11 @@ public class KeycloakAdminClient {
         this.clientSecret = clientSecret;
     }
 
-    private String adminToken() {
+    private synchronized String adminToken() {
+        Instant now = Instant.now();
+        if (cachedAdminToken != null && tokenExpiresAt.isAfter(now.plusSeconds(30))) {
+            return cachedAdminToken;
+        }
         var form = new LinkedMultiValueMap<String, String>();
         form.add("grant_type", "client_credentials");
         form.add("client_id", clientId);
@@ -41,7 +48,11 @@ public class KeycloakAdminClient {
         if (token == null) {
             throw new IllegalStateException("Keycloak admin client did not return an access token");
         }
-        return token.toString();
+        Object expires = response.get("expires_in");
+        long lifetime = expires instanceof Number number ? number.longValue() : 60L;
+        cachedAdminToken = token.toString();
+        tokenExpiresAt = now.plusSeconds(Math.max(30L, lifetime));
+        return cachedAdminToken;
     }
 
     private RestClient.RequestHeadersSpec<?> authorizedGet(String uri) {
