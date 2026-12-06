@@ -12,9 +12,12 @@ CREATE TABLE user_accounts (
     roles TEXT NOT NULL DEFAULT '[]',
     version BIGINT NOT NULL DEFAULT 1,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMPTZ
 );
 CREATE INDEX idx_user_accounts_actor ON user_accounts(actor_type, actor_reference_id);
+CREATE INDEX idx_user_accounts_active ON user_accounts(enabled) WHERE deleted_at IS NULL;
+
 CREATE TABLE user_event_outbox (
     id UUID PRIMARY KEY,
     aggregate_id VARCHAR(64) NOT NULL,
