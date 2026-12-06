@@ -37,6 +37,11 @@ public class CareerController {
     }
 
     // this is by the team
+    @GetMapping("/managers/{managerId}/history")
+    public List<Career> getManagerCareerHistory(@PathVariable String managerId) {
+        return careerService.historyByManager(managerId);
+    }
+
     @GetMapping("/teams/{teamId}")
     public List<Career> getTeamCareerOffers(@PathVariable String teamId) {
         return careerService.findByTeam(teamId);
