@@ -1,26 +1,27 @@
 /**
- * Manually managed browser-facing origins for every backend service.
- *
- * Change a service host/port here when running the UI against another local
- * setup. Keep origins without a trailing slash.
+ * Browser-facing service roots. Core domain APIs are routed through the
+ * Keycloak-protected Spring Cloud Gateway. The gateway owns downstream ports.
  */
+const GATEWAY = "http://localhost:8080";
+
 export const SERVICE_BASE_URLS = {
-  admin: "http://localhost:8092",
-  builder: "http://localhost:8053",
-  team: "http://localhost:8054",
-  player: "http://localhost:8051",
-  manager: "http://localhost:8052",
-  organizer: "http://localhost:8084",
-  referee: "http://localhost:8100",
-  supporter: "http://localhost:8091",
-  tournament: "http://localhost:8056",
-  match: "http://localhost:8057",
-  ticket: "http://localhost:8058",
-  stadium: "http://localhost:8059",
-  training: "http://localhost:8040",
-  injury: "http://localhost:8090",
-  platformAnalytics: "http://localhost:8020",
-  aiExplainer: "http://localhost:8021",
-  tournamentStatistics: "http://localhost:8033",
-  teamStatistics: "http://localhost:8032",
+  admin: `${GATEWAY}/api/admin`,
+  identity: `${GATEWAY}/api/identity`,
+  builder: `${GATEWAY}/api/builder`,
+  team: `${GATEWAY}/api/team`,
+  player: `${GATEWAY}/api/player`,
+  manager: `${GATEWAY}/api/manager`,
+  organizer: `${GATEWAY}/api/organizer`,
+  referee: `${GATEWAY}/api/referee`,
+  supporter: `${GATEWAY}/api/supporter`,
+  tournament: `${GATEWAY}/api/tournament`,
+  match: `${GATEWAY}/api/match`,
+  ticket: `${GATEWAY}/api/ticket`,
+  stadium: `${GATEWAY}/api/stadium`,
+  training: `${GATEWAY}/api/training`,
+  injury: `${GATEWAY}/api/injury`,
+  platformAnalytics: `${GATEWAY}/api/analytics`,
+  aiExplainer: `${GATEWAY}/api/ai-explainer`,
+  tournamentStatistics: `${GATEWAY}/api/tournament-statistics`,
+  teamStatistics: `${GATEWAY}/api/team-statistics`,
 } as const;

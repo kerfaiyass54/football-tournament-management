@@ -3,6 +3,12 @@ spring:
     import: optional:configserver:http://localhost:8888
   application:
     name: manager-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:7080/realms/football-app}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:7080/realms/football-app/protocol/openid-connect/certs}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
@@ -14,3 +20,4 @@ app:
   kafka:
     topics:
       player-injuries: player.injuries.events
+      identity-users: identity.user-events

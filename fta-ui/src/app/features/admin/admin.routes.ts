@@ -9,6 +9,7 @@ import { OrganizersManage } from "./organizers-manage/organizers-manage";
 import { SupportersManage } from "./supporters-manage/supporters-manage";
 import { BuildersManage } from "./builders-manage/builders-manage";
 import { LocationsManage } from "./locations-manage/locations-manage";
+import { UsersManage } from "./users-manage/users-manage";
 export const ADMIN_ROUTES: Routes = [{
   path: "", component: AdminShellComponent, children: [
     { path: "", pathMatch: "full", component: DetailsStats },
@@ -20,6 +21,7 @@ export const ADMIN_ROUTES: Routes = [{
     { path: "supporters", component: SupportersManage },
     { path: "builders", component: BuildersManage },
     { path: "locations", component: LocationsManage },
+    { path: "users", component: UsersManage },
     { path: "**", redirectTo: "" },
   ],
 }];

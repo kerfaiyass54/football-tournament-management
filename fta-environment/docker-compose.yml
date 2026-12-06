@@ -6,14 +6,22 @@ services:
       KC_HOSTNAME_PORT: 7080
       KC_HOSTNAME_STRICT_BACKCHANNEL: "true"
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-change-me}
+      FTA_BOOTSTRAP_ADMIN_USERNAME: ${FTA_BOOTSTRAP_ADMIN_USERNAME:-platform-admin}
+      FTA_BOOTSTRAP_ADMIN_EMAIL: ${FTA_BOOTSTRAP_ADMIN_EMAIL:-platform-admin@example.local}
+      FTA_BOOTSTRAP_ADMIN_PASSWORD: ${FTA_BOOTSTRAP_ADMIN_PASSWORD:-}
       KC_LOG_LEVEL: info
     ports:
       - "7080:7080"
       - "7443:7443"
     networks:
       - env_network
-    command: ["start-dev", "--http-port", "7080", "--https-port", "7443"]
+    volumes:
+      - ./keycloak/football-app-realm.json:/opt/keycloak/data/import/football-app-realm.json:ro
+      - ./keycloak/configure-realm.sh:/opt/keycloak/bin/configure-realm.sh:ro
+    entrypoint: ["/bin/bash"]
+    command: ["/opt/keycloak/bin/configure-realm.sh"]
 
   postgresql:
     container_name: ms_pg_sql
@@ -28,6 +36,11 @@ services:
       - ../fta-database/seed-postgres.sh:/docker-entrypoint-initdb.d/10-seed-databases.sh:ro
     ports:
       - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     networks:
       - env_network
     restart: unless-stopped
@@ -133,7 +146,7 @@ services:
     command:
       - |
         set -e
-        for topic in match.events.raw match.events.enriched match.events.raw.dlq player.rating.dlq team.statistics.dlq match.participations.recorded player.ratings.calculated match.statistics.calculated match.result.recorded match.schedule.events player.events player.injuries.events training.schedule.events match.participations.recorded.dlq tournament.draw.requests tournament.draw.completed tournament.draw.dlq tournament.fixtures.generated; do
+        for topic in identity.user-events match.events.raw match.events.enriched match.events.raw.dlq player.rating.dlq team.statistics.dlq match.participations.recorded player.ratings.calculated match.statistics.calculated match.result.recorded match.schedule.events player.events player.injuries.events training.schedule.events match.participations.recorded.dlq tournament.draw.requests tournament.draw.completed tournament.draw.dlq tournament.fixtures.generated; do
           /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic "$$topic" --partitions 3 --replication-factor 1
         done
     networks:
@@ -146,8 +159,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      mongodb:
-        condition: service_healthy
+      mongo-seed:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -174,8 +187,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      mongodb:
-        condition: service_healthy
+      mongo-seed:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -208,8 +221,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      mongodb:
-        condition: service_healthy
+      mongo-seed:
+        condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MATCH_EVENTS_TOPIC: match.events.raw
@@ -313,6 +326,133 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+    networks:
+      - env_network
+    restart: unless-stopped
+
+
+
+  mongo-seed:
+    image: mongo:7
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      postgres-seed:
+        condition: service_completed_successfully
+    volumes:
+      - ../fta-database/expand-realistic-data.js:/seed/expand-realistic-data.js:ro
+    entrypoint: ["mongosh"]
+    command:
+      - mongodb://admin:admin@mongodb:27017/admin?authSource=admin
+      - --quiet
+      - --file
+      - /seed/expand-realistic-data.js
+    networks:
+      - env_network
+    restart: "no"
+
+  postgres-seed:
+    image: postgres:17
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    volumes:
+      - ../fta-database:/seed:ro
+    environment:
+      POSTGRES_USER: admin
+      PGHOST: postgresql
+      PGPORT: 5432
+      PGPASSWORD: admin
+    entrypoint: ["/bin/bash", "/seed/seed-postgres.sh"]
+    networks:
+      - env_network
+    restart: "no"
+
+  user-management-db-init:
+    image: postgres:17
+    depends_on:
+      postgres-seed:
+        condition: service_completed_successfully
+    environment:
+      PGPASSWORD: admin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if ! psql -h postgresql -U admin -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='user_management'" | grep -q 1; then
+          createdb -h postgresql -U admin user_management
+        fi
+    networks:
+      - env_network
+    restart: "no"
+
+  user-management:
+    build:
+      context: ../fta-backend/user-management
+      dockerfile: Dockerfile
+    depends_on:
+      user-management-db-init:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8110
+      USER_DB_URL: jdbc:postgresql://postgresql:5432/user_management
+      USER_DB_USERNAME: admin
+      USER_DB_PASSWORD: admin
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KEYCLOAK_BASE_URL: http://keycloak:7080
+      KEYCLOAK_ISSUER_URI: http://localhost:7080/realms/football-app
+      KEYCLOAK_JWK_SET_URI: http://keycloak:7080/realms/football-app/protocol/openid-connect/certs
+      KEYCLOAK_REALM: football-app
+      KEYCLOAK_ADMIN_CLIENT_ID: user-management-admin
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-change-me}
+      EUREKA_ENABLED: "false"
+    ports:
+      - "8110:8110"
+    networks:
+      - env_network
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ../fta-backend/gateway
+      dockerfile: Dockerfile
+    depends_on:
+      keycloak:
+        condition: service_started
+      user-management:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8080
+      SPRING_CONFIG_IMPORT: optional:configserver:http://host.docker.internal:8888
+      KEYCLOAK_ISSUER_URI: http://localhost:7080/realms/football-app
+      KEYCLOAK_JWK_SET_URI: http://keycloak:7080/realms/football-app/protocol/openid-connect/certs
+      ORGANIZER_URL: http://host.docker.internal:8084
+      TOURNAMENT_URL: http://host.docker.internal:8056
+      TEAM_URL: http://host.docker.internal:8054
+      REFEREE_URL: http://host.docker.internal:8100
+      MATCH_URL: http://host.docker.internal:8057
+      PLAYER_URL: http://host.docker.internal:8051
+      MANAGER_URL: http://host.docker.internal:8052
+      BUILDER_URL: http://host.docker.internal:8053
+      SUPPORTER_URL: http://host.docker.internal:8091
+      TICKET_URL: http://host.docker.internal:8058
+      STADIUM_URL: http://host.docker.internal:8059
+      TRAINING_URL: http://host.docker.internal:8040
+      INJURY_URL: http://host.docker.internal:8090
+      PLATFORM_ANALYTICS_URL: http://host.docker.internal:8020
+      AI_EXPLAINER_URL: http://host.docker.internal:8021
+      TOURNAMENT_STATISTICS_AGENT_URL: http://host.docker.internal:8033
+      TEAM_STATISTICS_AGENT_URL: http://host.docker.internal:8032
+      USER_MANAGEMENT_URL: http://user-management:8110
+      EUREKA_ENABLED: "false"
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - env_network
     restart: unless-stopped
