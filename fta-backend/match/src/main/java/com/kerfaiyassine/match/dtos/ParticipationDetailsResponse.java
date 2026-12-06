@@ -1,5 +1,6 @@
 package com.kerfaiyassine.match.dtos;
 
+import java.time.Instant;
 import java.util.List;
 
 public record ParticipationDetailsResponse(
@@ -11,4 +12,7 @@ public record ParticipationDetailsResponse(
         Double rating,
         List<String> cards,
         Integer goals,
-        Integer assists) {}
+        Integer assists,
+        Double predictedRating,
+        String ratingModelVersion,
+        Instant agentCalculatedAt) {}
