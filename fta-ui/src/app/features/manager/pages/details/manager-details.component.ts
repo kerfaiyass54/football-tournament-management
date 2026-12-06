@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
+import { forkJoin } from "rxjs";
 
 @Component({
   selector: "app-manager-details",
@@ -39,9 +40,8 @@ export class ManagerDetailsComponent implements OnInit {
         return;
       }
       this.loading = true;
-      this.api.details(managerId).subscribe({
-        next: (manager) => {
-          const teams = manager.teamNames ?? [];
+      forkJoin({ manager: this.api.details(managerId), teams: this.api.teamsForManager(managerId) }).subscribe({
+        next: ({ manager, teams }) => {
           this.profile = {
             id: manager.id,
             name: manager.name,
@@ -49,7 +49,7 @@ export class ManagerDetailsComponent implements OnInit {
             nationality: manager.nationality,
             experienceYears: manager.yearOfBirth ? new Date().getFullYear() - manager.yearOfBirth : 0,
             license: "Not provided",
-            currentTeam: teams.join(", ") || "No team assigned",
+            currentTeam: teams.map((team) => team.teamName).filter(Boolean).join(", ") || "No team assigned",
             role: "Manager",
             joinedAt: "Not provided",
             winRate: 0,
