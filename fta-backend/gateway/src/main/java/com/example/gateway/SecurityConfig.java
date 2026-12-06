@@ -43,7 +43,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/supporter/**").hasAnyRole("SUPPORTER", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/ticket/**").hasAnyRole("SUPPORTER", "ORGANIZER", "ADMIN")
                 .requestMatchers(HttpMethod.HEAD, "/api/ticket/**").hasAnyRole("SUPPORTER", "ORGANIZER", "ADMIN")
-                .requestMatchers("/api/ticket/**").hasAnyRole("SUPPORTER", "ORGANIZER", "ADMIN")
+                .requestMatchers("/api/ticket/**").hasAnyRole("SUPPORTER", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/team/**").hasAnyRole("TEAM", "MANAGER", "ORGANIZER", "PLAYER", "SUPPORTER", "REFEREE", "ADMIN")
                 .requestMatchers(HttpMethod.HEAD, "/api/team/**").hasAnyRole("TEAM", "MANAGER", "ORGANIZER", "PLAYER", "SUPPORTER", "REFEREE", "ADMIN")
                 .requestMatchers("/api/team/**").hasAnyRole("TEAM", "MANAGER", "ORGANIZER", "ADMIN")
