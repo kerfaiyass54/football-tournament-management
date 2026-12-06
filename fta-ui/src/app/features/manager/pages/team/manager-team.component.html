@@ -1,4 +1,4 @@
-<section class="manager-heading">
+<section class="manager-heading">\n  @if (loading) { <p class="manager-muted">Loading assigned team…</p> }\n  @if (error) { <p class="text-danger" role="alert">{{ error }}</p> }
   <div>
     <div class="manager-eyebrow">CLUB IDENTITY / 02</div>
     <h1>Team identity<span>.</span></h1>
@@ -7,7 +7,6 @@
       competitions.
     </p>
   </div>
-  <button class="manager-btn" (click)="open()">Edit team identity</button>
 </section>
 <section class="manager-card">
   <div class="d-flex align-items-center gap-4 flex-wrap">
@@ -94,93 +93,4 @@
       </div>
     </div>
   </section>
-  <section class="manager-card">
-    <div class="manager-card-head">
-      <div>
-        <h3>Team objectives</h3>
-        <p>Season targets and progress</p>
-      </div>
-    </div>
-    @for (goal of goals; track goal.name) {
-      <div class="mb-4">
-        <div class="d-flex justify-content-between mb-2">
-          <b class="small">{{ goal.name }}</b><span class="manager-muted small"
-            >{{ goal.progress }}%</span
-          >
-        </div>
-        <div class="progress" style="height: 8px; background: #293643">
-          <div
-            class="progress-bar"
-            [style.width.%]="goal.progress"
-            style="background: #c9f36a; border-radius: 8px"
-          ></div>
-        </div>
-      </div>
-    }
-  </section>
 </div>
-<app-manager-dialog
-  [open]="dialogOpen"
-  title="Update team identity"
-  description="Edit the club's official profile and competition details."
-  (closed)="dialogOpen = false"
-  ><form class="manager-form-grid" (ngSubmit)="save()">
-    <div class="manager-field">
-      <label>Team name</label
-      ><input
-        class="manager-input"
-        name="name"
-        [(ngModel)]="draft.name"
-        required
-      />
-    </div>
-    <div class="manager-field">
-      <label>Short name</label
-      ><input
-        class="manager-input"
-        name="shortName"
-        [(ngModel)]="draft.shortName"
-        required
-        maxlength="4"
-      />
-    </div>
-    <div class="manager-field">
-      <label>City</label
-      ><input class="manager-input" name="city" [(ngModel)]="draft.city" />
-    </div>
-    <div class="manager-field">
-      <label>Country</label
-      ><input
-        class="manager-input"
-        name="country"
-        [(ngModel)]="draft.country"
-      />
-    </div>
-    <div class="manager-field">
-      <label>Founded year</label
-      ><input
-        class="manager-input"
-        type="number"
-        name="founded"
-        [(ngModel)]="draft.founded"
-      />
-    </div>
-    <div class="manager-field">
-      <label>Home stadium</label
-      ><input
-        class="manager-input"
-        name="stadium"
-        [(ngModel)]="draft.stadium"
-      />
-    </div>
-    <div class="manager-form-actions">
-      <button
-        type="button"
-        class="manager-btn secondary"
-        (click)="dialogOpen = false"
-      >
-        Cancel</button
-      ><button type="submit" class="manager-btn">Save identity</button>
-    </div>
-  </form></app-manager-dialog
->
