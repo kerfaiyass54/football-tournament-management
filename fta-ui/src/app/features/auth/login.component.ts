@@ -40,7 +40,9 @@ export class LoginComponent {
   private readonly router = inject(Router);
 
   constructor() {
-    if (this.auth.isAuthenticated()) void this.router.navigateByUrl("/admin");
+    void this.auth.getValidAccessToken().then(token => {
+      if (token) void this.router.navigateByUrl(this.auth.landingPath());
+    });
   }
 
   signIn(): void {
