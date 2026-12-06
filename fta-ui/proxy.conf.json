@@ -1,0 +1,98 @@
+{
+  "/proxy-admin": {
+    "target": "http://localhost:8092",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-builder": {
+    "target": "http://localhost:8053",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-team": {
+    "target": "http://localhost:8054",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-player": {
+    "target": "http://localhost:8051",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-manager": {
+    "target": "http://localhost:8052",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-organizer": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-referee": {
+    "target": "http://localhost:8100",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-supporter": {
+    "target": "http://localhost:8091",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-tournament": {
+    "target": "http://localhost:8056",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-match": {
+    "target": "http://localhost:8057",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-stadium": {
+    "target": "http://localhost:8059",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-train": {
+    "target": "http://localhost:8040",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-injury": {
+    "target": "http://localhost:8090",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-ai-analytics": {
+    "target": "http://localhost:8020",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-ai-explainer": {
+    "target": "http://localhost:8021",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/proxy-ai-tournament-statistics": {
+    "target": "http://localhost:8033",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}
