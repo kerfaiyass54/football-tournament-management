@@ -1,5 +1,6 @@
 package com.kerfaiyassine.injury.events;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kerfaiyassine.injury.services.InjuryService;
@@ -30,8 +31,8 @@ public class InjuryDomainEventConsumer {
                     metadata.hasNonNull("durationDays") ? metadata.path("durationDays").asInt()
                             : metadata.path("duration").asInt(0),
                     event.path("occurredAt").asText(null));
-        } catch (Exception exception) {
-            log.warn("Ignoring invalid or incomplete match injury event", exception);
+        } catch (JsonProcessingException exception) {
+            log.warn("Ignoring malformed match injury event payload", exception);
         }
     }
 
@@ -44,8 +45,8 @@ public class InjuryDomainEventConsumer {
             record(event.path("eventId").asText(), event.path("playerId").asText(),
                     event.path("injuryType").asText(null), event.path("injuryDuration").asInt(0),
                     event.path("occurredAt").asText(null));
-        } catch (Exception exception) {
-            log.warn("Ignoring invalid or incomplete training injury event", exception);
+        } catch (JsonProcessingException exception) {
+            log.warn("Ignoring malformed training injury event payload", exception);
         }
     }
 
