@@ -111,7 +111,7 @@ async def fetch_entity_page(
         response = await client.get(
             url.rstrip("/") + path,
             params={"page": page, "size": size},
-            headers=_headers(service),
+            headers=_headers(service, authorization),
         )
         response.raise_for_status()
         payload = response.json()
