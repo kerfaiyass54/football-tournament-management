@@ -19,7 +19,7 @@ export class SupporterNewsComponent implements OnInit {
   ngOnInit():void{this.load();}
   load():void{
     this.loading=true;this.error="";
-    this.supporterApi.teams(0,100).subscribe({
+    this.http.get<any>(`${API_CONFIG.services.team}?page=0&size=100&sort=name,asc`).subscribe({
       next:(response:any)=>{
         const teams=Array.isArray(response)?response:(response?.content??response?.teams??[]);
         if(!teams.length){this.items=[];this.loading=false;return;}
