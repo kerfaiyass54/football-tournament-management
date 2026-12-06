@@ -53,7 +53,7 @@ spring:
             - id: supporter
               uri: ${SUPPORTER_URL:http://localhost:8091}
               predicates: [Path=/api/supporter/**]
-              filters: [StripPrefix=2]
+              filters: [StripPrefix=1]
             - id: ticket
               uri: ${TICKET_URL:http://localhost:8058}
               predicates: [Path=/api/ticket/**]
