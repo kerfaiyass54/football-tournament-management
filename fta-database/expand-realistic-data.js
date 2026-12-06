@@ -38,6 +38,7 @@
     "Jensen","Berg","Lindberg","Novak","Kowalski","Nowak","Dvorak","Horvat","Popescu","Ionescu","Petrov","Ivanov","Demir","Yilmaz","Aydin",
     "Haddad","Mansour","Trabelsi","Gharbi","Ben Salah"
   ];
+  const cityContinents = ["EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","EUROPE","ASIA","ASIA","AFRICA","AFRICA","AFRICA","AFRICA","AFRICA","AFRICA","EUROPE","EUROPE"];
   const nationalities = [
     "German","Spanish","English","French","Portuguese","Italian","Tunisian","Dutch","Belgian","Danish",
     "Swedish","Norwegian","Polish","Czech","Austrian","Swiss","Greek","Turkish","Moroccan","Algerian",
@@ -206,7 +207,8 @@
     const locationId = id("73", n);
     locations.push({
       _id: locationId, city: city, number: 1 + (i % 240),
-      street: ["Stadium Road","Park Avenue","Sportplatzstraße","Avenida Central","Rue des Sports","Via dello Stadio","Carrer Esportiu","Riverside Way"][i % 8]
+      street: ["Stadium Road","Park Avenue","Sportplatzstraße","Avenida Central","Rue des Sports","Via dello Stadio","Carrer Esportiu","Riverside Way"][i % 8],
+      continent: cityContinents[i % cityContinents.length]
     });
     const first = firstNames[(i * 3) % firstNames.length];
     const last = lastNames[(i * 9) % lastNames.length];
@@ -480,7 +482,6 @@
 
   // Group documents were built before their inclusion arrays were filled; replace them with final references.
   groups.forEach(group => {
-    const tournament = tournaments.find(item => item.groupIds.includes(group._id));
     const matching = groupIncludes.filter(item => item.groupId === group._id);
     group.groupIncludeIds = matching.map(item => item._id);
   });
