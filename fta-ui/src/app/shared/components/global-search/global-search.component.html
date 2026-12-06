@@ -60,7 +60,7 @@
             <h2>{{ record.name }}</h2>
             <p>{{ record.subtitle }}</p>
             <small
-              >{{ record.id }} · {{ selectedAttributeCount }} attributes</small
+              >{{ selectedAttributeCount }} visible attributes</small
             >
           </div>
           <div class="global-search-metrics">
@@ -78,7 +78,7 @@
               Complete entity attributes
             </div>
             @for (
-              attribute of record.attributes | keyvalue;
+              attribute of displayAttributes | keyvalue;
               track attribute.key
             ) {
               <div class="global-search-attribute">
@@ -129,14 +129,14 @@
           } @empty {
             <div class="global-search-empty">
               <i class="bi bi-search"></i><b>No matching records</b
-              ><span>Try another name, ID, team or attribute.</span>
+              ><span>Try another name, team or attribute.</span>
             </div>
           }
         }
       </div>
       <footer class="global-search-footer">
         <span><kbd>↵</kbd> Open details</span><span><kbd>ESC</kbd> Close</span
-        ><small>Search preview · sample records</small>
+        ><small>Preview data · not connected to live services</small>
       </footer>
     </section>
   </div>
