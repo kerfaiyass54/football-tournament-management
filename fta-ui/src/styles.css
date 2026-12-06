@@ -2886,7 +2886,7 @@ table:not(.plain-table) tbody tr:last-child td,
 
 .form-control,
 .form-select,
-input:not([type="checkbox"]):not([type="radio"]),
+input[type="text"], input[type="email"], input[type="search"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="time"], input[type="password"], input:not([type]),
 select,
 textarea {
   min-width: 0;
@@ -2899,7 +2899,7 @@ textarea {
 
 .form-control:focus,
 .form-select:focus,
-input:not([type="checkbox"]):not([type="radio"]):focus,
+input[type="text"], input[type="email"], input[type="search"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="time"], input[type="password"], input:not([type]):focus,
 select:focus,
 textarea:focus {
   border-color: var(--stadium-blue);
