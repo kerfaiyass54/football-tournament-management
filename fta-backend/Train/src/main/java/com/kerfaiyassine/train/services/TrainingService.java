@@ -69,8 +69,8 @@ public class TrainingService {
     public Training completeTraining(String trainingId, TrainingCompletionRequest request) {
         Training training = trainingRepository.findById(trainingId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Training not found"));
-        if (training.getStatus() == TrainingStatus.COMPLETED)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Training is already completed");
+        if (training.getStatus() == TrainingStatus.COMPLETED && training.isCompletionEventPublished())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Training completion event was already published");
         if (training.getDate().isAfter(LocalDate.now()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A future training cannot be marked completed");
         if (request.containsInjury() && (!StringUtils.hasText(request.playerId())
@@ -78,9 +78,11 @@ public class TrainingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "playerId, injuryType and injuryDuration must be provided together");
         training.setStatus(TrainingStatus.COMPLETED);
+        training.setCompletionEventPublished(false);
         Training saved = trainingRepository.save(training);
         scheduleEventPublisher.publishCompleted(saved, request);
-        return saved;
+        saved.setCompletionEventPublished(true);
+        return trainingRepository.save(saved);
     }
 
     public List<Training> findByField(String fieldId) {
