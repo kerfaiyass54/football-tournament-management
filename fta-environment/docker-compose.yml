@@ -335,7 +335,9 @@ services:
   mongo-seed:
     image: mongo:7
     depends_on:
-      mongo-seed:
+      mongodb:
+        condition: service_healthy
+      postgres-seed:
         condition: service_completed_successfully
     volumes:
       - ../fta-database/expand-realistic-data.js:/seed/expand-realistic-data.js:ro
