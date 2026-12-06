@@ -8,6 +8,7 @@ import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
+import org.springframework.data.mongodb.core.index.Indexed;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -48,4 +49,7 @@ public class Contract {
     @NotNull
     @Min(800000)
     private double salary;
+
+    @Indexed(unique = true, sparse = true)
+    private String transferId;
 }
