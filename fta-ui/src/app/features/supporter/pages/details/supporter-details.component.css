@@ -633,3 +633,124 @@
   color: #81979c;
   font-size: 0.75rem;
 }
+
+
+/* Builder + Supporter spacing and focused motion polish */
+:host :is(
+  .stats-grid,
+  .manager-stats,
+  .player-stats,
+  .supporter-stats,
+  .entity-grid,
+  .manager-tournament-grid,
+  .supporter-grid,
+  .dashboard-columns,
+  .team-dashboard-grid,
+  .content-grid,
+  .cards-grid
+) {
+  column-gap: clamp(1.1rem, 2vw, 1.55rem);
+  row-gap: clamp(1.2rem, 2.2vw, 1.7rem);
+}
+
+:host :is(.panel-card, .supporter-card, .stat-card, .supporter-stat, .entity-card) {
+  min-width: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.28s ease,
+    box-shadow 0.32s ease,
+    background 0.28s ease;
+}
+
+:host :is(.panel-card, .supporter-card, .stat-card, .supporter-stat, .entity-card):hover {
+  transform: translateY(-4px);
+  border-color: rgba(184, 245, 106, 0.3);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
+}
+
+/* Builder details: staged profile, metric and portfolio reveal */
+:host .team-page .hero-match {
+  animation: builder-hero-reveal 0.72s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+:host .team-page .stats-grid > .stat-card {
+  animation: builder-card-reveal 0.58s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+:host .team-page .stats-grid > .stat-card:nth-child(2) { animation-delay: 70ms; }
+:host .team-page .stats-grid > .stat-card:nth-child(3) { animation-delay: 140ms; }
+:host .team-page .stats-grid > .stat-card:nth-child(4) { animation-delay: 210ms; }
+
+:host .team-page .dashboard-columns > .panel-card {
+  animation: builder-card-reveal 0.62s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+:host .team-page .dashboard-columns > .panel-card:nth-child(2) { animation-delay: 110ms; }
+
+:host .team-page .contract-line {
+  transition: background 0.22s ease, padding 0.22s ease, border-color 0.22s ease;
+}
+:host .team-page .contract-line:hover {
+  padding-inline: 0.55rem;
+  border-radius: 9px;
+  background: rgba(184, 245, 106, 0.045);
+}
+
+/* Supporter details: profile identity, metrics and location reveal */
+:host .supporter-heading {
+  animation: builder-hero-reveal 0.58s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+:host .supporter-card {
+  animation: builder-card-reveal 0.62s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+:host .supporter-stats > * {
+  animation: builder-card-reveal 0.58s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+:host .supporter-stats > *:nth-child(2) { animation-delay: 80ms; }
+:host .supporter-stats > *:nth-child(3) { animation-delay: 160ms; }
+:host .supporter-profile-mark {
+  box-shadow: 0 12px 30px rgba(184, 245, 106, 0.16);
+  animation: supporter-mark-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+:host .supporter-map {
+  animation: builder-card-reveal 0.7s 120ms ease both;
+}
+:host .supporter-map-pin {
+  animation: supporter-pin-pulse 2.8s 0.7s ease-in-out infinite;
+}
+
+@keyframes builder-hero-reveal {
+  from { opacity: 0; transform: translateY(18px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes builder-card-reveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes supporter-mark-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.88) rotate(-5deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+@keyframes supporter-pin-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 243, 106, 0.28); }
+  50% { box-shadow: 0 0 0 12px rgba(201, 243, 106, 0); }
+}
+
+@media (max-width: 720px) {
+  :host :is(.stats-grid, .manager-stats, .player-stats, .supporter-stats) {
+    column-gap: 0.85rem;
+    row-gap: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host .team-page .hero-match,
+  :host .team-page .stats-grid > .stat-card,
+  :host .team-page .dashboard-columns > .panel-card,
+  :host .supporter-heading,
+  :host .supporter-card,
+  :host .supporter-stats > *,
+  :host .supporter-profile-mark,
+  :host .supporter-map,
+  :host .supporter-map-pin {
+    animation: none !important;
+  }
+}
