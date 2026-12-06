@@ -98,7 +98,7 @@
     const transferIds = [];
     const teamColors = colors[teamIndex % colors.length];
 
-    const managerName = firstNames[(teamIndex * 7) % firstNames.length] + " " + lastNames[(teamIndex * 11) % lastNames.length];
+    const managerName = firstNames[(teamIndex * 7) % firstNames.length] + " " + lastNames[(teamIndex * 11) % lastNames.length] + (teamIndex >= 50 ? " " + String(n).padStart(3, "0") : "");
     managers.push({
       _id: managerId, name: managerName, yearOfBirth: 1965 + (teamIndex % 21),
       nationality: nationalities[teamIndex % nationalities.length], careerStatus: "ACTIVE",
@@ -187,7 +187,7 @@
     }
 
     playerIdsByTeam.set(teamId, roster);
-    const creationYear = 1880 + (teamIndex % 130);
+    const creationYear = 1890 + (teamIndex % 120);
     const team = {
       _id: teamId, name: teamName, city: city, ranking: n,
       creationDate: new Date(Date.UTC(creationYear, 0, 1)),
@@ -246,7 +246,7 @@
     const kickoffHour = [14,15,17,18,19,20][matchCounter % 6];
     const matchTime = atTime(matchDate, kickoffHour, 0);
     const completed = day(matchDate) < day(NOW);
-    const seed = matchCounter * 19 + tournament.id.length * 7;
+    const seed = matchCounter * 19 + tournament._id.length * 7;
     let homeGoals = (seed * 7 + 3) % 5;
     let awayGoals = (seed * 11 + 1) % 5;
     if (knockout && homeGoals === awayGoals) homeGoals = (homeGoals + 1) % 5;
@@ -257,7 +257,7 @@
     const matchDoc = {
       _id: matchId, date: day(matchDate), time: matchTime, type: matchType,
       weather: ["Clear","Partly cloudy","Overcast","Light rain"][matchCounter % 4],
-      tournamentId: tournament.id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
+      tournamentId: tournament._id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
       refereeId: refereeId, stadiumId: stadiumId, round: round, matchNumber: matchNumber,
       status: status, resultId: resultId, delayReason: postponed ? "Weather and pitch safety assessment" : null,
       originalDate: postponed ? day(matchDate) : null, originalTime: postponed ? matchTime : null,
@@ -296,11 +296,13 @@
       homeRoster.forEach((playerId, slot) => addParticipation(playerId, homeTeamId, slot, homeScorers[slot]));
       awayRoster.forEach((playerId, slot) => addParticipation(playerId, awayTeamId, slot, awayScorers[slot]));
 
+      let localEventSequence = 0;
       const emitEvent = (type, minute, teamId, playerId, description, metadata) => {
         eventCounter++;
+        localEventSequence++;
         const occurredAt = new Date(matchTime.getTime() + minute * 60000);
         matchEvents.push({
-          _id: id("78", eventCounter), sequence: eventCounter, matchId: matchId,
+          _id: id("78", eventCounter), sequence: localEventSequence, matchId: matchId,
           tournamentId: tournament.id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
           teamId: teamId || null, playerId: playerId || null, relatedPlayerId: null,
           type: type, period: minute <= 45 ? "FIRST_HALF" : "SECOND_HALF",
@@ -321,7 +323,7 @@
     } else {
       eventCounter++;
       matchEvents.push({
-        _id: id("78", eventCounter), sequence: eventCounter, matchId: matchId,
+        _id: id("78", eventCounter), sequence: 1, matchId: matchId,
         tournamentId: tournament.id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
         teamId: null, playerId: null, relatedPlayerId: null,
         type: postponed ? "MATCH_POSTPONED" : "MATCH_SCHEDULED", period: "PRE_MATCH",
@@ -380,13 +382,13 @@
     const tournamentTeamIds = [];
     for (let j = 0; j < teamCount; j++) tournamentTeamIds.push(id("65", ((teamStart + j) % 300) + 1));
     const startDate = addDays(new Date("2024-01-01T00:00:00.000Z"), tournamentIndex * 4);
-    const endDate = addDays(startDate, 21);
+    const endDate = addDays(startDate, 28);
     const status = endDate < NOW ? "COMPLETED" :
       (startDate <= NOW ? "IN_PROGRESS" :
         (startDate.getTime() - NOW.getTime() <= 45 * DAY ? "REGISTRATION" : "DRAFT"));
     const tournamentId = id("6c", n);
     const tournament = {
-      id: tournamentId, name: cities[tournamentIndex % cities.length] + " " +
+      _id: tournamentId, name: cities[tournamentIndex % cities.length] + " " +
         (format === "ROUND_ROBIN" ? "Regional League" : "Champions Cup") + " " + String(2024 + Math.floor(tournamentIndex * 4 / 365)),
       type: format === "ROUND_ROBIN" ? "LEAGUE" : "CUP", format: format,
       nbrTeams: teamCount, dateStart: day(startDate), dateEnd: day(endDate),
@@ -438,8 +440,8 @@
         (b[1].goalsFor - a[1].goalsFor) ||
         a[0].localeCompare(b[0])
       ).map(entry => entry[0]));
-      const semiOne = addMatch(tournament, ranked[0][0], ranked[1][1], addDays(startDate, 14), "Semi-final 1", "SEMI_FINAL", null, ++localMatchNumber, true);
-      const semiTwo = addMatch(tournament, ranked[1][0], ranked[0][1], addDays(startDate, 14), "Semi-final 2", "SEMI_FINAL", null, ++localMatchNumber, true);
+      const semiOne = addMatch(tournament, ranked[0][0], ranked[1][1], addDays(startDate, 20), "Semi-final 1", "SEMI_FINAL", null, ++localMatchNumber, true);
+      const semiTwo = addMatch(tournament, ranked[1][0], ranked[0][1], addDays(startDate, 20), "Semi-final 2", "SEMI_FINAL", null, ++localMatchNumber, true);
       const predictedWinner = (match, home, away) => {
         if (match.result && match.result.winnerTeamId) return match.result.winnerTeamId;
         return home.localeCompare(away) <= 0 ? home : away;
@@ -448,8 +450,8 @@
       const winnerTwo = predictedWinner(semiTwo, ranked[1][0], ranked[0][1]);
       const loserOne = winnerOne === ranked[0][0] ? ranked[1][1] : ranked[0][0];
       const loserTwo = winnerTwo === ranked[1][0] ? ranked[0][1] : ranked[1][0];
-      addMatch(tournament, loserOne, loserTwo, addDays(startDate, 18), "Third-place match", "THIRD_PLACE", null, ++localMatchNumber, true);
-      addMatch(tournament, winnerOne, winnerTwo, addDays(startDate, 20), "Final", "FINAL", null, ++localMatchNumber, true);
+      addMatch(tournament, loserOne, loserTwo, addDays(startDate, 24), "Third-place match", "THIRD_PLACE", null, ++localMatchNumber, true);
+      addMatch(tournament, winnerOne, winnerTwo, addDays(startDate, 27), "Final", "FINAL", null, ++localMatchNumber, true);
     }
 
     groupsForTournament.forEach(group => {
