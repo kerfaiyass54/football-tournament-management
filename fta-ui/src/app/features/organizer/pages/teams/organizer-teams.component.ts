@@ -31,7 +31,7 @@ export class OrganizerTeamsComponent implements OnInit {
 
   ngOnInit(): void {
     this.organizerId = this.route.snapshot.queryParamMap.get("organizerId") ?? "";
-    if (!this.organizerId) { this.error = "Open team assignment with an organizerId query parameter."; return; }
+    if (!this.organizerId) { this.error = "Open team assignment from your organizer workspace to manage tournament registrations."; return; }
     this.loading = true;
     this.api.tournaments().subscribe({
       next: (rows) => {
