@@ -15,6 +15,38 @@ jobs:
   test:
     name: Test and package ${{ matrix.service }} service
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fta_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fta_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SPRING_CLOUD_CONFIG_ENABLED: "false"
+      SPRING_CLOUD_CONFIG_IMPORT_CHECK_ENABLED: "false"
+      EUREKA_CLIENT_ENABLED: "false"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/fta_ci
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATA_MONGODB_URI: mongodb://localhost:27017/fta_ci
+      GEMINI_API_KEY: ci-test-key
     strategy:
       fail-fast: false
       matrix:
@@ -54,5 +86,5 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Compile Maven module
+      - name: Test and package Maven module
         run: mvn --batch-mode --no-transfer-progress -f ${{ matrix.pom }} verify
