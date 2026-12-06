@@ -50,4 +50,9 @@ public class Participation {
 
     private Instant updatedAt;
     private Instant eventPublishedAt;
+
+    // Agent prediction is stored separately; referee rating remains authoritative.
+    private Double predictedRating;
+    private String ratingModelVersion;
+    private Instant agentCalculatedAt;
 }
