@@ -1,6 +1,7 @@
 package com.kerfaiyassine.train.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.kerfaiyassine.train.dtos.TrainingCompletionRequest;
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
 import com.kerfaiyassine.train.events.TrainingScheduleEventPublisher;
@@ -8,6 +9,7 @@ import com.kerfaiyassine.train.repositories.FieldRepository;
 import com.kerfaiyassine.train.repositories.TrainingRepository;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -60,6 +62,21 @@ public class TrainingService {
         }
         Training saved = trainingRepository.save(training);
         scheduleEventPublisher.publish("TRAINING_CREATED", saved);
+        return saved;
+    }
+
+    public Training completeTraining(String trainingId, TrainingCompletionRequest request) {
+        Training training = trainingRepository.findById(trainingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Training not found"));
+        if (training.getStatus() == TrainingStatus.COMPLETED)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Training is already completed");
+        if (request.containsInjury() && (!StringUtils.hasText(request.playerId())
+                || !StringUtils.hasText(request.injuryType()) || request.injuryDuration() == null))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "playerId, injuryType and injuryDuration must be provided together");
+        training.setStatus(TrainingStatus.COMPLETED);
+        Training saved = trainingRepository.save(training);
+        scheduleEventPublisher.publishCompleted(saved, request);
         return saved;
     }
 
