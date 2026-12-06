@@ -1,0 +1,16 @@
+<section class="builder-calendar">
+  <header class="page-heading"><div><span class="eyebrow">BUILDER WORKSPACE / FINISHING SCHEDULE</span><h1>Finishing calendar<span>.</span></h1><p class="page-subtitle">Track planned, active and completed construction and venue finishing operations across your linked stadiums.</p></div><div class="calendar-kpis"><span><b>{{upcoming}}</b> active / planned</span><span><b>{{completed}}</b> completed</span></div></header>
+  @if(error){<p class="calendar-error" role="alert">{{error}}</p>}
+  <section class="calendar-panel">
+    <div class="calendar-toolbar"><div class="month-switch"><button type="button" (click)="previous()" aria-label="Previous month">‹</button><h2>{{monthLabel}}</h2><button type="button" (click)="next()" aria-label="Next month">›</button></div><div class="calendar-actions"><button type="button" (click)="today()">Today</button><button type="button" (click)="load()">Refresh</button></div></div>
+    @if(loading){<div class="calendar-empty">Loading finishing operations…</div>}
+    @else {<div class="calendar-grid"><div class="weekday" *ngFor="let day of weekdays">{{day}}</div>
+      @for(cell of cells;track cell.key){<div class="calendar-cell" [class.outside]="!cell.inMonth" [class.today]="cell.today"><span class="day-number">{{cell.day}}</span>
+        @for(op of cell.operations;track op.id){<article class="calendar-event" [class.completed]="op.status==='COMPLETED'" [class.active]="op.status==='IN_PROGRESS'"><b>{{op.startTime | date:'shortTime'}}</b><span>{{op.name}}</span><small>{{op.stadiumName}} · {{label(op.status)}}</small></article>}
+      </div>}</div>}
+  </section>
+  <section class="calendar-panel agenda"><div class="panel-heading"><div><span class="eyebrow">UPCOMING WORK</span><h2>Finishing operations</h2></div><span class="subtle-count">{{operations.length}} records</span></div>
+    @for(op of operations;track op.id){<article class="agenda-row"><div class="agenda-date"><b>{{op.startTime | date:'dd'}}</b><small>{{op.startTime | date:'MMM'}}</small></div><div class="agenda-copy"><b>{{op.name}}</b><span>{{op.stadiumName}} · {{op.city}} · {{label(op.type)}}</span><small>{{op.startTime | date:'medium'}} – {{op.endTime | date:'shortTime'}}</small></div><span class="status-pill">{{label(op.status)}}</span></article>}
+    @empty { @if(!loading){<p class="calendar-empty">No finishing operations are scheduled for your linked stadiums.</p>} }
+  </section>
+</section>
