@@ -1,3 +1,4 @@
+import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
@@ -7,6 +8,7 @@ import { PlayerWorkspaceApi } from "../../core/player-workspace.api";
 @Component({
   selector: "app-player-details",
   standalone: true,
+  imports: [CommonModule],
   templateUrl: "./player-details.component.html",
   styleUrl: "./player-details.component.css",
 })
@@ -31,6 +33,8 @@ export class PlayerDetailsComponent implements OnInit {
       this.load(playerId);
     });
   }
+
+  label(value: string | null | undefined): string { return (value ?? "Not provided").split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" "); }
 
   private load(playerId: string): void {
     this.loading = true; this.error = "";
