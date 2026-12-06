@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { forkJoin } from "rxjs";
 import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
 
@@ -18,6 +19,7 @@ interface RefereeOption { id: string; name: string; level: string; }
 export class OrganizerRefereeAssignmentsComponent implements OnInit {
   private readonly api = inject(OrganizerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   tournaments: TournamentOption[] = [];
   referees: RefereeOption[] = [];
   matches: any[] = [];
@@ -29,7 +31,7 @@ export class OrganizerRefereeAssignmentsComponent implements OnInit {
   success = "";
 
   ngOnInit(): void {
-    const organizerId = this.route.snapshot.queryParamMap.get("organizerId");
+    const organizerId = this.actorIdentity.resolve("organizer", this.route.snapshot.queryParamMap.get("organizerId"));
     if (!organizerId) { this.error = "Open referee assignments with an organizerId query parameter."; return; }
     this.loading = true;
     forkJoin({ tournaments: this.api.tournaments(), referees: this.api.referees() }).subscribe({

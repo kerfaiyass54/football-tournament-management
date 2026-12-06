@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../shared/services/actor-identity.service";
 import { BuilderWorkspaceApi } from "../core/builder-workspace.api";
 
 interface FieldRecord { id: string; city: string; builderId?: number | string | null; }
@@ -16,6 +17,7 @@ interface FieldRecord { id: string; city: string; builderId?: number | string | 
 export class FieldsPage implements OnInit {
   private readonly api = inject(BuilderWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   builderId = 0;
   fields: FieldRecord[] = [];
   linkedIds = new Set<string>();
@@ -28,7 +30,7 @@ export class FieldsPage implements OnInit {
   creating = false;
 
   ngOnInit(): void {
-    this.builderId = Number(this.route.snapshot.queryParamMap.get("builderId"));
+    this.builderId = Number(this.actorIdentity.resolve("builder", this.route.snapshot.queryParamMap.get("builderId")));
     if (!Number.isInteger(this.builderId) || this.builderId <= 0) {
       this.error = "Open field management from your builder workspace to manage your assigned training facilities.";
       return;

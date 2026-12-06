@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../shared/services/actor-identity.service";
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { OperationFormComponent } from "../stadiums-page/operation-form.component";
@@ -16,6 +17,7 @@ export class OperationsPage implements OnInit {
   private readonly stadiumService = inject(StadiumService);
   private readonly api = inject(BuilderWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   builderId = 0;
   stadiums: Stadium[] = [];
   workOrders: WorkOrder[] = [];
@@ -30,7 +32,7 @@ export class OperationsPage implements OnInit {
   successMessage = "";
 
   ngOnInit(): void {
-    this.builderId = Number(this.route.snapshot.queryParamMap.get("builderId"));
+    this.builderId = Number(this.actorIdentity.resolve("builder", this.route.snapshot.queryParamMap.get("builderId")));
     if (!Number.isInteger(this.builderId) || this.builderId <= 0) { this.loading = false; this.error = "Open operations management from your builder workspace to manage your assigned venues."; return; }
     this.loadData();
   }
