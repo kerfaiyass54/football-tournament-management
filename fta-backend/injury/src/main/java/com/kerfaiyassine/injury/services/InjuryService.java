@@ -45,7 +45,7 @@ public class InjuryService {
     }
 
     @Transactional
-    public Injury recordFromEvent(String sourceEventId, String playerId, String injuryType, Integer duration, LocalDate date) {
+    public Injury recordFromEvent(String sourceEventId, String playerId, String expectedTeamId, String injuryType, Integer duration, LocalDate date) {
         if (sourceEventId == null || sourceEventId.isBlank() || playerId == null || playerId.isBlank()
                 || injuryType == null || injuryType.isBlank() || duration == null || duration <= 0) {
             throw new IllegalArgumentException("A generated injury requires event, player, type and positive duration");
@@ -53,8 +53,10 @@ public class InjuryService {
         return repository.findBySourceEventId(sourceEventId).orElseGet(() -> {
             JsonNode player = clients.build().get().uri(playerUrl + "/player/{id}", playerId)
                     .retrieve().body(JsonNode.class);
-            if (player == null || player.path("teamId").asText().isBlank()) {
-                throw new IllegalArgumentException("Generated injury player must belong to a team");
+            String actualTeamId = player == null ? "" : player.path("teamId").asText();
+            if (actualTeamId.isBlank() || (expectedTeamId != null && !expectedTeamId.isBlank()
+                    && !expectedTeamId.equals(actualTeamId))) {
+                throw new IllegalArgumentException("Generated injury player must belong to the event team");
             }
             Injury injury = Injury.builder()
                     .sourceEventId(sourceEventId)
