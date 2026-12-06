@@ -19,7 +19,7 @@ export const API_CONFIG = {
     manager: `${SERVICE_BASE_URLS.manager}/manager`,
     organizer: `${SERVICE_BASE_URLS.organizer}/organizer`,
     referee: `${SERVICE_BASE_URLS.referee}/referee`,
-    supporter: `${SERVICE_BASE_URLS.supporter}/supporters`,
+    supporter: SERVICE_BASE_URLS.supporter,
     tournament: `${SERVICE_BASE_URLS.tournament}/tournaments`,
     match: SERVICE_BASE_URLS.match,
     ticket: `${SERVICE_BASE_URLS.ticket}/tickets`,
