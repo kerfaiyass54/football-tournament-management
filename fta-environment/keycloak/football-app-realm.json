@@ -1,0 +1,47 @@
+{
+  "realm": "football-app",
+  "enabled": true,
+  "displayName": "Football Tournament Management",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "clients": [
+    {
+      "clientId": "fta-ui",
+      "name": "Football Tournament Angular UI",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "protocol": "openid-connect",
+      "attributes": {"pkce.code.challenge.method": "S256"}
+    },
+    {
+      "clientId": "user-management-admin",
+      "name": "User Management Admin API",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "change-me",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    }
+  ],
+  "roles": {
+    "realm": [
+      {"name":"ADMIN","description":"Platform administrator"},
+      {"name":"ORGANIZER","description":"Tournament organizer"},
+      {"name":"TEAM","description":"Team representative"},
+      {"name":"PLAYER","description":"Player"},
+      {"name":"MANAGER","description":"Team manager"},
+      {"name":"REFEREE","description":"Match referee"},
+      {"name":"SUPPORTER","description":"Supporter"},
+      {"name":"BUILDER","description":"Stadium builder"}
+    ]
+  }
+}
