@@ -22,4 +22,5 @@ export const SERVICE_BASE_URLS = {
   platformAnalytics: "http://localhost:8020",
   aiExplainer: "http://localhost:8021",
   tournamentStatistics: "http://localhost:8033",
+  teamStatistics: "http://localhost:8032",
 } as const;
