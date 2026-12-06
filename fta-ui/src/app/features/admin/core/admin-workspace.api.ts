@@ -67,6 +67,7 @@ export class AdminWorkspaceApi {
   players(page = 0, size = 20): Observable<PageResponse<PlayerRecord>> {
     return this.http.get<PageResponse<PlayerRecord>>(`${this.playersUrl}/`, { params: new HttpParams().set("page", page).set("size", size) });
   }
+  getPlayer(id: string): Observable<PlayerRecord> { return this.http.get<PlayerRecord>(`${this.playersUrl}/${encodeURIComponent(id)}`); }
   createPlayer(request: PlayerUpsertRequest): Observable<PlayerRecord> { return this.http.post<PlayerRecord>(`${this.playersUrl}/`, request); }
   updatePlayer(id: string, request: PlayerUpsertRequest): Observable<PlayerRecord> { return this.http.put<PlayerRecord>(`${this.playersUrl}/${encodeURIComponent(id)}`, request); }
   deletePlayer(id: string): Observable<void> { return this.http.delete<void>(`${this.playersUrl}/${encodeURIComponent(id)}`); }
@@ -75,6 +76,7 @@ export class AdminWorkspaceApi {
   teams(page = 0, size = 20): Observable<PageResponse<TeamRecord>> {
     return this.http.get<PageResponse<TeamRecord>>(this.teamsUrl, { params: new HttpParams().set("page", page).set("size", size) });
   }
+  getTeam(id: string): Observable<TeamRecord> { return this.http.get<TeamRecord>(`${this.teamsUrl}/${encodeURIComponent(id)}`); }
   createTeam(request: TeamCreationRequest): Observable<TeamRecord> { return this.http.post<TeamRecord>(this.teamsUrl, request); }
   updateTeam(id: string, request: TeamCreationRequest): Observable<TeamRecord> { return this.http.put<TeamRecord>(`${this.teamsUrl}/${encodeURIComponent(id)}`, request); }
   deleteTeam(id: string): Observable<void> { return this.http.delete<void>(`${this.teamsUrl}/${encodeURIComponent(id)}`); }
@@ -82,6 +84,7 @@ export class AdminWorkspaceApi {
   managers(page = 0, size = 20): Observable<PageResponse<ManagerRecord>> {
     return this.http.get<PageResponse<ManagerRecord>>(`${this.managersUrl}/`, { params: new HttpParams().set("page", page).set("size", size) });
   }
+  getManager(id: string): Observable<ManagerRecord> { return this.http.get<ManagerRecord>(`${this.managersUrl}/${encodeURIComponent(id)}`); }
   createManager(request: ManagerCreationRequest): Observable<ManagerRecord> { return this.http.post<ManagerRecord>(`${this.managersUrl}/`, request); }
   updateManager(id: string, request: Partial<ManagerRecord>): Observable<ManagerRecord> { return this.http.put<ManagerRecord>(`${this.managersUrl}/${encodeURIComponent(id)}`, request); }
   deleteManager(id: string): Observable<void> { return this.http.delete<void>(`${this.managersUrl}/${encodeURIComponent(id)}`); }
@@ -90,6 +93,7 @@ export class AdminWorkspaceApi {
   referees(page = 0, size = 20): Observable<PageResponse<RefereeRecord>> {
     return this.http.get<PageResponse<RefereeRecord>>(this.refereesUrl, { params: new HttpParams().set("page", page).set("size", size) });
   }
+  getReferee(id: number): Observable<RefereeRecord> { return this.http.get<RefereeRecord>(`${this.refereesUrl}/${id}`); }
   createReferee(request: RefereeUpsertRequest): Observable<RefereeRecord> { return this.http.post<RefereeRecord>(`${this.refereesUrl}/`, request); }
   updateReferee(id: number, request: RefereeUpsertRequest): Observable<RefereeRecord> { return this.http.put<RefereeRecord>(`${this.refereesUrl}/${id}`, request); }
   deleteReferee(id: number): Observable<void> { return this.http.delete<void>(`${this.refereesUrl}/${id}`); }
@@ -97,6 +101,7 @@ export class AdminWorkspaceApi {
   organizers(page = 0, size = 20): Observable<PageResponse<OrganizerRecord>> {
     return this.http.get<PageResponse<OrganizerRecord>>(`${this.organizersUrl}/`, { params: new HttpParams().set("page", page).set("size", size) });
   }
+  getOrganizer(id: number): Observable<OrganizerRecord> { return this.http.get<OrganizerRecord>(`${this.organizersUrl}/${id}`); }
   createOrganizer(name: string): Observable<unknown> { return this.http.post(this.organizersUrl, null, { params: new HttpParams().set("name", name) }); }
   updateOrganizer(id: number, name: string): Observable<void> { return this.http.put<void>(`${this.organizersUrl}/${id}`, { name }); }
   deleteOrganizer(id: number): Observable<void> { return this.http.delete<void>(`${this.organizersUrl}/${id}`); }
@@ -104,6 +109,7 @@ export class AdminWorkspaceApi {
   supporters(page = 0, size = 20): Observable<PageResponse<SupporterRecord>> {
     return this.http.get<PageResponse<SupporterRecord>>(`${this.supporterServiceUrl}/page`, { params: new HttpParams().set("page", page).set("size", size) });
   }
+  getSupporter(id: string): Observable<SupporterRecord> { return this.http.get<SupporterRecord>(`${this.supporterServiceUrl}/supporter/${encodeURIComponent(id)}`); }
   createSupporter(request: SupporterUpsertRequest): Observable<SupporterRecord> { return this.http.post<SupporterRecord>(`${this.supporterServiceUrl}/supporter`, request); }
   updateSupporter(id: string, request: SupporterUpsertRequest): Observable<SupporterRecord> { return this.http.put<SupporterRecord>(`${this.supporterServiceUrl}/supporter/${encodeURIComponent(id)}`, request); }
   deleteSupporter(id: string): Observable<void> { return this.http.delete<void>(`${this.supporterServiceUrl}/supporter/${encodeURIComponent(id)}`); }
@@ -111,6 +117,7 @@ export class AdminWorkspaceApi {
   builders(page = 0, size = 20): Observable<PageResponse<BuilderRecord>> {
     return this.http.get<PageResponse<BuilderRecord>>(`${this.buildersUrl}/`, { params: new HttpParams().set("page", page).set("size", size) });
   }
+  getBuilder(id: number): Observable<BuilderRecord> { return this.http.get<BuilderRecord>(`${this.buildersUrl}/${id}`); }
   createBuilder(request: BuilderUpsertRequest): Observable<BuilderRecord> { return this.http.post<BuilderRecord>(`${this.buildersUrl}/`, request); }
   updateBuilder(id: number, request: BuilderUpsertRequest): Observable<BuilderRecord> { return this.http.put<BuilderRecord>(`${this.buildersUrl}/${id}`, request); }
   deleteBuilder(id: number): Observable<void> { return this.http.delete<void>(`${this.buildersUrl}/${id}`); }
