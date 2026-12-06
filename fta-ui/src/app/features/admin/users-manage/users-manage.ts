@@ -42,7 +42,7 @@ export class UsersManage implements OnInit {
   private readonly usersUrl = API_CONFIG.services.identity;
 
   readonly roleOptions = ["ADMIN", "ORGANIZER", "TEAM", "PLAYER", "MANAGER", "REFEREE", "SUPPORTER", "BUILDER"];
-  readonly actorOptions = ["ORGANIZER", "TEAM", "PLAYER", "MANAGER", "REFEREE", "SUPPORTER", "BUILDER"];
+  readonly actorOptions = ["ADMIN", "ORGANIZER", "TEAM", "PLAYER", "MANAGER", "REFEREE", "SUPPORTER", "BUILDER"];
   users: UserAccount[] = [];
   loading = true;
   saving = false;
