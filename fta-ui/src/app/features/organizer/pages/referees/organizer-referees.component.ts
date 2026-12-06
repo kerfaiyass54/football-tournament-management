@@ -10,7 +10,7 @@ interface RefereeRow { id: string; name: string; nationality: string; assignedMa
 export class OrganizerRefereesComponent implements OnInit {
  private readonly api=inject(OrganizerWorkspaceApi); private readonly route=inject(ActivatedRoute);
  organizerId=""; items:RefereeRow[]=[]; search=""; loading=false; error="";
- ngOnInit():void {this.route.queryParamMap.subscribe(params=>{this.organizerId=params.get("organizerId")??"";if(!this.organizerId){this.error="Open the referee directory with an organizerId query parameter.";return;}this.load();});}
+ ngOnInit():void {this.route.queryParamMap.subscribe(params=>{this.organizerId=params.get("organizerId")??"";if(!this.organizerId){this.error="Open the referee directory from your organizer workspace to view officials for your tournaments.";return;}this.load();});}
  load():void {this.loading=true;this.error="";forkJoin({tournaments:this.api.tournaments(),referees:this.api.referees().pipe(catchError(()=>of({content:[]})))}).subscribe({
   next:({tournaments,referees})=>{const owned=(tournaments as any[]??[]).filter(t=>String(t.organizerId)===this.organizerId);const raw=Array.isArray(referees)?referees:referees?.content??[];
    const refs: RefereeRow[] = raw.map((r: any): RefereeRow => ({id:String(r.id??r.Id),name:r.name??"Unnamed referee",nationality:r.nationality??"",assignedMatches:0}));
