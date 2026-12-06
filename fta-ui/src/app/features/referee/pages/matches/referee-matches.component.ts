@@ -16,6 +16,7 @@ export class RefereeMatchesComponent implements OnInit {
   matches: RefereeMatchDetails[] = [];
   loading = false;
   error = "";
+  statusLabel(value: string): string { return value.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase()); }
   ngOnInit(): void {
     const refereeId = this.actorIdentity.resolve("referee", this.route.snapshot.queryParamMap.get("refereeId"));
     if (!refereeId) { this.error = "Open matches from your referee workspace to review your assignments."; return; }
