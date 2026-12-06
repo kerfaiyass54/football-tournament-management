@@ -51,7 +51,7 @@ public class ManagerCareerLegacyMigration implements ApplicationRunner {
             CareerStatus status = switch (String.valueOf(offer.get("status")).toUpperCase()) {
                 case "ACCEPTED" -> CareerStatus.ACCEPTED;
                 case "REJECTED", "REFUSED" -> CareerStatus.REFUSED;
-                case "CANCELLED" -> CareerStatus.CANCELLED;
+                case "CANCELLED", "WITHDRAWN" -> CareerStatus.CANCELLED;
                 default -> CareerStatus.PENDING;
             };
             Career career = Career.builder()
