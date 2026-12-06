@@ -6,7 +6,7 @@ export interface AdminLocation { id: string; city: string; street: string; numbe
 @Injectable({ providedIn: "root" })
 export class AdminWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "http://localhost:8092/admin";
+  private readonly baseUrl = "/proxy-admin/admin";
   users(page = 0, size = 25, search = ""): Observable<AdminUser[]> {
     let params = new HttpParams().set("page", page).set("size", size);
     if (search.trim()) params = params.set("search", search.trim());
