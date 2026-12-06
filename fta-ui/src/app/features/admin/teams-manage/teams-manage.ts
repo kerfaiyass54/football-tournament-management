@@ -2,7 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { PaginatedTableComponent, TableColumn } from "../../../shared/components/paginated-table/paginated-table.component";
 import { AdminRecordEditorComponent, AdminEditorField } from "../shared/admin-record-editor.component";
-import { AdminWorkspaceApi } from "../core/admin-workspace.api";
+import { AdminWorkspaceApi, TeamRankingRecord } from "../core/admin-workspace.api";
 
 @Component({
   selector: "app-teams-manage",
@@ -23,6 +23,7 @@ export class TeamsManage implements OnInit {
   ];
   private readonly api = inject(AdminWorkspaceApi);
   teams: any[] = [];
+  topTeams: TeamRankingRecord[] = [];
   loading = false;
   saving = false;
   error = "";
@@ -33,7 +34,8 @@ export class TeamsManage implements OnInit {
   editingId: string | number | null = null;
   editorValue: Record<string, unknown> = {name:"",city:"",establishYear:new Date().getFullYear(),color1:"#2b6b4b",color2:"#c7f27a",budget:0};
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.loadStats(); }
+  loadStats(): void { this.api.teamRankings(0, 5).subscribe({ next: (response) => this.topTeams = response.content ?? [], error: () => this.topTeams = [] }); }
 
   load(): void {
     this.loading = true;
