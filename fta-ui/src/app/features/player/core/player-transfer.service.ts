@@ -6,7 +6,7 @@ import { PlayerTransferRecord } from "./player-transfer.models";
 @Injectable({ providedIn: "root" })
 export class PlayerTransferService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "http://localhost:8051/transfers";
+  private readonly baseUrl = "/proxy-player/transfers";
 
   getTransfers(playerId: string): Observable<PlayerTransferRecord[]> {
     return this.http.get<PlayerTransferRecord[]>(

@@ -11,7 +11,7 @@ import {
 @Injectable({ providedIn: "root" })
 export class TeamScheduleService {
   private readonly http = inject(HttpClient);
-  private readonly teamUrl = "http://localhost:8054/team";
+  private readonly teamUrl = "/proxy-team/team";
 
   getTeams(): Observable<TeamPage<TeamOption>> {
     return this.http.get<TeamPage<TeamOption>>(

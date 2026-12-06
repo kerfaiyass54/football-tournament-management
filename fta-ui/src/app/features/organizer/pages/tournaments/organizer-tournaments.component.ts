@@ -4,6 +4,7 @@ import { ActivatedRoute } from "@angular/router";
 import { OrganizerDialogComponent } from "../../shared/organizer-dialog.component";
 import { OrganizerTournament, CompetitionStatus } from "../../models/organizer.models";
 import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
+import { AiWorkspaceApi, TournamentStatisticsResponse } from "../../../../shared/services/ai-workspace.api";
 
 @Component({
   selector: "app-organizer-tournaments",
@@ -15,6 +16,7 @@ import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
 export class OrganizerTournamentsComponent implements OnInit {
   readonly Math = Math;
   private readonly api = inject(OrganizerWorkspaceApi);
+  private readonly aiApi = inject(AiWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
   organizerId = "";
   items: OrganizerTournament[] = [];
@@ -38,6 +40,10 @@ export class OrganizerTournamentsComponent implements OnInit {
   dialogOpen = false;
   editing = false;
   draft: OrganizerTournament = this.empty();
+  statisticsFor: string | null = null;
+  tournamentStatistics: TournamentStatisticsResponse | null = null;
+  statisticsLoading = false;
+  statisticsError = "";
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
@@ -141,6 +147,23 @@ export class OrganizerTournamentsComponent implements OnInit {
       next: () => this.load(),
       error: () => this.error = "Tournament cancellation was rejected by the Tournament service.",
     });
+  }
+
+  loadStatistics(tournament: OrganizerTournament): void {
+    this.statisticsFor = tournament.id;
+    this.tournamentStatistics = null;
+    this.statisticsError = "";
+    this.statisticsLoading = true;
+    this.aiApi.tournamentStatistics(tournament.id).subscribe({
+      next: (result) => { this.tournamentStatistics = result; this.statisticsLoading = false; },
+      error: () => { this.statisticsError = "Tournament insights could not be loaded. Check the Python Tournament Statistics service and its upstream APIs."; this.statisticsLoading = false; },
+    });
+  }
+
+  closeStatistics(): void {
+    this.statisticsFor = null;
+    this.tournamentStatistics = null;
+    this.statisticsError = "";
   }
 
   openDraw(tournament: OrganizerTournament): void {

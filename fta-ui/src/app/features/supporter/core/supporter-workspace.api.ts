@@ -9,7 +9,7 @@ export interface SupporterTicketRecord { id: string; homeTeam: string; awayTeam:
 @Injectable({ providedIn: "root" })
 export class SupporterWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "http://localhost:8091/supporters";
+  private readonly baseUrl = "/proxy-supporter/supporters";
   details(id: string): Observable<SupporterDetailsResponse> { return this.http.get<SupporterDetailsResponse>(`${this.baseUrl}/${encodeURIComponent(id)}/details`); }
   locations(): Observable<SupporterLocation[]> { return this.http.get<SupporterLocation[]>(`${this.baseUrl}/locations`); }
   matches(): Observable<unknown> { return this.http.get(`${this.baseUrl}/matches`); }

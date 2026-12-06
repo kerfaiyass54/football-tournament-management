@@ -635,3 +635,62 @@
 }
 
 .draw-panel{margin-top:1.2rem;padding:1.35rem}.draw-panel .panel-heading{align-items:flex-start}.draw-panel .panel-heading p{max-width:760px}.draw-config{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;align-items:end;margin:18px 0}.draw-config>div,.draw-config label{display:grid;gap:7px}.draw-config small,.draw-stadiums p{color:var(--muted,#9eada5);font-size:11px}.draw-config strong{font-size:15px}.draw-config label{color:#c7d2ca;font-size:12px}.draw-stadiums{border-top:1px solid rgba(226,240,232,.08);padding-top:15px}.draw-stadiums h4{margin:0;font-size:14px}.draw-stadiums p{margin:5px 0 12px}.draw-stadium-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}.draw-stadium-grid label{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(226,240,232,.1);border-radius:11px;background:rgba(8,15,17,.4)}.draw-stadium-grid input{width:auto;min-height:auto;accent-color:#b8f56a}.draw-stadium-grid span,.draw-stadium-grid b,.draw-stadium-grid small{display:block}.draw-stadium-grid b{font-size:12px}.draw-stadium-grid small{font-size:10px;color:#91a299}.draw-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.draw-actions button:disabled{opacity:.45;cursor:not-allowed}.row-actions{display:flex;gap:6px;align-items:center}.row-action:disabled{opacity:.35;cursor:not-allowed}@media(max-width:720px){.draw-config{grid-template-columns:1fr}}
+
+
+/* Tournament Statistics agent panel */
+:host .tournament-insights-panel {
+  margin: 1.25rem 0;
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  min-width: 0;
+}
+:host .insights-stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  margin-bottom: 1rem;
+}
+:host .insights-stats-grid .stat-card {
+  display: grid;
+  gap: 0.45rem;
+}
+:host .insights-stats-grid small,
+:host .insights-meta {
+  color: #92a098;
+  font-size: 0.75rem;
+}
+:host .insights-stats-grid strong {
+  color: #e8f4dc;
+  font: 700 1.25rem "Space Grotesk", sans-serif;
+  overflow-wrap: anywhere;
+}
+:host .insights-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgba(226, 240, 232, 0.08);
+}
+:host .insights-meta b { color: #d7edb4; }
+:host .insights-notes {
+  margin: 0.5rem 0 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(168, 149, 255, 0.18);
+  border-radius: 14px;
+  background: rgba(168, 149, 255, 0.045);
+}
+:host .insights-notes h4 {
+  margin: 0 0 0.65rem;
+  color: #d4caff;
+  font: 650 0.9rem "Space Grotesk", sans-serif;
+}
+:host .insights-notes p {
+  display: flex;
+  gap: 0.55rem;
+  margin: 0.45rem 0 0;
+  color: #d5ded7;
+  font-size: 0.8rem;
+}
+:host .insights-notes i { color: #b7a8ff; }
+:host .insights-table-wrap { max-width: 100%; overflow-x: auto; }
+:host .insights-table-wrap .team-table { min-width: 760px; }
+@media (max-width: 720px) {
+  :host .insights-meta { display: grid; }
+}
