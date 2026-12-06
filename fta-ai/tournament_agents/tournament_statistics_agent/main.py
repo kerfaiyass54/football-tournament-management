@@ -7,7 +7,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 TOURNAMENT_SERVICE_URL = os.getenv("TOURNAMENT_SERVICE_URL", "http://localhost:8056")
@@ -42,8 +42,13 @@ def classify_tournament(tournament: dict[str, Any], today: date | None = None) -
     return "UPCOMING"
 
 
-async def get_json(client: httpx.AsyncClient, url: str) -> dict[str, Any] | list[Any]:
-    response = await client.get(url)
+async def get_json(
+    client: httpx.AsyncClient,
+    url: str,
+    authorization: str | None = None,
+) -> dict[str, Any] | list[Any]:
+    headers = {"Authorization": authorization} if authorization else None
+    response = await client.get(url, headers=headers)
     response.raise_for_status()
     return response.json()
 
@@ -69,10 +74,15 @@ def _amount(value: Any) -> Decimal:
         return Decimal("0")
 
 
-async def team_snapshot(client: httpx.AsyncClient, team_id: str, standings: dict[str, Any]) -> dict[str, Any]:
+async def team_snapshot(
+    client: httpx.AsyncClient,
+    team_id: str,
+    standings: dict[str, Any],
+    authorization: str | None = None,
+) -> dict[str, Any]:
     team_result, stats_result = await asyncio.gather(
-        get_json(client, f"{TEAM_SERVICE_URL}/team/{team_id}"),
-        get_json(client, f"{TEAM_SERVICE_URL}/team/{team_id}/statistics"),
+        get_json(client, f"{TEAM_SERVICE_URL}/team/{team_id}", authorization),
+        get_json(client, f"{TEAM_SERVICE_URL}/team/{team_id}/statistics", authorization),
         return_exceptions=True,
     )
     if isinstance(team_result, Exception) or not isinstance(team_result, dict):
@@ -83,7 +93,7 @@ async def team_snapshot(client: httpx.AsyncClient, team_id: str, standings: dict
     stadium_name = "Venue not assigned"
     if stadium_id:
         try:
-            stadium = await get_json(client, f"{STADIUM_SERVICE_URL}/stadiums/{stadium_id}")
+            stadium = await get_json(client, f"{STADIUM_SERVICE_URL}/stadiums/{stadium_id}", authorization)
             if isinstance(stadium, dict):
                 stadium_name = stadium.get("name") or "Venue unavailable"
         except (httpx.HTTPError, ValueError):
@@ -116,12 +126,13 @@ async def health() -> dict[str, str]:
 
 
 @app.get("/ready")
-async def readiness() -> dict[str, bool]:
+async def readiness(request: Request) -> dict[str, bool]:
+    authorization = request.headers.get("Authorization")
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         try:
             await asyncio.gather(
-                get_json(client, f"{TOURNAMENT_SERVICE_URL}/tournaments"),
-                get_json(client, f"{TEAM_SERVICE_URL}/team"),
+                get_json(client, f"{TOURNAMENT_SERVICE_URL}/tournaments", authorization),
+                get_json(client, f"{TEAM_SERVICE_URL}/team", authorization),
             )
         except httpx.HTTPError as exc:
             raise HTTPException(status_code=503, detail="Tournament or Team service is unavailable") from exc
@@ -129,12 +140,13 @@ async def readiness() -> dict[str, bool]:
 
 
 @app.get("/tournaments/{tournament_id}/statistics")
-async def tournament_statistics(tournament_id: str) -> dict[str, Any]:
+async def tournament_statistics(tournament_id: str, request: Request) -> dict[str, Any]:
+    authorization = request.headers.get("Authorization")
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         try:
             tournament, standings = await asyncio.gather(
-                get_json(client, f"{TOURNAMENT_SERVICE_URL}/tournaments/{tournament_id}"),
-                get_json(client, f"{TOURNAMENT_SERVICE_URL}/tournaments/{tournament_id}/standings"),
+                get_json(client, f"{TOURNAMENT_SERVICE_URL}/tournaments/{tournament_id}", authorization),
+                get_json(client, f"{TOURNAMENT_SERVICE_URL}/tournaments/{tournament_id}/standings", authorization),
             )
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code == 404:
@@ -151,7 +163,7 @@ async def tournament_statistics(tournament_id: str) -> dict[str, Any]:
         team_ids = tournament.get("teamIds") or []
         standings_by_team = {str(row.get("teamId")): row for row in standings if isinstance(row, dict)}
         snapshots = await asyncio.gather(
-            *(team_snapshot(client, str(team_id), standings_by_team.get(str(team_id), {})) for team_id in team_ids),
+            *(team_snapshot(client, str(team_id), standings_by_team.get(str(team_id), {}), authorization) for team_id in team_ids),
             return_exceptions=True,
         )
 
