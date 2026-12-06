@@ -11,6 +11,7 @@ export interface TournamentStanding {
   id: string; points: number; ranking: number; goalsFor: number; goalsAgainst: number;
   wins: number; draws: number; losses: number; groupId?: string; teamId: string;
 }
+export interface TournamentResult { id:string; matchId:string; tournamentId:string; homeTeamId:string; awayTeamId:string; homeGoals:number; awayGoals:number; winnerTeamId?:string | null; }
 export interface TournamentMatch {
   id: string; date: string; time: string; homeTeamName: string; awayTeamName: string;
   stadiumName: string; refereeName: string; round: string; status: string;
@@ -26,6 +27,9 @@ export class TeamTournamentDetailsService {
   }
   getStandings(id: string): Observable<TournamentStanding[]> {
     return this.http.get<TournamentStanding[]>(`${API_CONFIG.services.tournament}/${encodeURIComponent(id)}/standings`);
+  }
+  getResults(id:string): Observable<TournamentResult[]> {
+    return this.http.get<TournamentResult[]>(`${API_CONFIG.services.match}/results/tournament/${encodeURIComponent(id)}`);
   }
   getMatches(id: string): Observable<TournamentMatch[]> {
     return this.http.get<TournamentMatch[]>(`${API_CONFIG.services.match}/matches/tournament/${encodeURIComponent(id)}/details`);
