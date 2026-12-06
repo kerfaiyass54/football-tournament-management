@@ -21,13 +21,16 @@ export class PlayerCalendarLiveComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const id = params.get("playerId");
-      if (!id) { this.error = "Open your calendar with a playerId query parameter."; return; }
+      if (!id) { this.error = "Open your calendar from your player profile to see upcoming matches and training sessions."; return; }
       this.loading = true;
       this.api.calendar(id).subscribe({
         next: (entries) => { this.entries = entries ?? []; this.loading = false; },
         error: () => { this.loading = false; this.error = "Your team calendar could not be loaded."; },
       });
     });
+  }
+  label(value: string | null | undefined): string {
+    return (value ?? "").split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
   }
   get filtered(): PlayerTimelineEntry[] { return this.entries.filter((entry) => this.filter === "ALL" || entry.kind === this.filter); }
 }
