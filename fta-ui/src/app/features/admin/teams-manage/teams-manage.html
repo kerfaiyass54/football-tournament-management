@@ -1,1 +1,11 @@
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow">CLUB REGISTRY / ADMIN</div><h1>Team <span>management.</span></h1><p class="page-subtitle">Live records from the Team microservice.</p></div><span class="subtle-count">{{total}} teams</span></section>@if(error){<p class="admin-error">{{error}}</p>}@if(loading){<p>Loading…</p>}<section class="panel-card"><div class="panel-heading"><h3>Registered teams</h3><button class="admin-btn" (click)="load()">Refresh</button></div><div class="table-wrap"><table class="team-table"><thead><tr><th>TEAM</th><th>CITY</th><th>RANK</th><th>SQUAD</th><th>MANAGER</th><th>STADIUM</th><th>BUDGET</th><th>STATUS</th><th></th></tr></thead><tbody>@for(t of teams;track t.id){<tr><td>{{t.name}}</td><td>{{t.city}}</td><td>{{t.rank}}</td><td>{{t.players}}</td><td>{{t.manager}}</td><td>{{t.stadium}}</td><td>{{t.budget}}</td><td>{{t.status}}</td><td><button class="admin-btn danger small" (click)="remove(t)">Delete</button></td></tr>}@empty{<tr><td colspan="9">No records.</td></tr>}</tbody></table></div><div class="admin-pagination"><span>Page {{page+1}} / {{totalPages||1}}</span><button class="admin-btn small" [disabled]="page===0" (click)="previous()">Previous</button><button class="admin-btn small" [disabled]="page+1>=totalPages" (click)="next()">Next</button></div></section></div>
+<div class="team-page admin-entity-page">
+  <section class="page-heading">
+    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / TEAMS</div><h1>Teams<span>.</span></h1><p class="page-subtitle">Team microservice · club registry</p></div>
+    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} teams</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div>
+  </section>
+  @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
+  <section class="panel-card">
+    <div class="panel-heading"><div><span class="eyebrow">LIVE SERVICE DATA</span><h3>Teams directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
+    <app-paginated-table [columns]="columns" [rows]="teams" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowAction)="remove($any($event))" />
+  </section>
+</div>
