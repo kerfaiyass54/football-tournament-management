@@ -12,6 +12,11 @@ import java.util.List;
 @CrossOrigin @RequestMapping("/matches") @RequiredArgsConstructor
 public class MatchController {
  private final MatchService service;
+
+ //use response entity and exception handling to return proper status codes and messages
+ //use meaningful name
+ //match status is managed automatically according to any process
+
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public Match create(@Valid @RequestBody Match m){return service.create(m);}
  @GetMapping public List<Match> all(){return service.all();}
  @GetMapping("/team/{teamId}") public List<Match> teamMatches(@PathVariable String teamId){return service.teamMatches(teamId); }

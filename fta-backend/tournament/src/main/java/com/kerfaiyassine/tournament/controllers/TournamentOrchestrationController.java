@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 @RestController @RequestMapping("/tournaments/{tournamentId}/orchestration") @RequiredArgsConstructor
 public class TournamentOrchestrationController {
+ //those are done automatically according to the results dates and other systems
  private final TournamentOrchestrator orchestrator;
  public record GenerateRequest(int groups,int knockoutQualifiers,List<String> stadiumIds){}
  public record WinnerRequest(int completedMatchNumber,String winnerTeamId){}

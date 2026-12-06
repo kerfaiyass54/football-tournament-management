@@ -15,8 +15,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @CrossOrigin
 public class SupporterPortalController {
+    //this is for the supporter
     private final SupporterPortalService service;
-    @GetMapping("/{id}") public SupporterProfileDTO profile(@PathVariable String id) { return service.profile(id); }
     @PutMapping("/{id}") public SupporterProfileDTO update(@PathVariable String id, @Valid @RequestBody SupporterUpdateRequest request) { return service.update(id, request); }
     @PatchMapping("/{id}/location") public SupporterProfileDTO updateLocation(@PathVariable String id, @Valid @RequestBody LocationUpdateRequest request) { return service.updateLocation(id, request); }
     @GetMapping("/locations") public List<Location> locations() { return service.locations(); }

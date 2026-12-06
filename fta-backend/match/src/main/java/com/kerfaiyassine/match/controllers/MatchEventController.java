@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController @CrossOrigin @RequestMapping("/matches/{matchId}") @RequiredArgsConstructor
 public class MatchEventController {
+ //starting is by the referee
+ //events is for supporters and referee and ame for events
  private final MatchEventService service;
  @PostMapping("/start") public Match start(@PathVariable String matchId){return service.start(matchId);}
  @PostMapping("/events") @ResponseStatus(HttpStatus.CREATED)

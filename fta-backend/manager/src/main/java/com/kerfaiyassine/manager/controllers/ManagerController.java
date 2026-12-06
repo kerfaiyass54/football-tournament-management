@@ -29,6 +29,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 @CrossOrigin("*")
 public class ManagerController {
 
+    //those are all for the admin
+    //changing the statu is done automatically when an action is triggered by organizer, team or manager
+
     private final ManagerService managerService;
 
     public ManagerController(ManagerService managerService) {

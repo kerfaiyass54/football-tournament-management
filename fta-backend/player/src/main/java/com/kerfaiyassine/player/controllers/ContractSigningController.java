@@ -22,6 +22,12 @@ import java.util.List;
 public class ContractSigningController {
     private final ContractSigningService contractService;
 
+    //use response entity and exception handling to return proper status codes and messages
+    //use meaningful name
+    //creating is for the team to create a contract for a player, signing is for the player to sign the contract, and getting is for both the team and the player to get the contract details
+    //the status of contract is managed automatically according to any process, and the team can only create a contract for a player if the player is not already under contract with another team
+    //singing is for the team to sign the contract, and the player can only sign the contract if the contract is in the CREATED status and the player is not already under contract with another team
+    //by player is for players, the other is for teams
     @PostMapping("/players/{playerId}")
     @ResponseStatus(HttpStatus.CREATED)
     public Contract create(@PathVariable String playerId, @Valid @RequestBody ContractSigningRequest request) {

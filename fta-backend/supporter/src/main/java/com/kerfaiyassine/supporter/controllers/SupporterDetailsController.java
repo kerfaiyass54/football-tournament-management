@@ -18,6 +18,8 @@ public class SupporterDetailsController {
     private final SupporterRepository supporters;
     private final LocationRepository locations;
 
+    //use for the supporter details page, to show the supporter information and location information
+
     @GetMapping("/{id}/details")
     public SupporterDetailsResponse details(@PathVariable String id) {
         Supporter supporter = supporters.findById(id)

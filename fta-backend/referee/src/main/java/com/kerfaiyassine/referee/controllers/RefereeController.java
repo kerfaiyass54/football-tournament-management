@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController @RequestMapping("/referee") @CrossOrigin("*")
 public class RefereeController {
 
+    //this is for the admin
     private final RefereeService refereeService;
 
     public RefereeController(RefereeService refereeService) {

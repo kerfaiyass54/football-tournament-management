@@ -15,6 +15,8 @@ import java.time.LocalDate;
 public class TeamScheduleController {
     private final TeamScheduleService scheduleService;
 
+    //this is for the team, it uses kakfa to get dates and events from many services
+
     @GetMapping
     public TeamScheduleResponse getSchedule(
             @PathVariable String teamId,

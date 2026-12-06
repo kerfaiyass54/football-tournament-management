@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 public class TeamTransferController {
     private final TeamTransferService transferService;
 
+    //used by team to get all transfers related to the team, with pagination
+
     @GetMapping
     public JsonNode getTransfers(@PathVariable String teamId,
             @RequestParam(defaultValue = "0") int page,

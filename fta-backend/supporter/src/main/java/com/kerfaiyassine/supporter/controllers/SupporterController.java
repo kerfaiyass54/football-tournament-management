@@ -19,6 +19,8 @@ import java.util.List;
 @RestController
 @Validated
 public class SupporterController {
+
+    //use for the admin to manage the supporters and locations
     private final SupporterService supporterService;
 
     @PostMapping("/")

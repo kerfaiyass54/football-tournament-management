@@ -18,16 +18,9 @@ import java.util.List;
 @Validated
 public class ManagerOfferController {
     private final ManagerOfferService offerService;
-    @PostMapping("/offers") @ResponseStatus(HttpStatus.CREATED)
-    public ManagerOffer createOffer(@Valid @RequestBody ManagerOfferRequest request) { return offerService.create(request); }
-    @GetMapping("/offers/managers/{managerId}")
-    public List<ManagerOffer> getManagerOffers(@PathVariable String managerId) { return offerService.byManager(managerId); }
-    @GetMapping("/offers/teams/{teamId}")
-    public List<ManagerOffer> getTeamOffers(@PathVariable String teamId) { return offerService.byTeam(teamId); }
-    @PatchMapping("/offers/{offerId}/managers/{managerId}/decision")
-    public ManagerOffer decide(@PathVariable String managerId, @PathVariable String offerId, @RequestParam ManagerOfferStatus decision) {
-        return offerService.decide(managerId, offerId, decision);
-    }
+    //here is by team and manager
+
+
     @GetMapping("/careers/managers/{managerId}/history")
     public List<ManagerCareer> careerHistory(@PathVariable String managerId) { return offerService.careerHistory(managerId); }
     @GetMapping("/careers/{careerId}/managers/{managerId}")

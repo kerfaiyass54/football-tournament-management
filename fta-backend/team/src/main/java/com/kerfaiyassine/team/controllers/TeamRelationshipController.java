@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @CrossOrigin
 public class TeamRelationshipController {
+
+    //this is for the team relationships with players, managers and stadiums, it will handle the linking and unlinking of these entities to a team
     private final TeamRelationshipService relationships;
     private final TeamService teamService;
 

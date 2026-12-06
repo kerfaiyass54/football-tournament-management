@@ -30,6 +30,8 @@ import java.util.List;
 @CrossOrigin("*")
 public class BuilderController {
 
+    //this is for the admin to create, update, delete and get builders and their stats
+
     private final BuilderService builderService;
 
     public BuilderController(BuilderService builderService) {

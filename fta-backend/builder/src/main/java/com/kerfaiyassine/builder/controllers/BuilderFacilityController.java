@@ -14,8 +14,11 @@ import java.util.Set;
 public class BuilderFacilityController {
     private final BuilderFacilityService facilityService;
 
+    //this is for the builder to get all the stadiums and fields that he has linked to his account, and also to link and unlink them
+
     @GetMapping("/stadiums")
     public Set<String> getStadiums(@PathVariable Integer builderId) { return facilityService.getStadiumIds(builderId); }
+    //make any getting paginated instead of anything else, and make sure to add the pagination parameters in the request mapping add alo filter sort and page
 
     @PostMapping("/stadiums/{stadiumId}")
     @ResponseStatus(HttpStatus.CREATED)

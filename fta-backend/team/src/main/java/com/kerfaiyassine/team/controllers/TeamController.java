@@ -28,6 +28,10 @@ public class TeamController {
     private final TeamRosterService teamRosterService;
     private final TeamDetailsService teamDetailsService;
 
+    //use response entity and exception handling to return proper status codes and messages
+    //use meaningful name
+    //this is for the admin to manage the teams, so it should be protected by authentication and authorization
+
     @GetMapping
     public Page<TeamDTO> getAll(@RequestParam(defaultValue = "0") @Min(0) int page,
                                 @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,

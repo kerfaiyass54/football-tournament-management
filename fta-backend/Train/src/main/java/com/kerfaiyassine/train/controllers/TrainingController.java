@@ -1,4 +1,4 @@
-package com.kerfaiyassine.train.controllers;
+package com.kerfaiyassine.Train.controllers;
 
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
@@ -13,6 +13,9 @@ import java.util.List;
 @RequiredArgsConstructor
 @CrossOrigin
 public class TrainingController {
+    //use response entity and exception handling to return proper status codes and messages
+    //use meaningful name
+    //the api should be used by the relevant actor
     private final TrainingService trainingService;
     @PostMapping("/fields") @ResponseStatus(HttpStatus.CREATED)
     public Field createField(@Valid @RequestBody Field field) { return trainingService.createField(field); }

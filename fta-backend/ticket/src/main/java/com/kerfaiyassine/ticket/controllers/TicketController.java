@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController @RequestMapping("/tickets") @RequiredArgsConstructor
 public class TicketController {
+ //all used by the organizer except for buying it is for supporters
+ //getting s for supporters and organizers
  private final TicketService service;
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public Ticket create(@Valid @RequestBody Ticket t){return service.create(t);}
  @GetMapping public List<Ticket> all(){return service.all();}

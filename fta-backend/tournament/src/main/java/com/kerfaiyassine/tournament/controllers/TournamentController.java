@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController @RequestMapping("/tournaments") @RequiredArgsConstructor @CrossOrigin
 public class TournamentController {
+ //this is for the organizers
+ //getting is for teams, players etc
  private final TournamentService service;
  private final TournamentDashboardService dashboardService;
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public Tournament create(@Valid @RequestBody TournamentRequest r){return service.create(r);}

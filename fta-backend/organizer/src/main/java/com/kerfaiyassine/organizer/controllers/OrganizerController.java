@@ -26,6 +26,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 @CrossOrigin("*")
 public class OrganizerController {
 
+    //used by the admin
+    //add exception handling and response entity to return proper status codes and messages
+
     private final OrganizerService organizerService;
 
     public OrganizerController(OrganizerService organizerService) {

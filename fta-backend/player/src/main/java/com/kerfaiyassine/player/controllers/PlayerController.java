@@ -24,6 +24,8 @@ import java.util.List;
 @CrossOrigin("*")
 public class PlayerController {
 
+    //thi is for the admin
+
     private final PlayerService playerService;
 
     public PlayerController(PlayerService playerService) {

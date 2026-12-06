@@ -70,4 +70,6 @@ public class StadiumController {
     public Stadium unassignTeam(@PathVariable String stadiumId, @PathVariable String teamId) {
         return stadiumService.unassignTeam(stadiumId, teamId);
     }
+
+    //divide this file according to the responsibility
 }

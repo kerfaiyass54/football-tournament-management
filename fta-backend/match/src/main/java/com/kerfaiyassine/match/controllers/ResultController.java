@@ -1,6 +1,10 @@
 package com.kerfaiyassine.match.controllers;
 import com.kerfaiyassine.match.entities.*;import com.kerfaiyassine.match.services.ResultService;import jakarta.validation.Valid;import lombok.RequiredArgsConstructor;import org.springframework.http.HttpStatus;import org.springframework.web.bind.annotation.*;import java.util.*;
 @RestController @RequiredArgsConstructor public class ResultController {
+ //use response entity and exception handling to return proper status codes and messages
+ //use meaningful name
+ //send the result to the tournament to process the calculation of points
+ //checking participations is done by organizers, teams, and players and managers
  private final ResultService service;
  @PostMapping("/results") @ResponseStatus(HttpStatus.CREATED) public Result save(@Valid @RequestBody Result r){return service.save(r);}
  @GetMapping("/results/tournament/{id}") public List<Result> tournament(@PathVariable String id){return service.tournament(id);}
