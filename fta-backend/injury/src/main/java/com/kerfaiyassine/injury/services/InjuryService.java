@@ -158,6 +158,8 @@ public class InjuryService {
 
     private void enqueue(String eventType, Injury injury) {
         eventPublisher.enqueue(new InjuryEvent(UUID.randomUUID().toString(), eventType, injury.getId(),
-                injury.getPlayerId(), injury.getDateOfInjury(), injury.getDuration(), injury.getType(), Instant.now()));
+                injury.getPlayerId(), injury.getDateOfInjury(), injury.getDuration(), injury.getType(),
+                injury.getStatus() == null ? InjuryStatus.PENDING_START.name() : injury.getStatus().name(),
+                injury.getCureCost(), Instant.now()));
     }
 }
