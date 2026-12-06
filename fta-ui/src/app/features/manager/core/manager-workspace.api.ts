@@ -117,6 +117,9 @@ export class ManagerWorkspaceApi {
   currentInjuries(teamId: string): Observable<any[]> {
     return this.http.get<any[]>(`${API_CONFIG.services.injury}/teams/${encodeURIComponent(teamId)}/current`);
   }
+  teamStatistics(teamId: string): Observable<any> {
+    return this.http.get<any>(`${API_CONFIG.services.teamStatistics}/teams/${encodeURIComponent(teamId)}/statistics`);
+  }
   playerDetails(playerId: string): Observable<any> {
     return this.http.get<any>(`${API_CONFIG.services.player}/${encodeURIComponent(playerId)}`);
   }
