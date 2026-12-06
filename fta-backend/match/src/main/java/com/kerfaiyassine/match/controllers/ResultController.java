@@ -1,51 +1,38 @@
 package com.kerfaiyassine.match.controllers;
 
-import com.kerfaiyassine.match.entities.*;
+import com.kerfaiyassine.match.entities.Result;
 import com.kerfaiyassine.match.services.ResultService;
 import jakarta.validation.Valid;
-import java.util.*;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("/results")
 @RequiredArgsConstructor
 public class ResultController {
-    // use response entity and exception handling to return proper status codes and messages
-    // use meaningful name
-    // send the result to the tournament to process the calculation of points
-    // checking participations is done by organizers, teams, and players and managers
-    private final ResultService service;
+    private final ResultService resultService;
 
-    @PostMapping("/results")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Result save(@Valid @RequestBody Result r) {
-        return service.save(r);
+    @PostMapping
+    public ResponseEntity<Result> createCompletedMatchResult(@Valid @RequestBody Result result) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(resultService.save(result));
     }
 
-    @GetMapping("/results/tournament/{id}")
-    public List<Result> tournament(@PathVariable String id) {
-        return service.tournament(id);
+    @GetMapping("/tournament/{tournamentId}")
+    public ResponseEntity<List<Result>> getTournamentResults(@PathVariable String tournamentId) {
+        return ResponseEntity.ok(resultService.tournament(tournamentId));
     }
 
-    @GetMapping("/results/team/{id}")
-    public List<Result> team(@PathVariable String id) {
-        return service.team(id);
+    @GetMapping("/team/{teamId}")
+    public ResponseEntity<List<Result>> getTeamResults(@PathVariable String teamId) {
+        return ResponseEntity.ok(resultService.team(teamId));
     }
 
-    @PostMapping("/participations")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Participation add(@Valid @RequestBody Participation p) {
-        return service.add(p);
-    }
-
-    @GetMapping("/participations/match/{id}")
-    public List<Participation> matchPlayers(@PathVariable String id) {
-        return service.matchPlayers(id);
-    }
-
-    @GetMapping("/participations/player/{id}")
-    public List<Participation> player(@PathVariable String id) {
-        return service.playerStats(id);
+    @GetMapping("/team/{teamId}/{resultId}")
+    public ResponseEntity<Result> getTeamResult(
+            @PathVariable String teamId, @PathVariable String resultId) {
+        return ResponseEntity.ok(resultService.findForTeam(teamId, resultId));
     }
 }
