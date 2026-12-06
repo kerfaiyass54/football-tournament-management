@@ -307,9 +307,12 @@ services:
   platform-analytics:
     build:
       context: ../fta-ai/platform_analytics
+    depends_on:
+      user-management:
+        condition: service_started
     environment:
       ALLOWED_ORIGINS: ${AI_ANALYTICS_ALLOWED_ORIGINS:-http://localhost:4200}
-      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://host.docker.internal:8092}
+      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://user-management:8110}
       BUILDER_SERVICE_URL: ${BUILDER_SERVICE_URL:-http://host.docker.internal:8053}
       TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
       PLAYER_SERVICE_URL: ${PLAYER_SERVICE_URL:-http://host.docker.internal:8051}
