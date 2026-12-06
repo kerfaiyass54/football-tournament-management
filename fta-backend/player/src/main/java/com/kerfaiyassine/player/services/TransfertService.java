@@ -2,9 +2,12 @@ package com.kerfaiyassine.player.services;
 
 import com.kerfaiyassine.player.dtos.PlayerTransferResponse;
 import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.player.entities.Contract;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.entities.Transfert;
+import com.kerfaiyassine.player.enums.ContractStatus;
 import com.kerfaiyassine.player.enums.TransfertStatus;
+import com.kerfaiyassine.player.repositories.ContractRepository;
 import com.kerfaiyassine.player.repositories.PlayerRepository;
 import com.kerfaiyassine.player.repositories.TransfertRepository;
 import java.util.ArrayList;
@@ -25,6 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class TransfertService {
     private final TransfertRepository transfertRepository;
+    private final ContractRepository contractRepository;
     private final PlayerRepository playerRepository;
     private final MongoTemplate mongoTemplate;
     private final CacheManager cacheManager;
@@ -132,7 +136,40 @@ public class TransfertService {
                 && transfer.getStatus() != TransfertStatus.NEGOTIATING) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This transfer is not awaiting a player decision");
         }
-        transfer.setStatus(accepted ? TransfertStatus.ACCEPTED : TransfertStatus.REFUSED);
+        if (accepted) {
+            Player player = playerRepository.findById(playerId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
+            Contract contract = contractRepository.findByTransferId(transferId).orElseGet(() -> {
+                if (transfer.getContractId() == null || transfer.getContractId().isBlank()) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "The offer must reference an existing contract containing the agreed terms");
+                }
+                Contract terms = contractRepository.findById(transfer.getContractId())
+                        .filter(existing -> playerId.equals(existing.getPlayerId()))
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                "The transfer contract terms do not belong to this player"));
+                Contract created = contractRepository.save(Contract.builder()
+                        .durationByMonth(terms.getDurationByMonth())
+                        .yearStart(terms.getYearStart())
+                        .renewable(terms.getRenewable())
+                        .contractType(terms.getContractType())
+                        .contractStatus(ContractStatus.NEGOCIATING)
+                        .teamId(transfer.getTeamId())
+                        .playerId(playerId)
+                        .price(terms.getPrice())
+                        .salary(terms.getSalary())
+                        .transferId(transferId)
+                        .build());
+                if (player.getContractIds() == null) player.setContractIds(new ArrayList<>());
+                player.getContractIds().add(created.getId());
+                playerRepository.save(player);
+                return created;
+            });
+            transfer.setContractId(contract.getId());
+            transfer.setStatus(TransfertStatus.ACCEPTED);
+        } else {
+            transfer.setStatus(TransfertStatus.REFUSED);
+        }
         return transfertRepository.save(transfer);
     }
 
