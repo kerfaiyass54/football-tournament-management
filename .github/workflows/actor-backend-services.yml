@@ -46,6 +46,7 @@ jobs:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_DATA_MONGODB_URI: mongodb://localhost:27017/fta_ci
+      SPRING_APPLICATION_JSON: '{"gemini":{"api-key":"ci-test-key"}}'
       GEMINI_API_KEY: ci-test-key
     strategy:
       fail-fast: false
