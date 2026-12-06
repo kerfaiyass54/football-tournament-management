@@ -22,7 +22,7 @@ A compact, implementation-oriented view of the current repository. The Java serv
 flowchart TB
   U["Actors: Admin · Builder · Team · Player · Manager · Organizer · Referee · Supporter"]
   UI["Angular 21 UI<br/>Role workspaces · dashboards · calendars · CRUD"]
-  GW["Spring Cloud Gateway<br/>HTTP entry point"]
+  GW["Spring Cloud Gateway<br/>service scaffold · route table pending"]
   DISC["Eureka Discovery"]
   CFG["Spring Cloud Config"]
   subgraph JAVA["Spring Boot domain services — authoritative business data"]
@@ -53,18 +53,17 @@ flowchart TB
     TST["Tournament statistics"]
   end
   U --> UI
-  UI -->|"REST / JSON"| GW
-  GW --> ADM
-  GW --> BLD
-  GW --> TEAM
-  GW --> PLAYER
-  GW --> MGR
-  GW --> ORG
-  GW --> REF
-  GW --> MATCH
-  GW --> TOUR
-  GW --> TRAIN
-  GW --> INJ
+  UI -->|"REST / JSON via Angular dev proxy<br/>production reverse proxy pending"| ADM
+  UI --> BLD
+  UI --> TEAM
+  UI --> PLAYER
+  UI --> MGR
+  UI --> ORG
+  UI --> REF
+  UI --> MATCH
+  UI --> TOUR
+  UI --> TRAIN
+  UI --> INJ
   DISC -. registration .-> JAVA
   CFG -. configuration .-> JAVA
   JAVA <--> PG
@@ -105,7 +104,7 @@ flowchart TB
 | Component | Host endpoint |
 |---|---:|
 | Angular UI | `http://localhost:4200` |
-| Spring Cloud Gateway | `http://localhost:8080` |
+| Spring Cloud Gateway | `http://localhost:8080` (service scaffold; routes not configured yet) |
 | Eureka | `http://localhost:8761` |
 | Config Server | `http://localhost:8888` |
 | Platform analytics | `http://localhost:8020` |
@@ -116,7 +115,7 @@ flowchart TB
 | Kafka (host / containers) | `localhost:9092 / kafka:29092` |
 | PostgreSQL / MongoDB | `localhost:5433 / localhost:27018` |
 
-> Keycloak exists in the development infrastructure, but authentication is intentionally outside the scope of the current UI integration task. The diagram describes the data and service topology, not a new authentication implementation.
+> The Gateway service exists but does not yet have a verified route table; the current Angular development proxy calls domain services directly. A production reverse-proxy / gateway routing configuration remains a deployment task. Keycloak exists in the development infrastructure, but authentication is intentionally outside the scope of the current UI integration task.
 
 ## Ownership rule
 
