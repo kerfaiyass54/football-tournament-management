@@ -95,6 +95,11 @@ public class TeamController {
         teamService.updateBudget(id, budget);
     }
 
+    @PatchMapping("/{id}/budget/debit")
+    public BigDecimal debitBudget(@PathVariable String id, @RequestParam BigDecimal amount) {
+        return teamService.debitBudget(id, amount);
+    }
+
     @GetMapping("/{id}/managers")
     public TeamManagerInfoResponse managers(@PathVariable String id) {
         return teamManagerInfoService.getManagers(id);
