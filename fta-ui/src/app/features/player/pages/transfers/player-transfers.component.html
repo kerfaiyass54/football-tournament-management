@@ -5,27 +5,18 @@
       <h1>Transfer <span>center.</span></h1>
       <p>Review offers from clubs and record your decision.</p>
     </div>
-    <form class="player-lookup" (ngSubmit)="loadTransfers()">
-      <label
-        ><span>PLAYER RECORD ID</span
-        ><input
-          name="playerId"
-          [(ngModel)]="playerId"
-          placeholder="Enter your player ID"
-          required /></label
-      ><button type="submit" [disabled]="loading">
-        {{ loading ? "Loading…" : "Load offers" }}
-      </button>
-    </form>
+    @if (playerId) {
+      <span class="manager-pill">Your transfer offers</span>
+    }
   </header>
   @if (!playerId) {
     <section class="lookup-hint">
       <i class="bi bi-person-vcard"></i>
       <div>
-        <strong>Load your transfer offers</strong>
+        <strong>Player context unavailable</strong>
         <p>
-          Enter the player ID from your registered player record, or open this
-          page with the ID in the route: <code>/player/transfers/:id</code>.
+          Open the transfer center from your player profile to view offers linked
+          to your registered account.
         </p>
       </div>
     </section>
