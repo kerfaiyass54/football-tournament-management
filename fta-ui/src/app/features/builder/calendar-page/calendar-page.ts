@@ -5,7 +5,7 @@ import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { ActorIdentityService } from "../../../shared/services/actor-identity.service";
 import { BuilderWorkspaceApi } from "../core/builder-workspace.api";
-import { Operation, Stadium } from "../core/stadium.models";
+import { Operation } from "../core/stadium.models";
 
 interface CalendarOperation extends Operation { stadiumName: string; city: string; }
 interface CalendarCell { key: string; day: number; inMonth: boolean; today: boolean; operations: CalendarOperation[]; }
