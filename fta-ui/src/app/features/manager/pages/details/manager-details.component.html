@@ -23,14 +23,14 @@
 
 <section class="manager-grid-2">
   <article class="manager-card">
-    <div class="manager-card-head"><div><h3>Registered information</h3><p>Fields returned by GET /manager/{id}</p></div></div>
+    <div class="manager-card-head"><div><h3>Registered information</h3><p>Fields returned by GET /manager/:id</p></div></div>
     <div class="contract-line"><span>Name</span><b>{{ profile.name || "Not available" }}</b></div>
     <div class="contract-line"><span>Nationality</span><b>{{ profile.nationality || "Not available" }}</b></div>
     <div class="contract-line"><span>Experience estimate</span><b>{{ profile.experienceYears }} years</b></div>
     <div class="contract-line"><span>Status</span><b>{{ profile.status }}</b></div>
   </article>
   <article class="manager-card">
-    <div class="manager-card-head"><div><h3>Managed teams</h3><p>Resolved from GET /manager/{managerId}/teams</p></div></div>
+    <div class="manager-card-head"><div><h3>Managed teams</h3><p>Resolved from GET /manager/:managerId/teams</p></div></div>
     <p class="manager-muted mb-0">{{ profile.currentTeam }}</p>
   </article>
 </section>
