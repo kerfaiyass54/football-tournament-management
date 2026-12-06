@@ -9,7 +9,7 @@ import { TeamRosterService } from "../../core/team-roster.service";
 export class TeamCareersComponent implements OnInit {
  private readonly api=inject(TeamCareersService); private readonly teamsApi=inject(TeamRosterService); private readonly route=inject(ActivatedRoute);
  teams:Array<{id:string;name:string;city:string}>=[]; teamId=""; careers:TeamCareer[]=[]; managers:ManagerCandidate[]=[]; currentManagers:TeamManagerSummary[]=[];
- loading=true; saving=false; error=""; selectedManagerId=""; duration=12; yearStart=new Date().getFullYear(); salary=0; renewable=true;
+ loading=true; saving=false; error=""; selectedManagerId=""; duration=12; yearStart=new Date().getFullYear(); salary=1; renewable=true;
  ngOnInit():void{this.teamsApi.getTeams().subscribe({next:p=>{this.teams=p.content??[];const id=this.route.snapshot.paramMap.get("id");this.teamId=id&&this.teams.some(t=>t.id===id)?id:(this.teams[0]?.id??"");if(this.teamId)this.load();else{this.loading=false;this.error="No teams are available."; }},error:()=>{this.loading=false;this.error="Unable to load teams.";}});}
  selectTeam(id:string):void{this.teamId=id;this.load();}
  load():void{if(!this.teamId)return;this.loading=true;this.error="";forkJoin({careers:this.api.getCareers(this.teamId),managers:this.api.getManagers(),current:this.api.getCurrentManagers(this.teamId)}).subscribe({next:r=>{this.careers=r.careers??[];this.managers=(r.managers.content??[]).filter(m=>m.status==="FREE");this.currentManagers=r.current.managers??[];this.loading=false;},error:()=>{this.loading=false;this.error="Career or manager data could not be loaded.";}});}

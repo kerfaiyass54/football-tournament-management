@@ -89,10 +89,10 @@ export class TeamPlayersComponent implements OnInit {
       const matchesPosition =
         this.positionFilter === "ALL" ||
         player.position === this.positionFilter;
+      const currentAvailability = this.availability(player);
       const matchesAvailability =
         this.availabilityFilter === "ALL" ||
-        (this.availabilityFilter === "INJURED" && isInjured) ||
-        (this.availabilityFilter === "AVAILABLE" && !isInjured);
+        currentAvailability === this.availabilityFilter;
       return matchesSearch && matchesPosition && matchesAvailability;
     });
   }
