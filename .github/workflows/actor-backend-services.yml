@@ -1,4 +1,4 @@
-name: Actor backend compilation
+name: Actor backend tests and compilation
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ on:
 
 jobs:
   test:
-    name: Compile ${{ matrix.service }} service
+    name: Test and package ${{ matrix.service }} service
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -55,4 +55,4 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Compile Maven module
-        run: mvn --batch-mode --no-transfer-progress -f ${{ matrix.pom }} -DskipTests package
+        run: mvn --batch-mode --no-transfer-progress -f ${{ matrix.pom }} verify
