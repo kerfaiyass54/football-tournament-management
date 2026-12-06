@@ -575,6 +575,7 @@
   const fieldById = new Map(fieldRows.map(row => [row._id, row]));
   const groupById = new Map(groupRows.map(row => [row._id, row]));
   const ticketById = new Map(ticketRows.map(row => [row._id, row]));
+  const resultById = new Map(resultRows.map(row => [row._id, row]));
   print("Validation: built relationship lookup sets");
   const invalidRosters = teamRows.filter(team =>
     (team.playerIds || []).length < 22 || (team.playerIds || []).length > 30 ||
@@ -658,7 +659,7 @@
       (match.groupId && groupById.get(match.groupId)?.tournamentId !== match.tournamentId) ||
       (match.resultId && !resultSet.has(match.resultId)) ||
       (match.status === "COMPLETED" && !match.resultId) ||
-      (match.resultId && resultSet.has(match.resultId) && resultRows.find(result => result._id === match.resultId)?.matchId !== match._id) ||
+      (match.resultId && resultSet.has(match.resultId) && resultById.get(match.resultId)?.matchId !== match._id) ||
       !tournament.teamIds.includes(match.homeTeamId) || !tournament.teamIds.includes(match.awayTeamId);
   });
   print("Validation: match relationships " + invalidMatches.length);
