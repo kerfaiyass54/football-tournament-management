@@ -1,38 +1,13 @@
-import { Component } from "@angular/core";
-@Component({
-  selector: "app-organizers-manage",
-  standalone: true,
-  templateUrl: "./organizers-manage.html",
-  styleUrl: "./organizers-manage.css",
-})
-export class OrganizersManage {
-  readonly organizers = [
-    {
-      id: "ORG-001",
-      name: "Alexandra Morgan",
-      organization: "Continental Football Association",
-      region: "Baden-Württemberg",
-      tournaments: 8,
-      teams: 64,
-      status: "Verified",
-    },
-    {
-      id: "ORG-014",
-      name: "Markus Vogel",
-      organization: "North District Sports",
-      region: "Bavaria",
-      tournaments: 3,
-      teams: 28,
-      status: "Verified",
-    },
-    {
-      id: "ORG-022",
-      name: "Nina Schneider",
-      organization: "Regional Youth League",
-      region: "Hesse",
-      tournaments: 2,
-      teams: 16,
-      status: "Pending",
-    },
-  ];
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
+import { AdminWorkspaceApi, OrganizerRecord } from "../core/admin-workspace.api";
+@Component({ selector:"app-organizers-manage", standalone:true, imports:[CommonModule], templateUrl:"./organizers-manage.html", styleUrl:"./organizers-manage.css" })
+export class OrganizersManage implements OnInit {
+ private readonly api=inject(AdminWorkspaceApi);
+ organizers:Array<{id:number;name:string;organization:string;region:string;tournaments:string;teams:string;status:string}>=[];
+ loading=false;error="";total=0;page=0;totalPages=0;
+ ngOnInit():void{this.load();}
+ load():void{this.loading=true;this.error="";this.api.organizers(this.page,20).subscribe({next:r=>{this.organizers=(r.content??[]).map((o:OrganizerRecord)=>({id:o.id,name:o.name,organization:"—",region:"—",tournaments:"—",teams:"—",status:"Registered"}));this.total=r.totalElements??this.organizers.length;this.totalPages=r.totalPages??1;this.loading=false;},error:()=>{this.error="Organizer service is unavailable. Check the configured Organizer service URL.";this.loading=false;}});}
+ remove(o:{id:number;name:string}):void{if(!confirm("Delete organizer "+o.name+"?"))return;this.api.deleteOrganizer(o.id).subscribe({next:()=>this.load(),error:()=>this.error="Organizer could not be deleted."});}
+ previous():void{if(this.page>0){this.page--;this.load();}} next():void{if(this.page+1<this.totalPages){this.page++;this.load();}}
 }
