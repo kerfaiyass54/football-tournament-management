@@ -28,7 +28,7 @@ public class InjuryService {
         Injury injury = new Injury();
         apply(injury, request);
         Injury saved = repository.save(injury);
-        publish("INJURY_RECORDED", saved);
+        enqueue("INJURY_RECORDED", saved);
         return saved;
     }
 
@@ -50,7 +50,7 @@ public class InjuryService {
         Injury injury = get(id);
         apply(injury, request);
         Injury saved = repository.save(injury);
-        publish("INJURY_UPDATED", saved);
+        enqueue("INJURY_UPDATED", saved);
         return saved;
     }
 
@@ -58,7 +58,7 @@ public class InjuryService {
     public void delete(Long id) {
         Injury injury = get(id);
         repository.delete(injury);
-        publish("INJURY_REMOVED", injury);
+        enqueue("INJURY_REMOVED", injury);
     }
 
     private void apply(Injury injury, InjuryRequest request) {
@@ -68,8 +68,8 @@ public class InjuryService {
         injury.setPlayerId(request.playerId());
     }
 
-    private void publish(String eventType, Injury injury) {
-        eventPublisher.publish(new InjuryEvent(
+    private void enqueue(String eventType, Injury injury) {
+        eventPublisher.enqueue(new InjuryEvent(
                 UUID.randomUUID().toString(), eventType, injury.getId(), injury.getPlayerId(),
                 injury.getDateOfInjury(), injury.getDuration(), injury.getType(), Instant.now()));
     }

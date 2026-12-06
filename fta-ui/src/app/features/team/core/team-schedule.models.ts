@@ -31,6 +31,10 @@ export interface MatchScheduleItem {
   tournamentId?: string;
   homeTeamId: string;
   awayTeamId: string;
+  homeTeamName?: string;
+  awayTeamName?: string;
+  stadiumName?: string;
+  refereeName?: string;
   status: string;
   stadiumId?: string;
   refereeId?: string;
@@ -45,6 +49,7 @@ export interface TrainingScheduleItem {
   exerciseType: string;
   teamId: string;
   fieldId: string;
+  fieldName?: string;
 }
 
 export interface FinishedMatchEvent {
