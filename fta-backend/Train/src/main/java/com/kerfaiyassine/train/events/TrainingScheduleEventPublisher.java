@@ -2,6 +2,7 @@ package com.kerfaiyassine.train.events;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.kerfaiyassine.train.dtos.TrainingCompletionRequest;
 import com.kerfaiyassine.train.entities.Training;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -23,11 +24,16 @@ public class TrainingScheduleEventPublisher {
     }
 
     public void publish(String eventType, Training training) {
+        send(TrainingScheduleEvent.from(eventType, training), training.getId());
+    }
+
+    public void publishCompleted(Training training, TrainingCompletionRequest request) {
+        send(TrainingScheduleEvent.completed(training, request), training.getId());
+    }
+
+    private void send(TrainingScheduleEvent event, String key) {
         try {
-            kafkaTemplate.send(
-                    topic,
-                    training.getId(),
-                    objectMapper.writeValueAsString(TrainingScheduleEvent.from(eventType, training)));
+            kafkaTemplate.send(topic, key, objectMapper.writeValueAsString(event));
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Could not serialize training schedule event", exception);
         }
