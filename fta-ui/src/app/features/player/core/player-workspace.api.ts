@@ -1,7 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { PlayerTransferRecord } from "./player-transfer.models";
 import { API_CONFIG } from "../../../shared/config/api.config";
 
 export interface PlayerDetailsResponse {
