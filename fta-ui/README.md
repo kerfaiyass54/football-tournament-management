@@ -42,7 +42,7 @@ The proxy routes are for local Angular development. For deployment, provide equi
 
 ## Python integrations
 
-- Admin overview reads aggregate counts from the Admin service and service availability from Platform Analytics.
+- Admin overview reads aggregate counts and upstream availability from the Python Platform Analytics service. Protected user-management endpoints remain unchanged.
 - The Admin overview can send bounded analytics JSON to the Structured Data Explainer for a short explanation.
 - Tournament statistics are available through the shared AI API client for tournament-specific screens.
 - Match event, player rating, team statistics and tournament draw agents remain asynchronous Kafka workflows. Their outputs are persisted/consumed by the owning Java services; the browser does not connect to Kafka.
