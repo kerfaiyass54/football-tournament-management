@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
+import { API_CONFIG } from "../../../shared/config/api.config";
 
 export interface FixtureGenerationRequest {
   groups: number;
@@ -11,10 +12,10 @@ export interface FixtureGenerationRequest {
 @Injectable({ providedIn: "root" })
 export class OrganizerWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly tournamentUrl = "/proxy-tournament/tournaments";
-  private readonly matchUrl = "/proxy-match/matches";
-  private readonly participationUrl = "/proxy-match/participations";
-  private readonly teamUrl = "/proxy-team/team";
+  private readonly tournamentUrl = API_CONFIG.services.tournament;
+  private readonly matchUrl = API_CONFIG.services.match;
+  private readonly participationUrl = API_CONFIG.services.match;
+  private readonly teamUrl = API_CONFIG.services.team;
 
   tournaments(): Observable<unknown[]> {
     return this.http.get<unknown[]>(this.tournamentUrl);
@@ -26,10 +27,10 @@ export class OrganizerWorkspaceApi {
     return this.http.patch(`${this.tournamentUrl}/${encodeURIComponent(id)}/cancel`, {});
   }
   stadiums(): Observable<any> {
-    return this.http.get("/proxy-stadium/stadiums", { params: { page: 0, size: 100 } });
+    return this.http.get(API_CONFIG.services.stadium, { params: { page: 0, size: 100 } });
   }
   referees(): Observable<any> {
-    return this.http.get("/proxy-referee/referee", { params: { page: 0, size: 100 } });
+    return this.http.get(API_CONFIG.services.referee, { params: { page: 0, size: 100 } });
   }
   tournament(id: string): Observable<unknown> {
     return this.http.get<unknown>(`${this.tournamentUrl}/${encodeURIComponent(id)}`);
