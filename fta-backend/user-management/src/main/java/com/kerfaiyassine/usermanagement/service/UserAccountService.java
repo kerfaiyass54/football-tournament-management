@@ -136,7 +136,8 @@ public class UserAccountService {
         Set<String> seen = new HashSet<>();
         for (Map<String, Object> remote : remoteUsers) {
             String id = Objects.toString(remote.get("id"), "");
-            if (id.isBlank()) continue;
+            String remoteUsername = Objects.toString(remote.get("username"), "");
+            if (id.isBlank() || remoteUsername.startsWith("service-account-")) continue;
             seen.add(id);
             UserAccount user = users.findByKeycloakId(id).orElseGet(UserAccount::new);
             boolean created = user.getId() == null;
@@ -180,7 +181,7 @@ public class UserAccountService {
         user.setKeycloakId(Objects.toString(remote.get("id")));
         if (user.getCreatedAt() == null) user.setCreatedAt(Instant.now());
         if (user.getUpdatedAt() == null) user.setUpdatedAt(Instant.now());
-        user.setDeletedAt(null);
+        if (user.getDeletedAt() != null) { user.setDeletedAt(null); changed = true; }
         return changed;
     }
 
