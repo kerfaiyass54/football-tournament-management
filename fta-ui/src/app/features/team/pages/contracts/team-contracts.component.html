@@ -1,0 +1,14 @@
+<section class="team-work-page">
+  <header class="team-work-heading"><div><span class="eyebrow">SQUAD ADMINISTRATION / PLAYER AGREEMENTS</span><h1>Contracts<span>.</span></h1><p>Review every squad agreement and renew eligible contracts.</p></div>
+    <label class="team-select">TEAM<select [(ngModel)]="teamId" (ngModelChange)="selectTeam($event)">@for(team of teams;track team.id){<option [value]="team.id">{{team.name}} · {{team.city}}</option>}</select></label>
+  </header>
+  @if(error){<p class="team-alert">{{error}}</p>}
+  <section class="team-panel"><div class="team-toolbar"><div><b>{{filtered.length}} agreements</b><small>Renewal is enabled only when the contract is marked renewable.</small></div><input [(ngModel)]="query" placeholder="Search player or status…" aria-label="Search contracts"></div>
+  @if(loading){<p class="team-muted">Loading contract records…</p>}@else{
+    <div class="team-table-wrap"><table><thead><tr><th>PLAYER</th><th>TYPE</th><th>STATUS</th><th>START YEAR</th><th>DURATION</th><th>SALARY</th><th>RENEWABLE</th><th></th></tr></thead><tbody>
+    @for(row of filtered;track row.contract.id){<tr><td><b>{{row.player.name}}</b><small>{{row.player.position}} · {{row.player.nationality}}</small></td><td>{{label(row.contract.contractType)}}</td><td><span class="team-status">{{label(row.contract.contractStatus)}}</span></td><td>{{row.contract.yearStart}}</td><td>{{row.contract.durationByMonth}} mo.</td><td>{{row.contract.salary | currency:'EUR':'symbol':'1.0-0'}}</td><td>{{row.contract.renewable ? 'Yes' : 'No'}}</td><td><button class="team-action" [disabled]="!row.contract.renewable" (click)="openRenew(row)">Renew</button></td></tr>}
+    @empty{<tr><td colspan="8" class="team-empty">No contracts found for this team.</td></tr>}
+    </tbody></table></div>
+  }}</section>
+  @if(renewRow){<div class="team-modal-backdrop"><section class="team-modal"><span class="eyebrow">CONTRACT RENEWAL</span><h2>{{renewRow.player.name}}</h2><label>Duration (months)<input type="number" min="1" [(ngModel)]="durationByMonth"></label><label>Start year<input type="number" min="1900" [(ngModel)]="yearStart"></label><div class="team-modal-actions"><button class="team-action quiet" (click)="renewRow=null">Cancel</button><button class="team-action" [disabled]="durationByMonth<1 || yearStart<1900 || !!savingId" (click)="renew()">{{savingId ? 'Saving…' : 'Confirm renewal'}}</button></div></section></div>}
+</section>

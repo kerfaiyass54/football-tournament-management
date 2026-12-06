@@ -1,6 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { RouterLink } from "@angular/router";
 import { RevealDirective } from "../../shared/reveal.directive";
 import { TeamTournamentService } from "../../core/team-tournament.service";
 import {
@@ -12,7 +13,7 @@ import {
 @Component({
   selector: "app-team-tournaments",
   standalone: true,
-  imports: [CommonModule, FormsModule, RevealDirective],
+  imports: [CommonModule, FormsModule, RevealDirective, RouterLink],
   templateUrl: "./team-tournaments.component.html",
   styleUrl: "./team-tournaments.component.css",
 })

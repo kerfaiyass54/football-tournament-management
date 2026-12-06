@@ -64,6 +64,7 @@
                 ><span class="status-pill running">RUNNING</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}

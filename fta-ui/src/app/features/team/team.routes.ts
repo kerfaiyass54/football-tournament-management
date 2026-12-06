@@ -7,6 +7,11 @@ import { TeamTransfersComponent } from "./pages/transfers/team-transfers.compone
 import { TeamTournamentsComponent } from "./pages/tournaments/team-tournaments.component";
 import { TeamScheduleComponent } from "./pages/schedule/team-schedule.component";
 import { TeamTrainingsComponent } from "./pages/trainings/team-trainings.component";
+import { TeamContractsComponent } from "./pages/contracts/team-contracts.component";
+import { TeamCareersComponent } from "./pages/careers/team-careers.component";
+import { TeamFacilitiesComponent } from "./pages/facilities/team-facilities.component";
+import { TeamUpcomingMatchesComponent } from "./pages/upcoming/team-upcoming-matches.component";
+import { TeamTournamentDetailsComponent } from "./pages/tournament-details/team-tournament-details.component";
 export const TEAM_ROUTES: Routes = [
   {
     path: "",
@@ -24,6 +29,11 @@ export const TEAM_ROUTES: Routes = [
       { path: "transfers/:id", component: TeamTransfersComponent },
       { path: "manager/:id", component: TeamManagerComponent },
       { path: "tournaments", component: TeamTournamentsComponent },
+      { path: "tournaments/:id", component: TeamTournamentDetailsComponent },
+      { path: "contracts", component: TeamContractsComponent },
+      { path: "careers", component: TeamCareersComponent },
+      { path: "facilities", component: TeamFacilitiesComponent },
+      { path: "upcoming", component: TeamUpcomingMatchesComponent },
       { path: "schedule", component: TeamScheduleComponent },
       {
         path: "trainings",

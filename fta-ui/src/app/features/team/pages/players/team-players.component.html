@@ -115,7 +115,11 @@
           aria-label="Filter by availability"
         >
           <option value="ALL">All availability</option>
-          <option value="AVAILABLE">No active injury</option>
+          <option value="AVAILABLE">Available</option>
+          <option value="BENCHED">Benched</option>
+          <option value="LINEUP">Starting lineup</option>
+          <option value="YOUTH">Youth</option>
+          <option value="FREE">Free agent</option>
           <option value="INJURED">Injury report</option>
         </select>
       </div>
@@ -165,7 +169,8 @@
                   <span
                     class="status-chip"
                     [class.injured]="availability(player) === 'INJURED'"
-                    [class.playing]="availability(player) === 'PLAYING'"
+                    [class.playing]="availability(player) === 'PLAYING' || availability(player) === 'STARTING LINEUP'"
+                    [class.benched]="availability(player) === 'BENCHED'"
                     >{{ availability(player) }}</span
                   >
                 </td>

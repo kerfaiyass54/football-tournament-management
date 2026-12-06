@@ -551,3 +551,5 @@ tbody tr:last-child td {
     transition: none !important;
   }
 }
+
+.status-chip.benched{border-color:rgba(255,190,95,.24);background:rgba(255,190,95,.08);color:#f3c27b}
