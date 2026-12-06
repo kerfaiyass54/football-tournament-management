@@ -64,7 +64,7 @@ public class CareerService {
                 .build();
         Career saved = careerRepository.save(career);
         if (manager.getCareerIds() == null) manager.setCareerIds(new ArrayList<>());
-        manager.getCareerIds().add(saved.getId());
+        if (!manager.getCareerIds().contains(saved.getId())) manager.getCareerIds().add(saved.getId());
         managerRepository.save(manager);
         return saved;
     }
