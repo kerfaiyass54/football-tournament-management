@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { RefereeMatchDetails, RefereeWorkspaceApi } from "../../core/referee-workspace.api";
 
 interface PlayerOption { id: string; name: string; number: number | null; position: string; teamId: string; teamName: string; }
@@ -17,6 +18,7 @@ interface ParticipationDraft { participated: boolean; minutesPlayed: number; rat
 export class RefereeMatchdayComponent implements OnInit {
   private readonly api = inject(RefereeWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   refereeId = "";
   matches: RefereeMatchDetails[] = [];
   selectedMatchId = "";
@@ -39,7 +41,7 @@ export class RefereeMatchdayComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.refereeId = this.route.snapshot.queryParamMap.get("refereeId") ?? "";
+    this.refereeId = this.actorIdentity.resolve("referee", this.route.snapshot.queryParamMap.get("refereeId")) ?? "";
     if (!this.refereeId) { this.error = "Open matchday operations from your referee workspace to manage an assigned fixture."; return; }
     this.loadMatches();
   }
