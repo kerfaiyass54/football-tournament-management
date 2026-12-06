@@ -380,6 +380,10 @@ volumes:
       STADIUM_URL: http://host.docker.internal:8059
       TRAINING_URL: http://host.docker.internal:8040
       INJURY_URL: http://host.docker.internal:8090
+      PLATFORM_ANALYTICS_URL: http://host.docker.internal:8020
+      AI_EXPLAINER_URL: http://host.docker.internal:8021
+      TOURNAMENT_STATISTICS_AGENT_URL: http://host.docker.internal:8033
+      TEAM_STATISTICS_AGENT_URL: http://host.docker.internal:8032
       USER_MANAGEMENT_URL: http://user-management:8110
       EUREKA_ENABLED: "false"
     ports:
