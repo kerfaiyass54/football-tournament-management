@@ -47,7 +47,8 @@ public class MatchService {
             if (batchId.isBlank() || tournamentId.isBlank() || !fixtures.isArray())
                 throw new IllegalArgumentException("Invalid tournament fixture batch");
             for (int index = 0; index < fixtures.size(); index++) {
-                String sourceEventId = batchId + ":" + index;
+                String sourceEventId = tournamentId + ":" + fixtures.get(index).path("round").asText()
+                        + ":" + fixtures.get(index).path("matchNumber").asText();
                 if (repository.findBySourceEventId(sourceEventId).isPresent()) continue;
                 JsonNode fixture = fixtures.get(index);
                 Match match = Match.builder()
