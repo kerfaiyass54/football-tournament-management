@@ -74,6 +74,24 @@ public class ResultService {
         return saved;
     }
 
+
+    public Result findForTeam(String teamId, String resultId) {
+        if (teamId == null || teamId.isBlank() || resultId == null || resultId.isBlank()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "teamId and resultId are required");
+        }
+        Query query = Query.query(Criteria.where("_id").is(resultId));
+        query.addCriteria(new Criteria().orOperator(
+                Criteria.where("homeTeamId").is(teamId),
+                Criteria.where("awayTeamId").is(teamId)));
+        Result result = mongoTemplate.findOne(query, Result.class);
+        if (result == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.NOT_FOUND, "Completed result not found for this team");
+        }
+        return result;
+    }
+
     public List<Result> tournament(String id) {
         return results.findByTournamentIdOrderByIdAsc(id);
     }
