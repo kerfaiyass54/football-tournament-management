@@ -36,4 +36,7 @@ public class Training {
 
     @Builder.Default
     private TrainingStatus status = TrainingStatus.SCHEDULED;
+
+    @Builder.Default
+    private boolean completionEventPublished = false;
 }
