@@ -91,6 +91,11 @@ export class ManagerCareerOffersComponent implements OnInit {
   }
   countOffers(status: string): number { return this.offers.filter((offer) => offer.status === status).length; }
 
+  label(value: string | null | undefined): string {
+    return (value ?? "").split("_").map((part) =>
+      part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
+  }
+
   respond(offer: OfferRow, status: "Accepted" | "Rejected"): void {
     if (this.actionPending) return;
     this.actionPending = offer.id;
