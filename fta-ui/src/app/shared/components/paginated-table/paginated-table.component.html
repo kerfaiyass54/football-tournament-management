@@ -1,44 +1,75 @@
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        @for (column of columns; track column) {
-          <th scope="col">{{ column }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of rows; track $index) {
-        <tr>
-          @for (column of columns; track column) {
-            <td>{{ row[column] ?? "—" }}</td>
-          }
-        </tr>
-      } @empty {
-        <tr>
-          <td class="empty" [attr.colspan]="columns.length || 1">
-            {{ emptyLabel }}
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
-<footer class="pagination">
-  <span>Page {{ page + 1 }} of {{ totalPages }}</span>
-  <div>
-    <button
-      type="button"
-      [disabled]="page <= 0"
-      (click)="pageChange.emit(page - 1)"
-    >
-      Previous</button
-    ><button
-      type="button"
-      [disabled]="page + 1 >= totalPages"
-      (click)="pageChange.emit(page + 1)"
-    >
-      Next
-    </button>
+<section class="table-shell" aria-label="Data table">
+  <div class="table-toolbar">
+    @if (searchable) {
+      <label class="table-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          placeholder="Filter this page…"
+          aria-label="Filter visible records"
+          [(value)]="searchTerm"
+          (input)="searchTerm = $any($event.target).value"
+        />
+      </label>
+    }
+    <span class="table-count">{{ totalElements | number }} records</span>
   </div>
-</footer>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          @for (column of columns; track column.key) {
+            <th scope="col">
+              <button
+                class="sort-button"
+                type="button"
+                [disabled]="column.sortable === false"
+                (click)="sortBy(column)"
+                [attr.aria-label]="'Sort by ' + column.label"
+              >
+                {{ column.label }}
+                @if (sortKey === column.key) {
+                  <i class="bi" [class.bi-arrow-up]="sortDirection === 'asc'" [class.bi-arrow-down]="sortDirection === 'desc'"></i>
+                } @else {
+                  <i class="bi bi-arrow-down-up sort-muted"></i>
+                }
+              </button>
+            </th>
+          }
+          @if (showActions) { <th scope="col" class="actions-heading">Actions</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading) {
+          <tr><td class="empty" [attr.colspan]="columns.length + (showActions ? 1 : 0)">Loading records…</td></tr>
+        } @else {
+          @for (row of visibleRows; track trackRow($index, row)) {
+            <tr>
+              @for (column of columns; track column.key) {
+                <td>{{ row[column.key] ?? "—" }}</td>
+              }
+              @if (showActions) {
+                <td class="row-actions">
+                  <button type="button" class="row-action" (click)="rowAction.emit(row)" [attr.aria-label]="'Manage ' + (row['name'] ?? 'record')">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr><td class="empty" [attr.colspan]="columns.length + (showActions ? 1 : 0)">{{ emptyLabel }}</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="pagination">
+    <span>Showing {{ visibleRows.length }} on this page · Page {{ page + 1 }} of {{ totalPages || 1 }}</span>
+    <div class="pagination-actions">
+      <button type="button" [disabled]="page <= 0 || loading" (click)="pageChange.emit(page - 1)">Previous</button>
+      <button type="button" [disabled]="page + 1 >= totalPages || loading" (click)="pageChange.emit(page + 1)">Next</button>
+    </div>
+  </footer>
+</section>
