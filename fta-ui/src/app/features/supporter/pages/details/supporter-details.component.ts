@@ -91,7 +91,7 @@ export class SupporterDetailsComponent implements OnInit {
     this.api.locations().subscribe({ next: (items) => this.locations = items ?? [], error: () => this.error = "Locations could not be loaded." });
     this.route.queryParamMap.subscribe((params) => {
       const id = params.get("supporterId");
-      if (!id) { this.error = "Open this page with a supporterId query parameter."; return; }
+      if (!id) { this.error = "Open this page from your supporter profile to view and update your details."; return; }
       this.load(id);
     });
   }
