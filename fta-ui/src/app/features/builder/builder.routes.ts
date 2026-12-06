@@ -3,7 +3,8 @@ import { BuilderShellComponent } from "./layout/builder-shell.component";
 import { DetailsPage } from "./details-page/details-page";
 import { StadiumsPage } from "./stadiums-page/stadiums-page";
 import { FieldsPage } from "./fields-page/fields-page";
-import { OperationsPage } from "./operations-page/operations-page";\nimport { BuilderCalendarPage } from "./calendar-page/calendar-page";
+import { OperationsPage } from "./operations-page/operations-page";
+import { BuilderCalendarPage } from "./calendar-page/calendar-page";
 
 export const BUILDER_ROUTES: Routes = [
   {
@@ -14,7 +15,9 @@ export const BUILDER_ROUTES: Routes = [
       { path: "details", component: DetailsPage },
       { path: "stadiums", component: StadiumsPage },
       { path: "fields", component: FieldsPage },
-      { path: "operations", component: OperationsPage },\n      { path: "calendar", component: BuilderCalendarPage },
+      { path: "operations", component: OperationsPage },
+      { path: "calendar", component: BuilderCalendarPage },
+      { path: "calendar", component: BuilderCalendarPage },
       { path: "**", redirectTo: "details" },
     ],
   },
