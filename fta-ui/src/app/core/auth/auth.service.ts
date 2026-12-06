@@ -131,6 +131,17 @@ export class AuthService {
     }
   }
 
+  landingPath(): string {
+    if (this.hasAnyRole(["ADMIN"])) return "/admin";
+    if (this.hasAnyRole(["ORGANIZER"])) return "/organizer";
+    if (this.hasAnyRole(["REFEREE"])) return "/referee";
+    if (this.hasAnyRole(["BUILDER"])) return "/builder";
+    if (this.hasAnyRole(["SUPPORTER"])) return "/supporter";
+    if (this.hasAnyRole(["MANAGER"])) return "/manager";
+    if (this.hasAnyRole(["PLAYER"])) return "/player";
+    return "/team";
+  }
+
   hasAnyRole(roles: string[]): boolean {
     if (!this.claims?.realm_access?.roles) return false;
     return roles.some(role => this.claims?.realm_access?.roles?.includes(role));
