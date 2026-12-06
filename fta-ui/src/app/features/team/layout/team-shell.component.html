@@ -5,15 +5,15 @@
       <span>CLUB<span class="brand-light">HOUSE</span><small>TEAM OPERATIONS</small></span>
     </a>
     <div class="topbar-center"><span class="live-dot"></span> CLUB WORKSPACE <span class="topbar-divider">/</span> TEAM PORTAL</div>
-    <div class="topbar-actions"><span class="portal-label">TEAM PORTAL</span></div>
+    <div class="topbar-actions"><span class="portal-label"><i class="bi bi-broadcast-pin"></i> LIVE CLUB SYSTEM</span></div>
   </header>
   <div class="team-frame">
     <aside class="team-sidebar">
       <div class="club-identity">
         <div class="club-crest"><i class="bi bi-shield-shaded"></i></div>
-        <div><b>Team workspace</b><small>Live club operations</small></div>
+        <div><b>Club command</b><small>Season operations · 26/27</small></div>
       </div>
-      <div class="nav-caption">TEAM WORKSPACE</div>
+      <div class="nav-caption">CLUB OPERATIONS</div>
       <nav class="team-nav" aria-label="Team navigation">
         <a routerLink="/team" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
         <a routerLink="/team/players" routerLinkActive="active"><i class="bi bi-people"></i><span>Players</span></a>
@@ -27,6 +27,7 @@
         <a routerLink="/team/facilities" routerLinkActive="active"><i class="bi bi-buildings"></i><span>Facilities</span></a>
         <a routerLink="/team/trainings" routerLinkActive="active"><i class="bi bi-activity"></i><span>Trainings</span></a>
       </nav>
+      <div class="team-sidebar-foot"><span class="sidebar-foot-mark"><i class="bi bi-shield-check"></i></span><div><b>Season 2026 / 27</b><small>Club systems operational</small></div><span class="sidebar-foot-live"></span></div>
     </aside>
     <main class="team-main" appOrganizerReveal><router-outlet /></main>
   </div>
