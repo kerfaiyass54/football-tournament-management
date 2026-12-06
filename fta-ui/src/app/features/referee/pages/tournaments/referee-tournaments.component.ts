@@ -16,7 +16,7 @@ export class RefereeTournamentsComponent implements OnInit {
   error = "";
   ngOnInit(): void {
     const refereeId = this.route.snapshot.queryParamMap.get("refereeId");
-    if (!refereeId) { this.error = "Open tournaments with a refereeId query parameter."; return; }
+    if (!refereeId) { this.error = "Open tournaments from your referee workspace to review assigned competitions."; return; }
     this.loading = true;
     this.api.tournaments(refereeId).subscribe({
       next: (rows: any[]) => {
