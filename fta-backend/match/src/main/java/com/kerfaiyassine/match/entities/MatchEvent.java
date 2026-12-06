@@ -14,4 +14,6 @@ public class MatchEvent {
  private int minute,addedTime;
  private Instant occurredAt;
  private Map<String,Object> metadata;
+ @Builder.Default private Boolean eventPublished = false;
+ private Instant eventPublishedAt;
 }

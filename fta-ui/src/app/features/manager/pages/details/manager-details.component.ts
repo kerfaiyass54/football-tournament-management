@@ -1,25 +1,67 @@
-import { Component } from "@angular/core";
-import { ManagerProfile } from "../../shared/manager.models";
+import { Component, OnInit, inject } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
+
 @Component({
   selector: "app-manager-details",
   standalone: true,
   templateUrl: "./manager-details.component.html",
   styleUrl: "./manager-details.component.css",
 })
-export class ManagerDetailsComponent {
-  profile: ManagerProfile = {
-    id: "MGR-001",
-    name: "Julian Meyer",
-    email: "julian.meyer@example.com",
-    nationality: "German",
-    experienceYears: 12,
-    license: "UEFA Pro",
-    currentTeam: "Stuttgart United",
-    role: "Head Coach",
-    joinedAt: "01 Jul 2024",
-    winRate: 68,
-    matchesManaged: 184,
-    trophies: 4,
-    status: "Active",
+export class ManagerDetailsComponent implements OnInit {
+  private readonly api = inject(ManagerWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  loading = false;
+  error = "";
+  profile = {
+    id: "",
+    name: "",
+    email: "",
+    nationality: "",
+    experienceYears: 0,
+    license: "Not provided",
+    currentTeam: "No team assigned",
+    role: "Manager",
+    joinedAt: "Not provided",
+    winRate: 0,
+    matchesManaged: 0,
+    trophies: 0,
+    status: "Unknown",
   };
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const managerId = this.route.snapshot.paramMap.get("id") ?? params.get("managerId");
+      if (!managerId) {
+        this.error = "Open this page with a managerId query parameter to load the real manager record.";
+        return;
+      }
+      this.loading = true;
+      this.api.details(managerId).subscribe({
+        next: (manager) => {
+          const teams = manager.teamNames ?? [];
+          this.profile = {
+            id: manager.id,
+            name: manager.name,
+            email: "",
+            nationality: manager.nationality,
+            experienceYears: manager.yearOfBirth ? new Date().getFullYear() - manager.yearOfBirth : 0,
+            license: "Not provided",
+            currentTeam: teams.join(", ") || "No team assigned",
+            role: "Manager",
+            joinedAt: "Not provided",
+            winRate: 0,
+            matchesManaged: 0,
+            trophies: 0,
+            status: manager.status ?? manager.careerStatus ?? "Unknown",
+          };
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+          this.error = "The manager record could not be loaded from the Manager service.";
+        },
+      });
+    });
+  }
 }

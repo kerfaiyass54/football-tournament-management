@@ -47,7 +47,7 @@
       <article class="fact-card"><small>CLUB BUDGET</small><strong>{{ data.team.budget | currency:"EUR":"symbol":"1.0-0" }}</strong></article>
       <article class="fact-card"><small>TRANSFERS</small><strong>{{ data.clubStatistics.transfers }}</strong></article>
       <article class="fact-card"><small>CAREERS</small><strong>{{ data.clubStatistics.careers }}</strong></article>
-      <article class="fact-card"><small>STADIUM ID</small><strong>{{ data.team.stadiumId || "Not assigned" }}</strong></article>
+      <article class="fact-card"><small>HOME STADIUM</small><strong>{{ data.team.stadiumName || "Not assigned" }}</strong></article>
     </section>
 
     <div class="content-grid">
@@ -57,7 +57,7 @@
           <div class="result-list">
             @for (result of recentResults; track result.id) {
               <article class="result-row">
-                <div class="result-opponent"><span class="mini-crest"><i class="bi bi-shield"></i></span><div><strong>{{ opponentId(result) }}</strong><small>Match {{ result.matchId }}</small></div></div>
+                <div class="result-opponent"><span class="mini-crest"><i class="bi bi-shield"></i></span><div><strong>{{ opponentName(result) }}</strong><small>{{ result.match || "Match details unavailable" }}</small></div></div>
                 <strong class="result-score">{{ scoreForTeam(result) }}</strong>
                 <span class="result-tag" [class]="resultClass(result)">{{ resultLabel(result) }}</span>
               </article>
@@ -113,9 +113,9 @@
     <section class="glass-panel players-panel" appReveal>
       <div class="section-heading"><div><span class="eyebrow">INDIVIDUAL CONTRIBUTION</span><h2>Player performances</h2></div><span class="section-count">{{ playerRows.length }} players tracked</span></div>
       @if (playerRows.length) {
-        <div class="table-scroll"><table><thead><tr><th>PLAYER ID</th><th>APPS</th><th>MINUTES</th><th>AVG. RATING</th><th>GOALS</th><th>ASSISTS</th><th>CARDS</th></tr></thead><tbody>
-          @for (player of playerRows; track player.playerId) {
-            <tr><td><span class="player-avatar"><i class="bi bi-person"></i></span>{{ player.playerId }}</td><td>{{ player.appearances }}</td><td>{{ player.minutesPlayed }}</td><td><span class="rating-pill">{{ player.averageRating | number:"1.1-1" }}</span></td><td>{{ player.goals }}</td><td>{{ player.assists }}</td><td>{{ player.cards }}</td></tr>
+        <div class="table-scroll"><table><thead><tr><th>PLAYER</th><th>APPS</th><th>MINUTES</th><th>AVG. RATING</th><th>GOALS</th><th>ASSISTS</th><th>CARDS</th></tr></thead><tbody>
+          @for (player of playerRows; track player.playerName) {
+            <tr><td><span class="player-avatar"><i class="bi bi-person"></i></span>{{ player.playerName }}</td><td>{{ player.appearances }}</td><td>{{ player.minutesPlayed }}</td><td><span class="rating-pill">{{ player.averageRating | number:"1.1-1" }}</span></td><td>{{ player.goals }}</td><td>{{ player.assists }}</td><td>{{ player.cards }}</td></tr>
           }
         </tbody></table></div>
       } @else { <p class="panel-empty">Player performance records will appear after match participation data is recorded.</p> }

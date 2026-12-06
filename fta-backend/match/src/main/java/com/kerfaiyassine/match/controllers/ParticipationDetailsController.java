@@ -1,0 +1,11 @@
+package com.kerfaiyassine.match.controllers;
+import com.kerfaiyassine.match.dtos.ParticipationDetailsResponse;
+import com.kerfaiyassine.match.services.ParticipationDetailsQueryService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+@RestController @RequestMapping("/participations/match") @RequiredArgsConstructor @CrossOrigin
+public class ParticipationDetailsController {
+ private final ParticipationDetailsQueryService service;
+ @GetMapping("/{matchId}/details") public List<ParticipationDetailsResponse> details(@PathVariable String matchId){return service.byMatch(matchId);}
+}

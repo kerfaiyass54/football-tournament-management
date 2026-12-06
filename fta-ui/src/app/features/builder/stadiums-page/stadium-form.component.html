@@ -1,7 +1,7 @@
 <section class="form-panel">
   <header><div><span class="eyebrow">{{ stadium ? "UPDATE VENUE" : "NEW VENUE" }}</span><h2>{{ stadium ? "Edit stadium" : "Register stadium" }}</h2></div><button type="button" class="icon-button" (click)="cancelled.emit()" aria-label="Close form"><i class="bi bi-x-lg"></i></button></header>
   <form (ngSubmit)="submit()">
-    <div class="form-grid"><label>Stadium name<input name="name" [(ngModel)]="name" required maxlength="100" placeholder="e.g. Northstar Arena"></label><label>City<input name="city" [(ngModel)]="city" required maxlength="100" placeholder="e.g. Stuttgart"></label><label>Capacity<input name="capacity" type="number" [(ngModel)]="capacity" min="1" required placeholder="25000"></label><label>Builder ID <span class="optional">(optional)</span><input name="builderId" [(ngModel)]="builderId" placeholder="Builder reference"></label><label>Team ID <span class="optional">(optional)</span><input name="teamId" [(ngModel)]="teamId" placeholder="Team reference"></label></div>
+    <div class="form-grid"><label>Stadium name<input name="name" [(ngModel)]="name" required maxlength="100" placeholder="e.g. Northstar Arena"></label><label>City<input name="city" [(ngModel)]="city" required maxlength="100" placeholder="e.g. Stuttgart"></label><label>Capacity<input name="capacity" type="number" [(ngModel)]="capacity" min="1" required placeholder="25000"></label></div>
     @if (error) { <p class="form-error">{{ error }}</p> }
     <footer><button type="button" class="secondary-button" (click)="cancelled.emit()">Cancel</button><button type="submit" class="primary-button" [disabled]="saving">{{ saving ? "Saving…" : stadium ? "Save changes" : "Create stadium" }}</button></footer>
   </form>

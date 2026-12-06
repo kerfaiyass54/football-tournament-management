@@ -9,3 +9,26 @@ spring:
       port: 27018
       database: match
       authentication-database: admin
+
+  kafka:
+    bootstrap-servers: localhost:9092
+app:
+  kafka:
+    outbox:
+      poll-ms: 2000
+    topics:
+      match-events: match.events.raw
+      match-participations: match.participations.recorded
+      match-schedule: match.schedule.events
+      match-results: match.result.recorded
+services:
+  player:
+    url: http://localhost:8051
+  team:
+    url: http://localhost:8054
+  tournament:
+    url: http://localhost:8056
+  stadium:
+    url: http://localhost:8059
+  referee:
+    url: http://localhost:8100

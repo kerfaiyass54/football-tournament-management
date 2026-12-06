@@ -24,6 +24,20 @@ public class TournamentService {
   Tournament t=Tournament.builder().name(r.name()).type(r.type()).format(r.format()).nbrTeams(r.nbrTeams()).dateStart(r.dateStart()).dateEnd(r.dateEnd()).regulations(r.regulations()).organizerId(r.organizerId()).build();
   return repository.save(t);
  }
+ public Tournament update(String id,TournamentRequest r){
+  Tournament t=get(id);
+  if(t.getStatus()!=TournamentStatus.DRAFT&&t.getStatus()!=TournamentStatus.REGISTRATION) throw new ResponseStatusException(HttpStatus.CONFLICT,"Only draft or registration tournaments can be edited");
+  if(r.dateEnd().isBefore(r.dateStart())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"End date must not precede start date");
+  if(r.nbrTeams()<t.getTeamIds().size()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Team capacity cannot be lower than the number of registered teams");
+  t.setName(r.name());t.setType(r.type());t.setFormat(r.format());t.setNbrTeams(r.nbrTeams());t.setDateStart(r.dateStart());t.setDateEnd(r.dateEnd());t.setRegulations(r.regulations());t.setOrganizerId(r.organizerId());
+  return repository.save(t);
+ }
+ public Tournament cancel(String id){
+  Tournament t=get(id);
+  if(t.getStatus()==TournamentStatus.COMPLETED) throw new ResponseStatusException(HttpStatus.CONFLICT,"Completed tournaments cannot be cancelled");
+  t.setStatus(TournamentStatus.CANCELLED);
+  return repository.save(t);
+ }
  public Tournament get(String id){return repository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Tournament not found"));}
  public List<Tournament> all(){return repository.findAll();}
  public Tournament assignTeam(String id,String teamId){

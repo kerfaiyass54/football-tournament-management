@@ -1,6 +1,7 @@
 package com.kerfaiyassine.player.services;
 
 import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.player.dtos.PlayerTransferResponse;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.entities.Transfert;
 import com.kerfaiyassine.player.enums.TransfertStatus;
@@ -72,6 +73,24 @@ public class TransfertService {
     public List<Transfert> findForPlayer(String playerId) {
         if (!playerRepository.existsById(playerId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found");
         return transfertRepository.findByPlayerIdOrderByTransferDateDesc(playerId);
+    }
+
+    public List<PlayerTransferResponse> findPlayerOfferDetails(String playerId) {
+        return findForPlayer(playerId).stream().map(transfer -> {
+            String teamName = "Team unavailable";
+            try {
+                var response = restClientBuilder.build().get()
+                        .uri(teamBaseUrl + "/team/{id}", transfer.getTeamId())
+                        .retrieve().body(com.fasterxml.jackson.databind.JsonNode.class);
+                if (response != null && !response.path("name").asText().isBlank()) {
+                    teamName = response.path("name").asText();
+                }
+            } catch (Exception ignored) {
+                // Keep the offer visible when the Team service is temporarily unavailable.
+            }
+            return new PlayerTransferResponse(transfer.getId(), teamName, transfer.getTransferDate(),
+                    transfer.getTransferFee(), transfer.getCurrency(), transfer.getStatus());
+        }).toList();
     }
 
     public Page<Transfert> findForTeam(String teamId, Pageable pageable) {

@@ -9,6 +9,21 @@ spring:
       port: 27018
       database: tournament
       authentication-database: admin
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
 services:
   tournament-statistics:
     url: ${TOURNAMENT_STATISTICS_URL:http://localhost:8120}
+  team:
+    url: ${TEAM_SERVICE_URL:http://localhost:8054}
+  referee:
+    url: ${REFEREE_SERVICE_URL:http://localhost:8058}
+app:
+  draw-agent:
+    enabled: true
+    timeout-seconds: 90
+  kafka:
+    draw-result-group: tournament-service-draw-results-${random.uuid}
+    topics:
+      tournament-draw-requests: tournament.draw.requests
+      tournament-draw-results: tournament.draw.completed

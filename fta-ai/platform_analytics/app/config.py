@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     manager_service_url: str | None = None
     supporter_service_url: str | None = None
     location_service_url: str | None = None
+    tournament_service_url: str | None = None
+    match_service_url: str | None = None
+    stadium_service_url: str | None = None
+    admin_bearer_token: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

@@ -104,12 +104,10 @@
             <div class="session-meta">
               <span><i class="bi bi-clock"></i>{{ session.duration }} min</span
               ><span
-                ><i class="bi bi-geo-alt"></i>Field {{ session.fieldId }}</span
+                ><i class="bi bi-geo-alt"></i>{{ session.fieldName || "Training field" }}</span
               >
             </div>
-            <div class="session-footer">
-              <span>Session ID</span><code>{{ session.id }}</code>
-            </div>
+            
           </article>
         } @empty {
           <div class="empty-carousel">
@@ -201,7 +199,7 @@
       <article class="analytics-card focus-card">
         <span class="eyebrow">FACILITY USAGE</span>
         <h3>Training fields</h3>
-        <p>Sessions grouped by the field identifier recorded by the Training service</p>
+        <p>Sessions grouped by training facility</p>
         @for (item of fieldUsageEntries(); track item.name) {
           <div class="focus-row">
             <div><span>Field {{ item.name }}</span><strong>{{ item.count }}</strong></div>
@@ -218,7 +216,7 @@
         ><input
           [(ngModel)]="search"
           (keyup.enter)="searchSessions()"
-          placeholder="Search exercise, field or session ID…"
+          placeholder="Search exercise or field…"
           aria-label="Search training sessions" /></label
       ><button type="button" (click)="searchSessions()">Search</button>
     </div>

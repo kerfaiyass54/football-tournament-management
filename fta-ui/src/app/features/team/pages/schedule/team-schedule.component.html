@@ -143,8 +143,7 @@
                   <p>{{ label(match.type) }} · {{ label(match.status) }}</p>
                   @if (match.stadiumId) {
                     <small
-                      ><i class="bi bi-geo-alt"></i> Stadium
-                      {{ match.stadiumId }}</small
+                      ><i class="bi bi-geo-alt"></i> {{ match.stadiumName || "Venue details unavailable" }}</small
                     >
                   }
                   @if (match.delayReason) {
@@ -162,8 +161,7 @@
                   >
                   <h3>{{ label(training.exerciseType) }}</h3>
                   <p>
-                    {{ training.duration }} minutes · Field
-                    {{ training.fieldId }}
+                    {{ training.duration }} minutes · {{ training.fieldName || "Training field" }}
                   </p>
                 </div>
               </article>

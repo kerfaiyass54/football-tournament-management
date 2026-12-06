@@ -1,9 +1,11 @@
 import { Routes } from "@angular/router";
 import { RefereeShellComponent } from "./layout/referee-shell.component";
+import { CalendarPage } from "./calendar-page/calendar-page";
 import { RefereeDetailsComponent } from "./pages/details/referee-details.component";
 import { RefereeUpcomingMatchesComponent } from "./pages/upcoming-matches/referee-upcoming-matches.component";
 import { RefereeTournamentsComponent } from "./pages/tournaments/referee-tournaments.component";
 import { RefereeMatchesComponent } from "./pages/matches/referee-matches.component";
+import { RefereeMatchdayComponent } from "./pages/matchday/referee-matchday.component";
 
 export const REFEREE_ROUTES: Routes = [
   {
@@ -15,6 +17,8 @@ export const REFEREE_ROUTES: Routes = [
       { path: "upcoming-matches", component: RefereeUpcomingMatchesComponent },
       { path: "tournaments", component: RefereeTournamentsComponent },
       { path: "matches", component: RefereeMatchesComponent },
+      { path: "matchday", component: RefereeMatchdayComponent },
+      { path: "calendar", component: CalendarPage },
       { path: "**", redirectTo: "details" },
     ],
   },

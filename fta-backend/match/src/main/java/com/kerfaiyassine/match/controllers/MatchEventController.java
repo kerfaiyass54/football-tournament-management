@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
-@RestController @RequestMapping("/matches/{matchId}") @RequiredArgsConstructor
+@RestController @CrossOrigin @RequestMapping("/matches/{matchId}") @RequiredArgsConstructor
 public class MatchEventController {
  private final MatchEventService service;
  @PostMapping("/start") public Match start(@PathVariable String matchId){return service.start(matchId);}

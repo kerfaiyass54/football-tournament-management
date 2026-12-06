@@ -1,10 +1,10 @@
-import { Component } from "@angular/core";
+import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { ActivatedRoute } from "@angular/router";
 import { OrganizerDialogComponent } from "../../shared/organizer-dialog.component";
-import {
-  OrganizerTournament,
-  CompetitionStatus,
-} from "../../models/organizer.models";
+import { OrganizerTournament, CompetitionStatus } from "../../models/organizer.models";
+import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
+
 @Component({
   selector: "app-organizer-tournaments",
   standalone: true,
@@ -12,139 +12,181 @@ import {
   templateUrl: "./organizer-tournaments.component.html",
   styleUrl: "./organizer-tournaments.component.css",
 })
-export class OrganizerTournamentsComponent {
+export class OrganizerTournamentsComponent implements OnInit {
   readonly Math = Math;
-  items: OrganizerTournament[] = [
-    {
-      id: "TRN-026",
-      name: "Continental Premier League",
-      season: "2026/27",
-      format: "League",
-      startDate: "2026-08-15",
-      endDate: "2027-05-22",
-      teams: 20,
-      status: "Ongoing",
-    },
-    {
-      id: "TRN-027",
-      name: "North District Cup",
-      season: "2026/27",
-      format: "Knockout",
-      startDate: "2026-12-10",
-      endDate: "2027-03-18",
-      teams: 32,
-      status: "Upcoming",
-    },
-    {
-      id: "TRN-024",
-      name: "Youth Development Series",
-      season: "2026/27",
-      format: "Group stage + knockout",
-      startDate: "2026-09-01",
-      endDate: "2027-02-10",
-      teams: 16,
-      status: "Ongoing",
-    },
-    {
-      id: "TRN-021",
-      name: "Summer Invitational",
-      season: "2025/26",
-      format: "Round robin",
-      startDate: "2026-05-02",
-      endDate: "2026-06-20",
-      teams: 8,
-      status: "Completed",
-    },
-    {
-      id: "TRN-020",
-      name: "Regional Shield",
-      season: "2025/26",
-      format: "Knockout",
-      startDate: "2026-02-11",
-      endDate: "2026-04-30",
-      teams: 24,
-      status: "Completed",
-    },
-  ];
+  private readonly api = inject(OrganizerWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  organizerId = "";
+  items: OrganizerTournament[] = [];
+  loading = false;
+  saving = false;
+  error = "";
   search = "";
   statusFilter = "All";
   seasonFilter = "All";
   page = 1;
   pageSize = 5;
+  drawnTournamentIds = new Set<string>();
+  drawTournament: OrganizerTournament | null = null;
+  stadiums: { id: string; name: string; city: string }[] = [];
+  selectedStadiumIds: string[] = [];
+  groupsCount = 4;
+  knockoutQualifiers = 0;
+  drawing = false;
+  drawError = "";
+  drawSuccess = "";
   dialogOpen = false;
   editing = false;
   draft: OrganizerTournament = this.empty();
-  get filtered() {
-    return this.items.filter(
-      (t) =>
-        (t.name.toLowerCase().includes(this.search.toLowerCase()) ||
-          t.id.toLowerCase().includes(this.search.toLowerCase())) &&
-        (this.statusFilter === "All" || t.status === this.statusFilter) &&
-        (this.seasonFilter === "All" || t.season === this.seasonFilter),
-    );
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      this.organizerId = params.get("organizerId") ?? "";
+      if (!this.organizerId) {
+        this.error = "Open this workspace from your organizer profile to manage your tournaments.";
+        return;
+      }
+      this.load();
+    });
   }
-  get pageItems() {
-    return this.filtered.slice(
-      (this.page - 1) * this.pageSize,
-      this.page * this.pageSize,
-    );
+
+  private load(): void {
+    this.loading = true;
+    this.error = "";
+    this.api.tournaments().subscribe({
+      next: (rows) => {
+        const ownedRows = (rows as any[] ?? []).filter((row) => String(row.organizerId) === this.organizerId);
+        this.drawnTournamentIds = new Set(ownedRows.filter((row) => Array.isArray(row.groupIds) && row.groupIds.length > 0).map((row) => String(row.id)));
+        this.items = ownedRows.map((row) => this.mapTournament(row));
+        this.loading = false;
+        this.page = 1;
+      },
+      error: () => { this.loading = false; this.error = "Tournament records could not be loaded from the Tournament service."; },
+    });
   }
-  get totalPages() {
-    return Math.max(1, Math.ceil(this.filtered.length / this.pageSize));
-  }
-  get seasons() {
-    return [...new Set(this.items.map((t) => t.season))];
-  }
-  get totalTeams() {
-    return this.items.reduce((n, t) => n + t.teams, 0);
-  }
-  count(s: CompetitionStatus) {
-    return this.items.filter((t) => t.status === s).length;
-  }
-  empty(): OrganizerTournament {
+
+  private mapTournament(row: any): OrganizerTournament {
+    const formatLabels: Record<string, string> = {
+      ROUND_ROBIN: "Round robin",
+      GROUPS_AND_KNOCKOUT: "Group stage + knockout",
+      SINGLE_ELIMINATION: "Knockout",
+    };
+    const statusLabels: Record<string, CompetitionStatus> = {
+      DRAFT: "Upcoming", REGISTRATION: "Upcoming",
+      IN_PROGRESS: "Ongoing", COMPLETED: "Completed", CANCELLED: "Cancelled",
+    };
+    const start = String(row.dateStart ?? "");
+    const end = String(row.dateEnd ?? "");
     return {
-      id: "",
-      name: "",
-      season: "2026/27",
-      format: "League",
-      startDate: "2027-01-01",
-      endDate: "2027-05-31",
-      teams: 16,
-      status: "Upcoming",
+      id: String(row.id),
+      name: row.name ?? "",
+      season: start && end ? `${start.slice(0, 4)}/${end.slice(0, 4)}` : "—",
+      format: formatLabels[row.format] ?? row.format ?? "—",
+      startDate: start,
+      endDate: end,
+      teams: Array.isArray(row.teamIds) ? row.teamIds.length : 0,
+      status: statusLabels[row.status] ?? "Upcoming",
     };
   }
-  create() {
-    this.editing = false;
-    this.draft = this.empty();
-    this.dialogOpen = true;
+
+  get filtered() {
+    return this.items.filter((t) =>
+      (t.name.toLowerCase().includes(this.search.toLowerCase()) || t.id.toLowerCase().includes(this.search.toLowerCase())) &&
+      (this.statusFilter === "All" || t.status === this.statusFilter) &&
+      (this.seasonFilter === "All" || t.season === this.seasonFilter));
   }
-  edit(t: OrganizerTournament) {
-    this.editing = true;
-    this.draft = { ...t };
-    this.dialogOpen = true;
+  get pageItems() { return this.filtered.slice((this.page - 1) * this.pageSize, this.page * this.pageSize); }
+  get totalPages() { return Math.max(1, Math.ceil(this.filtered.length / this.pageSize)); }
+  get seasons() { return [...new Set(this.items.map((t) => t.season))]; }
+  get totalTeams() { return this.items.reduce((n, t) => n + t.teams, 0); }
+  count(s: CompetitionStatus) { return this.items.filter((t) => t.status === s).length; }
+
+  empty(): OrganizerTournament {
+    return { id: "", name: "", season: "2026/27", format: "Round robin", startDate: "2027-01-01", endDate: "2027-05-31", teams: 16, status: "Upcoming" };
   }
-  save() {
-    if (!this.draft.name.trim()) return;
-    if (this.editing)
-      this.items = this.items.map((t) =>
-        t.id === this.draft.id ? { ...this.draft } : t,
-      );
-    else
-      this.items = [
-        { ...this.draft, id: "TRN-" + String(Date.now()).slice(-5) },
-        ...this.items,
-      ];
-    this.dialogOpen = false;
-    this.page = 1;
+  create() { this.editing = false; this.draft = this.empty(); this.dialogOpen = true; }
+  edit(t: OrganizerTournament) { this.editing = true; this.draft = { ...t }; this.dialogOpen = true; }
+
+  save(): void {
+    if (!this.organizerId || !this.draft.name.trim() || this.saving) return;
+    const formats: Record<string, string> = {
+      "Round robin": "ROUND_ROBIN",
+      League: "ROUND_ROBIN",
+      "Group stage + knockout": "GROUPS_AND_KNOCKOUT",
+      Knockout: "SINGLE_ELIMINATION",
+    };
+    const [startYear, endYear] = this.draft.season.split("/");
+    const request = {
+      name: this.draft.name.trim(),
+      type: "FOOTBALL",
+      format: formats[this.draft.format] ?? "ROUND_ROBIN",
+      nbrTeams: this.draft.teams,
+      dateStart: this.draft.startDate,
+      dateEnd: this.draft.endDate,
+      regulations: "Standard competition regulations",
+      organizerId: Number(this.organizerId),
+    };
+    this.saving = true;
+    const operation = this.editing
+      ? this.api.updateTournament(this.draft.id, request)
+      : this.api.createTournament(request);
+    operation.subscribe({
+      next: () => { this.saving = false; this.dialogOpen = false; this.load(); },
+      error: () => { this.saving = false; this.error = "Tournament could not be saved. Check the dates, format and organizer assignment."; },
+    });
   }
-  remove(id: string) {
-    this.items = this.items.filter((t) => t.id !== id);
-    this.page = Math.min(this.page, this.totalPages);
+
+  remove(id: string): void {
+    this.api.cancelTournament(id).subscribe({
+      next: () => this.load(),
+      error: () => this.error = "Tournament cancellation was rejected by the Tournament service.",
+    });
   }
-  reset() {
-    this.search = "";
-    this.statusFilter = "All";
-    this.seasonFilter = "All";
-    this.page = 1;
+
+  openDraw(tournament: OrganizerTournament): void {
+    if (this.drawnTournamentIds.has(tournament.id)) { this.drawError = "A draw already exists for this tournament."; return; }
+    this.drawTournament = tournament;
+    this.groupsCount = Math.min(4, Math.max(1, Math.floor(tournament.teams / 2)));
+    this.knockoutQualifiers = 0;
+    this.drawError = ""; this.drawSuccess = ""; this.selectedStadiumIds = [];
+    this.api.stadiums().subscribe({
+      next: (response: any) => {
+        const rows = Array.isArray(response) ? response : response?.content ?? [];
+        this.stadiums = rows.map((row: any) => ({ id: String(row.id), name: row.name ?? "Stadium", city: row.city ?? "" }));
+      },
+      error: () => this.drawError = "Registered stadiums could not be loaded.",
+    });
   }
+
+  toggleStadium(id: string, checked: boolean): void {
+    this.selectedStadiumIds = checked
+      ? [...new Set([...this.selectedStadiumIds, id])]
+      : this.selectedStadiumIds.filter((value) => value !== id);
+  }
+
+  generateDraw(): void {
+    if (!this.drawTournament || this.drawing || this.selectedStadiumIds.length === 0) {
+      this.drawError = "Choose at least one stadium before generating the draw."; return;
+    }
+    this.drawing = true; this.drawError = ""; this.drawSuccess = "";
+    this.api.generateDraw(this.drawTournament.id, {
+      groups: this.groupsCount,
+      knockoutQualifiers: this.knockoutQualifiers,
+      stadiumIds: this.selectedStadiumIds,
+    }).subscribe({
+      next: (result: any) => {
+        this.drawing = false;
+        this.drawnTournamentIds = new Set([...this.drawnTournamentIds, this.drawTournament!.id]);
+        this.drawSuccess = `Draw generated successfully: ${result?.fixtureCount ?? result?.createdMatches?.length ?? 0} fixtures created.`;
+        this.drawTournament = null;
+        this.load();
+      },
+      error: (error) => {
+        this.drawing = false;
+        this.drawError = error?.error?.message ?? "Draw generation failed. Verify registered teams, referees and stadiums.";
+      },
+    });
+  }
+
+  reset() { this.search = ""; this.statusFilter = "All"; this.seasonFilter = "All"; this.page = 1; }
 }
