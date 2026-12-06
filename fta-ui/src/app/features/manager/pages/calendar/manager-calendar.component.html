@@ -1,4 +1,6 @@
 <section class="manager-heading">
+  @if (loading) { <p class="manager-muted">Loading fixtures…</p> }
+  @if (error) { <p class="text-danger" role="alert">{{ error }}</p> }
   <div>
     <div class="manager-eyebrow">FIXTURE PLANNING / 05</div>
     <h1>Team calendar<span>.</span></h1>
@@ -6,7 +8,6 @@
       Plan matchdays, training blocks and important team commitments.
     </p>
   </div>
-  <button class="manager-btn" (click)="open()">＋ Add event</button>
 </section>
 <section class="manager-stats">
   <article class="manager-stat">
@@ -97,9 +98,6 @@
               >{{ e.status }}</span
             >
           </div>
-          <button class="manager-icon-btn" (click)="edit(e)">
-            <i class="bi bi-pencil"></i>
-          </button>
         </article>
       } @empty {
         <div class="manager-empty">
@@ -152,7 +150,7 @@
               }}<small class="d-block manager-muted">{{ e.time }}</small>
             </td>
             <td>
-              <b>Stuttgart United {{ e.home ? "vs" : "@" }} {{ e.opponent }}</b>
+              <b>{{ teamName }} {{ e.home ? "vs" : "@" }} {{ e.opponent }}</b>
             </td>
             <td>{{ e.competition }}</td>
             <td>{{ e.venue }}</td>
@@ -164,9 +162,6 @@
               >
             </td>
             <td>
-              <button class="manager-icon-btn" (click)="edit(e)">
-                <i class="bi bi-pencil"></i>
-              </button>
             </td>
           </tr>
         } @empty {
@@ -180,68 +175,3 @@
     </table>
   </div>
 </section>
-<app-manager-dialog
-  [open]="dialogOpen"
-  [title]="editing ? 'Edit calendar event' : 'Add calendar event'"
-  description="Add a match or commitment to the manager calendar."
-  (closed)="dialogOpen = false"
-  ><form class="manager-form-grid" (ngSubmit)="save()">
-    <div class="manager-field">
-      <label>Opponent / event</label
-      ><input
-        class="manager-input"
-        name="opponent"
-        [(ngModel)]="draft.opponent"
-        required
-      />
-    </div>
-    <div class="manager-field">
-      <label>Competition / type</label
-      ><input
-        class="manager-input"
-        name="competition"
-        [(ngModel)]="draft.competition"
-      />
-    </div>
-    <div class="manager-field">
-      <label>Date</label
-      ><input
-        class="manager-input"
-        type="date"
-        name="date"
-        [(ngModel)]="draft.date"
-        required
-      />
-    </div>
-    <div class="manager-field">
-      <label>Time</label
-      ><input
-        class="manager-input"
-        type="time"
-        name="time"
-        [(ngModel)]="draft.time"
-      />
-    </div>
-    <div class="manager-field">
-      <label>Venue</label
-      ><input class="manager-input" name="venue" [(ngModel)]="draft.venue" />
-    </div>
-    <div class="manager-field">
-      <label>Match status</label
-      ><select class="manager-select" name="status" [(ngModel)]="draft.status">
-        <option>Upcoming</option>
-        <option>Completed</option>
-        <option>Postponed</option>
-      </select>
-    </div>
-    <div class="manager-form-actions">
-      <button
-        type="button"
-        class="manager-btn secondary"
-        (click)="dialogOpen = false"
-      >
-        Cancel</button
-      ><button type="submit" class="manager-btn">Save event</button>
-    </div>
-  </form></app-manager-dialog
->
