@@ -20,7 +20,7 @@ export class RefereeParticipationsPage implements OnInit {
   rows:ParticipationView[]=[];
   loading=false;
   error="";
-  ngOnInit():void{
+  get uniquePlayers():number{return new Set(this.rows.map(row=>row.playerName)).size;}\n  get goalCount():number{return this.rows.reduce((sum,row)=>sum+row.goals,0);}\n  get averageRating():string{const values=this.rows.map(row=>row.rating).filter((value):value is number=>value!==null);return values.length?(values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(2):"—";}\n  ngOnInit():void{
     this.refereeId=this.identity.resolve("referee",this.route.snapshot.queryParamMap.get("refereeId"))??"";
     if(!this.refereeId){this.error="Open participations from your referee workspace.";return;}
     this.load();
