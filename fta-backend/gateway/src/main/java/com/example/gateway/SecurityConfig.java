@@ -15,6 +15,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -74,9 +75,10 @@ public class SecurityConfig {
         return source;
     }
 
-    @Bean
-    Converter<Jwt, AbstractAuthenticationToken> realmRoles() {
-        return jwt -> {
+    private JwtAuthenticationConverter realmRoles() {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setPrincipalClaimName("preferred_username");
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
             Set<GrantedAuthority> authorities = new HashSet<>();
             Object realmAccess = jwt.getClaims().get("realm_access");
             if (realmAccess instanceof Map<?, ?> map && map.get("roles") instanceof Collection<?> roles) {
@@ -85,8 +87,8 @@ public class SecurityConfig {
                     .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                     .forEach(authorities::add);
             }
-            return new JwtAuthenticationToken(
-                jwt, authorities, jwt.getClaimAsString("preferred_username"));
-        };
+            return authorities;
+        });
+        return converter;
     }
 }
