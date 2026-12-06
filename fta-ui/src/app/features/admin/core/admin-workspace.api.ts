@@ -1,12 +1,13 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
+import { API_CONFIG } from "../../../shared/config/api.config";
 export interface AdminUser { id: string; username: string; email?: string; firstName?: string; lastName?: string; enabled: boolean; }
 export interface AdminLocation { id: string; city: string; street: string; number: number; }
 @Injectable({ providedIn: "root" })
 export class AdminWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "/proxy-admin/admin";
+  private readonly baseUrl = API_CONFIG.services.admin;
   users(page = 0, size = 25, search = ""): Observable<AdminUser[]> {
     let params = new HttpParams().set("page", page).set("size", size);
     if (search.trim()) params = params.set("search", search.trim());

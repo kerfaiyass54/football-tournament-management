@@ -7,11 +7,12 @@ import {
   TeamScheduleResponse,
   TeamStatistics,
 } from "./team-schedule.models";
+import { API_CONFIG } from "../../../shared/config/api.config";
 
 @Injectable({ providedIn: "root" })
 export class TeamScheduleService {
   private readonly http = inject(HttpClient);
-  private readonly teamUrl = "/proxy-team/team";
+  private readonly teamUrl = API_CONFIG.services.team;
 
   getTeams(): Observable<TeamPage<TeamOption>> {
     return this.http.get<TeamPage<TeamOption>>(

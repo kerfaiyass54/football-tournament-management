@@ -2,11 +2,12 @@ import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Operation, OperationRequest, OperationStatus, OperationVerification, PageResponse, Stadium, StadiumRequest } from "./stadium.models";
+import { API_CONFIG } from "../../../shared/config/api.config";
 
 @Injectable({ providedIn: "root" })
 export class StadiumService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "/proxy-stadium/stadiums";
+  private readonly baseUrl = API_CONFIG.services.stadium;
 
   getStadiums(page = 0, size = 100, city = ""): Observable<PageResponse<Stadium>> {
     let params = new HttpParams().set("page", page).set("size", size);

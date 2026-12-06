@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable, switchMap } from "rxjs";
+import { API_CONFIG } from "../../../shared/config/api.config";
 export interface SupporterDetailsResponse { id: string; name: string; age: number; nationality: string; locationId: string | null; locationName: string; locationStreet: string; locationNumber: number | null; continent: string; }
 export interface SupporterLocation { id: string; city: string; street: string; number: number; continent: string; }
 export interface SupporterMatchRecord { id: string; homeTeamName: string; awayTeamName: string; tournamentName: string; venueName: string; date: string; time: string; status: string; }
@@ -9,7 +10,7 @@ export interface SupporterTicketRecord { id: string; homeTeam: string; awayTeam:
 @Injectable({ providedIn: "root" })
 export class SupporterWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "/proxy-supporter/supporters";
+  private readonly baseUrl = API_CONFIG.services.supporter;
   details(id: string): Observable<SupporterDetailsResponse> { return this.http.get<SupporterDetailsResponse>(`${this.baseUrl}/${encodeURIComponent(id)}/details`); }
   locations(): Observable<SupporterLocation[]> { return this.http.get<SupporterLocation[]>(`${this.baseUrl}/locations`); }
   matches(): Observable<unknown> { return this.http.get(`${this.baseUrl}/matches`); }
