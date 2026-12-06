@@ -2,8 +2,6 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { PlayerTransferService } from "../../core/player-transfer.service";
 import {
   PlayerTransferRecord,
@@ -20,8 +18,6 @@ import {
 export class PlayerTransfersComponent implements OnInit {
   private readonly transferService = inject(PlayerTransferService);
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
-  private readonly actorIdentity = inject(ActorIdentityService);
   playerId = "";
   transfers: PlayerTransferRecord[] = [];
   loading = false;
@@ -31,7 +27,7 @@ export class PlayerTransfersComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      const id = params.get("id") ?? this.actorIdentity.resolve("player", this.actorIdentity.resolve("player", this.route.snapshot.queryParamMap.get("playerId")));
+      const id = params.get("id") ?? this.route.snapshot.queryParamMap.get("playerId");
       if (id) {
         this.playerId = id;
         this.loadTransfers();

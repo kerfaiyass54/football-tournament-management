@@ -2,7 +2,6 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { forkJoin } from "rxjs";
 import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
 
@@ -16,7 +15,6 @@ import { OrganizerWorkspaceApi } from "../../core/organizer-workspace.api";
 export class OrganizerParticipationsComponent implements OnInit {
   private readonly api = inject(OrganizerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
   tournaments: any[] = [];
   fixtures: any[] = [];
   participations: any[] = [];
@@ -25,7 +23,7 @@ export class OrganizerParticipationsComponent implements OnInit {
   loading = false;
   error = "";
   ngOnInit(): void {
-    const organizerId = this.actorIdentity.resolve("organizer", this.route.snapshot.queryParamMap.get("organizerId"));
+    const organizerId = this.route.snapshot.queryParamMap.get("organizerId");
     if (!organizerId) { this.error = "Open player participations from your organizer workspace to review match appearances."; return; }
     this.loading = true;
     this.api.tournaments().subscribe({

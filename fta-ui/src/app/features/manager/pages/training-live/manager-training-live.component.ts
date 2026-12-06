@@ -2,7 +2,6 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { ManagerTeamWorkspace, ManagerWorkspaceApi } from "../../core/manager-workspace.api";
@@ -17,7 +16,6 @@ import { ManagerTeamWorkspace, ManagerWorkspaceApi } from "../../core/manager-wo
 export class ManagerTrainingLiveComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
   teams: ManagerTeamWorkspace[] = [];
   fields: any[] = [];
   trainings: any[] = [];
@@ -29,7 +27,7 @@ export class ManagerTrainingLiveComponent implements OnInit {
   draft = { date: new Date().toISOString().slice(0, 10), duration: 90, exerciseType: "", fieldId: "" };
 
   ngOnInit(): void {
-    const managerId = this.actorIdentity.resolve("manager", this.route.snapshot.queryParamMap.get("managerId"));
+    const managerId = this.route.snapshot.queryParamMap.get("managerId");
     if (!managerId) { this.error = "Open training management with a managerId query parameter."; return; }
     this.loading = true;
     forkJoin({

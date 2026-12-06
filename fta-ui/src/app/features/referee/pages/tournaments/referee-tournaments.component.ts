@@ -1,6 +1,5 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { RefereeWorkspaceApi } from "../../core/referee-workspace.api";
 
 @Component({
@@ -12,12 +11,11 @@ import { RefereeWorkspaceApi } from "../../core/referee-workspace.api";
 export class RefereeTournamentsComponent implements OnInit {
   private readonly api = inject(RefereeWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
   tournaments: { name: string; format: string; season: string; matches: number; status: string }[] = [];
   loading = false;
   error = "";
   ngOnInit(): void {
-    const refereeId = this.actorIdentity.resolve("referee", this.route.snapshot.queryParamMap.get("refereeId"));
+    const refereeId = this.route.snapshot.queryParamMap.get("refereeId");
     if (!refereeId) { this.error = "Open tournaments from your referee workspace to review assigned competitions."; return; }
     this.loading = true;
     this.api.tournaments(refereeId).subscribe({

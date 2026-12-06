@@ -1,8 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { FormsModule } from "@angular/forms";
 import { SupporterTicketRecord, SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
 
@@ -16,8 +14,6 @@ import { SupporterTicketRecord, SupporterWorkspaceApi } from "../../core/support
 export class SupporterTicketsLiveComponent implements OnInit {
   private readonly api = inject(SupporterWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
-  private readonly actorIdentity = inject(ActorIdentityService);
   supporterId = "";
   tickets: SupporterTicketRecord[] = [];
   quantities: Record<string, number> = {};
@@ -27,7 +23,7 @@ export class SupporterTicketsLiveComponent implements OnInit {
   success = "";
   query = "";
   ngOnInit(): void {
-    this.supporterId = this.actorIdentity.resolve("supporter", this.route.snapshot.queryParamMap.get("supporterId")) ?? "";
+    this.supporterId = this.route.snapshot.queryParamMap.get("supporterId") ?? "";
     if (!this.supporterId) { this.error = "Open ticketing from your supporter profile to view your available tickets."; return; }
     this.load();
   }
