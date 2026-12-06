@@ -7,6 +7,7 @@
       <h1>Tournament <span>overview.</span></h1>
       <p>Live competition status, standings and team statistics.</p>
     </div>
+    <label class="team-picker"><span>TEAM</span><select [(ngModel)]="selectedTeamId" (ngModelChange)="selectTeam($event)">@for(team of teams;track team.id){<option [value]="team.id">{{team.name}} · {{team.city}}</option>}</select></label>
     <label class="search-box"
       ><i class="bi bi-search"></i
       ><input
@@ -30,20 +31,20 @@
     <section class="overview-stats" appReveal>
       <article>
         <span class="stat-icon running"><i class="bi bi-activity"></i></span
-        ><small>RUNNING</small><strong>{{ dashboard.running.length }}</strong>
+        ><small>RUNNING</small><strong>{{ running.length }}</strong>
       </article>
       <article>
         <span class="stat-icon upcoming"
           ><i class="bi bi-calendar-event"></i></span
-        ><small>UPCOMING</small><strong>{{ dashboard.upcoming.length }}</strong>
+        ><small>UPCOMING</small><strong>{{ upcoming.length }}</strong>
       </article>
       <article>
         <span class="stat-icon finished"><i class="bi bi-flag"></i></span
-        ><small>FINISHED</small><strong>{{ dashboard.finished.length }}</strong>
+        ><small>FINISHED</small><strong>{{ finished.length }}</strong>
       </article>
       <article>
         <span class="stat-icon total"><i class="bi bi-trophy"></i></span
-        ><small>ALL COMPETITIONS</small><strong>{{ totalCount }}</strong>
+        ><small>PARTICIPATED</small><strong>{{ totalCount }}</strong>
       </article>
     </section>
     @if (running.length) {
@@ -64,6 +65,7 @@
                 ><span class="status-pill running">RUNNING</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}
@@ -138,6 +140,7 @@
                 ><span class="status-pill upcoming">UPCOMING</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}
@@ -207,6 +210,7 @@
                 ><span class="status-pill finished">FINISHED</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}
@@ -259,6 +263,7 @@
                 ><span class="status-pill cancelled">CANCELLED</span>
               </div>
               <h3>{{ tournament.name }}</h3>
+              <a class="tournament-detail-link" [routerLink]="['/team/tournaments', tournament.tournamentId]">View results, matches & performance <i class="bi bi-arrow-up-right"></i></a>
               <p>
                 {{ formatLabel(tournament.type) }} ·
                 {{ formatLabel(tournament.format) }}

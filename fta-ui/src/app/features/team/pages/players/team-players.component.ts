@@ -89,10 +89,10 @@ export class TeamPlayersComponent implements OnInit {
       const matchesPosition =
         this.positionFilter === "ALL" ||
         player.position === this.positionFilter;
+      const currentAvailability = this.availability(player);
       const matchesAvailability =
         this.availabilityFilter === "ALL" ||
-        (this.availabilityFilter === "INJURED" && isInjured) ||
-        (this.availabilityFilter === "AVAILABLE" && !isInjured);
+        currentAvailability === this.availabilityFilter;
       return matchesSearch && matchesPosition && matchesAvailability;
     });
   }
@@ -127,9 +127,14 @@ export class TeamPlayersComponent implements OnInit {
   }
 
   availability(player: PlayerRosterItem): string {
-    return (this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0
-      ? "INJURED"
-      : player.status;
+    if ((this.roster?.injuriesByPlayer[player.id]?.length ?? 0) > 0) return "INJURED";
+    if (player.situation === "BENCH") return "BENCHED";
+    if (player.situation === "LINEUP") return "STARTING LINEUP";
+    if (player.situation === "YOUTH") return "YOUTH";
+    if (player.situation === "RETIRED") return "RETIRED";
+    if (player.situation === "FREE") return "FREE AGENT";
+    if (player.status && player.status !== "PLAYING") return player.status;
+    return player.situation || player.status || "UNKNOWN";
   }
 
   positionLabel(position: string): string {
