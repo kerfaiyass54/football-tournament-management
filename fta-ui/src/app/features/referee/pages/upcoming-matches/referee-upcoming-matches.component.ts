@@ -25,7 +25,7 @@ export class RefereeUpcomingMatchesComponent implements OnInit {
       const refereeId = params.get("refereeId");
       this.refereeId = refereeId ?? "";
       if (!refereeId) {
-        this.error = "Open this page with a refereeId query parameter to load assigned fixtures.";
+        this.error = "Open this page from your referee workspace to view your assigned fixtures.";
         return;
       }
       this.loading = true;
