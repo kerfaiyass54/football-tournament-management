@@ -1,6 +1,9 @@
 spring:
   config:
     import: optional:configserver:http://localhost:8888
+  data:
+    mongodb:
+      auto-index-creation: true
   application:
     name: match-service
   kafka:
