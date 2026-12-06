@@ -260,6 +260,7 @@ services:
       TOURNAMENT_SERVICE_URL: ${TOURNAMENT_SERVICE_URL:-http://host.docker.internal:8056}
       TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
       STADIUM_SERVICE_URL: ${STADIUM_SERVICE_URL:-http://host.docker.internal:8059}
+      ALLOWED_ORIGINS: ${TOURNAMENT_STATISTICS_ALLOWED_ORIGINS:-http://localhost:4200}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -288,6 +289,7 @@ services:
     build:
       context: ../fta-ai/platform_analytics
     environment:
+      ALLOWED_ORIGINS: ${AI_ANALYTICS_ALLOWED_ORIGINS:-http://localhost:4200}
       USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://host.docker.internal:8092}
       BUILDER_SERVICE_URL: ${BUILDER_SERVICE_URL:-http://host.docker.internal:8053}
       TEAM_SERVICE_URL: ${TEAM_SERVICE_URL:-http://host.docker.internal:8054}
