@@ -1,13 +1,12 @@
-<section class="admin-heading"><div><div class="admin-eyebrow">PLATFORM MANAGEMENT / LOCATIONS</div><h1>Location management<span>.</span></h1><p class="admin-subtitle">Maintain supporter home locations and address records.</p></div><button class="admin-btn primary" (click)="openCreate()">Add location</button></section>
-@if (error) { <p class="admin-error">{{ error }}</p> }
-<section class="admin-stats"><article><small>REGISTERED LOCATIONS</small><strong>{{ locations.length }}</strong></article><article><small>CITIES COVERED</small><strong>{{ cityCount }}</strong></article></section>
-<section class="admin-card">
-  <div class="admin-toolbar"><input class="form-control" placeholder="Search city or street" [(ngModel)]="search"><button class="admin-btn" (click)="load()">Refresh</button></div>
-  @if (loading) { <p class="admin-muted">Loading locations…</p> } @else {
-    <div class="table-responsive"><table class="table admin-table"><thead><tr><th>City</th><th>Street</th><th>Building number</th><th>Actions</th></tr></thead><tbody>
-      @for (location of filtered; track location.id) { <tr><td>{{ location.city }}</td><td>{{ location.street }}</td><td>{{ location.number }}</td><td><button class="admin-btn small" (click)="edit(location)">Edit</button><button class="admin-btn danger small" (click)="remove(location)">Delete</button></td></tr> }
-      @empty { <tr><td colspan="4">No locations found.</td></tr> }
-    </tbody></table></div>
-  }
-</section>
-@if (showForm) { <section class="admin-card create-grid"><h3>{{ editingId ? "Edit location" : "Create location" }}</h3><input class="form-control" placeholder="City" [(ngModel)]="draft.city"><input class="form-control" placeholder="Street" [(ngModel)]="draft.street"><input class="form-control" type="number" min="0" placeholder="Building number" [(ngModel)]="draft.number"><div class="admin-toolbar"><button class="admin-btn primary" [disabled]="saving" (click)="save()">{{ saving ? "Saving…" : "Save location" }}</button><button class="admin-btn" (click)="showForm = false">Cancel</button></div></section>}
+<div class="team-page admin-entity-page">
+  <section class="page-heading">
+    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / SUPPORTER / LOCATIONS</div><h1>Locations<span>.</span></h1><p class="page-subtitle">Supporter microservice · address registry</p></div>
+    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} locations</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button><button class="btn-primary" type="button" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add location</button></div>
+  </section>
+  @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
+  <section class="panel-card">
+    <div class="panel-heading"><div><span class="eyebrow">SUPPORTER SERVICE</span><h3>Location directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
+    <app-paginated-table [columns]="columns" [rows]="locations" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowEdit)="edit($any($event))" (rowDelete)="remove($any($event))" />
+  </section>
+  <app-admin-record-editor [open]="editorOpen" [title]="editingId ? 'Edit location' : 'Create location'" [fields]="editorFields" [value]="editorValue" [saving]="saving" (save)="saveRecord($event)" (cancel)="editorOpen = false" />
+</div>
