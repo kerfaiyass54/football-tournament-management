@@ -1,39 +1,73 @@
-import { Component } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { ManagerDialogComponent } from "../../shared/manager-dialog.component";
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { forkJoin, of } from "rxjs";
+import { catchError } from "rxjs/operators";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
+import { ManagerWorkspaceApi } from "../../core/manager-workspace.api";
+
 @Component({
   selector: "app-manager-team",
   standalone: true,
-  imports: [FormsModule, ManagerDialogComponent],
+  imports: [CommonModule],
   templateUrl: "./manager-team.component.html",
   styleUrl: "./manager-team.component.css",
 })
-export class ManagerTeamComponent {
+export class ManagerTeamComponent implements OnInit {
+  private readonly api = inject(ManagerWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  private readonly identity = inject(ActorIdentityService);
+  loading = false;
+  error = "";
   team = {
-    name: "Stuttgart United",
-    shortName: "STU",
-    city: "Stuttgart",
-    country: "Germany",
-    founded: 1924,
-    stadium: "Neckar Arena",
-    squadSize: 26,
-    position: 3,
-    status: "Active",
+    id: "", name: "Team not assigned", shortName: "—", city: "—", country: "Not provided",
+    founded: 0, stadium: "Not assigned", squadSize: 0, position: 0, status: "Unknown",
   };
-  draft = { ...this.team };
-  dialogOpen = false;
-  goals = [
-    { name: "League top 3 finish", progress: 72 },
-    { name: "Cup semi-final", progress: 58 },
-    { name: "Develop academy players", progress: 84 },
-  ];
-  open() {
-    this.draft = { ...this.team };
-    this.dialogOpen = true;
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const managerId = this.identity.resolve("manager", params.get("managerId"));
+      this.load(managerId);
+    });
   }
-  save() {
-    if (!this.draft.name.trim()) return;
-    this.team = { ...this.draft };
-    this.dialogOpen = false;
+
+  private load(managerId: string): void {
+    this.loading = true;
+    this.error = "";
+    this.api.teamsForManager(managerId).subscribe({
+      next: (assignments) => {
+        if (!assignments?.length) {
+          this.team = { ...this.team, name: "No team assigned" };
+          this.loading = false;
+          return;
+        }
+        const teamId = assignments[0].teamId;
+        this.api.teamDetails(teamId).pipe(catchError(() => of(null))).subscribe({
+          next: (response) => {
+            const row = response?.team;
+            if (!row) {
+              this.error = "Team details are not available from the Team service.";
+              this.loading = false;
+              return;
+            }
+            this.team = {
+              id: String(row.id ?? teamId),
+              name: row.name ?? "Unnamed team",
+              shortName: String(row.name ?? "—").split(/\s+/).map((part: string) => part[0] ?? "").join("").slice(0, 4).toUpperCase(),
+              city: row.city ?? "—",
+              country: "Not provided by Team service",
+              founded: Number(row.establishYear ?? 0),
+              stadium: row.stadiumName ?? "Not assigned",
+              squadSize: Array.isArray(row.playerNames) ? row.playerNames.length : 0,
+              position: Number(row.ranking ?? 0),
+              status: String(row.status ?? "Unknown"),
+            };
+            this.loading = false;
+          },
+          error: () => { this.loading = false; this.error = "Team details could not be loaded."; },
+        });
+      },
+      error: () => { this.loading = false; this.error = "The manager's team assignments could not be loaded."; },
+    });
   }
 }
