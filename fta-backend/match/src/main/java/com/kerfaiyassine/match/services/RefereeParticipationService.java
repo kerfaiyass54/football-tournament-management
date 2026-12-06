@@ -72,20 +72,20 @@ public class RefereeParticipationService {
                         .build();
             }
 
+            EventStats stats = eventStats.getOrDefault(request.playerId(), EventStats.empty());
             boolean changed = isNew
                     || !Objects.equals(record.getTeamId(), teamId)
                     || !Objects.equals(record.getRefereeId(), refereeId)
                     || !Objects.equals(record.getMinutesPlayed(), request.minutesPlayed())
                     || !Objects.equals(record.getRating(), request.rating())
-                    || !Objects.equals(record.getGoals(), request.goals())
-                    || !Objects.equals(record.getAssists(), request.assists())
-                    || !Objects.equals(record.getCards(), request.cards());
+                    || !Objects.equals(record.getGoals(), stats.goals())
+                    || !Objects.equals(record.getAssists(), stats.assists())
+                    || !Objects.equals(record.getCards(), stats.cards());
 
             record.setTeamId(teamId);
             record.setRefereeId(refereeId);
             record.setMinutesPlayed(request.minutesPlayed());
             record.setRating(request.rating());
-            EventStats stats = eventStats.getOrDefault(request.playerId(), EventStats.empty());
             // Goals, assists and cards come from confirmed referee event records, not duplicate manual counters.
             record.setGoals(stats.goals());
             record.setAssists(stats.assists());
