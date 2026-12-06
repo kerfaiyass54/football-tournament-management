@@ -13,7 +13,7 @@
 </section>
 
 <section class="manager-card">
-  <div class="manager-card-head"><div><h3>Career history</h3><p>GET /manager/careers/managers/{managerId}/history</p></div><span class="manager-pill">{{ careers.length }} records</span></div>
+  <div class="manager-card-head"><div><h3>Career history</h3><p>GET /manager/careers/managers/managerId/history</p></div><span class="manager-pill">{{ careers.length }} records</span></div>
   @if (loading) { <p class="manager-muted">Loading career history…</p> }
   @for (career of careers; track career.id) {
     <article class="manager-career-row">
@@ -27,7 +27,7 @@
 </section>
 
 <section class="manager-card">
-  <div class="manager-card-head"><div><h3>Career requests</h3><p>GET /manager/careers/managers/{managerId}</p></div><span class="manager-pill">{{ requests.length }} requests</span></div>
+  <div class="manager-card-head"><div><h3>Career requests</h3><p>GET /manager/careers/managers/managerId</p></div><span class="manager-pill">{{ requests.length }} requests</span></div>
   @for (request of requests; track request.id) {
     <article class="manager-career-row">
       <div class="manager-career-copy"><b>{{ request.teamName }}</b><small>{{ request.startYear }} · {{ request.duration }} · {{ label(request.status) }}</small></div>
