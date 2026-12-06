@@ -71,6 +71,8 @@ public class TrainingService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Training not found"));
         if (training.getStatus() == TrainingStatus.COMPLETED)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Training is already completed");
+        if (training.getDate().isAfter(LocalDate.now()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A future training cannot be marked completed");
         if (request.containsInjury() && (!StringUtils.hasText(request.playerId())
                 || !StringUtils.hasText(request.injuryType()) || request.injuryDuration() == null))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
