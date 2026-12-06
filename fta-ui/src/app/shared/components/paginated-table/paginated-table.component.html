@@ -51,9 +51,8 @@
               }
               @if (showActions) {
                 <td class="row-actions">
-                  <button type="button" class="row-action" (click)="rowAction.emit(row)" [attr.aria-label]="'Manage ' + (row['name'] ?? 'record')">
-                    <i class="bi bi-three-dots"></i>
-                  </button>
+                  <button type="button" class="row-action" (click)="rowEdit.emit(row)" [attr.aria-label]="'Edit ' + (row['name'] ?? 'record')"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="row-action danger" (click)="rowDelete.emit(row)" [attr.aria-label]="'Delete ' + (row['name'] ?? 'record')"><i class="bi bi-trash3"></i></button>
                 </td>
               }
             </tr>
