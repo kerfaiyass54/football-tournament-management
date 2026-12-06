@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { ManagerTeamWorkspace, ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 
 @Component({
@@ -15,11 +16,12 @@ export class ManagerTeamLiveComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
   private readonly actorIdentity = inject(ActorIdentityService);
+  private readonly actorIdentity = inject(ActorIdentityService);
   teams: ManagerTeamWorkspace[] = [];
   loading = false;
   error = "";
   ngOnInit(): void {
-    const managerId = this.actorIdentity.resolve("manager", this.route.snapshot.queryParamMap.get("managerId"));
+    const managerId = this.actorIdentity.resolve("manager", this.actorIdentity.resolve("manager", this.route.snapshot.queryParamMap.get("managerId")));
     if (!managerId) { this.error = "Open team information with a managerId query parameter."; return; }
     this.loading = true;
     this.api.teamsForManager(managerId).subscribe({
