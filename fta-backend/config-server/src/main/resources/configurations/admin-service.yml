@@ -1,0 +1,28 @@
+server:
+  port: 8092
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
+keycloak:
+  server-url: ${KEYCLOAK_URL:http://localhost:7080}
+  realm: ${KEYCLOAK_REALM}
+  admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:fta-admin-service}
+  admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+services:
+  player-url: http://localhost:8051
+  team-url: http://localhost:8054
+  manager-url: http://localhost:8052
+  referee-url: http://localhost:8100
+  organizer-url: http://localhost:8084
+  supporter-url: http://localhost:8091
+  tournament-url: http://localhost:8056
+  match-url: http://localhost:8057
+  stadium-url: http://localhost:8059
+  builder-url: http://localhost:8053

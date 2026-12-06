@@ -1,104 +1,13 @@
-<div class="team-page">
-  <section class="page-heading">
-    <div>
-      <div class="eyebrow">
-        <span class="eyebrow-line"></span> VENUE & LOCATION REGISTER / ADMIN
-      </div>
-      <h1>Location <span>management.</span></h1>
-      <p class="page-subtitle">
-        Track stadiums, training facilities, capacity, provider ownership and
-        readiness.
-      </p>
-    </div>
-    <span class="subtle-count">42 registered locations</span>
-  </section>
-  <section class="stats-grid">
-    <article class="stat-card">
-      <div class="stat-top">
-        Locations
-        <span class="stat-icon lime"><i class="bi bi-geo-alt"></i></span>
-      </div>
-      <strong>42</strong><small>Registered facilities</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Match ready
-        <span class="stat-icon blue"><i class="bi bi-check-circle"></i></span>
-      </div>
-      <strong>34</strong><small>Approved for fixtures</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Training sites
-        <span class="stat-icon violet"><i class="bi bi-activity"></i></span>
-      </div>
-      <strong>16</strong><small>Dedicated facilities</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Maintenance
-        <span class="stat-icon orange"><i class="bi bi-tools"></i></span>
-      </div>
-      <strong>08</strong><small>Temporarily unavailable</small>
-    </article>
-  </section>
-  <section class="panel-card">
-    <div class="panel-heading">
-      <div>
-        <span class="eyebrow">LOCATION DIRECTORY</span>
-        <h3>Registered venues</h3>
-      </div>
-      <span class="subtle-count">3 sample records</span>
-    </div>
-    <div class="section-toolbar">
-      <div class="toolbar-filters">
-        <input
-          class="filter-control filter-search"
-          placeholder="Search venue, city or provider"
-        /><select class="filter-control">
-          <option>All facility types</option>
-          <option>Stadium</option>
-          <option>Training facility</option>
-        </select>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table class="team-table">
-        <thead>
-          <tr>
-            <th>LOCATION</th>
-            <th>TYPE</th>
-            <th>CITY</th>
-            <th>CAPACITY</th>
-            <th>BUILDER</th>
-            <th>READINESS</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for(l of locations;track l.id){
-          <tr>
-            <td>
-              <div class="table-person">
-                <span class="table-avatar"><i class="bi bi-geo-alt"></i></span>
-                <div><b>{{l.name}}</b><small>{{l.id}}</small></div>
-              </div>
-            </td>
-            <td>{{l.type}}</td>
-            <td>{{l.city}}</td>
-            <td>{{l.capacity}}</td>
-            <td>{{l.builder}}</td>
-            <td>
-              <span
-                class="status-pill"
-                [class.status-available]="l.status==='Match ready'||l.status==='Available'"
-                [class.status-injured]="l.status==='Maintenance'"
-                >{{l.status}}</span
-              >
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-</div>
+<section class="admin-heading"><div><div class="admin-eyebrow">PLATFORM MANAGEMENT / LOCATIONS</div><h1>Location management<span>.</span></h1><p class="admin-subtitle">Maintain supporter home locations and address records.</p></div><button class="admin-btn primary" (click)="openCreate()">Add location</button></section>
+@if (error) { <p class="admin-error">{{ error }}</p> }
+<section class="admin-stats"><article><small>REGISTERED LOCATIONS</small><strong>{{ locations.length }}</strong></article><article><small>CITIES COVERED</small><strong>{{ cityCount }}</strong></article></section>
+<section class="admin-card">
+  <div class="admin-toolbar"><input class="form-control" placeholder="Search city or street" [(ngModel)]="search"><button class="admin-btn" (click)="load()">Refresh</button></div>
+  @if (loading) { <p class="admin-muted">Loading locations…</p> } @else {
+    <div class="table-responsive"><table class="table admin-table"><thead><tr><th>City</th><th>Street</th><th>Building number</th><th>Actions</th></tr></thead><tbody>
+      @for (location of filtered; track location.id) { <tr><td>{{ location.city }}</td><td>{{ location.street }}</td><td>{{ location.number }}</td><td><button class="admin-btn small" (click)="edit(location)">Edit</button><button class="admin-btn danger small" (click)="remove(location)">Delete</button></td></tr> }
+      @empty { <tr><td colspan="4">No locations found.</td></tr> }
+    </tbody></table></div>
+  }
+</section>
+@if (showForm) { <section class="admin-card create-grid"><h3>{{ editingId ? "Edit location" : "Create location" }}</h3><input class="form-control" placeholder="City" [(ngModel)]="draft.city"><input class="form-control" placeholder="Street" [(ngModel)]="draft.street"><input class="form-control" type="number" min="0" placeholder="Building number" [(ngModel)]="draft.number"><div class="admin-toolbar"><button class="admin-btn primary" [disabled]="saving" (click)="save()">{{ saving ? "Saving…" : "Save location" }}</button><button class="admin-btn" (click)="showForm = false">Cancel</button></div></section>}
