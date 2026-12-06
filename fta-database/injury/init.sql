@@ -38,5 +38,18 @@ INSERT INTO injuries(id,date_of_injury,duration,type,player_id) VALUES
 (23,DATE '2025-11-19',37,'Groin strain','660000000000000000000023'),
 (24,DATE '2025-12-22',42,'Metatarsal stress injury','660000000000000000000024')
 ON CONFLICT(id) DO UPDATE SET date_of_injury=EXCLUDED.date_of_injury,duration=EXCLUDED.duration,type=EXCLUDED.type,player_id=EXCLUDED.player_id;
+INSERT INTO injuries(id,date_of_injury,duration,type,player_id)
+SELECT gs,
+       DATE '2022-01-01' + ((gs * 13) % 1700),
+       4 + ((gs * 7) % 80),
+       (ARRAY['Hamstring strain','Ankle sprain','Calf strain','Groin strain','Knee ligament sprain','Muscle fatigue','Shoulder contusion','Metatarsal stress injury'])[((gs-25)%8)+1],
+       '66' || LPAD(gs::text,22,'0')
+FROM generate_series(25,300) AS gs
+ON CONFLICT(id) DO UPDATE SET
+    date_of_injury=EXCLUDED.date_of_injury,
+    duration=EXCLUDED.duration,
+    type=EXCLUDED.type,
+    player_id=EXCLUDED.player_id;
+
 SELECT setval(pg_get_serial_sequence('injuries','id'),GREATEST((SELECT COALESCE(MAX(id),1) FROM injuries),1));
 COMMIT;
