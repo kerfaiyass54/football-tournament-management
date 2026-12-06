@@ -26,6 +26,7 @@ export class DetailsPage implements OnInit {
     phone: "",
     region: "",
     years: 0,
+    yearEstablished: 0,
     certification: "",
     status: "Loading",
   };
@@ -62,6 +63,7 @@ export class DetailsPage implements OnInit {
           phone: "",
           region: details.nationality,
           years: new Date().getFullYear() - details.yearEstablished,
+          yearEstablished: details.yearEstablished,
           certification: "Not provided",
           status: "Registered provider",
         };
