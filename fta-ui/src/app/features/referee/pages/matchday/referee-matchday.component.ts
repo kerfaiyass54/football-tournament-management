@@ -33,6 +33,11 @@ export class RefereeMatchdayComponent implements OnInit {
     teamId: "", playerId: "", relatedPlayerId: "",
   };
 
+
+  label(value: string | null | undefined): string {
+    return (value ?? "").split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
+  }
+
   ngOnInit(): void {
     this.refereeId = this.route.snapshot.queryParamMap.get("refereeId") ?? "";
     if (!this.refereeId) { this.error = "Open matchday operations from your referee workspace to manage an assigned fixture."; return; }
