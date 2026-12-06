@@ -97,6 +97,6 @@ export class PlayerTransfersComponent implements OnInit {
   }
 
   statusLabel(status: PlayerTransferStatus): string {
-    return status.replace(/_/g, " ").toLowerCase().replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+    return status.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
   }
 }
