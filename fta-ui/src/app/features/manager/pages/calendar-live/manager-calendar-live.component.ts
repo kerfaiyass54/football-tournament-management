@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { ManagerTeamWorkspace, ManagerWorkspaceApi } from "../../core/manager-workspace.api";
@@ -18,6 +19,7 @@ interface CalendarEntry { id: string; kind: "MATCH" | "TRAINING"; date: string; 
 export class ManagerCalendarLiveComponent implements OnInit {
   private readonly api = inject(ManagerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   teams: ManagerTeamWorkspace[] = [];
   selectedTeamId = "";
   entries: CalendarEntry[] = [];
@@ -26,7 +28,7 @@ export class ManagerCalendarLiveComponent implements OnInit {
   filter = "ALL";
 
   ngOnInit(): void {
-    const managerId = this.route.snapshot.queryParamMap.get("managerId");
+    const managerId = this.actorIdentity.resolve("manager", this.route.snapshot.queryParamMap.get("managerId"));
     if (!managerId) { this.error = "Open the calendar with a managerId query parameter."; return; }
     this.loading = true;
     this.api.teamsForManager(managerId).subscribe({
