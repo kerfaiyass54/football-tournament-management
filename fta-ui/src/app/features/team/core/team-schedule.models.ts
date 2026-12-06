@@ -22,6 +22,7 @@ export interface TeamStatistics {
   budget: number | null;
 }
 
+// IDs below are retained for routing and joins; templates must render the display-name fields.
 export interface MatchScheduleItem {
   id: string;
   matchId?: string;
