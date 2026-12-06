@@ -19,6 +19,7 @@ export class SupporterWorkspaceApi {
   tournamentDetails(): Observable<SupporterTournamentRecord[]> { return this.http.get<SupporterTournamentRecord[]>(`${this.baseUrl}/tournaments/details`); }
   tickets(): Observable<SupporterTicketRecord[]> { return this.http.get<SupporterTicketRecord[]>(`${this.baseUrl}/tickets`); }
   teams(page = 0, size = 20): Observable<unknown> { return this.http.get(`${this.baseUrl}/teams`, { params: new HttpParams().set("page", page).set("size", size) }); }
+  teamRoster(teamId: string): Observable<any> { return this.http.get(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/roster`); }
   purchase(supporterId: string, ticketId: string, date: string, quantity: number): Observable<unknown> { return this.http.post(`${this.baseUrl}/${encodeURIComponent(supporterId)}/tickets/${encodeURIComponent(ticketId)}/purchase`, { date, quantity }); }
   updateLocation(supporterId: string, locationId: string): Observable<SupporterDetailsResponse> { return this.http.patch(`${this.baseUrl}/${encodeURIComponent(supporterId)}/location`, { locationId }).pipe(switchMap(() => this.details(supporterId))); }
 }
