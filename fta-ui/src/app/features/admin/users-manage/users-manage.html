@@ -1,0 +1,75 @@
+<section class="users-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow"><i class="bi bi-shield-lock"></i> IDENTITY & ACCESS</span>
+      <h1>Account <span>management</span></h1>
+      <p>Manage Keycloak identities, actor roles and account availability from one place.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="openCreate()">
+      <i class="bi bi-plus-lg"></i> Create account
+    </button>
+  </header>
+
+  <div class="metrics-grid">
+    <article class="metric-card"><span class="metric-icon"><i class="bi bi-people"></i></span><div><small>REGISTERED ACCOUNTS</small><strong>{{ users.length }}</strong></div></article>
+    <article class="metric-card"><span class="metric-icon active"><i class="bi bi-person-check"></i></span><div><small>ACTIVE ACCOUNTS</small><strong>{{ activeCount }}</strong></div></article>
+    <article class="metric-card"><span class="metric-icon muted"><i class="bi bi-person-lock"></i></span><div><small>DISABLED ACCOUNTS</small><strong>{{ disabledCount }}</strong></div></article>
+  </div>
+
+  @if (error) { <div class="feedback error"><i class="bi bi-exclamation-circle"></i>{{ error }}</div> }
+  @if (notice) { <div class="feedback success"><i class="bi bi-check-circle"></i>{{ notice }}</div> }
+
+  @if (showForm) {
+    <section class="editor-card">
+      <div class="editor-heading">
+        <div><span class="eyebrow">{{ editingKeycloakId ? "UPDATE IDENTITY" : "NEW IDENTITY" }}</span><h2>{{ editingKeycloakId ? "Edit account" : "Create account" }}</h2></div>
+        <button class="icon-button" type="button" aria-label="Close form" (click)="cancelForm()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <form (ngSubmit)="save()">
+        <div class="form-grid">
+          <label>Username<input name="username" [(ngModel)]="form.username" required maxlength="120" autocomplete="off"></label>
+          <label>Email<input name="email" type="email" [(ngModel)]="form.email" required maxlength="254"></label>
+          <label>First name<input name="firstName" [(ngModel)]="form.firstName" maxlength="120"></label>
+          <label>Last name<input name="lastName" [(ngModel)]="form.lastName" maxlength="120"></label>
+          @if (!editingKeycloakId) {
+            <label class="wide">Temporary password<input name="temporaryPassword" type="password" [(ngModel)]="form.temporaryPassword" required minlength="12" maxlength="128" autocomplete="new-password"><small>At least 12 characters. Keycloak will require the user to change it.</small></label>
+          }
+          <label>Actor type<select name="actorType" [(ngModel)]="form.actorType" required>@for (actor of actorOptions; track actor) { <option [value]="actor">{{ actor }}</option> }</select></label>
+          <label>Actor reference<input name="actorReferenceId" [(ngModel)]="form.actorReferenceId" required maxlength="120" placeholder="Actor record reference"></label>
+          <label class="wide">Realm roles<select name="roles" multiple [(ngModel)]="form.roles" required>@for (role of roleOptions; track role) { <option [value]="role">{{ role }}</option> }</select><small>Use Ctrl/Cmd to select more than one role.</small></label>
+        </div>
+        <div class="form-actions"><button class="secondary-button" type="button" (click)="cancelForm()">Cancel</button><button class="primary-button" type="submit" [disabled]="saving"><i class="bi bi-check2"></i>{{ saving ? "Saving…" : editingKeycloakId ? "Save changes" : "Create identity" }}</button></div>
+      </form>
+    </section>
+  }
+
+  <section class="directory-card">
+    <div class="directory-heading">
+      <div><span class="eyebrow">KEYCLOAK DIRECTORY</span><h2>Platform identities</h2></div>
+      <div class="directory-tools"><label class="search-box"><i class="bi bi-search"></i><input aria-label="Search accounts" [(ngModel)]="searchTerm" placeholder="Search username, email or actor"></label><button class="icon-button" type="button" aria-label="Refresh accounts" (click)="load()"><i class="bi bi-arrow-clockwise"></i></button></div>
+    </div>
+    @if (loading) {
+      <div class="empty-state"><span class="spinner"></span><p>Loading synchronized accounts…</p></div>
+    } @else if (!filteredUsers.length) {
+      <div class="empty-state"><i class="bi bi-person-lines-fill"></i><p>No accounts match this search.</p></div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ACCOUNT</th><th>ACTOR</th><th>REALM ROLES</th><th>STATUS</th><th class="actions-head">ACTIONS</th></tr></thead>
+          <tbody>
+            @for (user of filteredUsers; track user.keycloakId) {
+              <tr>
+                <td><div class="identity-cell"><span class="identity-avatar">{{ displayName(user).slice(0, 1).toUpperCase() }}</span><span><b>{{ displayName(user) }}</b><small>{{ user.username }} · {{ user.email }}</small></span></div></td>
+                <td><span class="actor-pill">{{ user.actorType || "UNASSIGNED" }}</span></td>
+                <td><select class="role-select" multiple [ngModel]="rolesFor(user)" (ngModelChange)="updateRoles(user, $event)" [ngModelOptions]="{standalone:true}" [name]="'roles-' + user.id" aria-label="Update realm roles">@for (role of roleOptions; track role) { <option [value]="role">{{ role }}</option> }</select></td>
+                <td><span class="status-pill" [class.enabled]="user.enabled" [class.disabled]="!user.enabled"><i class="bi" [class.bi-check-circle-fill]="user.enabled" [class.bi-pause-circle-fill]="!user.enabled"></i>{{ user.enabled ? "Enabled" : "Disabled" }}</span><small class="verified-label">{{ user.emailVerified ? "Email verified" : "Email not verified" }}</small></td>
+                <td><div class="row-actions"><button class="icon-button" type="button" title="Edit account" (click)="edit(user)"><i class="bi bi-pencil"></i></button><button class="icon-button" type="button" [title]="user.enabled ? 'Disable account' : 'Enable account'" (click)="toggle(user)"><i class="bi" [class.bi-person-lock]="user.enabled" [class.bi-person-check]="!user.enabled"></i></button><button class="icon-button danger" type="button" title="Delete account" (click)="remove(user)"><i class="bi bi-trash3"></i></button></div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <footer class="directory-footer"><span>{{ filteredUsers.length }} visible · {{ users.length }} synchronized identities</span><span><i class="bi bi-arrow-left-right"></i> Keycloak ↔ PostgreSQL ↔ Kafka</span></footer>
+  </section>
+</section>
