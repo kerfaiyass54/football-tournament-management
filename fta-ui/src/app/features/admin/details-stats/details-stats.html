@@ -10,7 +10,6 @@
     </button>
   </section>
 
-  @if (error) { <p class="integration-error" role="alert">{{ error }}</p> }
   <section class="stats-grid" aria-label="Platform entity totals">
     @for (metric of metrics; track metric.label) {
       <article class="stat-card">
