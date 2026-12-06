@@ -66,7 +66,7 @@ public class TeamLineupService {
             if (previous.getStartingPlayerIds() != null) previousIds.addAll(previous.getStartingPlayerIds());
             if (previous.getBenchPlayerIds() != null) previousIds.addAll(previous.getBenchPlayerIds());
             for (String playerId : previousIds) {
-                if (!selected.contains(playerId)) setSituation(playerId, "AVAILABLE");
+                if (!selected.contains(playerId)) setSituation(playerId, "FREE");
             }
         }
         for (String playerId : starters) setSituation(playerId, "LINEUP");
