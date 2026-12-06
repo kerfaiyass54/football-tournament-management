@@ -183,9 +183,11 @@ export class GlobalSearchComponent {
         (!term || JSON.stringify(r).toLowerCase().includes(term)),
     );
   }
-  get selectedAttributeCount(): number {
-    return this.selected ? Object.keys(this.selected.attributes).length : 0;
+  get displayAttributes(): Record<string, SearchValue> {
+    if (!this.selected) return {};
+    return Object.fromEntries(Object.entries(this.selected.attributes).filter(([key]) => !/(^id$|id$|ids$)/i.test(key)));
   }
+  get selectedAttributeCount(): number { return Object.keys(this.displayAttributes).length; }
   open(): void {
     this.isOpen = true;
     this.selected = null;
