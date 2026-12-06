@@ -9,5 +9,4 @@ public record StadiumRequest(
         @NotBlank String city,
         @NotNull @Min(1) Integer capacity,
         String builderId,
-        String teamId
-) {}
+        String teamId) {}

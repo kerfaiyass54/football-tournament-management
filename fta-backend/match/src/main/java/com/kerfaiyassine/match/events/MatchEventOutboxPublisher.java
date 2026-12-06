@@ -2,16 +2,15 @@ package com.kerfaiyassine.match.events;
 
 import com.kerfaiyassine.match.entities.MatchEvent;
 import com.kerfaiyassine.match.repositories.MatchEventRepository;
+import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Component
 @RequiredArgsConstructor
@@ -29,12 +28,24 @@ public class MatchEventOutboxPublisher {
         for (MatchEvent event : pending) {
             try {
                 MatchEventMessage message = new MatchEventMessage(
-                        event.getEventId(), event.getSequence(), event.getMatchId(), event.getTournamentId(),
-                        event.getHomeTeamId(), event.getAwayTeamId(), event.getTeamId(), event.getPlayerId(),
-                        event.getRelatedPlayerId(), event.getType(), event.getPeriod(), event.getMinute(),
-                        event.getAddedTime(), event.getDescription(), event.getRefereeId(), event.getDecision(),
-                        event.getOccurredAt(), event.getMetadata()
-                );
+                        event.getEventId(),
+                        event.getSequence(),
+                        event.getMatchId(),
+                        event.getTournamentId(),
+                        event.getHomeTeamId(),
+                        event.getAwayTeamId(),
+                        event.getTeamId(),
+                        event.getPlayerId(),
+                        event.getRelatedPlayerId(),
+                        event.getType(),
+                        event.getPeriod(),
+                        event.getMinute(),
+                        event.getAddedTime(),
+                        event.getDescription(),
+                        event.getRefereeId(),
+                        event.getDecision(),
+                        event.getOccurredAt(),
+                        event.getMetadata());
                 kafka.send(topic, event.getMatchId(), message).get(10, TimeUnit.SECONDS);
                 event.setEventPublished(true);
                 event.setEventPublishedAt(Instant.now());

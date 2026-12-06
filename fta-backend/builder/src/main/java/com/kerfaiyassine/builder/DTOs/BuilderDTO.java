@@ -1,15 +1,12 @@
 package com.kerfaiyassine.builder.DTOs;
 
-
+import com.kerfaiyassine.builder.enums.Expertise;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import com.kerfaiyassine.builder.enums.Expertise;
-
-import java.math.BigDecimal;
-
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -30,7 +27,6 @@ public class BuilderDTO {
     @NotNull
     private Expertise expertise;
 
-
     @NotNull
     @Min(1800)
     private Integer yearEstablished;
@@ -38,6 +34,4 @@ public class BuilderDTO {
     @NotNull
     @Positive
     private BigDecimal price;
-
-
 }

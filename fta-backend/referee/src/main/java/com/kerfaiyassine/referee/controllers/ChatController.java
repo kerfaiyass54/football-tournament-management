@@ -1,16 +1,13 @@
 package com.kerfaiyassine.referee.controllers;
 
-
-
 import com.kerfaiyassine.referee.services.GeminiService;
 import com.kerfaiyassine.referee.services.QueryService;
+import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/chat")
@@ -19,8 +16,7 @@ public class ChatController {
     private final GeminiService geminiService;
     private final QueryService queryService;
 
-    public ChatController(GeminiService geminiService,
-                          QueryService queryService) {
+    public ChatController(GeminiService geminiService, QueryService queryService) {
         this.geminiService = geminiService;
         this.queryService = queryService;
     }
@@ -35,7 +31,8 @@ public class ChatController {
         }
 
         // ✅ UPDATED SCHEMA (matches your real DB)
-        String schema = """
+        String schema =
+                """
                 Table organizers(
                     id SERIAL PRIMARY KEY,
                     name VARCHAR(100) UNIQUE NOT NULL,
@@ -47,8 +44,6 @@ public class ChatController {
 
         System.out.println("Generated SQL: " + sql);
 
-        return ResponseEntity.ok(
-                queryService.executeSafeSelect(sql)
-        );
+        return ResponseEntity.ok(queryService.executeSafeSelect(sql));
     }
 }

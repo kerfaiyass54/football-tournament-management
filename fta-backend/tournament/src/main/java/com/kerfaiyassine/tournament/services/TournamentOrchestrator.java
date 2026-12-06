@@ -3,17 +3,15 @@ package com.kerfaiyassine.tournament.services;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.kerfaiyassine.tournament.agents.FixtureGenerationAgent;
 import com.kerfaiyassine.tournament.agents.TeamDistributionAgent;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
-
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -39,12 +37,13 @@ public class TournamentOrchestrator {
     private boolean drawAgentEnabled;
 
     public Map<String, Object> generate(
-            String tournamentId,
-            int groups,
-            int knockoutQualifiers,
-            List<String> stadiumIds) {
-        JsonNode tournament = clients.baseUrl(tournamentUrl).build()
-                .get().uri("/tournaments/{id}", tournamentId).retrieve().body(JsonNode.class);
+            String tournamentId, int groups, int knockoutQualifiers, List<String> stadiumIds) {
+        JsonNode tournament = clients.baseUrl(tournamentUrl)
+                .build()
+                .get()
+                .uri("/tournaments/{id}", tournamentId)
+                .retrieve()
+                .body(JsonNode.class);
         if (tournament == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tournament not found");
         }
@@ -63,16 +62,16 @@ public class TournamentOrchestrator {
 
         List<String> referees = loadReferees();
         if (referees.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No referees are available for fixture assignment");
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "No referees are available for fixture assignment");
         }
         LocalDate startDate = LocalDate.parse(tournament.path("dateStart").asText());
 
         List<List<String>> distributed;
         List<FixtureGenerationAgent.Fixture> fixtures;
         if (drawAgentEnabled) {
-            JsonNode draw = drawAgentClient.generate(tournamentId, buildDrawRequest(
-                    tournamentId, teamIds, groups, startDate, referees, stadiumIds
-            ));
+            JsonNode draw = drawAgentClient.generate(
+                    tournamentId, buildDrawRequest(tournamentId, teamIds, groups, startDate, referees, stadiumIds));
             distributed = readGroups(draw.path("groups"));
             fixtures = readFixtures(draw.path("fixtures"));
             if (fixtures.isEmpty()) {
@@ -83,9 +82,13 @@ public class TournamentOrchestrator {
             fixtures = fixtureAgent.groupFixtures(distributed, startDate, referees, stadiumIds);
         }
 
-        clients.baseUrl(tournamentUrl).build().post()
+        clients.baseUrl(tournamentUrl)
+                .build()
+                .post()
                 .uri("/tournaments/{id}/groups", tournamentId)
-                .body(distributed).retrieve().toBodilessEntity();
+                .body(distributed)
+                .retrieve()
+                .toBodilessEntity();
 
         List<JsonNode> savedMatches = new ArrayList<>();
         for (FixtureGenerationAgent.Fixture fixture : fixtures) {
@@ -98,12 +101,7 @@ public class TournamentOrchestrator {
                     .max(LocalDate::compareTo)
                     .orElse(startDate);
             List<FixtureGenerationAgent.Fixture> knockout = fixtureAgent.knockoutBracket(
-                    knockoutQualifiers,
-                    lastGroupDate.plusDays(3),
-                    fixtures.size() + 1,
-                    referees,
-                    stadiumIds
-            );
+                    knockoutQualifiers, lastGroupDate.plusDays(3), fixtures.size() + 1, referees, stadiumIds);
             for (FixtureGenerationAgent.Fixture fixture : knockout) {
                 savedMatches.add(createMatch(tournamentId, fixture));
             }
@@ -113,8 +111,7 @@ public class TournamentOrchestrator {
                 "tournamentId", tournamentId,
                 "groups", distributed,
                 "createdMatches", savedMatches,
-                "drawEngine", drawAgentEnabled ? "python-kafka-agent-orchestrator" : "java-fallback-agents"
-        );
+                "drawEngine", drawAgentEnabled ? "python-kafka-agent-orchestrator" : "java-fallback-agents");
     }
 
     private Map<String, Object> buildDrawRequest(
@@ -126,8 +123,12 @@ public class TournamentOrchestrator {
             List<String> stadiumIds) {
         List<Map<String, Object>> teams = new ArrayList<>();
         for (String teamId : teamIds) {
-            JsonNode team = clients.baseUrl(teamUrl).build()
-                    .get().uri("/team/{id}", teamId).retrieve().body(JsonNode.class);
+            JsonNode team = clients.baseUrl(teamUrl)
+                    .build()
+                    .get()
+                    .uri("/team/{id}", teamId)
+                    .retrieve()
+                    .body(JsonNode.class);
             if (team == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Team details are unavailable for draw");
             }
@@ -172,13 +173,13 @@ public class TournamentOrchestrator {
             fixtures.add(new FixtureGenerationAgent.Fixture(
                     fixture.path("homeTeamId").asText(),
                     fixture.path("awayTeamId").asText(),
-                    fixture.path("groupName").asText() + "-R" + fixture.path("roundNumber").asInt(),
+                    fixture.path("groupName").asText() + "-R"
+                            + fixture.path("roundNumber").asInt(),
                     fixture.path("matchNumber").asInt(),
                     LocalDate.parse(fixture.path("date").asText()),
                     LocalTime.parse(fixture.path("kickoffTime").asText()),
                     fixture.path("refereeId").asText(),
-                    fixture.path("stadiumId").asText()
-            ));
+                    fixture.path("stadiumId").asText()));
         }
         return fixtures;
     }
@@ -195,14 +196,23 @@ public class TournamentOrchestrator {
         body.put("stadiumId", fixture.stadiumId());
         body.put("round", fixture.round());
         body.put("matchNumber", fixture.matchNumber());
-        return clients.baseUrl(matchUrl).build()
-                .post().uri("/matches").body(body).retrieve().body(JsonNode.class);
+        return clients.baseUrl(matchUrl)
+                .build()
+                .post()
+                .uri("/matches")
+                .body(body)
+                .retrieve()
+                .body(JsonNode.class);
     }
 
     private List<String> loadReferees() {
         try {
-            JsonNode page = clients.baseUrl(refereeUrl).build().get()
-                    .uri("/referee?page=0&size=100").retrieve().body(JsonNode.class);
+            JsonNode page = clients.baseUrl(refereeUrl)
+                    .build()
+                    .get()
+                    .uri("/referee?page=0&size=100")
+                    .retrieve()
+                    .body(JsonNode.class);
             List<String> ids = new ArrayList<>();
             if (page != null && page.path("content").isArray()) {
                 page.path("content").forEach(item -> ids.add(item.path("id").asText()));
@@ -210,20 +220,28 @@ public class TournamentOrchestrator {
             return ids.stream().filter(id -> id != null && !id.isBlank()).toList();
         } catch (Exception exception) {
             throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE, "Referee service could not provide available referees", exception
-            );
+                    HttpStatus.SERVICE_UNAVAILABLE, "Referee service could not provide available referees", exception);
         }
     }
 
     public List<String> seedKnockout(String tournamentId, int teamsPerGroup) {
-        JsonNode tournament = clients.baseUrl(tournamentUrl).build().get()
-                .uri("/tournaments/{id}", tournamentId).retrieve().body(JsonNode.class);
-        JsonNode standings = clients.baseUrl(tournamentUrl).build().get()
-                .uri("/tournaments/{id}/standings", tournamentId).retrieve().body(JsonNode.class);
+        JsonNode tournament = clients.baseUrl(tournamentUrl)
+                .build()
+                .get()
+                .uri("/tournaments/{id}", tournamentId)
+                .retrieve()
+                .body(JsonNode.class);
+        JsonNode standings = clients.baseUrl(tournamentUrl)
+                .build()
+                .get()
+                .uri("/tournaments/{id}/standings", tournamentId)
+                .retrieve()
+                .body(JsonNode.class);
         Map<String, List<JsonNode>> grouped = new LinkedHashMap<>();
         if (standings != null && standings.isArray()) {
             for (JsonNode row : standings) {
-                grouped.computeIfAbsent(row.path("groupId").asText(), key -> new ArrayList<>()).add(row);
+                grouped.computeIfAbsent(row.path("groupId").asText(), key -> new ArrayList<>())
+                        .add(row);
             }
         }
         List<String> qualifiers = new ArrayList<>();
@@ -234,10 +252,15 @@ public class TournamentOrchestrator {
             }
         }
         if (qualifiers.size() < 2 || (qualifiers.size() & (qualifiers.size() - 1)) != 0) {
-            throw new IllegalStateException("The selected group qualifiers must produce a power-of-two knockout bracket");
+            throw new IllegalStateException(
+                    "The selected group qualifiers must produce a power-of-two knockout bracket");
         }
-        JsonNode matches = clients.baseUrl(matchUrl).build().get()
-                .uri("/matches/tournament/{id}", tournamentId).retrieve().body(JsonNode.class);
+        JsonNode matches = clients.baseUrl(matchUrl)
+                .build()
+                .get()
+                .uri("/matches/tournament/{id}", tournamentId)
+                .retrieve()
+                .body(JsonNode.class);
         int slot = 0;
         if (matches != null && matches.isArray()) {
             for (JsonNode match : matches) {
@@ -258,9 +281,13 @@ public class TournamentOrchestrator {
                     changed = true;
                 }
                 if (changed) {
-                    clients.baseUrl(matchUrl).build().put()
+                    clients.baseUrl(matchUrl)
+                            .build()
+                            .put()
                             .uri("/matches/{id}", match.path("id").asText())
-                            .body(update).retrieve().toBodilessEntity();
+                            .body(update)
+                            .retrieve()
+                            .toBodilessEntity();
                 }
             }
         }
@@ -271,8 +298,12 @@ public class TournamentOrchestrator {
     }
 
     public JsonNode advanceWinner(String tournamentId, int completedMatchNumber, String winnerTeamId) {
-        JsonNode all = clients.baseUrl(matchUrl).build().get()
-                .uri("/matches/tournament/{id}", tournamentId).retrieve().body(JsonNode.class);
+        JsonNode all = clients.baseUrl(matchUrl)
+                .build()
+                .get()
+                .uri("/matches/tournament/{id}", tournamentId)
+                .retrieve()
+                .body(JsonNode.class);
         if (all != null && all.isArray()) {
             for (JsonNode next : all) {
                 String home = next.path("homeTeamId").asText();
@@ -282,9 +313,13 @@ public class TournamentOrchestrator {
                     Map<String, Object> update = new HashMap<>();
                     next.fields().forEachRemaining(entry -> update.put(entry.getKey(), entry.getValue()));
                     update.put(token.equals(home) ? "homeTeamId" : "awayTeamId", winnerTeamId);
-                    return clients.baseUrl(matchUrl).build().put()
+                    return clients.baseUrl(matchUrl)
+                            .build()
+                            .put()
                             .uri("/matches/{id}", next.path("id").asText())
-                            .body(update).retrieve().body(JsonNode.class);
+                            .body(update)
+                            .retrieve()
+                            .body(JsonNode.class);
                 }
             }
         }

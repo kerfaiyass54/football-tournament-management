@@ -5,13 +5,12 @@ import com.kerfaiyassine.injury.dtos.InjuryRequest;
 import com.kerfaiyassine.injury.entities.Injury;
 import com.kerfaiyassine.injury.repositories.InjuryRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class InjuryService {
@@ -33,7 +32,8 @@ public class InjuryService {
     }
 
     public Injury get(Long id) {
-        return repository.findById(id)
+        return repository
+                .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Injury not found"));
     }
 
@@ -70,7 +70,13 @@ public class InjuryService {
 
     private void enqueue(String eventType, Injury injury) {
         eventPublisher.enqueue(new InjuryEvent(
-                UUID.randomUUID().toString(), eventType, injury.getId(), injury.getPlayerId(),
-                injury.getDateOfInjury(), injury.getDuration(), injury.getType(), Instant.now()));
+                UUID.randomUUID().toString(),
+                eventType,
+                injury.getId(),
+                injury.getPlayerId(),
+                injury.getDateOfInjury(),
+                injury.getDuration(),
+                injury.getType(),
+                Instant.now()));
     }
 }

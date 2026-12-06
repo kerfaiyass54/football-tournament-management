@@ -1,12 +1,10 @@
 package com.kerfaiyassine.supporter.services;
 
-
 import com.kerfaiyassine.supporter.entities.Supporter;
+import java.util.List;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.BasicQuery;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class QueryService {
@@ -26,12 +24,12 @@ public class QueryService {
         String lower = jsonQuery.toLowerCase();
 
         // 🚨 block dangerous operators
-        if (lower.contains("delete") ||
-                lower.contains("remove") ||
-                lower.contains("update") ||
-                lower.contains("drop") ||
-                lower.contains("$out") ||
-                lower.contains("$merge")) {
+        if (lower.contains("delete")
+                || lower.contains("remove")
+                || lower.contains("update")
+                || lower.contains("drop")
+                || lower.contains("$out")
+                || lower.contains("$merge")) {
             throw new RuntimeException("Dangerous Mongo operation detected.");
         }
 

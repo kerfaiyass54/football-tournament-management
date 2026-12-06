@@ -1,5 +1,8 @@
 package com.kerfaiyassine.builder;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.kerfaiyassine.builder.DTOs.BuilderDTO;
 import com.kerfaiyassine.builder.DTOs.ExpertiseStats;
 import com.kerfaiyassine.builder.DTOs.YearsMaxMin;
@@ -7,23 +10,16 @@ import com.kerfaiyassine.builder.entities.Builder;
 import com.kerfaiyassine.builder.enums.Expertise;
 import com.kerfaiyassine.builder.repositories.BuilderRepository;
 import com.kerfaiyassine.builder.services.BuilderService;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import org.springframework.data.domain.*;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 
 @ExtendWith(MockitoExtension.class)
 class BuilderServiceTest {
@@ -83,8 +79,8 @@ class BuilderServiceTest {
     void getBuilderById_shouldThrowNotFoundIfMissing() {
         when(builderRepository.findById(99)).thenReturn(Optional.empty());
 
-        assertThrows(org.springframework.web.server.ResponseStatusException.class,
-                () -> builderService.getBuilderById(99));
+        assertThrows(
+                org.springframework.web.server.ResponseStatusException.class, () -> builderService.getBuilderById(99));
     }
 
     // ================= GET BY NATIONALITY =================
@@ -94,11 +90,9 @@ class BuilderServiceTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<Builder> page = new PageImpl<>(List.of(builder));
 
-        when(builderRepository.findBuilderByNationality("French", pageable))
-                .thenReturn(page);
+        when(builderRepository.findBuilderByNationality("French", pageable)).thenReturn(page);
 
-        List<BuilderDTO> result =
-                builderService.getBuilderByNationality("French", 0, 10);
+        List<BuilderDTO> result = builderService.getBuilderByNationality("French", 0, 10);
 
         assertEquals(1, result.size());
         assertEquals("French", result.get(0).getNationality());
@@ -114,8 +108,7 @@ class BuilderServiceTest {
         when(builderRepository.findBuildersByExpertise(Expertise.SAFETY, pageable))
                 .thenReturn(page);
 
-        List<BuilderDTO> result =
-                builderService.getBuilderByExpertise(Expertise.SAFETY, 0, 10);
+        List<BuilderDTO> result = builderService.getBuilderByExpertise(Expertise.SAFETY, 0, 10);
 
         assertEquals(1, result.size());
     }
@@ -141,8 +134,7 @@ class BuilderServiceTest {
 
         when(builderRepository.findAll(pageable)).thenReturn(page);
 
-        Page<BuilderDTO> result =
-                builderService.getAllBuilders(0, 10);
+        Page<BuilderDTO> result = builderService.getAllBuilders(0, 10);
 
         assertEquals(1, result.getTotalElements());
     }
@@ -154,11 +146,9 @@ class BuilderServiceTest {
         Builder builder2 = new Builder();
         builder2.setExpertise(Expertise.SAFETY);
 
-        when(builderRepository.findAll())
-                .thenReturn(List.of(builder, builder2));
+        when(builderRepository.findAll()).thenReturn(List.of(builder, builder2));
 
-        ExpertiseStats stats =
-                builderService.countBuilders(Expertise.SAFETY);
+        ExpertiseStats stats = builderService.countBuilders(Expertise.SAFETY);
 
         assertEquals(2, stats.getNumberOfBuilders());
     }
@@ -170,11 +160,9 @@ class BuilderServiceTest {
         Builder builder2 = new Builder();
         builder2.setYearEstablished(1990);
 
-        when(builderRepository.findAll())
-                .thenReturn(List.of(builder, builder2));
+        when(builderRepository.findAll()).thenReturn(List.of(builder, builder2));
 
-        YearsMaxMin result =
-                builderService.getYoungestAndOldest();
+        YearsMaxMin result = builderService.getYoungestAndOldest();
 
         assertEquals(1990, result.getMinYear());
         assertEquals(2000, result.getMaxYear());
@@ -184,8 +172,7 @@ class BuilderServiceTest {
     void getYoungestAndOldest_shouldReturnZeroWhenEmpty() {
         when(builderRepository.findAll()).thenReturn(List.of());
 
-        YearsMaxMin result =
-                builderService.getYoungestAndOldest();
+        YearsMaxMin result = builderService.getYoungestAndOldest();
 
         assertEquals(0, result.getMinYear());
         assertEquals(0, result.getMaxYear());
@@ -201,8 +188,7 @@ class BuilderServiceTest {
         Builder builder3 = new Builder();
         builder3.setNationality("German");
 
-        when(builderRepository.findAll())
-                .thenReturn(List.of(builder, builder2, builder3));
+        when(builderRepository.findAll()).thenReturn(List.of(builder, builder2, builder3));
 
         String result = builderService.getMostNationality();
 
@@ -224,8 +210,8 @@ class BuilderServiceTest {
     void deleteBuilder_shouldThrowNotFoundIfMissing() {
         when(builderRepository.existsById(99)).thenReturn(false);
 
-        assertThrows(org.springframework.web.server.ResponseStatusException.class,
-                () -> builderService.deleteBuilder(99));
+        assertThrows(
+                org.springframework.web.server.ResponseStatusException.class, () -> builderService.deleteBuilder(99));
         verify(builderRepository, never()).deleteById(any());
     }
 }

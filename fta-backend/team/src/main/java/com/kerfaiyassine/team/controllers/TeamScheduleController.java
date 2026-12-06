@@ -2,11 +2,10 @@ package com.kerfaiyassine.team.controllers;
 
 import com.kerfaiyassine.team.dto.TeamScheduleResponse;
 import com.kerfaiyassine.team.services.TeamScheduleService;
+import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/team/{teamId}/schedule")
@@ -15,7 +14,7 @@ import java.time.LocalDate;
 public class TeamScheduleController {
     private final TeamScheduleService scheduleService;
 
-    //this is for the team, it uses kakfa to get dates and events from many services
+    // this is for the team, it uses kakfa to get dates and events from many services
 
     @GetMapping
     public TeamScheduleResponse getSchedule(

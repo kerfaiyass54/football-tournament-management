@@ -1,5 +1,5 @@
 import { Injectable, inject } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import {
   PlayerCandidate,
@@ -36,14 +36,9 @@ export class TeamTransferService {
     teamId: string,
     name: string,
   ): Observable<TeamPage<PlayerCandidate>> {
-    const params = new URLSearchParams({
-      name,
-      excludeTeamId: teamId,
-      page: "0",
-      size: "50",
-    });
     return this.http.get<TeamPage<PlayerCandidate>>(
-      `${this.teamUrl}/${encodeURIComponent(teamId)}/transfers/players/search?${params.toString()}`,
+      `${this.teamUrl}/${encodeURIComponent(teamId)}/transfers/players/search`,
+      { params: new HttpParams().set("name", name).set("page", 0).set("size", 50) },
     );
   }
 

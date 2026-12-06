@@ -3,32 +3,46 @@ package com.kerfaiyassine.builder.entities;
 import com.kerfaiyassine.builder.enums.Expertise;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.*;
-
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
+import lombok.*;
 
-@Getter @Setter @lombok.Builder @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@lombok.Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "builders")
 public class Builder {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @NotBlank @Size(max = 100) @Column(nullable = false, length = 100)
+    @NotBlank
+    @Size(max = 100)
+    @Column(nullable = false, length = 100)
     private String name;
 
-    @NotBlank @Size(max = 50) @Column(name = "country", nullable = false, length = 50)
+    @NotBlank
+    @Size(max = 50)
+    @Column(name = "country", nullable = false, length = 50)
     private String nationality;
 
-    @NotNull @Enumerated(EnumType.STRING) @Column(nullable = false)
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Expertise expertise;
 
-    @NotNull @Min(1800) @Column(nullable = false)
+    @NotNull
+    @Min(1800)
+    @Column(nullable = false)
     private Integer yearEstablished;
 
-    @NotNull @Positive @Column(nullable = false, precision = 14, scale = 2)
+    @NotNull
+    @Positive
+    @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal price;
 
     // Cross-microservice links are IDs, never JPA entity relationships.

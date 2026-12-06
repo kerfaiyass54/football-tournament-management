@@ -11,5 +11,4 @@ public record OperationVerification(
         long cancelled,
         List<String> overlappingOperationIds,
         boolean readyForUse,
-        String message
-) {}
+        String message) {}

@@ -1,30 +1,29 @@
 package com.kerfaiyassine.player.controllers;
 
-
 import com.kerfaiyassine.player.dtos.PlayerDTO;
 import com.kerfaiyassine.player.services.PlayerService;
 import io.swagger.v3.oas.annotations.Operation;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import java.util.List;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/player")
 @CrossOrigin("*")
 public class PlayerController {
 
-    //thi is for the admin
+    // thi is for the admin
 
     private final PlayerService playerService;
 
@@ -35,7 +34,7 @@ public class PlayerController {
     @PostMapping("/")
     @Operation(summary = "Create player")
     public ResponseEntity<PlayerDTO> createPlayer(@RequestBody PlayerDTO playerDTO) {
-        PlayerDTO  player = playerService.addPlayer(playerDTO);
+        PlayerDTO player = playerService.addPlayer(playerDTO);
         return new ResponseEntity<>(player, HttpStatus.CREATED);
     }
 
@@ -55,7 +54,8 @@ public class PlayerController {
 
     @GetMapping("/search/nationality")
     @Operation(summary = "Find plaers by nationality")
-    public ResponseEntity<List<PlayerDTO>> findAllPlayersByNationality(@RequestParam String nationality, @RequestParam int size, @RequestParam int page) {
+    public ResponseEntity<List<PlayerDTO>> findAllPlayersByNationality(
+            @RequestParam String nationality, @RequestParam int size, @RequestParam int page) {
         List<PlayerDTO> players = playerService.getAllPlayersByNationality(nationality, size, page);
         return new ResponseEntity<>(players, HttpStatus.OK);
     }
@@ -76,17 +76,15 @@ public class PlayerController {
 
     @GetMapping("/")
     @Operation(summary = "Get all players")
-    public ResponseEntity<Page<PlayerDTO>> getAllPlayers(@RequestParam int size, @RequestParam int page){
-        Page<PlayerDTO>  players = playerService.getAllPlayers(size, page);
+    public ResponseEntity<Page<PlayerDTO>> getAllPlayers(@RequestParam int size, @RequestParam int page) {
+        Page<PlayerDTO> players = playerService.getAllPlayers(size, page);
         return new ResponseEntity<>(players, HttpStatus.OK);
     }
 
     @GetMapping("/highest")
     @Operation(summary = "Get highest priced player")
-    public ResponseEntity<Double> getHighestPrice(){
+    public ResponseEntity<Double> getHighestPrice() {
         Double highestPrice = playerService.getHighestPrice();
         return new ResponseEntity<>(highestPrice, HttpStatus.OK);
     }
-
-
 }

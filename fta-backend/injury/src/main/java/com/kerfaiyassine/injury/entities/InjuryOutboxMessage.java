@@ -6,17 +6,16 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
-import java.util.UUID;
-
 @Getter
 @Entity
-@Table(name = "injury_event_outbox", indexes = {
-        @Index(name = "idx_injury_outbox_pending", columnList = "published_at, occurred_at")
-})
+@Table(
+        name = "injury_event_outbox",
+        indexes = {@Index(name = "idx_injury_outbox_pending", columnList = "published_at, occurred_at")})
 @NoArgsConstructor
 public class InjuryOutboxMessage {
     @Id
@@ -62,7 +61,7 @@ public class InjuryOutboxMessage {
 
     public void markFailed(String error) {
         this.attempts++;
-        this.lastError = error == null ? "Unknown Kafka publishing error"
-                : error.substring(0, Math.min(error.length(), 1000));
+        this.lastError =
+                error == null ? "Unknown Kafka publishing error" : error.substring(0, Math.min(error.length(), 1000));
     }
 }

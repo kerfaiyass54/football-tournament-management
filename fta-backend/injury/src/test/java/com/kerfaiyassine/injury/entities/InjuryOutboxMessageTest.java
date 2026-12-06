@@ -1,12 +1,11 @@
 package com.kerfaiyassine.injury.entities;
 
-import com.kerfaiyassine.injury.dtos.InjuryEvent;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
+import com.kerfaiyassine.injury.dtos.InjuryEvent;
 import java.time.Instant;
 import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class InjuryOutboxMessageTest {
 
@@ -14,8 +13,14 @@ class InjuryOutboxMessageTest {
     void pendingMessageKeepsEventIdentityAndPlayerPartitionKey() {
         Instant occurredAt = Instant.parse("2026-12-06T10:00:00Z");
         InjuryEvent event = new InjuryEvent(
-                "event-123", "INJURY_RECORDED", 42L, "player-7",
-                LocalDate.parse("2026-12-05"), 14, "Muscle", occurredAt);
+                "event-123",
+                "INJURY_RECORDED",
+                42L,
+                "player-7",
+                LocalDate.parse("2026-12-05"),
+                14,
+                "Muscle",
+                occurredAt);
 
         InjuryOutboxMessage message = InjuryOutboxMessage.pending(event, "{\"eventId\":\"event-123\"}");
 
@@ -30,8 +35,14 @@ class InjuryOutboxMessageTest {
     @Test
     void failedDeliveryCanBeRetriedAndSuccessfulDeliveryClearsTheError() {
         InjuryEvent event = new InjuryEvent(
-                "event-456", "INJURY_UPDATED", 43L, "player-8",
-                LocalDate.parse("2026-12-05"), 7, "Ankle", Instant.now());
+                "event-456",
+                "INJURY_UPDATED",
+                43L,
+                "player-8",
+                LocalDate.parse("2026-12-05"),
+                7,
+                "Ankle",
+                Instant.now());
         InjuryOutboxMessage message = InjuryOutboxMessage.pending(event, "{}");
 
         message.markFailed("Kafka temporarily unavailable");

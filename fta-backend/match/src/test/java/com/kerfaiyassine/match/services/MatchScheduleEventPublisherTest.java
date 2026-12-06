@@ -1,15 +1,16 @@
 package com.kerfaiyassine.match.services;
 
-import com.kerfaiyassine.match.entities.Match;
-import com.kerfaiyassine.match.entities.MatchStatus;
-import com.kerfaiyassine.match.events.MatchScheduleEvent;
-import org.junit.jupiter.api.Test;
-import org.springframework.kafka.core.KafkaTemplate;
-import java.time.LocalDate;
-import java.time.LocalTime;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+
+import com.kerfaiyassine.match.entities.Match;
+import com.kerfaiyassine.match.entities.MatchStatus;
+import com.kerfaiyassine.match.events.MatchScheduleEvent;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import org.junit.jupiter.api.Test;
+import org.springframework.kafka.core.KafkaTemplate;
 
 class MatchScheduleEventPublisherTest {
     @Test
@@ -17,10 +18,15 @@ class MatchScheduleEventPublisherTest {
         @SuppressWarnings("unchecked")
         KafkaTemplate<String, Object> kafkaTemplate = mock(KafkaTemplate.class);
         MatchScheduleEventPublisher publisher = new MatchScheduleEventPublisher(kafkaTemplate, "match.schedule.events");
-        Match match = Match.builder().id("match-42").date(LocalDate.of(2026, 12, 12))
-                .time(LocalTime.of(18, 30)).tournamentId("tournament-1")
-                .homeTeamId("team-home").awayTeamId("team-away")
-                .status(MatchStatus.SCHEDULED).build();
+        Match match = Match.builder()
+                .id("match-42")
+                .date(LocalDate.of(2026, 12, 12))
+                .time(LocalTime.of(18, 30))
+                .tournamentId("tournament-1")
+                .homeTeamId("team-home")
+                .awayTeamId("team-away")
+                .status(MatchStatus.SCHEDULED)
+                .build();
 
         publisher.publish("MATCH_CREATED", match);
 

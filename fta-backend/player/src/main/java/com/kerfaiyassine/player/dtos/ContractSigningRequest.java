@@ -12,5 +12,4 @@ public record ContractSigningRequest(
         @NotNull ContractType contractType,
         @NotNull @DecimalMin("5.00") Double price,
         @NotNull @DecimalMin("800000.00") Double salary,
-        @NotNull String teamId
-) {}
+        @NotNull String teamId) {}

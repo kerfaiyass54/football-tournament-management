@@ -8,8 +8,7 @@ import org.springframework.cache.annotation.EnableCaching;
 @EnableCaching
 public class RefereeApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(RefereeApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(RefereeApplication.class, args);
+    }
 }

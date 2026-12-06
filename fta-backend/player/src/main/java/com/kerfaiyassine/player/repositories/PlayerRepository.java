@@ -7,6 +7,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 
 public interface PlayerRepository extends MongoRepository<Player, String> {
     Player findPlayerByName(String name);
+
     Page<Player> findPlayersByNationality(String nationality, Pageable pageable);
+
     Player findPlayerById(String id);
 }

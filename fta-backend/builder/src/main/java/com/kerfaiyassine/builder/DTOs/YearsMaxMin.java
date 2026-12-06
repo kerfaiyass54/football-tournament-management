@@ -1,6 +1,5 @@
 package com.kerfaiyassine.builder.DTOs;
 
-
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

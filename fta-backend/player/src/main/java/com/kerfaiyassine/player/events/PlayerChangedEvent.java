@@ -19,17 +19,24 @@ public record PlayerChangedEvent(
         String status,
         int yearOfBirth,
         int number,
-        Instant occurredAt
-) {
+        Instant occurredAt) {
     public static PlayerChangedEvent from(String eventType, Player player) {
         return new PlayerChangedEvent(
-                java.util.UUID.randomUUID().toString(), eventType, player.getId(),
-                player.getTeamId(), player.getName(),
+                java.util.UUID.randomUUID().toString(),
+                eventType,
+                player.getId(),
+                player.getTeamId(),
+                player.getName(),
                 player.getAge() != null ? player.getAge() : java.time.Year.now().getValue() - player.getYearOfBirth(),
                 player.getNationality(),
                 player.getPosition() == null ? null : player.getPosition().name(),
-                player.getAbility(), player.getMarketValue(), player.getHeight(),
-                player.getWeight(), player.getStatus() == null ? null : player.getStatus().name(),
-                player.getYearOfBirth(), player.getNumber(), Instant.now());
+                player.getAbility(),
+                player.getMarketValue(),
+                player.getHeight(),
+                player.getWeight(),
+                player.getStatus() == null ? null : player.getStatus().name(),
+                player.getYearOfBirth(),
+                player.getNumber(),
+                Instant.now());
     }
 }

@@ -1,6 +1,5 @@
 package com.kerfaiyassine.team.dto;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,5 +14,4 @@ public class TeamRanking {
     private String name;
     private int establishYear;
     private int rank;
-
 }

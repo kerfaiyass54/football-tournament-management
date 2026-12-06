@@ -15,5 +15,4 @@ public record TeamTrainingStatisticsResponse(
         int completionRate,
         LocalDate nextSessionDate,
         Map<String, Long> exerciseTypeDistribution,
-        Map<String, Long> fieldUsage
-) {}
+        Map<String, Long> fieldUsage) {}

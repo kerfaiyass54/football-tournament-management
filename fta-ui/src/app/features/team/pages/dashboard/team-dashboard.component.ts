@@ -10,7 +10,7 @@ import { MatchScheduleItem, TeamScheduleResponse } from "../../core/team-schedul
 import {
   MatchResultSummary, PlayerMatchPerformance, PlayerPerformanceDetails,
   PlayerPerformanceSummary, TeamDetailsResponse, TeamPerformanceStatistics,
-  TeamSummary,
+  TeamSelectionOption, TeamSummary,
 } from "../../core/team-details.models";
 
 @Component({
@@ -23,7 +23,7 @@ import {
 export class TeamDashboardComponent implements OnInit {
   private readonly detailsService = inject(TeamDetailsService);
   private readonly scheduleService = inject(TeamScheduleService);
-  teams: TeamSummary[] = [];
+  teams: TeamSelectionOption[] = [];
   selectedTeamId = "";
   details: TeamDetailsResponse | null = null;
   schedule: TeamScheduleResponse | null = null;

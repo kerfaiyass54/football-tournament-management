@@ -4,7 +4,6 @@ import com.kerfaiyassine.player.enums.ContractStatus;
 import com.kerfaiyassine.player.enums.ContractType;
 import lombok.*;
 
-
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder

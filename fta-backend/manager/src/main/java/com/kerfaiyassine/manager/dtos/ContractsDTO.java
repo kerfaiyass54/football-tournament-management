@@ -1,6 +1,5 @@
 package com.kerfaiyassine.manager.dtos;
 
-
 import com.kerfaiyassine.manager.enums.CareerStatus;
 import lombok.*;
 

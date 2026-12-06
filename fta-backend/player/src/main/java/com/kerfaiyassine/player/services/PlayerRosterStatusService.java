@@ -16,10 +16,15 @@ public class PlayerRosterStatusService {
     private final PlayerRepository players;
     private final PlayerEventPublisher events;
 
-    @CacheEvict(value = {"players", "players_pages", "players_nationality"}, allEntries = true)
+    @CacheEvict(
+            value = {"players", "players_pages", "players_nationality"},
+            allEntries = true)
     public void changeSituation(String playerId, PlayerSituation situation) {
-        if (situation != PlayerSituation.LINEUP && situation != PlayerSituation.BENCH && situation != PlayerSituation.FREE) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only LINEUP, BENCH or FREE are valid manager roster decisions");
+        if (situation != PlayerSituation.LINEUP
+                && situation != PlayerSituation.BENCH
+                && situation != PlayerSituation.FREE) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Only LINEUP, BENCH or FREE are valid manager roster decisions");
         }
         Player player = players.findById(playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
@@ -31,7 +36,9 @@ public class PlayerRosterStatusService {
         events.publish("PLAYER_SITUATION_CHANGED", saved);
     }
 
-    @CacheEvict(value = {"players", "players_pages", "players_nationality"}, allEntries = true)
+    @CacheEvict(
+            value = {"players", "players_pages", "players_nationality"},
+            allEntries = true)
     public void release(String playerId) {
         Player player = players.findById(playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));

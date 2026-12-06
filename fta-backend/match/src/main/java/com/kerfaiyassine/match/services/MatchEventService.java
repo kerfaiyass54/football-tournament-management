@@ -1,15 +1,16 @@
 package com.kerfaiyassine.match.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
-
 import com.kerfaiyassine.match.dtos.RecordMatchEventRequest;
 import com.kerfaiyassine.match.entities.*;
 import com.kerfaiyassine.match.repositories.MatchEventRepository;
 import com.kerfaiyassine.match.repositories.MatchRepository;
+import java.time.Instant;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
@@ -17,8 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
-import java.time.Instant;
-import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -45,12 +44,14 @@ public class MatchEventService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A referee must be assigned before kickoff");
         }
         try {
-            clients.build().get()
+            clients.build()
+                    .get()
                     .uri(refereeUrl + "/referee/" + match.getRefereeId())
-                    .retrieve().toBodilessEntity();
+                    .retrieve()
+                    .toBodilessEntity();
         } catch (Exception ex) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Assigned referee could not be verified by Referee service", ex);
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Assigned referee could not be verified by Referee service", ex);
         }
         match.setStatus(MatchStatus.IN_PROGRESS);
         Match saved = matches.save(match);
@@ -61,10 +62,12 @@ public class MatchEventService {
     public MatchEvent record(String matchId, RecordMatchEventRequest request) {
         Match match = get(matchId);
         if (match.getStatus() != MatchStatus.IN_PROGRESS) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Events can only be recorded while the match is live");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Events can only be recorded while the match is live");
         }
         if (!Objects.equals(match.getRefereeId(), request.refereeId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the assigned referee can record match events");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Only the assigned referee can record match events");
         }
         if (request.teamId() != null
                 && !request.teamId().equals(match.getHomeTeamId())
@@ -75,7 +78,8 @@ public class MatchEventService {
         if (request.playerId() != null && !request.playerId().isBlank()) {
             String playerTeamId = validatePlayerTeam(request.playerId(), match);
             if (eventTeamId != null && !eventTeamId.equals(playerTeamId))
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selected player does not belong to the selected event team");
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Selected player does not belong to the selected event team");
             eventTeamId = playerTeamId;
         }
         if (request.relatedPlayerId() != null && !request.relatedPlayerId().isBlank())
@@ -89,22 +93,32 @@ public class MatchEventService {
                 Query.query(Criteria.where("_id").is(matchId)),
                 new Update().inc("sequence", 1),
                 FindAndModifyOptions.options().upsert(true).returnNew(true),
-                MatchEventSequence.class
-        );
+                MatchEventSequence.class);
         long sequence = counter.getSequence();
         Instant now = Instant.now();
 
         MatchEvent event = MatchEvent.builder()
-                .eventId(id).sequence(sequence).matchId(matchId).tournamentId(match.getTournamentId())
-                .homeTeamId(match.getHomeTeamId()).awayTeamId(match.getAwayTeamId())
-                .teamId(eventTeamId).playerId(request.playerId()).relatedPlayerId(request.relatedPlayerId())
-                .type(type).period(period).minute(request.minute()).addedTime(request.addedTime())
-                .description(request.description()).refereeId(request.refereeId()).decision(decision)
-                .occurredAt(now).metadata(request.metadata() == null ? Map.of() : request.metadata())
+                .eventId(id)
+                .sequence(sequence)
+                .matchId(matchId)
+                .tournamentId(match.getTournamentId())
+                .homeTeamId(match.getHomeTeamId())
+                .awayTeamId(match.getAwayTeamId())
+                .teamId(eventTeamId)
+                .playerId(request.playerId())
+                .relatedPlayerId(request.relatedPlayerId())
+                .type(type)
+                .period(period)
+                .minute(request.minute())
+                .addedTime(request.addedTime())
+                .description(request.description())
+                .refereeId(request.refereeId())
+                .decision(decision)
+                .occurredAt(now)
+                .metadata(request.metadata() == null ? Map.of() : request.metadata())
                 .build();
 
         events.save(event);
-
 
         if ("FULL_TIME".equals(type) && "CONFIRMED".equals(decision)) {
             complete(match);
@@ -151,20 +165,23 @@ public class MatchEventService {
         }
     }
 
-
     private String validatePlayerTeam(String playerId, Match match) {
         try {
-            JsonNode player = RestClient.create().get()
+            JsonNode player = RestClient.create()
+                    .get()
                     .uri(playerUrl + "/player/{id}", playerId)
-                    .retrieve().body(JsonNode.class);
+                    .retrieve()
+                    .body(JsonNode.class);
             String teamId = player == null ? "" : player.path("teamId").asText();
             if (!match.getHomeTeamId().equals(teamId) && !match.getAwayTeamId().equals(teamId))
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Player does not belong to either team in this match");
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Player does not belong to either team in this match");
             return teamId;
         } catch (ResponseStatusException exception) {
             throw exception;
         } catch (Exception exception) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Player service could not verify the selected player", exception);
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Player service could not verify the selected player", exception);
         }
     }
 

@@ -1,6 +1,5 @@
 package com.kerfaiyassine.player.dtos;
 
-
 import com.kerfaiyassine.player.enums.PlayerPosition;
 import lombok.*;
 

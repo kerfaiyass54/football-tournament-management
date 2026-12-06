@@ -2,11 +2,10 @@ package com.kerfaiyassine.builder.controllers;
 
 import com.kerfaiyassine.builder.services.GeminiService;
 import com.kerfaiyassine.builder.services.QueryService;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/chat")
@@ -15,8 +14,7 @@ public class ChatController {
     private final GeminiService geminiService;
     private final QueryService queryService;
 
-    public ChatController(GeminiService geminiService,
-                          QueryService queryService) {
+    public ChatController(GeminiService geminiService, QueryService queryService) {
         this.geminiService = geminiService;
         this.queryService = queryService;
     }
@@ -31,7 +29,8 @@ public class ChatController {
         }
 
         // ✅ UPDATED SCHEMA (matches your real DB)
-        String schema = """
+        String schema =
+                """
                 Table builders(
                     id INT PRIMARY KEY,
                     name VARCHAR(100) UNIQUE NOT NULL,

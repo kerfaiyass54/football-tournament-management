@@ -19,7 +19,9 @@ public class PlayerInjuryKafkaListener {
         this.applicationEvents = applicationEvents;
     }
 
-    @KafkaListener(topics = "${app.kafka.topics.player-injuries:player.injuries.events}", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(
+            topics = "${app.kafka.topics.player-injuries:player.injuries.events}",
+            groupId = "${spring.kafka.consumer.group-id}")
     public void onPlayerInjury(String message) {
         try {
             JsonNode payload = objectMapper.readTree(message);
@@ -28,7 +30,10 @@ public class PlayerInjuryKafkaListener {
                 return;
             }
             applicationEvents.publishEvent(new PlayerInjuryChangedEvent(payload));
-            log.info("Accepted {} for player {}", payload.path("eventType").asText("UNKNOWN"), payload.path("playerId").asText());
+            log.info(
+                    "Accepted {} for player {}",
+                    payload.path("eventType").asText("UNKNOWN"),
+                    payload.path("playerId").asText());
         } catch (Exception exception) {
             log.error("Could not process player injury event", exception);
             throw new IllegalArgumentException("Invalid player injury event payload", exception);

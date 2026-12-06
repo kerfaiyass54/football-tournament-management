@@ -15,6 +15,12 @@ export interface TeamSummary {
   managerNames: string[];
 }
 
+export interface TeamSelectionOption {
+  id: string;
+  name: string;
+  city: string;
+}
+
 export interface TeamPage<T> { content: T[]; totalElements: number; totalPages: number; }
 
 export interface MatchResultSummary {

@@ -11,5 +11,4 @@ public record TeamStatistics(
         int careers,
         String stadiumId,
         Integer ranking,
-        BigDecimal budget
-) {}
+        BigDecimal budget) {}

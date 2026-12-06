@@ -5,14 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kerfaiyassine.injury.dtos.InjuryEvent;
 import com.kerfaiyassine.injury.entities.InjuryOutboxMessage;
 import com.kerfaiyassine.injury.repositories.InjuryOutboxRepository;
+import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
-import java.time.Instant;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
@@ -55,7 +54,8 @@ public class InjuryEventPublisher {
     public void publishPending() {
         for (InjuryOutboxMessage message : outboxRepository.findTop50ByPublishedAtIsNullOrderByOccurredAtAsc()) {
             try {
-                kafkaTemplate.send(topic, message.getAggregateKey(), message.getPayload())
+                kafkaTemplate
+                        .send(topic, message.getAggregateKey(), message.getPayload())
                         .get(10, TimeUnit.SECONDS);
                 message.markPublished(Instant.now());
                 outboxRepository.save(message);
@@ -65,8 +65,11 @@ public class InjuryEventPublisher {
                 }
                 message.markFailed(exception.getMessage());
                 outboxRepository.save(message);
-                log.warn("Could not publish injury event {} (attempt {}); it will be retried",
-                        message.getEventId(), message.getAttempts(), exception);
+                log.warn(
+                        "Could not publish injury event {} (attempt {}); it will be retried",
+                        message.getEventId(),
+                        message.getAttempts(),
+                        exception);
             }
         }
     }

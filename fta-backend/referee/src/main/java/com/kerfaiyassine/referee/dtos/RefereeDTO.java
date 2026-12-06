@@ -1,11 +1,9 @@
 package com.kerfaiyassine.referee.dtos;
 
-
-
 import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @AllArgsConstructor

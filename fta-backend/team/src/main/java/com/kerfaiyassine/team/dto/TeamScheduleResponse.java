@@ -11,5 +11,4 @@ public record TeamScheduleResponse(
         List<JsonNode> matches,
         List<JsonNode> trainings,
         List<JsonNode> finishedEvents,
-        List<String> unavailableSources
-) {}
+        List<String> unavailableSources) {}

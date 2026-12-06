@@ -5,12 +5,11 @@ import com.kerfaiyassine.manager.entities.Career;
 import com.kerfaiyassine.manager.enums.CareerStatus;
 import com.kerfaiyassine.manager.repositories.CareerRepository;
 import com.kerfaiyassine.manager.repositories.ManagerRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -19,11 +18,17 @@ public class CareerService {
     private final ManagerRepository managerRepository;
 
     public Career createOffer(CareerDTO request) {
-        managerRepository.findById(request.getManagerId())
+        managerRepository
+                .findById(request.getManagerId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Manager not found"));
-        Career career = Career.builder().managerId(request.getManagerId()).teamId(request.getTeamId())
-                .duration(request.getDuration()).yearStart(request.getYearStart())
-                .renewable(request.isRenewable()).status(CareerStatus.ASKED).build();
+        Career career = Career.builder()
+                .managerId(request.getManagerId())
+                .teamId(request.getTeamId())
+                .duration(request.getDuration())
+                .yearStart(request.getYearStart())
+                .renewable(request.isRenewable())
+                .status(CareerStatus.ASKED)
+                .build();
         Career saved = careerRepository.save(career);
         var manager = managerRepository.findById(request.getManagerId()).orElseThrow();
         if (manager.getCareerIds() == null) manager.setCareerIds(new java.util.ArrayList<>());
@@ -33,7 +38,8 @@ public class CareerService {
     }
 
     public List<Career> findByManager(String managerId) {
-        if (!managerRepository.existsById(managerId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Manager not found");
+        if (!managerRepository.existsById(managerId))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Manager not found");
         return careerRepository.findByManagerIdOrderByYearStartDesc(managerId);
     }
 
@@ -42,9 +48,12 @@ public class CareerService {
     }
 
     public Career changeStatus(String careerId, String managerId, CareerStatus status) {
-        Career career = careerRepository.findByIdAndManagerId(careerId, managerId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Career offer not found for manager"));
-        if (career.getStatus() == CareerStatus.ACCEPTED || career.getStatus() == CareerStatus.REFUSED
+        Career career = careerRepository
+                .findByIdAndManagerId(careerId, managerId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Career offer not found for manager"));
+        if (career.getStatus() == CareerStatus.ACCEPTED
+                || career.getStatus() == CareerStatus.REFUSED
                 || career.getStatus() == CareerStatus.CANCELLED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Final career offers cannot be changed");
         }

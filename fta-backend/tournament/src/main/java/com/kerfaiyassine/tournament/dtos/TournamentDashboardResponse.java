@@ -8,5 +8,4 @@ public record TournamentDashboardResponse(
         List<JsonNode> upcoming,
         List<JsonNode> finished,
         List<JsonNode> cancelled,
-        List<String> unavailableSources
-) {}
+        List<String> unavailableSources) {}

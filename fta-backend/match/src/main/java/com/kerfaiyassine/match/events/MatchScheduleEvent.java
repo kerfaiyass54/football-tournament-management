@@ -22,13 +22,24 @@ public record MatchScheduleEvent(
         Integer matchNumber,
         String status,
         String delayReason,
-        Instant occurredAt
-) {
+        Instant occurredAt) {
     public static MatchScheduleEvent from(String eventType, Match match) {
-        return new MatchScheduleEvent(UUID.randomUUID().toString(), eventType, match.getId(),
-                match.getDate(), match.getTime(), match.getType(), match.getTournamentId(),
-                match.getHomeTeamId(), match.getAwayTeamId(), match.getRefereeId(), match.getStadiumId(),
-                match.getRound(), match.getMatchNumber(), match.getStatus().name(),
-                match.getDelayReason(), Instant.now());
+        return new MatchScheduleEvent(
+                UUID.randomUUID().toString(),
+                eventType,
+                match.getId(),
+                match.getDate(),
+                match.getTime(),
+                match.getType(),
+                match.getTournamentId(),
+                match.getHomeTeamId(),
+                match.getAwayTeamId(),
+                match.getRefereeId(),
+                match.getStadiumId(),
+                match.getRound(),
+                match.getMatchNumber(),
+                match.getStatus().name(),
+                match.getDelayReason(),
+                Instant.now());
     }
 }

@@ -2,15 +2,6 @@ package com.kerfaiyassine.tournament.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
-
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -19,6 +10,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Slf4j
@@ -34,8 +33,7 @@ public class KafkaDrawAgentClient {
     private long timeoutSeconds;
 
     public KafkaDrawAgentClient(
-            @Qualifier("tournamentDrawKafkaTemplate") KafkaTemplate<String, Object> kafka,
-            ObjectMapper objectMapper) {
+            @Qualifier("tournamentDrawKafkaTemplate") KafkaTemplate<String, Object> kafka, ObjectMapper objectMapper) {
         this.kafka = kafka;
         this.objectMapper = objectMapper;
     }
@@ -49,8 +47,7 @@ public class KafkaDrawAgentClient {
                 "requestId", requestId,
                 "tournamentId", tournamentId,
                 "requestedAt", Instant.now().toString(),
-                "drawRequest", drawRequest
-        );
+                "drawRequest", drawRequest);
 
         try {
             kafka.send(requestTopic, tournamentId, envelope).get(10, TimeUnit.SECONDS);
@@ -58,8 +55,8 @@ public class KafkaDrawAgentClient {
             if (!"COMPLETED".equals(response.path("status").asText())) {
                 throw new ResponseStatusException(
                         HttpStatus.UNPROCESSABLE_ENTITY,
-                        "Tournament draw agent rejected the request: " + response.path("error").asText("unknown error")
-                );
+                        "Tournament draw agent rejected the request: "
+                                + response.path("error").asText("unknown error"));
             }
             JsonNode result = response.path("result");
             if (result.isMissingNode() || result.isNull()) {
@@ -68,15 +65,19 @@ public class KafkaDrawAgentClient {
             return result;
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Tournament draw request was interrupted", exception);
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Tournament draw request was interrupted", exception);
         } catch (TimeoutException exception) {
-            throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT, "Tournament draw agent did not respond in time", exception);
+            throw new ResponseStatusException(
+                    HttpStatus.GATEWAY_TIMEOUT, "Tournament draw agent did not respond in time", exception);
         } catch (ExecutionException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Tournament draw request could not be completed", exception.getCause());
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY, "Tournament draw request could not be completed", exception.getCause());
         } catch (ResponseStatusException exception) {
             throw exception;
         } catch (Exception exception) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Could not publish tournament draw request", exception);
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Could not publish tournament draw request", exception);
         } finally {
             pending.remove(requestId);
         }
@@ -85,8 +86,7 @@ public class KafkaDrawAgentClient {
     @KafkaListener(
             topics = "${app.kafka.topics.tournament-draw-results:tournament.draw.completed}",
             groupId = "${app.kafka.draw-result-group:tournament-service-draw-results-${random.uuid}}",
-            containerFactory = "drawResultKafkaListenerContainerFactory"
-    )
+            containerFactory = "drawResultKafkaListenerContainerFactory")
     public void receiveResult(String rawMessage) {
         try {
             JsonNode response = objectMapper.readTree(rawMessage);

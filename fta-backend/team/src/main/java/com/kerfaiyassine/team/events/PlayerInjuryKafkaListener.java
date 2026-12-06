@@ -2,10 +2,10 @@ package com.kerfaiyassine.team.events;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.bson.Document;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
-import org.bson.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -19,13 +19,16 @@ public class PlayerInjuryKafkaListener {
     private final ApplicationEventPublisher applicationEvents;
     private final MongoTemplate mongoTemplate;
 
-    public PlayerInjuryKafkaListener(ObjectMapper objectMapper, ApplicationEventPublisher applicationEvents, MongoTemplate mongoTemplate) {
+    public PlayerInjuryKafkaListener(
+            ObjectMapper objectMapper, ApplicationEventPublisher applicationEvents, MongoTemplate mongoTemplate) {
         this.objectMapper = objectMapper;
         this.applicationEvents = applicationEvents;
         this.mongoTemplate = mongoTemplate;
     }
 
-    @KafkaListener(topics = "${app.kafka.topics.player-injuries:player.injuries.events}", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(
+            topics = "${app.kafka.topics.player-injuries:player.injuries.events}",
+            groupId = "${spring.kafka.consumer.group-id}")
     public void onPlayerInjury(String message) {
         try {
             JsonNode payload = objectMapper.readTree(message);
@@ -43,7 +46,10 @@ public class PlayerInjuryKafkaListener {
                 mongoTemplate.save(injury, "team_player_injuries");
             }
             applicationEvents.publishEvent(new PlayerInjuryChangedEvent(payload));
-            log.info("Accepted {} for player {}", payload.path("eventType").asText("UNKNOWN"), payload.path("playerId").asText());
+            log.info(
+                    "Accepted {} for player {}",
+                    payload.path("eventType").asText("UNKNOWN"),
+                    payload.path("playerId").asText());
         } catch (Exception exception) {
             log.error("Could not process player injury event", exception);
             throw new IllegalArgumentException("Invalid player injury event payload", exception);

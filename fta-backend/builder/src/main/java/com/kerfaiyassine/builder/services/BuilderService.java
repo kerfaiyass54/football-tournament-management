@@ -6,20 +6,19 @@ import com.kerfaiyassine.builder.DTOs.YearsMaxMin;
 import com.kerfaiyassine.builder.entities.Builder;
 import com.kerfaiyassine.builder.enums.Expertise;
 import com.kerfaiyassine.builder.repositories.BuilderRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -37,8 +36,17 @@ public class BuilderService {
         return dto;
     }
 
-    @CacheEvict(value = {"builders", "builders_pages", "builders_by_nationality", "builders_by_expertise",
-            "builders_stats", "builders_years", "builders_nationality"}, allEntries = true)
+    @CacheEvict(
+            value = {
+                "builders",
+                "builders_pages",
+                "builders_by_nationality",
+                "builders_by_expertise",
+                "builders_stats",
+                "builders_years",
+                "builders_nationality"
+            },
+            allEntries = true)
     public BuilderDTO createBuilder(BuilderDTO request) {
         Builder builder = new Builder();
         builder.setName(request.getName());
@@ -49,10 +57,20 @@ public class BuilderService {
         return mapToDTO(builderRepository.save(builder));
     }
 
-    @CacheEvict(value = {"builders", "builders_pages", "builders_by_nationality", "builders_by_expertise",
-            "builders_stats", "builders_years", "builders_nationality"}, allEntries = true)
+    @CacheEvict(
+            value = {
+                "builders",
+                "builders_pages",
+                "builders_by_nationality",
+                "builders_by_expertise",
+                "builders_stats",
+                "builders_years",
+                "builders_nationality"
+            },
+            allEntries = true)
     public BuilderDTO updateBuilder(Integer id, BuilderDTO request) {
-        Builder builder = builderRepository.findById(id)
+        Builder builder = builderRepository
+                .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Builder not found"));
         builder.setName(request.getName());
         builder.setNationality(request.getNationality());
@@ -64,28 +82,45 @@ public class BuilderService {
 
     @Cacheable(value = "builders", key = "#id")
     public BuilderDTO getBuilderById(Integer id) {
-        return builderRepository.findById(id).map(this::mapToDTO)
+        return builderRepository
+                .findById(id)
+                .map(this::mapToDTO)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Builder not found"));
     }
 
     @Cacheable(value = "builders_by_nationality", key = "#nationality + '-' + #page + '-' + #size")
     public List<BuilderDTO> getBuilderByNationality(String nationality, int page, int size) {
-        return builderRepository.findBuilderByNationality(nationality, PageRequest.of(page, size))
-                .map(this::mapToDTO).toList();
+        return builderRepository
+                .findBuilderByNationality(nationality, PageRequest.of(page, size))
+                .map(this::mapToDTO)
+                .toList();
     }
 
     @Cacheable(value = "builders_by_expertise", key = "#expertise + '-' + #page + '-' + #size")
     public List<BuilderDTO> getBuilderByExpertise(Expertise expertise, int page, int size) {
-        return builderRepository.findBuildersByExpertise(expertise, PageRequest.of(page, size))
-                .map(this::mapToDTO).toList();
+        return builderRepository
+                .findBuildersByExpertise(expertise, PageRequest.of(page, size))
+                .map(this::mapToDTO)
+                .toList();
     }
 
-    @CacheEvict(value = {"builders", "builders_pages", "builders_by_nationality", "builders_by_expertise",
-            "builders_stats", "builders_years", "builders_nationality"}, allEntries = true)
+    @CacheEvict(
+            value = {
+                "builders",
+                "builders_pages",
+                "builders_by_nationality",
+                "builders_by_expertise",
+                "builders_stats",
+                "builders_years",
+                "builders_nationality"
+            },
+            allEntries = true)
     public void updateBuilderPrice(Integer id, BigDecimal price) {
-        Builder builder = builderRepository.findById(id)
+        Builder builder = builderRepository
+                .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Builder not found"));
-        if (price == null || price.signum() <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Price must be positive");
+        if (price == null || price.signum() <= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Price must be positive");
         builder.setPrice(price);
         builderRepository.save(builder);
     }
@@ -97,13 +132,17 @@ public class BuilderService {
 
     @Cacheable("builders_stats")
     public ExpertiseStats countBuilders(Expertise expertise) {
-        int count = (int) builderRepository.findAll().stream().filter(b -> b.getExpertise() == expertise).count();
+        int count = (int) builderRepository.findAll().stream()
+                .filter(b -> b.getExpertise() == expertise)
+                .count();
         return new ExpertiseStats(expertise, count);
     }
 
     @Cacheable("builders_years")
     public YearsMaxMin getYoungestAndOldest() {
-        List<Integer> years = builderRepository.findAll().stream().map(Builder::getYearEstablished).toList();
+        List<Integer> years = builderRepository.findAll().stream()
+                .map(Builder::getYearEstablished)
+                .toList();
         YearsMaxMin result = new YearsMaxMin();
         result.setMinYear(years.isEmpty() ? 0 : Collections.min(years));
         result.setMaxYear(years.isEmpty() ? 0 : Collections.max(years));
@@ -112,14 +151,29 @@ public class BuilderService {
 
     @Cacheable("builders_nationality")
     public String getMostNationality() {
-        return builderRepository.findAll().stream().collect(Collectors.groupingBy(Builder::getNationality, Collectors.counting()))
-                .entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("N/A");
+        return builderRepository.findAll().stream()
+                .collect(Collectors.groupingBy(Builder::getNationality, Collectors.counting()))
+                .entrySet()
+                .stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse("N/A");
     }
 
-    @CacheEvict(value = {"builders", "builders_pages", "builders_by_nationality", "builders_by_expertise",
-            "builders_stats", "builders_years", "builders_nationality"}, allEntries = true)
+    @CacheEvict(
+            value = {
+                "builders",
+                "builders_pages",
+                "builders_by_nationality",
+                "builders_by_expertise",
+                "builders_stats",
+                "builders_years",
+                "builders_nationality"
+            },
+            allEntries = true)
     public void deleteBuilder(Integer id) {
-        if (!builderRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Builder not found");
+        if (!builderRepository.existsById(id))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Builder not found");
         builderRepository.deleteById(id);
     }
 }

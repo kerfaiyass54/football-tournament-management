@@ -11,7 +11,7 @@
         <module name="gateway" />
         <module name="discover-server" />
       </profile>
-      <profile name="Annotation profile for Train" enabled="true">
+      <profile name="Annotation profile for tournament" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />

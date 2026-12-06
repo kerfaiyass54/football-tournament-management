@@ -1,26 +1,26 @@
 package com.kerfaiyassine.supporter.controllers;
 
-import com.kerfaiyassine.supporter.DTOs.LocationSupporter;
 import com.kerfaiyassine.supporter.DTOs.LocationDTO;
+import com.kerfaiyassine.supporter.DTOs.LocationSupporter;
 import com.kerfaiyassine.supporter.DTOs.SupporterDTO;
 import com.kerfaiyassine.supporter.services.LocationService;
 import com.kerfaiyassine.supporter.services.SupporterService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
+@RequestMapping("/supporter")
 @Validated
 public class SupporterController {
 
-    //use for the admin to manage the supporters and locations
+    // use for the admin to manage the supporters and locations
     private final SupporterService supporterService;
 
     @PostMapping("/")
@@ -34,9 +34,11 @@ public class SupporterController {
     }
 
     @GetMapping("/search/location")
-    public ResponseEntity<Page<SupporterDTO>> getSupporterByLocation(@RequestParam String location,
-            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
-        return ResponseEntity.ok(supporterService.getByLocation(location,page,size));
+    public ResponseEntity<Page<SupporterDTO>> getSupporterByLocation(
+            @RequestParam String location,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(supporterService.getByLocation(location, page, size));
     }
 
     @GetMapping("/list")
@@ -56,22 +58,25 @@ public class SupporterController {
     }
 
     @GetMapping("/search/nationality")
-    public ResponseEntity<Page<SupporterDTO>> getAllSupportersByNationality(@RequestParam String nationality,
-            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
-        return ResponseEntity.ok(supporterService.getByNationality(nationality,page,size));
+    public ResponseEntity<Page<SupporterDTO>> getAllSupportersByNationality(
+            @RequestParam String nationality,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(supporterService.getByNationality(nationality, page, size));
     }
 
     @PutMapping("/location")
     public ResponseEntity<Void> assignLocation(@RequestBody LocationSupporter locationSupporter) {
-        supporterService.assignLocationByNames(locationSupporter.getLocationName(),locationSupporter.getName());
+        supporterService.assignLocationByNames(locationSupporter.getLocationName(), locationSupporter.getName());
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/page")
-    public ResponseEntity<Page<SupporterDTO>> getAllSupportersPaged(@RequestParam(defaultValue="0") int page,
-            @RequestParam(defaultValue="20") int size) {
-        return ResponseEntity.ok(supporterService.getPage(page,size));
+    public ResponseEntity<Page<SupporterDTO>> getAllSupportersPaged(
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(supporterService.getPage(page, size));
     }
+
     private final LocationService locationService;
 
     public SupporterController(SupporterService supporterService, LocationService locationService) {
@@ -96,7 +101,8 @@ public class SupporterController {
             @RequestParam(required = false) String locationId,
             @RequestParam(required = false) String nationality) {
         if (locationId != null && !locationId.isBlank()) return supporterService.getByLocation(locationId, page, size);
-        if (nationality != null && !nationality.isBlank()) return supporterService.getByNationality(nationality, page, size);
+        if (nationality != null && !nationality.isBlank())
+            return supporterService.getByNationality(nationality, page, size);
         return supporterService.getPage(page, size);
     }
 
@@ -132,8 +138,9 @@ public class SupporterController {
     }
 
     @GetMapping("/location/page")
-    public Page<LocationDTO> getLocationsPage(@RequestParam(defaultValue = "0") @Min(0) int page,
-                                              @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    public Page<LocationDTO> getLocationsPage(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return locationService.getPage(page, size);
     }
 

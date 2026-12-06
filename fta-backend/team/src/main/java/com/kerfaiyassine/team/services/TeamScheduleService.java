@@ -1,10 +1,15 @@
 package com.kerfaiyassine.team.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.kerfaiyassine.team.dto.TeamDTO;
 import com.kerfaiyassine.team.dto.TeamScheduleResponse;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.Document;
@@ -12,16 +17,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -38,10 +37,13 @@ public class TeamScheduleService {
 
     @Value("${services.match.base-url:http://localhost:8057}")
     private String matchServiceUrl;
+
     @Value("${services.train.base-url:http://localhost:8040}")
     private String trainServiceUrl;
+
     @Value("${services.stadium.base-url:http://localhost:8059}")
     private String stadiumServiceUrl;
+
     @Value("${services.referee.base-url:http://localhost:8100}")
     private String refereeServiceUrl;
 
@@ -49,15 +51,19 @@ public class TeamScheduleService {
         TeamDTO team = teamService.get(teamId);
         LocalDate rangeStart = from == null ? LocalDate.now().withDayOfMonth(1) : from;
         LocalDate rangeEnd = to == null ? rangeStart.withDayOfMonth(rangeStart.lengthOfMonth()) : to;
-        if (rangeEnd.isBefore(rangeStart)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Schedule end date must not be before start date");
+        if (rangeEnd.isBefore(rangeStart))
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Schedule end date must not be before start date");
 
         List<String> unavailable = new ArrayList<>();
         List<JsonNode> matches = fetchMatches(teamId, unavailable).stream()
                 .filter(item -> inRange(item.path("date").asText(), rangeStart, rangeEnd))
-                .map(item -> enrichMatch(item, unavailable)).toList();
+                .map(item -> enrichMatch(item, unavailable))
+                .toList();
         List<JsonNode> trainings = fetchTrainings(teamId, unavailable).stream()
                 .filter(item -> inRange(item.path("date").asText(), rangeStart, rangeEnd))
-                .map(item -> enrichTraining(item, unavailable)).toList();
+                .map(item -> enrichTraining(item, unavailable))
+                .toList();
 
         Set<String> completedMatchIds = matches.stream()
                 .filter(item -> "COMPLETED".equalsIgnoreCase(item.path("status").asText()))
@@ -67,41 +73,66 @@ public class TeamScheduleService {
 
         List<JsonNode> finishedEvents = completedMatchIds.isEmpty()
                 ? List.of()
-                : mongoTemplate.find(Query.query(Criteria.where("matchId").in(completedMatchIds)),
-                        Document.class, MATCH_EVENTS).stream()
+                : mongoTemplate
+                        .find(
+                                Query.query(Criteria.where("matchId").in(completedMatchIds)),
+                                Document.class,
+                                MATCH_EVENTS)
+                        .stream()
                         .map(document -> objectMapper.<JsonNode>valueToTree(document))
                         .toList();
 
-        return new TeamScheduleResponse(team, rangeStart, rangeEnd, List.copyOf(matches),
-                List.copyOf(trainings), List.copyOf(finishedEvents), List.copyOf(unavailable));
+        return new TeamScheduleResponse(
+                team,
+                rangeStart,
+                rangeEnd,
+                List.copyOf(matches),
+                List.copyOf(trainings),
+                List.copyOf(finishedEvents),
+                List.copyOf(unavailable));
     }
 
     private List<JsonNode> fetchMatches(String teamId, List<String> unavailable) {
         try {
-            JsonNode response = restClientBuilder.baseUrl(matchServiceUrl).build()
-                    .get().uri("/matches/team/{teamId}", teamId).retrieve().body(JsonNode.class);
+            JsonNode response = restClientBuilder
+                    .baseUrl(matchServiceUrl)
+                    .build()
+                    .get()
+                    .uri("/matches/team/{teamId}", teamId)
+                    .retrieve()
+                    .body(JsonNode.class);
             return toList(response);
         } catch (Exception exception) {
             log.warn("Match service unavailable for team {}: {}", teamId, exception.getMessage());
             unavailable.add("match-service");
-            Query query = Query.query(new Criteria().orOperator(
-                    Criteria.where("homeTeamId").is(teamId), Criteria.where("awayTeamId").is(teamId)));
+            Query query = Query.query(new Criteria()
+                    .orOperator(
+                            Criteria.where("homeTeamId").is(teamId),
+                            Criteria.where("awayTeamId").is(teamId)));
             return mongoTemplate.find(query, Document.class, MATCH_SNAPSHOTS).stream()
-                    .map(document -> objectMapper.<JsonNode>valueToTree(document)).toList();
+                    .map(document -> objectMapper.<JsonNode>valueToTree(document))
+                    .toList();
         }
     }
 
     private List<JsonNode> fetchTrainings(String teamId, List<String> unavailable) {
         try {
-            JsonNode response = restClientBuilder.baseUrl(trainServiceUrl).build()
-                    .get().uri("/trainings/teams/{teamId}", teamId).retrieve().body(JsonNode.class);
+            JsonNode response = restClientBuilder
+                    .baseUrl(trainServiceUrl)
+                    .build()
+                    .get()
+                    .uri("/trainings/teams/{teamId}", teamId)
+                    .retrieve()
+                    .body(JsonNode.class);
             return toList(response);
         } catch (Exception exception) {
             log.warn("Training service unavailable for team {}: {}", teamId, exception.getMessage());
             unavailable.add("training-service");
-            return mongoTemplate.find(Query.query(Criteria.where("teamId").is(teamId)),
-                    Document.class, TRAINING_SNAPSHOTS).stream()
-                    .map(document -> objectMapper.<JsonNode>valueToTree(document)).toList();
+            return mongoTemplate
+                    .find(Query.query(Criteria.where("teamId").is(teamId)), Document.class, TRAINING_SNAPSHOTS)
+                    .stream()
+                    .map(document -> objectMapper.<JsonNode>valueToTree(document))
+                    .toList();
         }
     }
 
@@ -113,8 +144,22 @@ public class TeamScheduleService {
         if (!(value instanceof ObjectNode node)) return value;
         addTeamName(node, "homeTeamId", "homeTeamName", unavailable);
         addTeamName(node, "awayTeamId", "awayTeamName", unavailable);
-        addRemoteName(node, "stadiumId", "stadiumName", stadiumServiceUrl, "/stadiums/{id}", "Venue details unavailable", unavailable);
-        addRemoteName(node, "refereeId", "refereeName", refereeServiceUrl, "/referee/{id}", "Referee not assigned", unavailable);
+        addRemoteName(
+                node,
+                "stadiumId",
+                "stadiumName",
+                stadiumServiceUrl,
+                "/stadiums/{id}",
+                "Venue details unavailable",
+                unavailable);
+        addRemoteName(
+                node,
+                "refereeId",
+                "refereeName",
+                refereeServiceUrl,
+                "/referee/{id}",
+                "Referee not assigned",
+                unavailable);
         return node;
     }
 
@@ -126,11 +171,15 @@ public class TeamScheduleService {
             return node;
         }
         try {
-            JsonNode field = restClientBuilder.baseUrl(trainServiceUrl).build().get()
-                    .uri("/fields/{id}", fieldId.asText()).retrieve().body(JsonNode.class);
+            JsonNode field = restClientBuilder
+                    .baseUrl(trainServiceUrl)
+                    .build()
+                    .get()
+                    .uri("/fields/{id}", fieldId.asText())
+                    .retrieve()
+                    .body(JsonNode.class);
             String city = field == null ? null : field.path("city").asText(null);
-            node.put("fieldName", city == null || city.isBlank()
-                    ? "Training field" : city + " training field");
+            node.put("fieldName", city == null || city.isBlank() ? "Training field" : city + " training field");
         } catch (Exception exception) {
             node.put("fieldName", "Training field details unavailable");
             unavailable.add("training-field-names");
@@ -154,16 +203,27 @@ public class TeamScheduleService {
         }
     }
 
-    private void addRemoteName(ObjectNode node, String idField, String nameField,
-                               String baseUrl, String path, String fallback, List<String> unavailable) {
+    private void addRemoteName(
+            ObjectNode node,
+            String idField,
+            String nameField,
+            String baseUrl,
+            String path,
+            String fallback,
+            List<String> unavailable) {
         JsonNode id = node.get(idField);
         if (id == null || id.isNull() || id.asText().isBlank()) {
             node.put(nameField, fallback);
             return;
         }
         try {
-            JsonNode response = restClientBuilder.baseUrl(baseUrl).build().get()
-                    .uri(path, id.asText()).retrieve().body(JsonNode.class);
+            JsonNode response = restClientBuilder
+                    .baseUrl(baseUrl)
+                    .build()
+                    .get()
+                    .uri(path, id.asText())
+                    .retrieve()
+                    .body(JsonNode.class);
             String name = response == null ? null : response.path("name").asText(null);
             node.put(nameField, name == null || name.isBlank() ? fallback : name);
         } catch (Exception exception) {

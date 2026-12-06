@@ -1,6 +1,7 @@
 package com.kerfaiyassine.player.enums;
 
 public enum ContractStatus {
-
-    NEGOCIATING,REFUSED,REMAINING
+    NEGOCIATING,
+    TERMINATED,
+    REMAINING
 }

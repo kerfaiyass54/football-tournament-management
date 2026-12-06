@@ -1,18 +1,23 @@
 package com.kerfaiyassine.manager.entities;
 
 import com.kerfaiyassine.manager.enums.ManagerOfferStatus;
+import java.math.BigDecimal;
+import java.time.Instant;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-
-@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Document(collection = "manager_offers")
 public class ManagerOffer {
-    @MongoId(FieldType.STRING) private String id;
+    @MongoId(FieldType.STRING)
+    private String id;
+
     private String managerId;
     private String teamId;
     private Integer duration;

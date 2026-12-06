@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 public class TeamTrainingController {
     private final TeamTrainingService trainingService;
 
-    //used by team, player and manager to get training sessions of a team, with pagination and optional search
+    // used by team, player and manager to get training sessions of a team, with pagination and optional search
 
     @GetMapping
     public Page<TeamTrainingSessionDTO> getSessions(

@@ -11,5 +11,4 @@ public record TeamRosterResponse(
         int totalPlayers,
         int injuredPlayers,
         int availablePlayers,
-        List<String> unavailableSources
-) {}
+        List<String> unavailableSources) {}

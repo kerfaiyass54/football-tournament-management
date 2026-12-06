@@ -3,14 +3,13 @@ package com.kerfaiyassine.team.services;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.kerfaiyassine.team.dto.TeamDTO;
 import com.kerfaiyassine.team.dto.TeamManagerInfoResponse;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,9 +29,13 @@ public class TeamManagerInfoService {
         if (team.getManagerIds() != null) {
             for (String managerId : team.getManagerIds()) {
                 try {
-                    JsonNode manager = restClientBuilder.baseUrl(managerServiceUrl).build()
-                            .get().uri("/manager/{managerId}", managerId)
-                            .retrieve().body(JsonNode.class);
+                    JsonNode manager = restClientBuilder
+                            .baseUrl(managerServiceUrl)
+                            .build()
+                            .get()
+                            .uri("/manager/{managerId}", managerId)
+                            .retrieve()
+                            .body(JsonNode.class);
                     if (manager != null) managers.add(manager);
                     else unavailable.add("manager:" + managerId);
                 } catch (Exception exception) {

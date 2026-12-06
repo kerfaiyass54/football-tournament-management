@@ -6,7 +6,17 @@ import java.time.LocalDate;
 import java.util.List;
 
 /** Presentation-only team details: related entities are represented by names. */
-public record TeamDetailsTeamDTO(String id, String name, String city, Integer ranking,
-        LocalDate creationDate, String color1, String color2, TeamStatus status,
-        Integer establishYear, BigDecimal budget, String stadiumName,
-        List<String> playerNames, List<String> managerNames) {}
+public record TeamDetailsTeamDTO(
+        String id,
+        String name,
+        String city,
+        Integer ranking,
+        LocalDate creationDate,
+        String color1,
+        String color2,
+        TeamStatus status,
+        Integer establishYear,
+        BigDecimal budget,
+        String stadiumName,
+        List<String> playerNames,
+        List<String> managerNames) {}

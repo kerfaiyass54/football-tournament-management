@@ -8,5 +8,4 @@ import java.util.List;
 public record TeamLineupRequest(
         @NotBlank String formation,
         @NotEmpty @Size(min = 11, max = 11) List<String> startingPlayerIds,
-        @Size(max = 12) List<String> benchPlayerIds
-) {}
+        @Size(max = 12) List<String> benchPlayerIds) {}

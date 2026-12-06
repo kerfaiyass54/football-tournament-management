@@ -68,7 +68,7 @@ export class OrganizerWorkspaceApi {
   }
   matchParticipations(matchId: string): Observable<unknown[]> {
     return this.http.get<unknown[]>(
-      `${this.participationUrl}/match/${encodeURIComponent(matchId)}/details`,
+      `${this.participationUrl}/participations/match/${encodeURIComponent(matchId)}/details`,
     );
   }
   team(teamId: string): Observable<unknown> {

@@ -2,12 +2,11 @@ package com.kerfaiyassine.team.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-
-import java.util.List;
-import java.util.Map;
 
 @Service
 public class GeminiService {
@@ -26,7 +25,8 @@ public class GeminiService {
 
     public String generateMongoQuery(String question) {
 
-        String prompt = """
+        String prompt =
+                """
         You are a MongoDB expert.
 
         Generate ONLY a MongoDB JSON filter query.
@@ -55,17 +55,13 @@ public class GeminiService {
 
         User Question:
         %s
-        """.formatted(question);
+        """
+                        .formatted(question);
 
-        Map<String, Object> request = Map.of(
-                "contents", List.of(
-                        Map.of("parts", List.of(
-                                Map.of("text", prompt)
-                        ))
-                )
-        );
+        Map<String, Object> request = Map.of("contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))));
 
-        String response = webClient.post()
+        String response = webClient
+                .post()
                 .uri("/models/gemini-2.5-flash:generateContent?key=" + apiKey)
                 .bodyValue(request)
                 .retrieve()
@@ -79,8 +75,7 @@ public class GeminiService {
         try {
             JsonNode root = objectMapper.readTree(response);
 
-            return root
-                    .path("candidates")
+            return root.path("candidates")
                     .get(0)
                     .path("content")
                     .path("parts")

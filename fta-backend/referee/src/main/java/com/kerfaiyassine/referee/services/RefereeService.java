@@ -1,6 +1,5 @@
 package com.kerfaiyassine.referee.services;
 
-
 import com.kerfaiyassine.referee.dtos.RefereeDTO;
 import com.kerfaiyassine.referee.entities.Referee;
 import com.kerfaiyassine.referee.repositories.RefereeRepository;
@@ -9,9 +8,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -31,11 +29,9 @@ public class RefereeService {
         return refereeDTO;
     }
 
-    @CacheEvict(value = {
-            "referees",
-            "referees_pages",
-            "referees_name"
-    }, allEntries = true)
+    @CacheEvict(
+            value = {"referees", "referees_pages", "referees_name"},
+            allEntries = true)
     public RefereeDTO addReferee(RefereeDTO referee) {
         Referee referee1 = new Referee();
         referee1.setId(referee.getId());
@@ -53,28 +49,30 @@ public class RefereeService {
 
     @Cacheable(value = "referees", key = "#id")
     public RefereeDTO getReferee(Long id) {
-        Referee referee = refereeRepository.findById(id)
+        Referee referee = refereeRepository
+                .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found"));
         return mapToDTO(referee);
     }
 
-    @CacheEvict(value = {"referees", "referees_pages", "referees_name"}, allEntries = true)
+    @CacheEvict(
+            value = {"referees", "referees_pages", "referees_name"},
+            allEntries = true)
     public RefereeDTO updateReferee(Long id, RefereeDTO request) {
-        Referee referee = refereeRepository.findById(id)
+        Referee referee = refereeRepository
+                .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found"));
         referee.setName(request.getName());
         referee.setNationality(request.getNationality());
         return mapToDTO(refereeRepository.save(referee));
     }
 
-
-    @CacheEvict(value = {
-            "referees",
-            "referees_pages",
-            "referees_name"
-    }, allEntries = true)
+    @CacheEvict(
+            value = {"referees", "referees_pages", "referees_name"},
+            allEntries = true)
     public void deleteReferee(Long id) {
-        if (!refereeRepository.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found");
+        if (!refereeRepository.existsById(id))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found");
         refereeRepository.deleteById(id);
     }
 
@@ -84,4 +82,3 @@ public class RefereeService {
         return refereeRepository.findAll(pageable).map(this::mapToDTO);
     }
 }
-

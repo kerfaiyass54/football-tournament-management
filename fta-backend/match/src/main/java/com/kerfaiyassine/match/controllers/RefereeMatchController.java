@@ -3,9 +3,9 @@ package com.kerfaiyassine.match.controllers;
 import com.kerfaiyassine.match.dtos.RefereeMatchDetailsResponse;
 import com.kerfaiyassine.match.dtos.RefereeTournamentSummaryResponse;
 import com.kerfaiyassine.match.services.RefereeMatchQueryService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
 
 @RestController
 @CrossOrigin

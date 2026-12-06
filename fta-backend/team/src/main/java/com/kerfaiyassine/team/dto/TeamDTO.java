@@ -1,13 +1,16 @@
 package com.kerfaiyassine.team.dto;
 
 import com.kerfaiyassine.team.enums.TeamStatus;
-import lombok.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import lombok.*;
 
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class TeamDTO {
     private String id;
     private String name;

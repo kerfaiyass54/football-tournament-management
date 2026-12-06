@@ -4,15 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.kerfaiyassine.match.dtos.RefereeParticipationRequest;
 import com.kerfaiyassine.match.entities.*;
 import com.kerfaiyassine.match.repositories.MatchRepository;
+import java.time.Instant;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.Instant;
-import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -37,10 +36,12 @@ public class RefereeParticipationService {
         String refereeId = requests.get(0).refereeId();
         if (!requests.stream().allMatch(request -> refereeId.equals(request.refereeId()))
                 || !refereeId.equals(match.getRefereeId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the assigned referee can submit player participations");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Only the assigned referee can submit player participations");
         }
         if (match.getStatus() != MatchStatus.IN_PROGRESS && match.getStatus() != MatchStatus.COMPLETED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Participations can only be recorded during or after the match");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Participations can only be recorded during or after the match");
         }
 
         Map<String, Participation> existingByPlayer = new HashMap<>();
@@ -100,19 +101,22 @@ public class RefereeParticipationService {
 
     private String validatePlayerTeam(String playerId, Match match) {
         try {
-            JsonNode player = clients.build().get()
+            JsonNode player = clients.build()
+                    .get()
                     .uri(playerUrl + "/player/{id}", playerId)
-                    .retrieve().body(JsonNode.class);
+                    .retrieve()
+                    .body(JsonNode.class);
             String teamId = player == null ? "" : player.path("teamId").asText();
             if (!match.getHomeTeamId().equals(teamId) && !match.getAwayTeamId().equals(teamId)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Player does not belong to either team in this match");
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Player does not belong to either team in this match");
             }
             return teamId;
         } catch (ResponseStatusException exception) {
             throw exception;
         } catch (Exception exception) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Player service could not verify the participant", exception);
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Player service could not verify the participant", exception);
         }
     }
 }

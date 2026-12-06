@@ -11,5 +11,4 @@ public record InjuryEvent(
         LocalDate dateOfInjury,
         Integer duration,
         String injuryType,
-        Instant occurredAt
-) {}
+        Instant occurredAt) {}

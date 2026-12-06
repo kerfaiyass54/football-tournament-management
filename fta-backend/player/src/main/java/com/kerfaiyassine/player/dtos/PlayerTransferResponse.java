@@ -11,5 +11,4 @@ public record PlayerTransferResponse(
         LocalDate transferDate,
         BigDecimal transferFee,
         String currency,
-        TransfertStatus status
-) {}
+        TransfertStatus status) {}

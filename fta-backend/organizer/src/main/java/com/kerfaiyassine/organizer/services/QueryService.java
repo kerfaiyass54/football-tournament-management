@@ -1,10 +1,9 @@
 package com.kerfaiyassine.organizer.services;
 
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Map;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
 
 @Service
 public class QueryService {
@@ -27,12 +26,12 @@ public class QueryService {
             throw new RuntimeException("Only SELECT queries are allowed. Generated: " + sql);
         }
 
-        if (cleaned.contains("drop") ||
-                cleaned.contains("delete") ||
-                cleaned.contains("update") ||
-                cleaned.contains("insert") ||
-                cleaned.contains("alter") ||
-                cleaned.contains("truncate")) {
+        if (cleaned.contains("drop")
+                || cleaned.contains("delete")
+                || cleaned.contains("update")
+                || cleaned.contains("insert")
+                || cleaned.contains("alter")
+                || cleaned.contains("truncate")) {
             throw new RuntimeException("Dangerous SQL detected: " + sql);
         }
 

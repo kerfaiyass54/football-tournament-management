@@ -4,6 +4,7 @@ import com.kerfaiyassine.match.entities.*;
 import com.kerfaiyassine.match.events.MatchResultEvent;
 import com.kerfaiyassine.match.repositories.ParticipationRepository;
 import com.kerfaiyassine.match.repositories.ResultRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -12,7 +13,6 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +20,7 @@ public class ResultService {
     private final ResultRepository results;
     private final ParticipationRepository participations;
     private final MongoTemplate mongoTemplate;
+
     @Qualifier("resultKafkaTemplate")
     private final KafkaTemplate<String, MatchResultEvent> kafka;
 
@@ -33,8 +34,10 @@ public class ResultService {
                 || !match.getTournamentId().equals(result.getTournamentId())) {
             throw new IllegalArgumentException("Result teams and tournament must match the scheduled match");
         }
-        if (result.getHomeGoals() == null || result.getAwayGoals() == null
-                || result.getHomeGoals() < 0 || result.getAwayGoals() < 0) {
+        if (result.getHomeGoals() == null
+                || result.getAwayGoals() == null
+                || result.getHomeGoals() < 0
+                || result.getAwayGoals() < 0) {
             throw new IllegalArgumentException("Goals must be non-negative");
         }
         if (match.getStatus() != MatchStatus.IN_PROGRESS && match.getStatus() != MatchStatus.COMPLETED) {
@@ -45,23 +48,28 @@ public class ResultService {
         }
 
         result.setId(null);
-        result.setWinnerTeamId(result.getHomeGoals().equals(result.getAwayGoals())
-                ? null
-                : (result.getHomeGoals() > result.getAwayGoals()
-                    ? result.getHomeTeamId() : result.getAwayTeamId()));
+        result.setWinnerTeamId(
+                result.getHomeGoals().equals(result.getAwayGoals())
+                        ? null
+                        : (result.getHomeGoals() > result.getAwayGoals()
+                                ? result.getHomeTeamId()
+                                : result.getAwayTeamId()));
 
         Result saved = results.save(result);
         mongoTemplate.updateFirst(
                 Query.query(Criteria.where("_id").is(match.getId())),
                 new Update().set("resultId", saved.getId()).set("status", MatchStatus.COMPLETED),
-                Match.class
-        );
+                Match.class);
 
         MatchResultEvent event = new MatchResultEvent(
-                saved.getId(), saved.getTournamentId(), saved.getMatchId(),
-                saved.getHomeTeamId(), saved.getAwayTeamId(),
-                saved.getHomeGoals(), saved.getAwayGoals(), saved.getWinnerTeamId()
-        );
+                saved.getId(),
+                saved.getTournamentId(),
+                saved.getMatchId(),
+                saved.getHomeTeamId(),
+                saved.getAwayTeamId(),
+                saved.getHomeGoals(),
+                saved.getAwayGoals(),
+                saved.getWinnerTeamId());
         kafka.send("match.result.recorded", saved.getTournamentId(), event);
         return saved;
     }
@@ -75,7 +83,8 @@ public class ResultService {
     }
 
     public List<Participation> addAll(List<Participation> records) {
-        if (records == null || records.isEmpty()) throw new IllegalArgumentException("At least one participation is required");
+        if (records == null || records.isEmpty())
+            throw new IllegalArgumentException("At least one participation is required");
         return participations.saveAll(records);
     }
 

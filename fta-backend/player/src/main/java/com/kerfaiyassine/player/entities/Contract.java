@@ -1,6 +1,5 @@
 package com.kerfaiyassine.player.entities;
 
-
 import com.kerfaiyassine.player.enums.ContractStatus;
 import com.kerfaiyassine.player.enums.ContractType;
 import jakarta.validation.constraints.Min;
@@ -37,7 +36,6 @@ public class Contract {
 
     @NotNull
     private ContractStatus contractStatus;
-
 
     private String teamId;
 

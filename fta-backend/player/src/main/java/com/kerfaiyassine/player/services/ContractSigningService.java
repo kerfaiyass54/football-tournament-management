@@ -4,6 +4,8 @@ import com.kerfaiyassine.player.dtos.ContractSigningRequest;
 import com.kerfaiyassine.player.entities.Contract;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.enums.ContractStatus;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -13,9 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class ContractSigningService {
@@ -24,10 +23,15 @@ public class ContractSigningService {
     public Contract createForPlayer(String playerId, ContractSigningRequest request) {
         Player player = requirePlayer(playerId);
         Contract contract = Contract.builder()
-                .playerId(playerId).teamId(request.teamId())
-                .durationByMonth(request.durationByMonth()).yearStart(request.yearStart())
-                .renewable(request.renewable()).contractType(request.contractType())
-                .contractStatus(ContractStatus.NEGOCIATING).price(request.price()).salary(request.salary())
+                .playerId(playerId)
+                .teamId(request.teamId())
+                .durationByMonth(request.durationByMonth())
+                .yearStart(request.yearStart())
+                .renewable(request.renewable())
+                .contractType(request.contractType())
+                .contractStatus(ContractStatus.NEGOCIATING)
+                .price(request.price())
+                .salary(request.salary())
                 .build();
         Contract saved = mongoTemplate.save(contract);
         if (player.getContractIds() == null) player.setContractIds(new ArrayList<>());
@@ -61,7 +65,8 @@ public class ContractSigningService {
     }
 
     public Page<Contract> findByTeam(String teamId, Pageable pageable) {
-        if (teamId == null || teamId.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "teamId is required");
+        if (teamId == null || teamId.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "teamId is required");
         Query query = Query.query(Criteria.where("teamId").is(teamId));
         long total = mongoTemplate.count(query, Contract.class);
         query.with(pageable);

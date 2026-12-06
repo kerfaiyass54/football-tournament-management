@@ -5,5 +5,6 @@ public enum CareerStatus {
     PENDING,
     ACCEPTED,
     REFUSED,
-    CANCELLED
+    CANCELLED,
+    FINISHED
 }

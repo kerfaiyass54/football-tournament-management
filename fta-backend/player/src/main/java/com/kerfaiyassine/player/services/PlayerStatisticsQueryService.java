@@ -14,14 +14,18 @@ import org.springframework.web.server.ResponseStatusException;
 public class PlayerStatisticsQueryService {
     private final PlayerService players;
     private final RestClient.Builder clients;
-    @Value("${services.match.url:http://localhost:8057}") private String matchUrl;
+
+    @Value("${services.match.url:http://localhost:8057}")
+    private String matchUrl;
 
     public PlayerStatisticsResponse statistics(String playerId) {
         players.getPlayerById(playerId);
         try {
-            JsonNode rows = clients.build().get()
+            JsonNode rows = clients.build()
+                    .get()
                     .uri(matchUrl + "/participations/player/{id}", playerId)
-                    .retrieve().body(JsonNode.class);
+                    .retrieve()
+                    .body(JsonNode.class);
             long appearances = 0, goals = 0, assists = 0, minutes = 0;
             double ratingTotal = 0;
             long ratedAppearances = 0;
@@ -37,11 +41,15 @@ public class PlayerStatisticsQueryService {
                     }
                 }
             }
-            return new PlayerStatisticsResponse(appearances, goals, assists, minutes,
+            return new PlayerStatisticsResponse(
+                    appearances,
+                    goals,
+                    assists,
+                    minutes,
                     ratedAppearances == 0 ? 0 : Math.round((ratingTotal / ratedAppearances) * 100.0) / 100.0);
         } catch (Exception exception) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Match statistics are temporarily unavailable", exception);
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Match statistics are temporarily unavailable", exception);
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.kerfaiyassine.player.dtos;
 
-
 import lombok.*;
 
 @AllArgsConstructor
@@ -16,5 +15,4 @@ public class ContractDTO {
     private String team;
     private int price;
     private int salary;
-
 }
