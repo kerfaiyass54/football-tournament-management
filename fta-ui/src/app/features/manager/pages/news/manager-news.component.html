@@ -37,7 +37,7 @@
           <p>{{ item.description }}</p>
           <small>{{ item.date ? (item.date | date:'mediumDate') : "Date not provided" }}</small>
         </div>
-        <span class="manager-news-status">{{ item.status.replaceAll('_', ' ') }}</span>
+        <span class="manager-news-status">{{ labelStatus(item.status) }}</span>
       </article>
     } @empty {
       <div class="manager-news-empty"><i class="bi bi-inbox"></i><b>No recent updates</b><p>There are no transfer or current injury records for this team.</p></div>
