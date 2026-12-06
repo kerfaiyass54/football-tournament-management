@@ -30,6 +30,7 @@ export class PlayersManage implements OnInit {
   ];
   private readonly api = inject(AdminWorkspaceApi);
   players: any[] = [];
+  highestMarketValue: number | null = null;
   loading = false;
   saving = false;
   error = "";
@@ -40,7 +41,8 @@ export class PlayersManage implements OnInit {
   editingId: string | number | null = null;
   editorValue: Record<string, unknown> = {name:"",age:18,nationality:"",position:"CM",number:0,ability:50,situation:"AVAILABLE",marketValue:0,height:175,weight:70,status:"NEW",yearOfBirth:new Date().getFullYear()-18,teamId:""};
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.loadStats(); }
+  loadStats(): void { this.api.highestPlayerMarketValue().subscribe({ next: (value) => this.highestMarketValue = value, error: () => this.highestMarketValue = null }); }
 
   load(): void {
     this.loading = true;
