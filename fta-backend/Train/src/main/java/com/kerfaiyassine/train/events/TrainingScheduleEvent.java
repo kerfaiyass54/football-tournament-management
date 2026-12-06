@@ -17,7 +17,7 @@ public record TrainingScheduleEvent(
     }
 
     public static TrainingScheduleEvent completed(Training training, TrainingCompletionRequest request) {
-        return new TrainingScheduleEvent(UUID.randomUUID().toString(), "TRAINING_COMPLETED", training.getId(),
+        return new TrainingScheduleEvent("training-completed:" + training.getId(), "TRAINING_COMPLETED", training.getId(),
                 training.getDate(), training.getDuration(), training.getExerciseType(),
                 training.getTeamId(), training.getFieldId(), request.playerId(),
                 request.injuryType(), request.injuryDuration(), Instant.now());
