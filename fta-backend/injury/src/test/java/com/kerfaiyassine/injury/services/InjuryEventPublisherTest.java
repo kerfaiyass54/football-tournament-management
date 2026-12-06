@@ -31,6 +31,8 @@ class InjuryEventPublisherTest {
                 LocalDate.parse("2026-12-01"),
                 10,
                 "Knee",
+                "PENDING_START",
+                null,
                 Instant.parse("2026-12-06T10:00:00Z"));
 
         publisher.enqueue(event);
