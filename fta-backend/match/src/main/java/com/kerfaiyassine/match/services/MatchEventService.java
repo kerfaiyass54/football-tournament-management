@@ -82,11 +82,17 @@ public class MatchEventService {
                         HttpStatus.BAD_REQUEST, "Selected player does not belong to the selected event team");
             eventTeamId = playerTeamId;
         }
+        String relatedPlayerTeamId = null;
         if (request.relatedPlayerId() != null && !request.relatedPlayerId().isBlank())
-            validatePlayerTeam(request.relatedPlayerId(), match);
+            relatedPlayerTeamId = validatePlayerTeam(request.relatedPlayerId(), match);
 
         String decision = request.decision().toUpperCase(Locale.ROOT);
         String type = request.type().toUpperCase(Locale.ROOT);
+        if ("GOAL".equals(type) && eventTeamId != null && relatedPlayerTeamId != null
+                && !eventTeamId.equals(relatedPlayerTeamId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A goal assist must be attributed to a player on the scoring team");
+        }
         String period = request.period().toUpperCase(Locale.ROOT);
         String id = UUID.randomUUID().toString();
         MatchEventSequence counter = mongo.findAndModify(
