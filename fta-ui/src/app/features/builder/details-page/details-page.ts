@@ -30,10 +30,8 @@ export class DetailsPage implements OnInit {
     status: "Loading",
   };
   metrics = [
-    { label: "Managed venues", value: "0", note: "Stadiums and fields", icon: "bi-building" },
-    { label: "Active projects", value: "0", note: "Linked facilities", icon: "bi-kanban" },
-    { label: "Inspections due", value: "—", note: "Check operations", icon: "bi-clipboard-check" },
-    { label: "Compliance", value: "—", note: "Verify operations", icon: "bi-shield-check" },
+    { label: "Linked facilities", value: "0", note: "Assigned stadiums and fields", icon: "bi-building" },
+    { label: "Registered price", value: "—", note: "Value returned by Builder service", icon: "bi-currency-euro" },
   ];
   stadiumNames: string[] = [];
   fieldNames: string[] = [];
@@ -71,7 +69,7 @@ export class DetailsPage implements OnInit {
         this.fieldNames = [];
         const linkedFacilities = stadiums.length + fields.length;
         this.metrics[0].value = String(linkedFacilities);
-        this.metrics[1].value = String(linkedFacilities);
+        this.metrics[1].value = String(details.price);
         this.loading = false;
       },
       error: () => {
