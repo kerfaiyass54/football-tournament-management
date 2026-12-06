@@ -37,7 +37,9 @@ METRIC_PATHS = {
 ENTITY_PATHS = {**METRIC_PATHS, "users": "/admin/users"}
 
 
-def _headers(service: str) -> dict[str, str]:
+def _headers(service: str, authorization: str | None = None) -> dict[str, str]:
+    if authorization:
+        return {"Authorization": authorization}
     if service == "users" and settings.admin_bearer_token:
         return {"Authorization": f"Bearer {settings.admin_bearer_token}"}
     return {}
@@ -64,7 +66,12 @@ def _count_from_payload(service: str, payload: Any, items: list[dict[str, Any]],
     return total if total is not None else (len(items) if items else None)
 
 
-async def fetch_service_metric(client: httpx.AsyncClient, service: str, url: str | None) -> ServiceMetric:
+async def fetch_service_metric(
+    client: httpx.AsyncClient,
+    service: str,
+    url: str | None,
+    authorization: str | None = None,
+) -> ServiceMetric:
     if not url:
         return ServiceMetric(service=service, configured=False, available=False)
     path = METRIC_PATHS[service]
@@ -72,7 +79,7 @@ async def fetch_service_metric(client: httpx.AsyncClient, service: str, url: str
         response = await client.get(
             url.rstrip("/") + path,
             params={"page": 0, "size": 1} if service not in {"users", "locations"} else None,
-            headers=_headers(service),
+            headers=_headers(service, authorization),
         )
         response.raise_for_status()
         payload = response.json()
@@ -83,14 +90,19 @@ async def fetch_service_metric(client: httpx.AsyncClient, service: str, url: str
         return ServiceMetric(service=service, configured=True, available=False, error=type(exc).__name__)
 
 
-async def collect_overview() -> list[ServiceMetric]:
+async def collect_overview(authorization: str | None = None) -> list[ServiceMetric]:
     timeout = httpx.Timeout(settings.request_timeout_seconds)
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
-        tasks = [fetch_service_metric(client, name, url) for name, url in SERVICE_URLS.items()]
+        tasks = [fetch_service_metric(client, name, url, authorization) for name, url in SERVICE_URLS.items()]
         return await asyncio.gather(*tasks)
 
 
-async def fetch_entity_page(service: str, page: int, size: int) -> EntityPage:
+async def fetch_entity_page(
+    service: str,
+    page: int,
+    size: int,
+    authorization: str | None = None,
+) -> EntityPage:
     url = SERVICE_URLS.get(service)
     if not url:
         raise KeyError(service)
