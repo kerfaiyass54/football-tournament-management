@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { forkJoin } from "rxjs";
 import { PlayerWorkspaceApi } from "../../core/player-workspace.api";
 
@@ -14,6 +15,7 @@ export class PlayerDetailsComponent implements OnInit {
   private readonly api = inject(PlayerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
   private readonly actorIdentity = inject(ActorIdentityService);
+  private readonly actorIdentity = inject(ActorIdentityService);
   loading = false;
   error = "";
   profile = {
@@ -25,7 +27,7 @@ export class PlayerDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      const playerId = params.get("id") ?? this.actorIdentity.resolve("player", this.route.snapshot.queryParamMap.get("playerId"));
+      const playerId = params.get("id") ?? this.actorIdentity.resolve("player", this.actorIdentity.resolve("player", this.route.snapshot.queryParamMap.get("playerId")));
       if (!playerId) { this.error = "Open this page from your player workspace to load your registered player profile."; return; }
       this.load(playerId);
     });
