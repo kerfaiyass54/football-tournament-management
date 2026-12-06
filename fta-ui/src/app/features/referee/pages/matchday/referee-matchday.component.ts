@@ -35,7 +35,7 @@ export class RefereeMatchdayComponent implements OnInit {
 
   ngOnInit(): void {
     this.refereeId = this.route.snapshot.queryParamMap.get("refereeId") ?? "";
-    if (!this.refereeId) { this.error = "Open matchday operations with a refereeId query parameter."; return; }
+    if (!this.refereeId) { this.error = "Open matchday operations from your referee workspace to manage an assigned fixture."; return; }
     this.loadMatches();
   }
 
