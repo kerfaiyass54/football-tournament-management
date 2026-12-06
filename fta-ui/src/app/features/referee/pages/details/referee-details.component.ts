@@ -24,7 +24,7 @@ export class RefereeDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       this.refereeId = params.get("refereeId") ?? "";
-      if (!this.refereeId) { this.error = "Open the referee profile with a refereeId query parameter."; return; }
+      if (!this.refereeId) { this.error = "Open the referee profile from your referee workspace to review your officiating record."; return; }
       this.load();
     });
   }
