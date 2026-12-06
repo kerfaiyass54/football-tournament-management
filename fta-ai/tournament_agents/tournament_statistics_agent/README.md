@@ -1,25 +1,28 @@
 # Tournament Statistics Agent
 
-A FastAPI service that classifies tournaments and aggregates competition standings with live Team microservice statistics.
+A FastAPI analysis microservice that combines tournament standings with live team and stadium data from their owning services.
+
+## Responsibilities
+- Classify tournaments as upcoming, running, finished or cancelled.
+- Aggregate match progress, points, squad size and club budgets.
+- Resolve stadium names through the Stadium service.
+- Produce concise, data-backed insights about the tournament leader and squad composition.
+- Degrade gracefully when a team's statistics or venue cannot be enriched.
+
+The agent does not own tournament, team, match or stadium records. It reads them from the corresponding domain services.
 
 ## Run
-
 ```bash
-cd fta-ai/tournament_agents/tournament_statistics_agent
-python -m venv .venv
-.venv/Scripts/activate  # Windows
 pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8120
+export TOURNAMENT_SERVICE_URL=http://localhost:8056
+export TEAM_SERVICE_URL=http://localhost:8054
+export STADIUM_SERVICE_URL=http://localhost:8059
+uvicorn main:app --host 0.0.0.0 --port 8033
 ```
 
-## Configuration
-
-- `TOURNAMENT_SERVICE_URL` (default: `http://localhost:8056`)
-- `TEAM_SERVICE_URL` (default: `http://localhost:8054`)
-
 ## Endpoints
-
 - `GET /health`
-- `GET /tournaments/{tournament_id}/statistics`
+- `GET /ready`
+- `GET /tournaments/{tournamentId}/statistics`
 
-The agent uses tournament dates/status to classify a competition as RUNNING, UPCOMING, FINISHED or CANCELLED. It combines group standings with Team profile/statistics data and reports unavailable teams separately.
+The response contains display names rather than team and stadium foreign keys.
