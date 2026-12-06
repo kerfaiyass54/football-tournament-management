@@ -34,7 +34,7 @@
           <section class="verification-card" [class.ready]="check.readyForUse" [class.not-ready]="!check.readyForUse">
             <div class="verification-top"><span><i [class]="check.readyForUse ? 'bi bi-check-circle-fill' : 'bi bi-exclamation-triangle-fill'"></i> BACKEND VERIFICATION</span><strong>{{ check.readyForUse ? "READY" : "REVIEW" }}</strong></div><p>{{ check.message }}</p>
             <div class="verification-metrics"><span>{{ check.totalOperations }} total</span><span>{{ check.planned }} planned</span><span>{{ check.inProgress }} active</span><span>{{ check.completed }} completed</span></div>
-            @if (check.overlappingOperationIds.length) { <small class="conflict-note">Conflicting operations: {{ check.overlappingOperationIds.join(", ") }}</small> }
+            @if (check.overlappingOperationIds.length) { <small class="conflict-note">{{ check.overlappingOperationIds.length }} overlapping operations require review</small> }
           </section>
         }
         @if (showOperationForm) { <app-operation-form [stadiumId]="stadium.id" (saved)="onOperationSaved()" (cancelled)="showOperationForm = false"></app-operation-form> }
