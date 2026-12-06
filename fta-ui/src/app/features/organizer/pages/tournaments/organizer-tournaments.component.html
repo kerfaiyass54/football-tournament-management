@@ -118,7 +118,7 @@
               </td>
               <td>
                 <div class="row-actions">
-                  <button class="row-action" (click)="openDraw(t)" [disabled]="drawnTournamentIds.has(t.id)" aria-label="Generate draw" title="Generate draw"><i class="bi bi-shuffle"></i></button><button class="row-action" (click)="loadStatistics(t)" aria-label="Tournament insights" title="Tournament insights"><i class="bi bi-graph-up"></i></button><button
+                  <button class="row-action" (click)="viewTournament(t)" aria-label="View tournament" title="View tournament"><i class="bi bi-eye"></i></button><button class="row-action" (click)="openDraw(t)" [disabled]="drawnTournamentIds.has(t.id)" aria-label="Generate draw" title="Generate draw"><i class="bi bi-shuffle"></i></button><button class="row-action" (click)="loadStatistics(t)" aria-label="Tournament insights" title="Tournament insights"><i class="bi bi-graph-up"></i></button><button
                     class="row-action"
                     (click)="edit(t)"
                     aria-label="Edit"
@@ -170,6 +170,29 @@
     </div>
   </section>
 </div>
+@if (detailLoading || detailError || selectedTournamentDetails) {
+  <section class="panel-card tournament-detail-panel">
+    <div class="panel-heading"><div><span class="eyebrow">TOURNAMENT RECORD</span><h3>{{ selectedTournamentDetails?.name || "Tournament details" }}</h3></div><button class="btn-quiet" type="button" (click)="closeTournamentDetails()">Close</button></div>
+    @if (detailLoading) { <p class="page-subtitle">Loading tournament record and fixtures…</p> }
+    @if (detailError) { <p class="text-danger" role="alert">{{ detailError }}</p> }
+    @if (selectedTournamentDetails; as details) {
+      <div class="stats-grid">
+        <article class="stat-card"><small>Format</small><strong>{{ details.format }}</strong></article>
+        <article class="stat-card"><small>Registered teams</small><strong>{{ details.teamIds?.length || 0 }} / {{ details.nbrTeams }}</strong></article>
+        <article class="stat-card"><small>Competition status</small><strong>{{ details.status }}</strong></article>
+        <article class="stat-card"><small>Fixtures</small><strong>{{ selectedTournamentFixtures.length }}</strong></article>
+      </div>
+      <div class="contract-line"><span>Competition period</span><b>{{ details.dateStart }} – {{ details.dateEnd }}</b></div>
+      <div class="contract-line"><span>Regulations</span><b>{{ details.regulations }}</b></div>
+      <h4>Fixtures</h4>
+      <div class="table-wrap"><table class="team-table"><thead><tr><th>ROUND</th><th>FIXTURE</th><th>DATE</th><th>VENUE</th><th>REFEREE</th><th>STATUS</th></tr></thead><tbody>
+        @for (fixture of selectedTournamentFixtures; track fixture.id) {
+          <tr><td>{{ fixture.round || "—" }}</td><td>{{ fixture.homeTeamName }} vs {{ fixture.awayTeamName }}</td><td>{{ fixture.date }} · {{ fixture.time }}</td><td>{{ fixture.stadiumName || "TBC" }}</td><td>{{ fixture.refereeName || "Unassigned" }}</td><td>{{ fixture.status }}</td></tr>
+        } @empty { <tr><td colspan="6"><div class="empty-state">No fixtures generated yet.</div></td></tr> }
+      </tbody></table></div>
+    }
+  </section>
+}
 @if (statisticsFor) {
   <section class="panel-card tournament-insights-panel">
     <div class="panel-heading">
