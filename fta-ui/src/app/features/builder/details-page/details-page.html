@@ -18,7 +18,7 @@
       <h2>{{ profile.name || "Builder profile" }}<br /><span>infrastructure services.</span></h2>
       <p>{{ profile.expertise || "Expertise not provided" }} · {{ profile.region || "Nationality not provided" }}</p>
       <div class="match-meta">
-        <span><i class="bi bi-calendar-check"></i> Established {{ profile.years ? (2026 - profile.years) : "year not provided" }}</span>
+        <span><i class="bi bi-calendar-check"></i> Established {{ profile.yearEstablished || "Year not provided" }}</span>
         <span><i class="bi bi-currency-euro"></i> Registered price {{ profile.price }}</span>
       </div>
     </div>
@@ -45,7 +45,7 @@
       <div class="contract-line"><span>Name</span><b>{{ profile.name || "Not available" }}</b></div>
       <div class="contract-line"><span>Expertise</span><b>{{ profile.expertise || "Not available" }}</b></div>
       <div class="contract-line"><span>Nationality</span><b>{{ profile.region || "Not available" }}</b></div>
-      <div class="contract-line"><span>Year established</span><b>{{ profile.years ? (2026 - profile.years) : "Not available" }}</b></div>
+      <div class="contract-line"><span>Year established</span><b>{{ profile.yearEstablished || "Not available" }}</b></div>
       <div class="contract-line"><span>Price</span><b>{{ profile.price }}</b></div>
     </article>
     <article class="panel-card">
