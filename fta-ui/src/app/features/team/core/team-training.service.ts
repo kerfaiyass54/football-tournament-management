@@ -2,6 +2,7 @@ import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
 import {
+import { API_CONFIG } from "../../../shared/config/api.config";
   TeamOption,
   TeamPage,
   TeamTrainingSession,
@@ -11,7 +12,7 @@ import {
 @Injectable({ providedIn: "root" })
 export class TeamTrainingService {
   private readonly http = inject(HttpClient);
-  private readonly teamUrl = "/proxy-team/team";
+  private readonly teamUrl = API_CONFIG.services.team;
 
   getTeams(): Observable<TeamPage<TeamOption>> {
     return this.http.get<TeamPage<TeamOption>>(
