@@ -8,12 +8,14 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class TournamentFixtureEventPublisher {
+    @Qualifier("tournamentDrawKafkaTemplate")
     private final KafkaTemplate<String, Object> tournamentDrawKafkaTemplate;
 
     @Value("${app.kafka.topics.match-fixtures:tournament.fixtures.generated}")
