@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.kerfaiyassine.train.dtos.TrainingCompletionRequest;
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
+import com.kerfaiyassine.train.entities.TrainingStatus;
 import com.kerfaiyassine.train.events.TrainingScheduleEventPublisher;
 import com.kerfaiyassine.train.repositories.FieldRepository;
 import com.kerfaiyassine.train.repositories.TrainingRepository;
