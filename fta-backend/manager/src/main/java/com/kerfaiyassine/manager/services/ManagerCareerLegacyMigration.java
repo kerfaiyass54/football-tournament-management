@@ -42,7 +42,11 @@ public class ManagerCareerLegacyMigration implements ApplicationRunner {
             String id = value(offer, "_id");
             String managerId = value(offer, "managerId");
             String teamId = value(offer, "teamId");
-            if (id == null || managerId == null || teamId == null || careers.existsById(id)) continue;
+            if (id == null || managerId == null || teamId == null) continue;
+            if (careers.existsById(id)) {
+                linkCareerToManager(managerId, id);
+                continue;
+            }
 
             CareerStatus status = switch (String.valueOf(offer.get("status")).toUpperCase()) {
                 case "ACCEPTED" -> CareerStatus.ACCEPTED;
@@ -73,7 +77,11 @@ public class ManagerCareerLegacyMigration implements ApplicationRunner {
             String id = offerId != null && careers.existsById(offerId) ? offerId : legacyId;
             String managerId = value(item, "managerId");
             String teamId = value(item, "teamId");
-            if (id == null || managerId == null || teamId == null || careers.existsById(id)) continue;
+            if (id == null || managerId == null || teamId == null) continue;
+            if (careers.existsById(id)) {
+                linkCareerToManager(managerId, id);
+                continue;
+            }
 
             Manager manager = managers.findById(managerId).orElse(null);
             boolean currentlyAssigned = manager != null && manager.getTeamIds() != null
