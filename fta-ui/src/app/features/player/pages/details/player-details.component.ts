@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { forkJoin } from "rxjs";
 import { PlayerWorkspaceApi } from "../../core/player-workspace.api";
@@ -8,7 +8,7 @@ import { PlayerWorkspaceApi } from "../../core/player-workspace.api";
 @Component({
   selector: "app-player-details",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: "./player-details.component.html",
   styleUrl: "./player-details.component.css",
 })

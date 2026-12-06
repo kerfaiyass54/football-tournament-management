@@ -1,14 +1,2 @@
-<section class="manager-heading">
-  <div>
-    <div class="manager-eyebrow">PLAYER SPACE / TRANSFERS</div>
-    <h1>Transfer centre<span>.</span></h1>
-    <p class="manager-subtitle">Player-scoped transfer offers will appear here when the Player API exposes them.</p>
-  </div>
-</section>
-<section class="manager-card">
-  <div class="manager-card-head">
-    <div><h3>Transfer inbox unavailable</h3><p>Backend contract status</p></div>
-    <span class="manager-pill">Not connected</span>
-  </div>
-  <p class="manager-muted mb-0">{{ backendGap }}</p>
-</section>
+<section class="player-page"><header class="player-page-heading"><div><span class="player-kicker">PLAYER CAREER / TRANSFER MARKET</span><h1>Transfer <em>centre</em></h1><p>Offers received by your player profile and their current status.</p></div><span class="player-live-pill">{{transfers.length}} offers</span></header>
+@if(error){<div class="player-state error">{{error}}</div>}@if(loading){<div class="player-state"><span class="player-spinner"></span>Loading your transfer history…</div>}@else{<section class="player-transfer-list">@for(t of transfers;track t.id){<article class="player-transfer-card"><div class="player-transfer-mark"><i class="bi bi-shield-check"></i></div><div class="player-transfer-main"><span class="player-kicker">OFFER FROM</span><h3>{{t.teamName}}</h3><small>{{t.transferDate|date:'dd MMMM yyyy'}}</small></div><div class="player-transfer-fee"><small>TRANSFER FEE</small><strong>{{t.transferFee|currency:t.currency:'symbol':'1.0-0'}}</strong></div><span class="player-transfer-status" [class]="t.status.toLowerCase()">{{label(t.status)}}</span><div class="player-transfer-actions">@if(canDecide(t)){<button class="accept" [disabled]="busyId===t.id" (click)="decide(t,true)">{{busyId===t.id?'Processing…':'Accept'}}</button><button class="decline" [disabled]="busyId===t.id" (click)="decide(t,false)">Decline</button><button class="withdraw" [disabled]="busyId===t.id" (click)="cancel(t)">Withdraw</button>}@else{<span class="player-muted">No action required</span>}</div></article>}@empty{<div class="player-state">You have no transfer offers recorded.</div>}</section>}</section>

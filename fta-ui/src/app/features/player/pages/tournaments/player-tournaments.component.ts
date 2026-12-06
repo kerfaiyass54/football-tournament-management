@@ -1,0 +1,17 @@
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { forkJoin } from "rxjs";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
+import { PlayerMatch, PlayerResult, PlayerTournament, PlayerWorkspaceApi } from "../../core/player-workspace.api";
+interface TournamentFixture {match:PlayerMatch;home:string;away:string;score:string;status:string;}
+interface TournamentStanding {teamName:string;ranking:number;points:number;wins:number;draws:number;losses:number;goalsFor:number;goalsAgainst:number;}
+interface TournamentView {tournament:PlayerTournament;fixtures:TournamentFixture[];standings:TournamentStanding[];played:number;}
+@Component({selector:"app-player-tournaments",standalone:true,imports:[CommonModule],templateUrl:"./player-tournaments.component.html",styleUrl:"./player-tournaments.component.css"})
+export class PlayerTournamentsComponent implements OnInit {
+ private readonly api=inject(PlayerWorkspaceApi);private readonly route=inject(ActivatedRoute);private readonly identity=inject(ActorIdentityService);
+ rows:TournamentView[]=[];loading=true;error="";private teamNames=new Map<string,string>();
+ ngOnInit():void{this.route.queryParamMap.subscribe(p=>this.load(this.identity.resolve("player",p.get("playerId"))));}
+ private load(playerId:string):void{this.loading=true;this.error="";this.api.summary(playerId).subscribe({next:p=>{if(!p.teamId){this.rows=[];this.loading=false;return;}forkJoin({tournaments:this.api.tournaments(),teams:this.api.teams()}).subscribe({next:r=>{this.teamNames=new Map<string,string>((r.teams.content??[]).map(t=>[t.id,t.name] as [string,string]));const mine=r.tournaments.filter(t=>(t.teamIds??[]).includes(p.teamId!));if(!mine.length){this.rows=[];this.loading=false;return;}forkJoin(mine.map(t=>forkJoin({matches:this.api.tournamentMatches(t.id),results:this.api.tournamentResults(t.id),standings:this.api.standings(t.id)}))).subscribe({next:details=>{this.rows=mine.map((t,i)=>{const d=details[i];const results=new Map<string,PlayerResult>(d.results.map(x=>[x.matchId,x] as [string,PlayerResult]));const fixtures=d.matches.map(m=>{const result=results.get(m.id);return{match:m,home:this.teamNames.get(m.homeTeamId)??"Home team",away:this.teamNames.get(m.awayTeamId)??"Away team",score:result?result.homeGoals+" – "+result.awayGoals:"—",status:m.status};}).sort((a,b)=>a.match.date.localeCompare(b.match.date));const standings=d.standings.map(s=>({teamName:this.teamNames.get(s.teamId)??"Team",ranking:s.ranking,points:s.points,wins:s.wins,draws:s.draws,losses:s.losses,goalsFor:s.goalsFor,goalsAgainst:s.goalsAgainst})).sort((a,b)=>a.ranking-b.ranking);return{tournament:t,fixtures,standings,played:d.results.length};});this.loading=false;},error:()=>{this.loading=false;this.error="Tournament fixtures, results or standings could not be loaded.";}});},error:()=>{this.loading=false;this.error="Tournament participation could not be loaded.";}});},error:()=>{this.loading=false;this.error="Your player registration could not be loaded.";}});}
+ label(v:string):string{return(v??"").replace(/_/g," ").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());}
+}

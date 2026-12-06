@@ -3,6 +3,7 @@ import { FormsModule } from "@angular/forms";
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { PlayerTimelineEntry, PlayerWorkspaceApi } from "../../core/player-workspace.api";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 
 @Component({
   selector: "app-player-calendar-live",
@@ -14,14 +15,15 @@ import { PlayerTimelineEntry, PlayerWorkspaceApi } from "../../core/player-works
 export class PlayerCalendarLiveComponent implements OnInit {
   private readonly api = inject(PlayerWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly identity = inject(ActorIdentityService);
   entries: PlayerTimelineEntry[] = [];
   loading = false;
   error = "";
   filter = "ALL";
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
-      const id = params.get("playerId");
-      if (!id) { this.error = "Open your calendar with a playerId query parameter."; return; }
+      const id = this.identity.resolve("player", params.get("playerId"));
+      
       this.loading = true;
       this.api.calendar(id).subscribe({
         next: (entries) => { this.entries = entries ?? []; this.loading = false; },

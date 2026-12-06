@@ -14,6 +14,7 @@ export const API_CONFIG = {
     team: `${SERVICE_BASE_URLS.team}/team`,
     player: `${SERVICE_BASE_URLS.player}/player`,
     contract: `${SERVICE_BASE_URLS.player}/contracts`,
+    transfers: `${SERVICE_BASE_URLS.player}/transfers`,
     manager: `${SERVICE_BASE_URLS.manager}/manager`,
     organizer: `${SERVICE_BASE_URLS.organizer}/organizer`,
     referee: `${SERVICE_BASE_URLS.referee}/referee`,
