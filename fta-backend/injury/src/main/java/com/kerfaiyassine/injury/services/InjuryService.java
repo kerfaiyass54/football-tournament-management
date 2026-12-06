@@ -9,6 +9,7 @@ import com.kerfaiyassine.injury.entities.InjuryStatus;
 import com.kerfaiyassine.injury.repositories.InjuryRepository;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -41,6 +42,27 @@ public class InjuryService {
         Injury saved = repository.save(injury);
         enqueue("INJURY_RECORDED", saved);
         return saved;
+    }
+
+    @Transactional
+    public Injury recordFromEvent(String sourceEventId, String playerId, String injuryType, Integer duration, LocalDate date) {
+        if (sourceEventId == null || sourceEventId.isBlank() || playerId == null || playerId.isBlank()
+                || injuryType == null || injuryType.isBlank() || duration == null || duration <= 0) {
+            throw new IllegalArgumentException("A generated injury requires event, player, type and positive duration");
+        }
+        return repository.findBySourceEventId(sourceEventId).orElseGet(() -> {
+            Injury injury = Injury.builder()
+                    .sourceEventId(sourceEventId)
+                    .playerId(playerId)
+                    .type(injuryType)
+                    .duration(duration)
+                    .dateOfInjury(date == null ? LocalDate.now() : date)
+                    .status(InjuryStatus.PENDING_START)
+                    .build();
+            Injury saved = repository.save(injury);
+            enqueue("INJURY_RECORDED", saved);
+            return saved;
+        });
     }
 
     public Injury get(Long id) {
