@@ -1,227 +1,61 @@
 <div class="team-page">
   <section class="page-heading">
     <div>
-      <div class="eyebrow">
-        <span class="eyebrow-line"></span> MATCHDAY OPERATIONS
-      </div>
-      <h1>Matches & ticketing<span>.</span></h1>
-      <p class="page-subtitle">
-        Manage fixtures, match status, ticket categories and stadium capacity.
-      </p>
+      <div class="eyebrow"><span class="eyebrow-line"></span> COMPETITION OPERATIONS</div>
+      <h1>Matches<span>.</span></h1>
+      <p class="page-subtitle">Fixtures generated for your tournaments, with live match-state updates from the Match service.</p>
     </div>
-    <div class="heading-actions">
-      <button
-        class="btn-accent"
-        (click)="activeTab === 'matches' ? createMatch() : createTicket()"
-      >
-        <i class="bi bi-plus-lg"></i>
-        {{ activeTab === "matches" ? "Create match" : "Add ticket batch" }}
-      </button>
-    </div>
+    <span class="status-pill">{{ fixtures.length }} fixtures</span>
   </section>
+
   <section class="stats-grid">
-    <article class="stat-card">
-      <div class="stat-top">
-        Upcoming matches
-        <span class="stat-icon lime"><i class="bi bi-calendar-event"></i></span>
-      </div>
-      <strong>{{ countMatches("Scheduled") }}</strong><small
-        >Fixtures not yet kicked off</small
-      >
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Live now
-        <span class="stat-icon violet"><i class="bi bi-broadcast"></i></span>
-      </div>
-      <strong>{{ countMatches("Live") }}</strong><small>In progress</small>
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Tickets sold
-        <span class="stat-icon blue"
-          ><i class="bi bi-ticket-perforated"></i
-        ></span>
-      </div>
-      <strong>{{ ticketsSold }}</strong><small
-        >Across listed match batches</small
-      >
-    </article>
-    <article class="stat-card">
-      <div class="stat-top">
-        Ticket revenue
-        <span class="stat-icon orange"
-          ><i class="bi bi-currency-euro"></i
-        ></span>
-      </div>
-      <strong>€{{ revenue.toLocaleString("en-US") }}</strong
-      ><small>Gross ticket sales</small>
-    </article>
+    <article class="stat-card"><div class="stat-top">Scheduled <span class="stat-icon lime"><i class="bi bi-calendar-event"></i></span></div><strong>{{ count("SCHEDULED") }}</strong><small>Awaiting kick-off</small></article>
+    <article class="stat-card"><div class="stat-top">In progress <span class="stat-icon violet"><i class="bi bi-broadcast"></i></span></div><strong>{{ count("IN_PROGRESS") }}</strong><small>Currently underway</small></article>
+    <article class="stat-card"><div class="stat-top">Completed <span class="stat-icon blue"><i class="bi bi-check2-circle"></i></span></div><strong>{{ count("COMPLETED") }}</strong><small>Final whistle recorded</small></article>
+    <article class="stat-card"><div class="stat-top">Needs attention <span class="stat-icon orange"><i class="bi bi-exclamation-circle"></i></span></div><strong>{{ count("POSTPONED") + count("TO_BE_REPEATED") + count("CANCELLED") }}</strong><small>Postponed, replay or cancelled</small></article>
   </section>
+
+  @if (error) { <section class="panel-card"><p class="text-danger" role="alert">{{ error }}</p></section> }
+  @if (success) { <section class="panel-card"><p class="text-success" role="status">{{ success }}</p></section> }
+
   <section class="panel-card">
     <div class="panel-heading">
-      <div>
-        <span class="eyebrow">EVENT CONTROL CENTER</span>
-        <h3>Matchday workspace</h3>
-      </div>
-      <span class="subtle-count">Season 2026 / 2027</span>
+      <div><span class="eyebrow">FIXTURE CENTER</span><h3>Tournament matches</h3></div>
+      <span class="subtle-count">{{ filtered.length }} shown</span>
     </div>
     <div class="section-toolbar">
       <div class="toolbar-filters">
-        <button
-          class="btn-quiet"
-          [class.active]="activeTab === 'matches'"
-          (click)="activeTab = 'matches'"
-        >
-          <i class="bi bi-calendar3"></i> Matches</button
-        ><button
-          class="btn-quiet"
-          [class.active]="activeTab === 'tickets'"
-          (click)="activeTab = 'tickets'"
-        >
-          <i class="bi bi-ticket"></i> Ticket batches
-        </button>
+        <input class="filter-control filter-search" placeholder="Search teams, tournament or venue…" [(ngModel)]="search" />
+        <select class="filter-control" [(ngModel)]="statusFilter">
+          <option value="ALL">All statuses</option>
+          <option value="SCHEDULED">Scheduled</option>
+          <option value="IN_PROGRESS">In progress</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="POSTPONED">Postponed</option>
+          <option value="TO_BE_REPEATED">To be replayed</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
       </div>
-      <input
-        class="filter-control filter-search"
-        placeholder="Search records..."
-        [(ngModel)]="search"
-      />
     </div>
-    @if (activeTab === "matches") {
-      <div class="table-wrap">
-        <table class="team-table">
-          <thead>
-            <tr>
-              <th>FIXTURE</th>
-              <th>COMPETITION</th>
-              <th>DATE / TIME</th>
-              <th>VENUE</th>
-              <th>REFEREE</th>
-              <th>STATUS</th>
-              <th>ACTIONS</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (m of filteredMatches; track m.id) {
-              <tr>
-                <td>
-                  <b>{{ m.homeTeam }} vs {{ m.awayTeam }}</b
-                  >
-                </td>
-                <td>{{ m.tournament }}</td>
-                <td>{{ m.date }} · {{ m.time }}</td>
-                <td>{{ m.venue }}</td>
-                <td>{{ m.referee }}</td>
-                <td>
-                  <span
-                    class="status-pill"
-                    [class.status-planned]="m.status === 'Scheduled'"
-                    [class.status-negotiating]="m.status === 'Live'"
-                    [class.status-completed]="m.status === 'Completed'"
-                    [class.status-cancelled]="
-                      m.status === 'Cancelled' || m.status === 'Postponed'
-                    "
-                    >{{ m.status }}</span
-                  >
-                </td>
-                <td>
-                  <div class="row-actions">
-                    <button
-                      class="row-action"
-                      (click)="editMatch(m)"
-                      aria-label="Edit"
-                    >
-                      <i class="bi bi-pencil"></i></button
-                    ><button
-                      class="row-action"
-                      (click)="advance(m)"
-                      aria-label="Advance status"
-                    >
-                      <i class="bi bi-arrow-right-circle"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="7">
-                  <div class="empty-state">No matches found.</div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+    @if (loading) {
+      <div class="empty-state">Loading tournament fixtures…</div>
     } @else {
       <div class="table-wrap">
         <table class="team-table">
-          <thead>
-            <tr>
-              <th>TICKET CATEGORY</th>
-              <th>MATCH</th>
-              <th>UNIT PRICE</th>
-              <th>CAPACITY</th>
-              <th>SOLD</th>
-              <th>REVENUE</th>
-              <th>STATUS</th>
-              <th>ACTIONS</th>
-            </tr>
-          </thead>
+          <thead><tr><th>FIXTURE</th><th>TOURNAMENT / ROUND</th><th>KICK-OFF</th><th>VENUE</th><th>REFEREE</th><th>STATUS</th><th>OPERATION</th></tr></thead>
           <tbody>
-            @for (t of filteredTickets; track t.id) {
+            @for (fixture of filtered; track fixture.id) {
               <tr>
-                <td>
-                  <div class="table-person">
-                    <span class="table-avatar"
-                      ><i class="bi bi-ticket-perforated"></i
-                    ></span>
-                    <div>
-                      <b>{{ t.category }}</b><small>{{ t.status }}</small>
-                    </div>
-                  </div>
-                </td>
-                <td>{{ matchName(t.matchId) }}</td>
-                <td>€{{ t.price }}</td>
-                <td>{{ t.capacity }}</td>
-                <td>
-                  {{ t.sold }}
-                  <small class="text-secondary">({{ percent(t) }}%)</small>
-                </td>
-                <td>€{{ (t.price * t.sold).toLocaleString("en-US") }}</td>
-                <td>
-                  <span
-                    class="status-pill"
-                    [class.status-completed]="t.status === 'On sale'"
-                    [class.status-negotiating]="t.status === 'Paused'"
-                    [class.status-cancelled]="t.status === 'Sold out'"
-                    >{{ t.status }}</span
-                  >
-                </td>
-                <td>
-                  <div class="row-actions">
-                    <button
-                      class="row-action"
-                      (click)="editTicket(t)"
-                      aria-label="Edit"
-                    >
-                      <i class="bi bi-pencil"></i></button
-                    ><button
-                      class="row-action"
-                      (click)="toggleTicket(t)"
-                      aria-label="Toggle sale"
-                    >
-                      <i class="bi bi-pause-circle"></i>
-                    </button>
-                  </div>
-                </td>
+                <td><div class="table-person"><span class="table-avatar"><i class="bi bi-shield-shaded"></i></span><div><b>{{ fixture.homeTeamName }} vs {{ fixture.awayTeamName }}</b><small>{{ fixture.round }}</small></div></div></td>
+                <td>{{ fixture.tournamentName }}</td>
+                <td>{{ fixture.date }} · {{ fixture.time }}</td>
+                <td>{{ fixture.stadiumName }}</td>
+                <td>{{ fixture.refereeName }}</td>
+                <td><span class="status-pill" [class.status-planned]="fixture.status === 'SCHEDULED'" [class.status-negotiating]="fixture.status === 'IN_PROGRESS'" [class.status-completed]="fixture.status === 'COMPLETED'" [class.status-cancelled]="fixture.status === 'CANCELLED' || fixture.status === 'POSTPONED' || fixture.status === 'TO_BE_REPEATED'">{{ label(fixture.status) }}</span></td>
+                <td><button class="btn-quiet" type="button" [disabled]="!nextAction(fixture.status).value || savingId === fixture.id" (click)="advance(fixture)">{{ savingId === fixture.id ? "Updating…" : nextAction(fixture.status).label }}</button></td>
               </tr>
             } @empty {
-              <tr>
-                <td colspan="8">
-                  <div class="empty-state">No ticket batches found.</div>
-                </td>
-              </tr>
+              <tr><td colspan="7"><div class="empty-state">{{ search || statusFilter !== "ALL" ? "No fixtures match the selected filters." : "No fixtures have been generated for your tournaments yet." }}</div></td></tr>
             }
           </tbody>
         </table>
@@ -229,115 +63,3 @@
     }
   </section>
 </div>
-<app-organizer-dialog
-  [open]="matchDialog"
-  [title]="editing ? 'Update match' : 'Create match'"
-  description="Manage match details and event assignments."
-  (closed)="matchDialog = false"
-  ><form class="form-grid" (ngSubmit)="saveMatch()">
-    <div class="form-field">
-      <label>Home team</label
-      ><input name="home" [(ngModel)]="matchDraft.homeTeam" required />
-    </div>
-    <div class="form-field">
-      <label>Away team</label
-      ><input name="away" [(ngModel)]="matchDraft.awayTeam" required />
-    </div>
-    <div class="form-field">
-      <label>Tournament</label
-      ><input name="tournament" [(ngModel)]="matchDraft.tournament" />
-    </div>
-    <div class="form-field">
-      <label>Venue</label><input name="venue" [(ngModel)]="matchDraft.venue" />
-    </div>
-    <div class="form-field">
-      <label>Date</label
-      ><input type="date" name="date" [(ngModel)]="matchDraft.date" />
-    </div>
-    <div class="form-field">
-      <label>Kick-off</label
-      ><input type="time" name="time" [(ngModel)]="matchDraft.time" />
-    </div>
-    <div class="form-field">
-      <label>Referee</label
-      ><input name="referee" [(ngModel)]="matchDraft.referee" />
-    </div>
-    <div class="form-field">
-      <label>Status</label
-      ><select name="status" [(ngModel)]="matchDraft.status">
-        <option>Scheduled</option>
-        <option>Live</option>
-        <option>Completed</option>
-        <option>Postponed</option>
-        <option>Cancelled</option>
-      </select>
-    </div>
-    <div class="dialog-actions form-field full">
-      <button type="button" class="btn-quiet" (click)="matchDialog = false">
-        Cancel</button
-      ><button class="btn-accent" type="submit">Save match</button>
-    </div>
-  </form></app-organizer-dialog
->
-<app-organizer-dialog
-  [open]="ticketDialog"
-  [title]="editingTicket ? 'Edit ticket batch' : 'Create ticket batch'"
-  description="Set category pricing, allocation and sales availability."
-  (closed)="ticketDialog = false"
-  ><form class="form-grid" (ngSubmit)="saveTicket()">
-    <div class="form-field full">
-      <label>Match</label
-      ><select name="matchId" [(ngModel)]="ticketDraft.matchId">
-        @for (m of matches; track m.id) {
-          <option [value]="m.id">
-            {{ m.homeTeam }} vs {{ m.awayTeam }} · {{ m.date }}
-          </option>
-        }
-      </select>
-    </div>
-    <div class="form-field">
-      <label>Category</label
-      ><input name="category" [(ngModel)]="ticketDraft.category" required />
-    </div>
-    <div class="form-field">
-      <label>Unit price (€)</label
-      ><input
-        type="number"
-        min="0"
-        name="price"
-        [(ngModel)]="ticketDraft.price"
-      />
-    </div>
-    <div class="form-field">
-      <label>Capacity</label
-      ><input
-        type="number"
-        min="1"
-        name="capacity"
-        [(ngModel)]="ticketDraft.capacity"
-      />
-    </div>
-    <div class="form-field">
-      <label>Already sold</label
-      ><input
-        type="number"
-        min="0"
-        name="sold"
-        [(ngModel)]="ticketDraft.sold"
-      />
-    </div>
-    <div class="form-field">
-      <label>Sales status</label
-      ><select name="status" [(ngModel)]="ticketDraft.status">
-        <option>On sale</option>
-        <option>Paused</option>
-        <option>Sold out</option>
-      </select>
-    </div>
-    <div class="dialog-actions form-field full">
-      <button type="button" class="btn-quiet" (click)="ticketDialog = false">
-        Cancel</button
-      ><button class="btn-accent" type="submit">Save ticket batch</button>
-    </div>
-  </form></app-organizer-dialog
->
