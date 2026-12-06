@@ -17,7 +17,6 @@ export const BUILDER_ROUTES: Routes = [
       { path: "fields", component: FieldsPage },
       { path: "operations", component: OperationsPage },
       { path: "calendar", component: BuilderCalendarPage },
-      { path: "calendar", component: BuilderCalendarPage },
       { path: "**", redirectTo: "details" },
     ],
   },
