@@ -53,6 +53,7 @@ flowchart TB
     TST["Tournament statistics"]
   end
   U --> UI
+  UI -. "future gateway routing" .-> GW
   UI -->|"REST / JSON via Angular dev proxy<br/>production reverse proxy pending"| ADM
   UI --> BLD
   UI --> TEAM
