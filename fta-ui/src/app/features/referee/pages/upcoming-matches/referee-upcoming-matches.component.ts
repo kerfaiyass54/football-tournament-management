@@ -20,6 +20,10 @@ export class RefereeUpcomingMatchesComponent implements OnInit {
   get venueCount(): number { return new Set(this.fixtures.map((fixture) => fixture.venue)).size; }
   get next7Days(): number { const now = new Date(); now.setHours(0,0,0,0); const end = new Date(now); end.setDate(now.getDate()+7); return this.fixtures.filter((fixture) => { const [year, month, day] = fixture.date.split(" · ")[0].split("-").map(Number); const date = new Date(year, month - 1, day); return date >= now && date <= end; }).length; }
 
+  label(value: string | null | undefined): string {
+    return (value ?? "").split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
+  }
+
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const refereeId = params.get("refereeId");
