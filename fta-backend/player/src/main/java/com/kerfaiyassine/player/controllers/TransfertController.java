@@ -2,6 +2,9 @@ package com.kerfaiyassine.player.controllers;
 
 import com.kerfaiyassine.player.dtos.TeamTransferDecisionRequest;
 import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.player.dtos.PlayerTransferDecisionRequest;
+import com.kerfaiyassine.player.dtos.PlayerTransferResponse;
+import java.util.List;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.entities.Transfert;
 import com.kerfaiyassine.player.enums.TeamTransferDecision;
@@ -25,6 +28,23 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 public class TransfertController {
     private final TransfertService transfertService;
+
+    @GetMapping("/players/{playerId}")
+    public List<PlayerTransferResponse> forPlayer(@PathVariable String playerId) {
+        return transfertService.findPlayerOfferDetails(playerId);
+    }
+
+    @PatchMapping("/{transferId}/player-decision")
+    public Transfert decideByPlayer(
+            @PathVariable String transferId, @Valid @RequestBody PlayerTransferDecisionRequest request) {
+        return transfertService.decideByPlayer(transferId, request.playerId(), request.accepted());
+    }
+
+    @PatchMapping("/{transferId}/player-cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelByPlayer(@PathVariable String transferId, @RequestParam String playerId) {
+        transfertService.cancel(playerId, transferId);
+    }
 
     @GetMapping("/teams/{teamId}")
     public Page<Transfert> forTeam(

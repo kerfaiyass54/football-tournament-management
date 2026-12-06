@@ -8,20 +8,26 @@ import { PlayerPerformanceComponent } from "./pages/performance/player-performan
 import { PlayerCareerLiveComponent } from "./pages/career-live/player-career-live.component";
 import { PlayerInjuriesLiveComponent } from "./pages/injuries-live/player-injuries-live.component";
 import { PlayerCalendarLiveComponent } from "./pages/calendar-live/player-calendar-live.component";
+import { PlayerTeamComponent } from "./pages/team/player-team.component";
+import { PlayerMatchesComponent } from "./pages/matches/player-matches.component";
+import { PlayerTournamentsComponent } from "./pages/tournaments/player-tournaments.component";
 
 export const PLAYER_ROUTES: Routes = [{
   path: "",
   component: PlayerShellComponent,
   children: [
-    { path: "", pathMatch: "full", redirectTo: "details" },
-    { path: "details", component: PlayerDetailsComponent },
-    { path: "transfers", component: PlayerTransfersComponent },
-    { path: "transfers/:id", component: PlayerTransfersComponent },
-    { path: "contracts", component: PlayerContractsComponent },
-    { path: "training", component: PlayerTrainingComponent },
-    { path: "performance", component: PlayerPerformanceComponent },
-    { path: "career", component: PlayerCareerLiveComponent },
-    { path: "injuries", component: PlayerInjuriesLiveComponent },
-    { path: "calendar", component: PlayerCalendarLiveComponent },
-  ],
+    {path:"",pathMatch:"full",redirectTo:"details"},
+    {path:"details",component:PlayerDetailsComponent},
+    {path:"career",component:PlayerCareerLiveComponent},
+    {path:"performance",component:PlayerPerformanceComponent},
+    {path:"team",component:PlayerTeamComponent},
+    {path:"transfers",component:PlayerTransfersComponent},
+    {path:"transfers/:id",component:PlayerTransfersComponent},
+    {path:"calendar",component:PlayerCalendarLiveComponent},
+    {path:"training",component:PlayerTrainingComponent},
+    {path:"matches",component:PlayerMatchesComponent},
+    {path:"tournaments",component:PlayerTournamentsComponent},
+    {path:"injuries",component:PlayerInjuriesLiveComponent},
+    {path:"contracts",component:PlayerContractsComponent}
+  ]
 }];
