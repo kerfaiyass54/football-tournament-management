@@ -1,2 +1,8 @@
 <router-outlet />
-<app-global-search />
+@if (auth.isAuthenticated()) {
+  <div class="auth-session" aria-label="Signed-in account">
+    <span>{{ auth.username }}</span>
+    <button type="button" (click)="auth.logout()">Sign out</button>
+  </div>
+  <app-global-search />
+}

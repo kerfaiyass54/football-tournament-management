@@ -1,0 +1,246 @@
+package com.kerfaiyassine.usermanagement.service;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.kerfaiyassine.usermanagement.api.UserAccountRequest;
+import com.kerfaiyassine.usermanagement.api.UserAccountUpdateRequest;
+import com.kerfaiyassine.usermanagement.model.UserAccount;
+import com.kerfaiyassine.usermanagement.model.UserEventOutbox;
+import com.kerfaiyassine.usermanagement.repository.UserAccountRepository;
+import com.kerfaiyassine.usermanagement.repository.UserEventOutboxRepository;
+import java.time.Instant;
+import java.util.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class UserAccountService {
+    private final UserAccountRepository users;
+    private final UserEventOutboxRepository outbox;
+    private final KeycloakAdminClient keycloak;
+    private final ObjectMapper mapper;
+
+    public UserAccountService(
+            UserAccountRepository users,
+            UserEventOutboxRepository outbox,
+            KeycloakAdminClient keycloak,
+            ObjectMapper mapper) {
+        this.users = users;
+        this.outbox = outbox;
+        this.keycloak = keycloak;
+        this.mapper = mapper;
+    }
+
+    @Transactional
+    public UserAccount create(UserAccountRequest request) {
+        Map<String, Object> representation = new LinkedHashMap<>();
+        representation.put("username", request.username());
+        representation.put("email", request.email());
+        representation.put("firstName", request.firstName());
+        representation.put("lastName", request.lastName());
+        representation.put("enabled", true);
+        representation.put("emailVerified", false);
+        representation.put("credentials", List.of(Map.of(
+                "type", "password",
+                "value", request.temporaryPassword(),
+                "temporary", true)));
+        representation.put("attributes", Map.of(
+                "actorType", List.of(request.actorType()),
+                "actorReferenceId", List.of(request.actorReferenceId())));
+
+        String keycloakId = keycloak.createUser(representation);
+        try {
+            List<String> roles = normalizedRoles(request.roles());
+            keycloak.replaceRealmRoles(keycloakId, roles);
+            UserAccount user = new UserAccount();
+            user.setKeycloakId(keycloakId);
+            user.setUsername(request.username());
+            user.setEmail(request.email());
+            user.setFirstName(request.firstName());
+            user.setLastName(request.lastName());
+            user.setActorType(request.actorType());
+            user.setActorReferenceId(request.actorReferenceId());
+            user.setRoles(mapper.writeValueAsString(roles));
+            user = users.saveAndFlush(user);
+            enqueueEvent(user, "USER_CREATED");
+            return user;
+        } catch (Exception failure) {
+            keycloak.deleteUser(keycloakId);
+            throw new IllegalStateException("Account creation failed; the Keycloak account was rolled back", failure);
+        }
+    }
+
+    @Transactional
+    public UserAccount update(String keycloakId, UserAccountUpdateRequest request) {
+        UserAccount user = activeUser(keycloakId);
+        Map<String, Object> representation = keycloak.getUser(keycloakId);
+        representation.put("username", request.username());
+        representation.put("email", request.email());
+        representation.put("firstName", request.firstName());
+        representation.put("lastName", request.lastName());
+        Map<String, Object> attributes = representation.get("attributes") instanceof Map<?, ?> existing
+                ? new LinkedHashMap<>((Map<String, Object>) existing)
+                : new LinkedHashMap<>();
+        attributes.put("actorType", List.of(request.actorType()));
+        attributes.put("actorReferenceId", List.of(request.actorReferenceId()));
+        representation.put("attributes", attributes);
+        keycloak.updateUser(keycloakId, representation);
+
+        user.setUsername(request.username());
+        user.setEmail(request.email());
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
+        user.setActorType(request.actorType());
+        user.setActorReferenceId(request.actorReferenceId());
+        return saveAndPublish(user, "USER_UPDATED");
+    }
+
+    @Transactional
+    public UserAccount setEnabled(String keycloakId, boolean enabled) {
+        UserAccount user = activeUser(keycloakId);
+        keycloak.setEnabled(keycloakId, enabled);
+        user.setEnabled(enabled);
+        return saveAndPublish(user, enabled ? "USER_ENABLED" : "USER_DISABLED");
+    }
+
+    @Transactional
+    public UserAccount setRoles(String keycloakId, List<String> requestedRoles) {
+        UserAccount user = activeUser(keycloakId);
+        List<String> roles = normalizedRoles(requestedRoles);
+        keycloak.replaceRealmRoles(keycloakId, roles);
+        try {
+            user.setRoles(mapper.writeValueAsString(roles));
+        } catch (Exception failure) {
+            throw new IllegalStateException("Unable to serialize user roles", failure);
+        }
+        return saveAndPublish(user, "USER_ROLES_UPDATED");
+    }
+
+    @Transactional
+    public void delete(String keycloakId) {
+        UserAccount user = activeUser(keycloakId);
+        keycloak.deleteUser(keycloakId);
+        user.setEnabled(false);
+        user.setDeletedAt(Instant.now());
+        saveAndPublish(user, "USER_DELETED");
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserAccount> all() {
+        return users.findAll().stream().filter(user -> user.getDeletedAt() == null).toList();
+    }
+
+    @Transactional
+    public void reconcileFromKeycloak() {
+        List<Map<String, Object>> remoteUsers = keycloak.listUsers();
+        Set<String> seen = new HashSet<>();
+        for (Map<String, Object> remote : remoteUsers) {
+            String id = Objects.toString(remote.get("id"), "");
+            String remoteUsername = Objects.toString(remote.get("username"), "");
+            if (id.isBlank() || remoteUsername.startsWith("service-account-")) continue;
+            seen.add(id);
+            UserAccount user = users.findByKeycloakId(id).orElseGet(UserAccount::new);
+            boolean created = user.getId() == null;
+            boolean changed = applyRemoteRepresentation(user, remote, keycloak.realmRoles(id));
+            if (created || changed) {
+                user = users.saveAndFlush(user);
+                enqueueEvent(user, created ? "USER_IMPORTED" : "USER_RECONCILED");
+            }
+        }
+        for (UserAccount local : users.findAll()) {
+            if (!seen.contains(local.getKeycloakId()) && local.getDeletedAt() == null) {
+                local.setEnabled(false);
+                local.setDeletedAt(Instant.now());
+                saveAndPublish(local, "USER_DELETED");
+            }
+        }
+    }
+
+    private boolean applyRemoteRepresentation(UserAccount user, Map<String, Object> remote, List<String> roles) {
+        boolean changed = false;
+        changed |= setIfDifferent(user.getUsername(), Objects.toString(remote.get("username"), null), user::setUsername);
+        changed |= setIfDifferent(user.getEmail(), Objects.toString(remote.get("email"), null), user::setEmail);
+        changed |= setIfDifferent(user.getFirstName(), Objects.toString(remote.get("firstName"), null), user::setFirstName);
+        changed |= setIfDifferent(user.getLastName(), Objects.toString(remote.get("lastName"), null), user::setLastName);
+        boolean enabled = Boolean.TRUE.equals(remote.get("enabled"));
+        if (user.isEnabled() != enabled) { user.setEnabled(enabled); changed = true; }
+        boolean verified = Boolean.TRUE.equals(remote.get("emailVerified"));
+        if (user.isEmailVerified() != verified) { user.setEmailVerified(verified); changed = true; }
+        Map<?, ?> attributes = remote.get("attributes") instanceof Map<?, ?> map ? map : Map.of();
+        String actorType = attribute(attributes, "actorType");
+        String actorReferenceId = attribute(attributes, "actorReferenceId");
+        changed |= setIfDifferent(user.getActorType(), actorType, user::setActorType);
+        changed |= setIfDifferent(user.getActorReferenceId(), actorReferenceId, user::setActorReferenceId);
+        try {
+            String serializedRoles = mapper.writeValueAsString(normalizedRoles(roles));
+            if (!Objects.equals(user.getRoles(), serializedRoles)) { user.setRoles(serializedRoles); changed = true; }
+        } catch (Exception failure) {
+            throw new IllegalStateException("Unable to serialize synchronized roles", failure);
+        }
+        if (changed) user.setVersion(user.getVersion() + 1);
+        user.setKeycloakId(Objects.toString(remote.get("id")));
+        if (user.getCreatedAt() == null) user.setCreatedAt(Instant.now());
+        if (user.getUpdatedAt() == null) user.setUpdatedAt(Instant.now());
+        if (user.getDeletedAt() != null) { user.setDeletedAt(null); changed = true; }
+        return changed;
+    }
+
+    private boolean setIfDifferent(String current, String next, java.util.function.Consumer<String> setter) {
+        if (!Objects.equals(current, next)) { setter.accept(next); return true; }
+        return false;
+    }
+
+    private String attribute(Map<?, ?> attributes, String name) {
+        Object value = attributes.get(name);
+        if (value instanceof Collection<?> values) return values.stream().findFirst().map(Object::toString).orElse(null);
+        return value == null ? null : value.toString();
+    }
+
+    private List<String> normalizedRoles(List<String> roles) {
+        if (roles == null) return List.of();
+        return roles.stream().filter(Objects::nonNull).map(String::trim)
+                .filter(role -> !role.isBlank()).distinct().sorted().toList();
+    }
+
+    private UserAccount activeUser(String keycloakId) {
+        UserAccount user = users.findByKeycloakId(keycloakId).orElseThrow();
+        if (user.getDeletedAt() != null) throw new NoSuchElementException("User account is deleted");
+        return user;
+    }
+
+    private UserAccount saveAndPublish(UserAccount user, String eventType) {
+        user.setVersion(user.getVersion() + 1);
+        user = users.saveAndFlush(user);
+        enqueueEvent(user, eventType);
+        return user;
+    }
+
+    private void enqueueEvent(UserAccount user, String eventType) {
+        try {
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("eventId", UUID.randomUUID().toString());
+            event.put("eventType", eventType);
+            event.put("keycloakId", user.getKeycloakId());
+            event.put("username", user.getUsername());
+            event.put("email", user.getEmail());
+            event.put("firstName", user.getFirstName());
+            event.put("lastName", user.getLastName());
+            event.put("actorType", user.getActorType());
+            event.put("actorReferenceId", user.getActorReferenceId());
+            event.put("enabled", user.isEnabled());
+            event.put("emailVerified", user.isEmailVerified());
+            event.put("roles", mapper.readValue(user.getRoles(), new TypeReference<List<String>>() {}));
+            event.put("version", user.getVersion());
+            event.put("deletedAt", user.getDeletedAt());
+            event.put("occurredAt", Instant.now());
+            UserEventOutbox row = new UserEventOutbox();
+            row.setId(UUID.randomUUID());
+            row.setAggregateId(user.getKeycloakId());
+            row.setEventType(eventType);
+            row.setPayload(mapper.writeValueAsString(event));
+            outbox.save(row);
+        } catch (Exception failure) {
+            throw new IllegalStateException("Unable to enqueue identity event", failure);
+        }
+    }
+}

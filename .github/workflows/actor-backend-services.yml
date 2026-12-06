@@ -79,6 +79,10 @@ jobs:
             pom: fta-backend/referee/pom.xml
           - service: train
             pom: fta-backend/Train/pom.xml
+          - service: gateway
+            pom: fta-backend/gateway/pom.xml
+          - service: user-management
+            pom: fta-backend/user-management/pom.xml
           - service: admin
             pom: fta-backend/admin/pom.xml
     steps:

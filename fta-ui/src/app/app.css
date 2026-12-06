@@ -172,3 +172,8 @@ router-outlet {
     scroll-behavior: auto !important;
   }
 }
+
+.auth-session { position:fixed; z-index:1200; top:14px; right:18px; display:flex; align-items:center; gap:12px; padding:7px 9px 7px 14px; border:1px solid rgba(220,240,220,.15); border-radius:999px; background:rgba(13,20,17,.92); box-shadow:0 10px 28px rgba(0,0,0,.24); backdrop-filter:blur(14px); color:#eef4eb; font-size:.78rem; }
+.auth-session span { max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.auth-session button { border:0; border-radius:999px; padding:7px 12px; background:#b8f56a; color:#11170f; font-size:.75rem; font-weight:800; }
+@media(max-width:640px){.auth-session{top:8px;right:8px}.auth-session span{max-width:90px}}
