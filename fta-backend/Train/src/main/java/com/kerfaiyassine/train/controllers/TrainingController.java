@@ -52,15 +52,23 @@ public class TrainingController {
         return ResponseEntity.ok(trainingService.findByTeam(teamId));
     }
 
+    @PutMapping("/fields/{fieldId}/team/{teamId}")
+    public ResponseEntity<Field> assignFieldToTeam(@PathVariable String fieldId, @PathVariable String teamId) {
+        return ResponseEntity.ok(trainingService.assignTeam(fieldId, teamId));
+    }
+
+    @DeleteMapping("/fields/{fieldId}/team/{teamId}")
+    public ResponseEntity<Field> removeTeamFromField(@PathVariable String fieldId, @PathVariable String teamId) {
+        return ResponseEntity.ok(trainingService.unassignTeam(fieldId, teamId));
+    }
+
     @PutMapping("/fields/{fieldId}/builder/{builderId}")
-    public ResponseEntity<Field> assignFieldToBuilder(
-            @PathVariable String fieldId, @PathVariable String builderId) {
+    public ResponseEntity<Field> assignFieldToBuilder(@PathVariable String fieldId, @PathVariable String builderId) {
         return ResponseEntity.ok(trainingService.assignBuilder(fieldId, builderId));
     }
 
     @DeleteMapping("/fields/{fieldId}/builder/{builderId}")
-    public ResponseEntity<Field> removeBuilderFromField(
-            @PathVariable String fieldId, @PathVariable String builderId) {
+    public ResponseEntity<Field> removeBuilderFromField(@PathVariable String fieldId, @PathVariable String builderId) {
         return ResponseEntity.ok(trainingService.unassignBuilder(fieldId, builderId));
     }
 }
