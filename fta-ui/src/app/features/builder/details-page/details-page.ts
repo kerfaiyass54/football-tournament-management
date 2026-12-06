@@ -38,7 +38,7 @@ export class DetailsPage implements OnInit {
     this.route.queryParamMap.subscribe((params) => {
       const id = Number(params.get("builderId"));
       if (!Number.isInteger(id) || id <= 0) {
-        this.error = "Open this page with a valid builderId query parameter.";
+        this.error = "Open this page from your builder workspace to view your profile and assigned facilities.";
         return;
       }
       this.load(id);
