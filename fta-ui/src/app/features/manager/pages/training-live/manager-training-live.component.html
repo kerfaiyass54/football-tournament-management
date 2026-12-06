@@ -1,4 +1,45 @@
-<section class="manager-heading"><div><div class="manager-eyebrow">PERFORMANCE PLANNING / TRAINING</div><h1>Training sessions<span>.</span></h1><p class="manager-subtitle">Assign team sessions to registered training fields and review the schedule.</p></div><span class="manager-pill">{{trainings.length}} sessions</span></section>
-@if(error){<p class="manager-error">{{error}}</p>}@if(success){<p class="manager-success">{{success}}</p>}
-<section class="manager-card"><div class="manager-card-head"><div><h3>Assign a training session</h3><p>Only fields registered in the Train service are selectable</p></div></div><div class="manager-training-form"><label>Team<select class="manager-select" [(ngModel)]="selectedTeamId" (ngModelChange)="loadTrainings()">@for(team of teams;track team.teamId){<option [value]="team.teamId">{{team.teamName}}</option>}</select></label><label>Training date<input class="manager-select" type="date" [(ngModel)]="draft.date"></label><label>Duration (minutes)<input class="manager-select" type="number" min="15" max="300" [(ngModel)]="draft.duration"></label><label>Training field<select class="manager-select" [(ngModel)]="draft.fieldId">@for(field of fields;track field.id){<option [value]="field.id">{{field.city}} training field</option>}</select></label><label class="wide">Exercise type<input class="manager-select" placeholder="e.g. Tactical pressing and transitions" [(ngModel)]="draft.exerciseType"></label><button class="manager-btn" [disabled]="saving || !teams.length || !fields.length" (click)="assign()">{{saving ? "Assigning…" : "Assign training"}}</button></div></section>
-<section class="manager-card"><div class="manager-card-head"><div><h3>Scheduled sessions</h3><p>{{selectedTeam?.teamName || "Select a team"}}</p></div><button class="manager-btn secondary" (click)="loadTrainings()">Refresh</button></div>@if(loading){<p class="manager-muted">Loading training data…</p>}@else{@for(session of trainings;track session.id){<article class="manager-training-row"><div class="manager-training-date"><b>{{session.date}}</b><small>{{session.duration}} min</small></div><div class="manager-training-copy"><b>{{session.exerciseType}}</b><small>{{fieldName(session.fieldId)}}</small></div><span class="manager-pill">Scheduled</span></article>}@empty{<p class="manager-muted">No training sessions are assigned to this team.</p>}}</section>
+<section class="manager-heading">
+  <div>
+    <div class="manager-eyebrow">PERFORMANCE PLANNING / TRAINING</div>
+    <h1>Training sessions<span>.</span></h1>
+    <p class="manager-subtitle">Plan team sessions at registered fields and review the current schedule.</p>
+  </div>
+  <span class="manager-pill">{{ trainings.length }} sessions</span>
+</section>
+
+@if (error) { <p class="manager-feedback error" role="alert">{{ error }}</p> }
+
+<section class="manager-card manager-training-toolbar">
+  <label>Managed team
+    <select class="manager-select" [(ngModel)]="selectedTeamId" (ngModelChange)="loadTrainings()">
+      @for (team of teams; track team.teamId) { <option [value]="team.teamId">{{ team.teamName }}</option> }
+    </select>
+  </label>
+  <div class="manager-team-context">
+    <span class="manager-eyebrow">ACTIVE WORKSPACE</span>
+    <strong>{{ selectedTeam?.teamName || "No team assigned" }}</strong>
+    <small>{{ selectedTeam?.city || "Team location unavailable" }}</small>
+  </div>
+</section>
+
+<app-manager-training-create [teamId]="selectedTeamId" [fields]="fields" (assigned)="loadTrainings()" />
+
+<section class="manager-card">
+  <div class="manager-card-head">
+    <div><h3>Scheduled sessions</h3><p>{{ selectedTeam?.teamName || "Select a team" }}</p></div>
+    <button class="manager-btn secondary" type="button" (click)="loadTrainings()" [disabled]="loading">Refresh</button>
+  </div>
+  @if (loading) {
+    <p class="manager-muted">Loading training data…</p>
+  } @else {
+    @for (session of trainings; track session.id) {
+      <article class="manager-training-row">
+        <div class="manager-training-date"><b>{{ session.date }}</b><small>{{ session.duration }} min</small></div>
+        <div class="manager-training-copy"><b>{{ session.exerciseType }}</b><small>{{ fieldName(session.fieldId) }}</small></div>
+        <span class="manager-pill">{{ session.status || "SCHEDULED" }}</span>
+      </article>
+    } @empty {
+      <p class="manager-empty">No training sessions are assigned to this team.</p>
+    }
+  }
+</section>
