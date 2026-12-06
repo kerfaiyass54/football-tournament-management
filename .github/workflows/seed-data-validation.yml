@@ -1,0 +1,67 @@
+name: Relational football seed validation
+
+on:
+  pull_request:
+    paths:
+      - "fta-database/**"
+      - "fta-environment/docker-compose.yml"
+      - ".github/workflows/seed-data-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "fta-database/**"
+      - "fta-environment/docker-compose.yml"
+      - ".github/workflows/seed-data-validation.yml"
+
+jobs:
+  validate-seed-data:
+    name: Seed MongoDB and PostgreSQL with relationship checks
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        env:
+          MONGO_INITDB_ROOT_USERNAME: admin
+          MONGO_INITDB_ROOT_PASSWORD: admin
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --username admin --password admin --authenticationDatabase admin --eval 'db.adminCommand({ ping: 1 }).ok' | grep 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+      postgresql:
+        image: postgres:17
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U admin -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seed and validate PostgreSQL registries
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE/fta-database:/seed:ro" \
+            -e POSTGRES_USER=admin -e PGHOST=127.0.0.1 -e PGPORT=5432 -e PGPASSWORD=admin \
+            postgres:17 /bin/bash /seed/seed-postgres.sh
+      - name: Seed base MongoDB collections and expand relational football data
+        run: |
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE/fta-database:/seed:ro" \
+            mongo:7 bash -lc '
+              set -euo pipefail
+              uri="mongodb://admin:admin@127.0.0.1:27017/admin?authSource=admin"
+              for file in team/init.js player/init.js manager/init.js supporter/init.js stadium/init.js train/init.js init.js; do
+                echo "Seeding $file"
+                mongosh "$uri" --quiet --file "/seed/$file"
+              done
+              echo "Expanding and validating cross-service relationships"
+              mongosh "$uri" --quiet --file /seed/expand-realistic-data.js
+            '
