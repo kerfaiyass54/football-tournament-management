@@ -80,12 +80,11 @@ class BuilderServiceTest {
     }
 
     @Test
-    void getBuilderById_shouldReturnNullIfNotFound() {
+    void getBuilderById_shouldThrowNotFoundIfMissing() {
         when(builderRepository.findById(99)).thenReturn(Optional.empty());
 
-        BuilderDTO result = builderService.getBuilderById(99);
-
-        assertNull(result);
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> builderService.getBuilderById(99));
     }
 
     // ================= GET BY NATIONALITY =================
@@ -99,7 +98,7 @@ class BuilderServiceTest {
                 .thenReturn(page);
 
         List<BuilderDTO> result =
-                builderService.getBuilderByNationality("French", 10, 0);
+                builderService.getBuilderByNationality("French", 0, 10);
 
         assertEquals(1, result.size());
         assertEquals("French", result.get(0).getNationality());
@@ -116,7 +115,7 @@ class BuilderServiceTest {
                 .thenReturn(page);
 
         List<BuilderDTO> result =
-                builderService.getBuilderByExpertise(Expertise.SAFETY, 10, 0);
+                builderService.getBuilderByExpertise(Expertise.SAFETY, 0, 10);
 
         assertEquals(1, result.size());
     }
@@ -125,7 +124,7 @@ class BuilderServiceTest {
 
     @Test
     void updateBuilderPrice_shouldUpdateAndSave() {
-        when(builderRepository.findBuilderById(1)).thenReturn(builder);
+        when(builderRepository.findById(1)).thenReturn(Optional.of(builder));
 
         builderService.updateBuilderPrice(1, BigDecimal.valueOf(2000));
 
@@ -214,8 +213,7 @@ class BuilderServiceTest {
 
     @Test
     void deleteBuilder_shouldDeleteIfExists() {
-        when(builderRepository.findById(1))
-                .thenReturn(Optional.of(builder));
+        when(builderRepository.existsById(1)).thenReturn(true);
 
         builderService.deleteBuilder(1);
 
@@ -223,12 +221,11 @@ class BuilderServiceTest {
     }
 
     @Test
-    void deleteBuilder_shouldDoNothingIfNotExists() {
-        when(builderRepository.findById(99))
-                .thenReturn(Optional.empty());
+    void deleteBuilder_shouldThrowNotFoundIfMissing() {
+        when(builderRepository.existsById(99)).thenReturn(false);
 
-        builderService.deleteBuilder(99);
-
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> builderService.deleteBuilder(99));
         verify(builderRepository, never()).deleteById(any());
     }
 }
