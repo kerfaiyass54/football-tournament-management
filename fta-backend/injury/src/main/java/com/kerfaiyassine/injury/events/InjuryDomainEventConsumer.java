@@ -27,7 +27,7 @@ public class InjuryDomainEventConsumer {
                     || !"CONFIRMED".equalsIgnoreCase(event.path("decision").asText())) return;
             JsonNode metadata = event.path("metadata");
             record(event.path("eventId").asText(), event.path("playerId").asText(),
-                    metadata.path("injuryType").asText(null),
+                    event.path("teamId").asText(null), metadata.path("injuryType").asText(null),
                     metadata.hasNonNull("durationDays") ? metadata.path("durationDays").asInt()
                             : metadata.path("duration").asInt(0),
                     event.path("occurredAt").asText(null));
@@ -43,14 +43,14 @@ public class InjuryDomainEventConsumer {
             JsonNode event = objectMapper.readTree(payload);
             if (!"TRAINING_COMPLETED".equalsIgnoreCase(event.path("eventType").asText())) return;
             record(event.path("eventId").asText(), event.path("playerId").asText(),
-                    event.path("injuryType").asText(null), event.path("injuryDuration").asInt(0),
+                    event.path("teamId").asText(null), event.path("injuryType").asText(null), event.path("injuryDuration").asInt(0),
                     event.path("occurredAt").asText(null));
         } catch (JsonProcessingException exception) {
             log.warn("Ignoring malformed training injury event payload", exception);
         }
     }
 
-    private void record(String eventId, String playerId, String injuryType, int duration, String occurredAt) {
+    private void record(String eventId, String playerId, String teamId, String injuryType, int duration, String occurredAt) {
         if (eventId == null || eventId.isBlank() || playerId == null || playerId.isBlank()
                 || injuryType == null || injuryType.isBlank() || duration <= 0) return;
         LocalDate date = LocalDate.now();
@@ -58,6 +58,6 @@ public class InjuryDomainEventConsumer {
             try { date = Instant.parse(occurredAt).atZone(java.time.ZoneOffset.UTC).toLocalDate(); }
             catch (Exception ignored) { /* Use today's date when the source timestamp is malformed. */ }
         }
-        injuryService.recordFromEvent(eventId, playerId, injuryType, duration, date);
+        injuryService.recordFromEvent(eventId, playerId, teamId, injuryType, duration, date);
     }
 }
