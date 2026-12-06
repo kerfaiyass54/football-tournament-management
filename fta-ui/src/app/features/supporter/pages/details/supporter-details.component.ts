@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
+import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { SupporterProfile } from "../../shared/supporter.models";
 import { SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
 
@@ -69,6 +70,7 @@ import { SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
 export class SupporterDetailsComponent implements OnInit {
   private readonly api = inject(SupporterWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   loading = false;
   saving = false;
   editing = false;
@@ -90,7 +92,7 @@ export class SupporterDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.api.locations().subscribe({ next: (items) => this.locations = items ?? [], error: () => this.error = "Locations could not be loaded." });
     this.route.queryParamMap.subscribe((params) => {
-      const id = params.get("supporterId");
+      const id = this.actorIdentity.resolve("supporter", params.get("supporterId"));
       if (!id) { this.error = "Open this page from your supporter profile to view and update your details."; return; }
       this.load(id);
     });
