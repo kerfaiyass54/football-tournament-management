@@ -19,6 +19,7 @@ export class ManagerWorkspaceApi {
   renewalRequests(id: string): Observable<unknown[]> { return this.http.get<unknown[]>(`${this.managerUrl}/careers/managers/${encodeURIComponent(id)}`); }
   decideCareer(managerId: string, careerId: string, status: "ACCEPTED" | "REFUSED"): Observable<unknown> { return this.http.patch(`${this.managerUrl}/careers/${encodeURIComponent(careerId)}/managers/${encodeURIComponent(managerId)}/status`, {}, { params: new HttpParams().set("status", status) }); }
   team(id: string): Observable<unknown> { return this.http.get<unknown>(`${this.teamUrl}/${encodeURIComponent(id)}`); }
+  teamDetails(id: string): Observable<any> { return this.http.get<any>(`${this.teamUrl}/${encodeURIComponent(id)}/details`); }
   squad(id: string): Observable<unknown> { return this.http.get<unknown>(`${this.teamUrl}/${encodeURIComponent(id)}/roster`); }
   tournaments(): Observable<unknown[]> { return this.http.get<unknown[]>(this.tournamentUrl); }
   trainings(teamId: string): Observable<unknown> { return this.http.get<unknown>(`${this.teamUrl}/${encodeURIComponent(teamId)}/trainings`, { params: new HttpParams().set("page", 0).set("size", 100) }); }

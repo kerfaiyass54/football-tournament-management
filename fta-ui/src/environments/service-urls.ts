@@ -15,6 +15,7 @@ export const SERVICE_BASE_URLS = {
   supporter: "http://localhost:8091",
   tournament: "http://localhost:8056",
   match: "http://localhost:8057",
+  ticket: "http://localhost:8058",
   stadium: "http://localhost:8059",
   training: "http://localhost:8040",
   injury: "http://localhost:8090",
