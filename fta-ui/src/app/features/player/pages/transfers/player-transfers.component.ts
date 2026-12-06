@@ -3,8 +3,6 @@ import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
-import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
-import { PlayerTransferService } from "../../core/player-transfer.service";
 import {
   PlayerTransferRecord,
   PlayerTransferStatus,
@@ -18,9 +16,8 @@ import {
   styleUrl: "./player-transfers.component.css",
 })
 export class PlayerTransfersComponent implements OnInit {
-  private readonly transferService = inject(PlayerTransferService);
+
   private readonly route = inject(ActivatedRoute);
-  private readonly actorIdentity = inject(ActorIdentityService);
   private readonly actorIdentity = inject(ActorIdentityService);
   playerId = "";
   transfers: PlayerTransferRecord[] = [];
@@ -31,7 +28,7 @@ export class PlayerTransfersComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      const id = params.get("id") ?? this.actorIdentity.resolve("player", this.actorIdentity.resolve("player", this.route.snapshot.queryParamMap.get("playerId")));
+      const id = params.get("id") ?? this.actorIdentity.resolve("player", this.route.snapshot.queryParamMap.get("playerId"));
       if (id) {
         this.playerId = id;
         this.loadTransfers();
@@ -47,16 +44,8 @@ export class PlayerTransfersComponent implements OnInit {
     }
     this.loading = true;
     this.error = "";
-    this.transferService.getTransfers(id).subscribe({
-      next: (transfers) => {
-        this.transfers = transfers ?? [];
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-        this.error = "Unable to load transfer offers for the selected player profile.";
-      },
-    });
+    this.loading = false;
+    this.error = "Player transfer offers are not available from the current Player service API. The page is kept read-only until the backend exposes player-scoped transfer endpoints.";
   }
 
   get filteredTransfers(): PlayerTransferRecord[] {
@@ -80,24 +69,8 @@ export class PlayerTransfersComponent implements OnInit {
   }
 
   decide(transfer: PlayerTransferRecord, accepted: boolean): void {
-    if (!this.canRespond(transfer) || this.decidingId) return;
-    this.decidingId = transfer.id;
-    this.error = "";
-    this.transferService
-      .decide(this.playerId, transfer.id, accepted)
-      .subscribe({
-        next: (updated) => {
-          this.transfers = this.transfers.map((item) =>
-            item.id === updated.id ? updated : item,
-          );
-          this.decidingId = "";
-        },
-        error: () => {
-          this.decidingId = "";
-          this.error =
-            "Your decision could not be saved. The offer may already have been processed.";
-        },
-      });
+    void transfer; void accepted;
+    this.error = "This action is unavailable because the Player service does not currently expose a decision endpoint for player-scoped transfer offers.";
   }
 
   statusLabel(status: PlayerTransferStatus): string {
