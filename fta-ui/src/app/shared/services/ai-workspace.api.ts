@@ -19,6 +19,19 @@ export interface PlatformAnalyticsOverview {
   services: PlatformServiceMetric[];
 }
 
+export interface TournamentStatisticsResponse {
+  name: string;
+  classification: string;
+  completionPercent: number;
+  totalMatchesPlayed: number;
+  averagePoints: number;
+  totalSquadPlayers: number;
+  totalTeamBudget: string;
+  insights: string[];
+  unavailableTeamCount: number;
+  teams: { name: string; ranking: number | null; points: number; played: number; wins: number; draws: number; losses: number; squadSize: number; stadiumName: string }[];
+}
+
 export interface AnalyticsEntityPage {
   service: string;
   page: number;
@@ -52,8 +65,8 @@ export class AiWorkspaceApi {
     });
   }
 
-  tournamentStatistics(tournamentId: string): Observable<Record<string, unknown>> {
-    return this.http.get<Record<string, unknown>>(
+  tournamentStatistics(tournamentId: string): Observable<TournamentStatisticsResponse> {
+    return this.http.get<TournamentStatisticsResponse>(
       `${API_CONFIG.services.tournamentStatistics}/tournaments/${encodeURIComponent(tournamentId)}/statistics`,
     );
   }
