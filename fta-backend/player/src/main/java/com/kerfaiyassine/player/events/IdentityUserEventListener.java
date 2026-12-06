@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
-import java.util.Objects;
 import org.bson.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -57,9 +56,9 @@ public class IdentityUserEventListener {
                 .append("version", version)
                 .append("eventId", event.path("eventId").asText())
                 .append("eventType", event.path("eventType").asText("USER_UPDATED"))
-                .append("occurredAt", instant(event, "occurredAt"))
-                .append("deletedAt", instant(event, "deletedAt"))
-                .append("synchronizedAt", Instant.now());
+                .append("occurredAt", timestamp(event, "occurredAt"))
+                .append("deletedAt", timestamp(event, "deletedAt"))
+                .append("synchronizedAt", Instant.now().toString());
 
         if (existing == null) mongo.insert(projection, COLLECTION);
         else mongo.save(projection, COLLECTION);
@@ -70,8 +69,8 @@ public class IdentityUserEventListener {
         return value == null || value.isNull() ? null : value.asText();
     }
 
-    private Instant instant(JsonNode node, String field) {
+    private String timestamp(JsonNode node, String field) {
         String value = nullableText(node, field);
-        return value == null || value.isBlank() ? null : Instant.parse(value);
+        return value == null || value.isBlank() ? null : Instant.parse(value).toString();
     }
 }
