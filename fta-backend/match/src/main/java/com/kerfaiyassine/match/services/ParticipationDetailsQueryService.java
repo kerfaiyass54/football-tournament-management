@@ -32,7 +32,10 @@ public class ParticipationDetailsQueryService {
                             p.getRating(),
                             p.getCards(),
                             p.getGoals(),
-                            p.getAssists());
+                            p.getAssists(),
+                            p.getPredictedRating(),
+                            p.getRatingModelVersion(),
+                            p.getAgentCalculatedAt());
                 })
                 .toList();
     }

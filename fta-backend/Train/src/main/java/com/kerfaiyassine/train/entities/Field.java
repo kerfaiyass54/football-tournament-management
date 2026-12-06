@@ -19,6 +19,8 @@ public class Field {
     @NotBlank
     @Size(max = 100)
     private String city;
-    // Builder belongs to another service; store its identifier only.
+
+    // Builder and Team belong to other services; retain their identifiers only.
     private String builderId;
+    private String teamId;
 }

@@ -95,6 +95,24 @@ public class TeamController {
         teamService.updateBudget(id, budget);
     }
 
+    @PatchMapping("/{id}/budget/debit")
+    public BigDecimal debitBudget(@PathVariable String id, @RequestParam BigDecimal amount) {
+        return teamService.debitBudget(id, amount);
+    }
+
+    @PutMapping("/{id}/careers/{careerId}/managers/{managerId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addManagerCareer(
+            @PathVariable String id, @PathVariable String careerId, @PathVariable String managerId) {
+        teamService.addManagerCareer(id, managerId, careerId);
+    }
+
+    @DeleteMapping("/{id}/managers/{managerId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeManager(@PathVariable String id, @PathVariable String managerId) {
+        teamService.removeManager(id, managerId);
+    }
+
     @GetMapping("/{id}/managers")
     public TeamManagerInfoResponse managers(@PathVariable String id) {
         return teamManagerInfoService.getManagers(id);

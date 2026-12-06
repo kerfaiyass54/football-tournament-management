@@ -6,6 +6,7 @@ import java.util.*;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.index.Indexed;
 
 @Getter
 @Setter
@@ -45,6 +46,9 @@ public class Match {
 
     @Builder.Default
     private MatchStatus status = MatchStatus.SCHEDULED;
+
+    @Indexed(unique = true, sparse = true)
+    private String sourceEventId;
 
     private String resultId;
     private String delayReason;

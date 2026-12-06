@@ -12,6 +12,8 @@ import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -119,6 +121,35 @@ public class TeamService {
         Team team = requireTeam(id);
         team.setBudget(budget);
         teamRepository.save(team);
+    }
+
+    public BigDecimal debitBudget(String id, BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debit amount must be positive");
+        Team updated = mongoTemplate.findAndModify(
+                Query.query(Criteria.where("_id").is(id).and("budget").gte(amount)),
+                new Update().inc("budget", amount.negate()),
+                FindAndModifyOptions.options().returnNew(true), Team.class);
+        if (updated == null) {
+            requireTeam(id);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Insufficient team budget");
+        }
+        return updated.getBudget();
+    }
+
+    public void addManagerCareer(String teamId, String managerId, String careerId) {
+        Team team = requireTeam(teamId);
+        if (team.getManagerIds() == null) team.setManagerIds(new java.util.ArrayList<>());
+        if (team.getCareerIds() == null) team.setCareerIds(new java.util.ArrayList<>());
+        if (!team.getManagerIds().contains(managerId)) team.getManagerIds().add(managerId);
+        if (!team.getCareerIds().contains(careerId)) team.getCareerIds().add(careerId);
+        teamRepository.save(team);
+    }
+
+    public void removeManager(String teamId, String managerId) {
+        Team team = requireTeam(teamId);
+        if (team.getManagerIds() != null && team.getManagerIds().remove(managerId))
+            teamRepository.save(team);
     }
 
     public TeamStatistics statistics(String id) {

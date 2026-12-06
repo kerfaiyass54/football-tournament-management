@@ -33,4 +33,10 @@ public class Training {
 
     @NotBlank
     private String fieldId;
+
+    @Builder.Default
+    private TrainingStatus status = TrainingStatus.SCHEDULED;
+
+    @Builder.Default
+    private boolean completionEventPublished = false;
 }

@@ -1,5 +1,6 @@
 package com.kerfaiyassine.train.controllers;
 
+import com.kerfaiyassine.train.dtos.TrainingCompletionRequest;
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
 import com.kerfaiyassine.train.services.TrainingService;
@@ -42,6 +43,12 @@ public class TrainingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(trainingService.createTraining(training));
     }
 
+    @PatchMapping("/trainings/{trainingId}/complete")
+    public ResponseEntity<Training> completeTraining(
+            @PathVariable String trainingId, @Valid @RequestBody TrainingCompletionRequest request) {
+        return ResponseEntity.ok(trainingService.completeTraining(trainingId, request));
+    }
+
     @GetMapping("/trainings/fields/{fieldId}")
     public ResponseEntity<List<Training>> getTrainingsForField(@PathVariable String fieldId) {
         return ResponseEntity.ok(trainingService.findByField(fieldId));
@@ -52,15 +59,23 @@ public class TrainingController {
         return ResponseEntity.ok(trainingService.findByTeam(teamId));
     }
 
+    @PutMapping("/fields/{fieldId}/team/{teamId}")
+    public ResponseEntity<Field> assignFieldToTeam(@PathVariable String fieldId, @PathVariable String teamId) {
+        return ResponseEntity.ok(trainingService.assignTeam(fieldId, teamId));
+    }
+
+    @DeleteMapping("/fields/{fieldId}/team/{teamId}")
+    public ResponseEntity<Field> removeTeamFromField(@PathVariable String fieldId, @PathVariable String teamId) {
+        return ResponseEntity.ok(trainingService.unassignTeam(fieldId, teamId));
+    }
+
     @PutMapping("/fields/{fieldId}/builder/{builderId}")
-    public ResponseEntity<Field> assignFieldToBuilder(
-            @PathVariable String fieldId, @PathVariable String builderId) {
+    public ResponseEntity<Field> assignFieldToBuilder(@PathVariable String fieldId, @PathVariable String builderId) {
         return ResponseEntity.ok(trainingService.assignBuilder(fieldId, builderId));
     }
 
     @DeleteMapping("/fields/{fieldId}/builder/{builderId}")
-    public ResponseEntity<Field> removeBuilderFromField(
-            @PathVariable String fieldId, @PathVariable String builderId) {
+    public ResponseEntity<Field> removeBuilderFromField(@PathVariable String fieldId, @PathVariable String builderId) {
         return ResponseEntity.ok(trainingService.unassignBuilder(fieldId, builderId));
     }
 }

@@ -20,6 +20,8 @@ class InjuryOutboxMessageTest {
                 LocalDate.parse("2026-12-05"),
                 14,
                 "Muscle",
+                "PENDING_START",
+                null,
                 occurredAt);
 
         InjuryOutboxMessage message = InjuryOutboxMessage.pending(event, "{\"eventId\":\"event-123\"}");
@@ -42,6 +44,8 @@ class InjuryOutboxMessageTest {
                 LocalDate.parse("2026-12-05"),
                 7,
                 "Ankle",
+                "PENDING_START",
+                null,
                 Instant.now());
         InjuryOutboxMessage message = InjuryOutboxMessage.pending(event, "{}");
 

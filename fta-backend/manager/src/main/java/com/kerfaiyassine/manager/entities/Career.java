@@ -4,6 +4,7 @@ import com.kerfaiyassine.manager.enums.CareerStatus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
@@ -38,4 +39,6 @@ public class Career {
 
     @NotNull
     private CareerStatus status;
+
+    private BigDecimal salary;
 }
