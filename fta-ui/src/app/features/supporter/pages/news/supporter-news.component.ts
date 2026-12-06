@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { forkJoin, of } from "rxjs";
-import { catchError } from "rxjs/operators";
+import { catchError, map } from "rxjs/operators";
 import { API_CONFIG } from "../../../../shared/config/api.config";
 import { SupporterWorkspaceApi } from "../../core/supporter-workspace.api";
 import { HttpClient } from "@angular/common/http";
@@ -31,12 +31,7 @@ export class SupporterNewsComponent implements OnInit {
             injuries:this.http.get<any[]>(`${API_CONFIG.services.injury}/teams/${encodeURIComponent(teamId)}/current`).pipe(catchError(()=>of([]))),
             roster:this.supporterApi.teamRoster(teamId).pipe(catchError(()=>of(null))),
             managers:this.http.get<any>(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/managers`).pipe(catchError(()=>of({managers:[]})))
-          }).pipe(
-            // Preserve the team label alongside each existing service response.
-            // IDs are used only for the API calls and player-name resolution.
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (source:any)=>new (source.constructor as any)((subscriber:any)=>source.subscribe({next:(data:any)=>subscriber.next({team, ...data}),error:(e:any)=>subscriber.error(e),complete:()=>subscriber.complete()}))
-          );
+          }).pipe(map(data => ({ team, ...data })));
         })).subscribe({
           next:groups=>{
             this.items=groups.flatMap((group:any)=>{
