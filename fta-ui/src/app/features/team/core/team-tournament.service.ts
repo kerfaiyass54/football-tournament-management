@@ -6,7 +6,7 @@ import { TournamentDashboardResponse } from "./team-tournament.models";
 @Injectable({ providedIn: "root" })
 export class TeamTournamentService {
   private readonly http = inject(HttpClient);
-  private readonly tournamentUrl = "http://localhost:8056/tournaments";
+  private readonly tournamentUrl = "/proxy-tournament/tournaments";
 
   getDashboard(): Observable<TournamentDashboardResponse> {
     return this.http.get<TournamentDashboardResponse>(

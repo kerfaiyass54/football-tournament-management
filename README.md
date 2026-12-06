@@ -28,6 +28,10 @@ A **modular microservices architecture** for comprehensive football tournament m
 
 ---
 
+## 🧭 Architecture
+
+See the [whole-system architecture diagram](fta-diagrams/ARCHITECTURE.md) for the service topology, technology logos, data ownership and short interaction flows.
+
 ## 🛠️ Tech Stack
 
 ### Backend

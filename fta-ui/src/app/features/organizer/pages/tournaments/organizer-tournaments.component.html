@@ -118,7 +118,7 @@
               </td>
               <td>
                 <div class="row-actions">
-                  <button class="row-action" (click)="openDraw(t)" [disabled]="drawnTournamentIds.has(t.id)" aria-label="Generate draw" title="Generate draw"><i class="bi bi-shuffle"></i></button><button
+                  <button class="row-action" (click)="openDraw(t)" [disabled]="drawnTournamentIds.has(t.id)" aria-label="Generate draw" title="Generate draw"><i class="bi bi-shuffle"></i></button><button class="row-action" (click)="loadStatistics(t)" aria-label="Tournament insights" title="Tournament insights"><i class="bi bi-graph-up"></i></button><button
                     class="row-action"
                     (click)="edit(t)"
                     aria-label="Edit"
@@ -170,6 +170,35 @@
     </div>
   </section>
 </div>
+@if (statisticsFor) {
+  <section class="panel-card tournament-insights-panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">PYTHON · FASTAPI</span><h3>Tournament intelligence</h3><p class="page-subtitle">Read-only standings, squad and competition insights from the Tournament Statistics agent.</p></div>
+      <button class="btn-quiet" type="button" (click)="closeStatistics()">Close</button>
+    </div>
+    @if (statisticsLoading) {
+      <p class="page-subtitle">Aggregating tournament and team data…</p>
+    } @else if (statisticsError) {
+      <p class="text-danger">{{ statisticsError }}</p>
+    } @else if (tournamentStatistics; as stats) {
+      <div class="stats-grid insights-stats-grid">
+        <article class="stat-card"><small>Competition status</small><strong>{{ stats.classification }}</strong></article>
+        <article class="stat-card"><small>Completion</small><strong>{{ stats.completionPercent }}%</strong></article>
+        <article class="stat-card"><small>Matches played</small><strong>{{ stats.totalMatchesPlayed }}</strong></article>
+        <article class="stat-card"><small>Squad players</small><strong>{{ stats.totalSquadPlayers }}</strong></article>
+      </div>
+      <div class="insights-meta"><span>Average points: <b>{{ stats.averagePoints }}</b></span><span>Combined team budget: <b>{{ stats.totalTeamBudget }}</b></span><span>Teams not enriched: <b>{{ stats.unavailableTeamCount }}</b></span></div>
+      @if (stats.insights.length) {
+        <div class="insights-notes"><h4>Key insights</h4>@for (insight of stats.insights; track insight) { <p><i class="bi bi-stars"></i> {{ insight }}</p> }</div>
+      }
+      <div class="table-wrap insights-table-wrap"><table class="team-table"><thead><tr><th>TEAM</th><th>RANK</th><th>POINTS</th><th>PLAYED</th><th>W-D-L</th><th>SQUAD</th><th>STADIUM</th></tr></thead><tbody>
+        @for (team of stats.teams; track team.name) {
+          <tr><td><b>{{ team.name }}</b></td><td>{{ team.ranking ?? "—" }}</td><td>{{ team.points }}</td><td>{{ team.played }}</td><td>{{ team.wins }}-{{ team.draws }}-{{ team.losses }}</td><td>{{ team.squadSize }}</td><td>{{ team.stadiumName }}</td></tr>
+        } @empty { <tr><td colspan="7">No team statistics are available yet.</td></tr> }
+      </tbody></table></div>
+    }
+  </section>
+}
 <section class="panel-card draw-panel">
   <div class="panel-heading"><div><span class="eyebrow">AUTOMATED TOURNAMENT OPERATIONS</span><h3>Draw & fixture generation</h3><p class="page-subtitle">Generate balanced groups, fixtures, referee assignments and stadium rotations through the tournament orchestration agents.</p></div></div>
   @if(drawSuccess){<p class="text-success">{{drawSuccess}}</p>}

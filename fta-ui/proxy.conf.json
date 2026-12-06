@@ -1,0 +1,146 @@
+{
+  "/proxy-admin": {
+    "target": "http://localhost:8092",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-admin": ""
+    }
+  },
+  "/proxy-builder": {
+    "target": "http://localhost:8053",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-builder": ""
+    }
+  },
+  "/proxy-team": {
+    "target": "http://localhost:8054",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-team": ""
+    }
+  },
+  "/proxy-player": {
+    "target": "http://localhost:8051",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-player": ""
+    }
+  },
+  "/proxy-manager": {
+    "target": "http://localhost:8052",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-manager": ""
+    }
+  },
+  "/proxy-organizer": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-organizer": ""
+    }
+  },
+  "/proxy-referee": {
+    "target": "http://localhost:8100",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-referee": ""
+    }
+  },
+  "/proxy-supporter": {
+    "target": "http://localhost:8091",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-supporter": ""
+    }
+  },
+  "/proxy-tournament": {
+    "target": "http://localhost:8056",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-tournament": ""
+    }
+  },
+  "/proxy-match": {
+    "target": "http://localhost:8057",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-match": ""
+    }
+  },
+  "/proxy-stadium": {
+    "target": "http://localhost:8059",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-stadium": ""
+    }
+  },
+  "/proxy-train": {
+    "target": "http://localhost:8040",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-train": ""
+    }
+  },
+  "/proxy-injury": {
+    "target": "http://localhost:8090",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-injury": ""
+    }
+  },
+  "/proxy-ai-analytics": {
+    "target": "http://localhost:8020",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-ai-analytics": ""
+    }
+  },
+  "/proxy-ai-explainer": {
+    "target": "http://localhost:8021",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-ai-explainer": ""
+    }
+  },
+  "/proxy-ai-tournament-statistics": {
+    "target": "http://localhost:8033",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "warn",
+    "pathRewrite": {
+      "^/proxy-ai-tournament-statistics": ""
+    }
+  }
+}

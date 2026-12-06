@@ -38,8 +38,8 @@ export interface RefereeEventRequest {
 @Injectable({ providedIn: "root" })
 export class RefereeWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly matchUrl = "http://localhost:8057";
-  private readonly refereeUrl = "http://localhost:8100/referee";
+  private readonly matchUrl = "/proxy-match";
+  private readonly refereeUrl = "/proxy-referee/referee";
 
   assignedMatches(refereeId: string): Observable<RefereeMatchDetails[]> {
     return this.http.get<RefereeMatchDetails[]>(
