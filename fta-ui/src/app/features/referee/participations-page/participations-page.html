@@ -1,0 +1,12 @@
+<section class="team-page">
+  <header class="page-heading"><div><span class="eyebrow">REFEREE WORKSPACE / PLAYER RECORDS</span><h1>Match participations<span>.</span></h1><p class="page-subtitle">Review player appearances and official performance records submitted for your assigned matches.</p></div><span class="subtle-count">{{rows.length}} records</span></header>
+  @if(error){<p class="text-danger" role="alert">{{error}}</p>}
+  <section class="stats-grid"><article class="stat-card"><small>PARTICIPATION RECORDS</small><strong>{{rows.length}}</strong></article><article class="stat-card"><small>PLAYERS RECORDED</small><strong>{{uniquePlayers}}</strong></article><article class="stat-card"><small>GOALS RECORDED</small><strong>{{goalCount}}</strong></article><article class="stat-card"><small>AVERAGE RATING</small><strong>{{averageRating}}</strong></article></section>
+  <section class="panel-card"><div class="panel-heading"><div><span class="eyebrow">OFFICIAL MATCH REPORTS</span><h3>Player participation log</h3></div><button class="secondary-button" type="button" (click)="load()">Refresh</button></div>
+    @if(loading){<div class="empty-state">Loading participation records…</div>}
+    @else{<div class="table-wrap"><table class="team-table"><thead><tr><th>PLAYER</th><th>TEAM</th><th>MATCH</th><th>MINUTES</th><th>RATING</th><th>GOALS / ASSISTS</th><th>CARDS</th></tr></thead><tbody>
+      @for(row of rows;track $index){<tr><td><b>{{row.playerName}}</b><small>{{row.tournamentName}}</small></td><td>{{row.teamName}}</td><td>{{row.matchName}}</td><td>{{row.minutesPlayed}}′</td><td><span class="rating-chip">{{row.rating??"—"}}</span></td><td>{{row.goals}} / {{row.assists}}</td><td>{{row.cards.length?row.cards.join(", "):"—"}}</td></tr>}
+      @empty{<tr><td colspan="7"><div class="empty-state">No participation reports have been submitted for your assigned matches yet.</div></td></tr>}
+    </tbody></table></div>}
+  </section>
+</section>
