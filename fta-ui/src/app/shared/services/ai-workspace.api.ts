@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
+import { API_CONFIG } from "../config/api.config";
 
 export interface PlatformServiceMetric {
   service: string;
@@ -29,8 +30,8 @@ export interface AnalyticsEntityPage {
 @Injectable({ providedIn: "root" })
 export class AiWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly analyticsUrl = "/proxy-ai-analytics/api/v1/analytics";
-  private readonly explainerUrl = "/proxy-ai-explainer";
+  private readonly analyticsUrl = API_CONFIG.services.analytics;
+  private readonly explainerUrl = API_CONFIG.services.explainer;
 
   platformOverview(): Observable<PlatformAnalyticsOverview> {
     return this.http.get<PlatformAnalyticsOverview>(`${this.analyticsUrl}/overview`);
@@ -53,7 +54,7 @@ export class AiWorkspaceApi {
 
   tournamentStatistics(tournamentId: string): Observable<Record<string, unknown>> {
     return this.http.get<Record<string, unknown>>(
-      `/proxy-ai-tournament-statistics/tournaments/${encodeURIComponent(tournamentId)}/statistics`,
+      `${API_CONFIG.services.tournamentStatistics}/tournaments/${encodeURIComponent(tournamentId)}/statistics`,
     );
   }
 }
