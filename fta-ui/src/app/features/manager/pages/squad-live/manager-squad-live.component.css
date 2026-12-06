@@ -1,1 +1,35 @@
-:host{display:block;color:var(--ink,#f3f6f1);font-family:Manrope,sans-serif}.manager-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.manager-controls label{display:grid;gap:8px;color:#aab8b0;font-size:12px}.manager-select{width:100%;background:#111b17;border:1px solid #3b4c43;color:#edf5e9;border-radius:10px;padding:10px}.manager-card{background:#17221f;border:1px solid #2c3c35;border-radius:18px;padding:20px;margin:18px 0}.manager-squad-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.manager-player-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #2b3a33}.manager-player-number{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#29392f;color:#c9f36a;font-weight:800}.manager-player-info{flex:1;min-width:0}.manager-player-info b,.manager-player-info small{display:block}.manager-player-info small{color:#9ba9a4;font-size:11px}.manager-player-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.manager-player-card{background:#1b2a24;border:1px solid #304239;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:transform .2s,border-color .2s}.manager-player-card:hover{transform:translateY(-3px);border-color:#b8f56a}.manager-player-actions{display:flex;gap:6px;flex-wrap:wrap;width:100%}.manager-btn{border:1px solid #4b604f;background:#b8f56a;color:#14200d;border-radius:9px;padding:8px 12px;font-weight:800}.manager-btn.secondary{background:#25342d;color:#edf5e9;border-color:#40564a}.manager-btn.small{font-size:11px;padding:6px 9px}.manager-btn:disabled{opacity:.45}.manager-icon-btn{border:1px solid #754343;background:#3a2525;color:#ffb6b6;border-radius:9px;padding:6px 9px}.manager-save-row{display:flex;justify-content:flex-end;margin-top:18px}.manager-error{color:#ffb4b4}.manager-success{color:#b8f56a}.manager-muted{color:#9ba9a4}.manager-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.manager-card-head h3{margin:0}.manager-card-head p{margin:4px 0 0;color:#9ba9a4;font-size:12px}.manager-pill{border-radius:999px;border:1px solid #40564a;padding:5px 9px;color:#c9f36a;font-size:11px}@media(max-width:850px){.manager-controls,.manager-squad-grid{grid-template-columns:1fr}}
+:host { display:block; min-width:0; color:var(--manager-text,#f3f6f1); font-family:"Manrope",sans-serif; animation:manager-page-enter .48s cubic-bezier(.2,.8,.2,1) both; }
+.manager-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.manager-controls label { display:grid; gap:8px; color:var(--manager-muted,#9aa7a0); font-size:12px; font-weight:750; }
+.manager-select { width:100%; min-height:44px; padding:10px 12px; border:1px solid rgba(230,242,235,.13); border-radius:12px; background:#0d1718; color:#edf5e9; font:500 .86rem "Manrope",sans-serif; }
+.manager-select:focus { outline:0; border-color:#b8f56a; box-shadow:0 0 0 4px rgba(184,245,106,.1); }
+.manager-card { margin:18px 0; padding:clamp(18px,2.4vw,26px); border:1px solid var(--manager-line,rgba(230,242,235,.09)); border-radius:20px; background:linear-gradient(145deg,rgba(26,39,39,.96),rgba(16,25,27,.96)); box-shadow:0 18px 48px rgba(0,0,0,.16); transition:transform .28s,border-color .25s,box-shadow .28s; }
+.manager-card:hover { border-color:rgba(184,245,106,.25); box-shadow:0 22px 54px rgba(0,0,0,.22); }
+.manager-squad-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.manager-player-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--manager-line,rgba(230,242,235,.09)); animation:manager-row-enter .3s ease both; }
+.manager-player-number { display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border:1px solid rgba(184,245,106,.14); border-radius:11px; background:rgba(184,245,106,.08); color:#c9f36a; font-weight:850; }
+.manager-player-info { flex:1; min-width:0; }
+.manager-player-info b,.manager-player-info small { display:block; }
+.manager-player-info b { color:var(--manager-text,#f3f6f1); }
+.manager-player-info small { margin-top:3px; color:var(--manager-muted,#9aa7a0); font-size:11px; }
+.manager-player-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:12px; }
+.manager-player-card { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px; border:1px solid var(--manager-line,rgba(230,242,235,.09)); border-radius:15px; background:rgba(255,255,255,.025); transition:transform .22s,border-color .22s,box-shadow .22s; }
+.manager-player-card:hover { transform:translateY(-3px); border-color:rgba(184,245,106,.32); box-shadow:0 14px 28px rgba(0,0,0,.18); }
+.manager-player-actions { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
+.manager-btn { min-height:36px; padding:8px 12px; border:1px solid rgba(184,245,106,.3); border-radius:10px; background:#b8f56a; color:#14200d; font:800 .72rem "Manrope",sans-serif; }
+.manager-btn.secondary { border-color:rgba(230,242,235,.13); background:#25342d; color:#edf5e9; }
+.manager-btn.small { min-height:32px; padding:6px 9px; font-size:11px; }
+.manager-btn:disabled { opacity:.45; cursor:not-allowed; }
+.manager-icon-btn { border:1px solid rgba(255,140,140,.22); border-radius:9px; padding:6px 9px; background:rgba(255,100,100,.1); color:#ffb6b6; }
+.manager-save-row { display:flex; justify-content:flex-end; margin-top:18px; }
+.manager-error { color:#ffb4b4; }
+.manager-success { color:#c9f36a; }
+.manager-muted { color:var(--manager-muted,#9aa7a0); }
+.manager-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.manager-card-head h3 { margin:0; color:var(--manager-text,#f3f6f1); font:700 1.08rem "Space Grotesk",sans-serif; }
+.manager-card-head p { margin:4px 0 0; color:var(--manager-muted,#9aa7a0); font-size:12px; }
+.manager-pill { border:1px solid rgba(184,245,106,.2); border-radius:999px; padding:5px 10px; color:#d9ff91; background:rgba(184,245,106,.07); font-size:11px; font-weight:800; }
+@keyframes manager-page-enter { from {opacity:0;transform:translateY(14px)} to {opacity:1;transform:translateY(0)} }
+@keyframes manager-row-enter { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }
+@media(max-width:850px) { .manager-controls,.manager-squad-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { :host,:host * { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
