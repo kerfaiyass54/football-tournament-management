@@ -1,50 +1,57 @@
 import { Routes } from "@angular/router";
+import { authGuard } from "./core/auth/auth.guard";
+import { LoginComponent } from "./features/auth/login.component";
 
 export const routes: Routes = [
-  { path: "", pathMatch: "full", redirectTo: "admin" },
+  { path: "", pathMatch: "full", redirectTo: "login" },
+  { path: "login", component: LoginComponent },
   {
     path: "team",
-    loadChildren: () =>
-      import("./features/team/team.routes").then((m) => m.TEAM_ROUTES),
+    canActivate: [authGuard],
+    data: { roles: ["TEAM", "MANAGER", "ADMIN"] },
+    loadChildren: () => import("./features/team/team.routes").then(m => m.TEAM_ROUTES),
   },
   {
     path: "admin",
-    loadChildren: () =>
-      import("./features/admin/admin.routes").then((m) => m.ADMIN_ROUTES),
+    canActivate: [authGuard],
+    data: { roles: ["ADMIN"] },
+    loadChildren: () => import("./features/admin/admin.routes").then(m => m.ADMIN_ROUTES),
   },
   {
     path: "supporter",
-    loadChildren: () =>
-      import("./features/supporter/supporter.routes").then(
-        (m) => m.SUPPORTER_ROUTES,
-      ),
+    canActivate: [authGuard],
+    data: { roles: ["SUPPORTER", "ADMIN"] },
+    loadChildren: () => import("./features/supporter/supporter.routes").then(m => m.SUPPORTER_ROUTES),
   },
   {
     path: "player",
-    loadChildren: () =>
-      import("./features/player/player.routes").then((m) => m.PLAYER_ROUTES),
+    canActivate: [authGuard],
+    data: { roles: ["PLAYER", "MANAGER", "TEAM", "ADMIN"] },
+    loadChildren: () => import("./features/player/player.routes").then(m => m.PLAYER_ROUTES),
   },
   {
     path: "manager",
-    loadChildren: () =>
-      import("./features/manager/manager.routes").then((m) => m.MANAGER_ROUTES),
+    canActivate: [authGuard],
+    data: { roles: ["MANAGER", "ADMIN"] },
+    loadChildren: () => import("./features/manager/manager.routes").then(m => m.MANAGER_ROUTES),
   },
   {
     path: "referee",
-    loadChildren: () =>
-      import("./features/referee/referee.routes").then((m) => m.REFEREE_ROUTES),
+    canActivate: [authGuard],
+    data: { roles: ["REFEREE", "ADMIN"] },
+    loadChildren: () => import("./features/referee/referee.routes").then(m => m.REFEREE_ROUTES),
   },
   {
     path: "organizer",
-    loadChildren: () =>
-      import("./features/organizer/organizer.routes").then(
-        (m) => m.ORGANIZER_ROUTES,
-      ),
+    canActivate: [authGuard],
+    data: { roles: ["ORGANIZER", "ADMIN"] },
+    loadChildren: () => import("./features/organizer/organizer.routes").then(m => m.ORGANIZER_ROUTES),
   },
   {
     path: "builder",
-    loadChildren: () =>
-      import("./features/builder/builder.routes").then((m) => m.BUILDER_ROUTES),
+    canActivate: [authGuard],
+    data: { roles: ["BUILDER", "ADMIN"] },
+    loadChildren: () => import("./features/builder/builder.routes").then(m => m.BUILDER_ROUTES),
   },
-  { path: "**", redirectTo: "admin" },
+  { path: "**", redirectTo: "login" },
 ];
