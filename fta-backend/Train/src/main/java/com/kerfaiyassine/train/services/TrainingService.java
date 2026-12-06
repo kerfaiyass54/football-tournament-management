@@ -1,5 +1,6 @@
 package com.kerfaiyassine.train.services;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
 import com.kerfaiyassine.train.events.TrainingScheduleEventPublisher;
@@ -8,8 +9,10 @@ import com.kerfaiyassine.train.repositories.TrainingRepository;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -18,14 +21,18 @@ public class TrainingService {
     private final FieldRepository fieldRepository;
     private final TrainingRepository trainingRepository;
     private final TrainingScheduleEventPublisher scheduleEventPublisher;
+    private final RestClient.Builder clients;
+
+    @Value("${services.team.url:http://localhost:8054}")
+    private String teamUrl;
 
     public Field createField(Field field) {
+        if (field.getTeamId() != null && !field.getTeamId().isBlank()) verifyTeam(field.getTeamId());
         return fieldRepository.save(field);
     }
 
     public Field getField(String id) {
-        return fieldRepository
-                .findById(id)
+        return fieldRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Field not found"));
     }
 
@@ -41,9 +48,16 @@ public class TrainingService {
     }
 
     public Training createTraining(Training training) {
-        getField(training.getFieldId());
+        Field field = getField(training.getFieldId());
         if (training.getDate().isBefore(LocalDate.now()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Training date cannot be in the past");
+        verifyTeam(training.getTeamId());
+        if (field.getTeamId() == null || field.getTeamId().isBlank()) {
+            field.setTeamId(training.getTeamId());
+            fieldRepository.save(field);
+        } else if (!field.getTeamId().equals(training.getTeamId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The selected field is assigned to another team");
+        }
         Training saved = trainingRepository.save(training);
         scheduleEventPublisher.publish("TRAINING_CREATED", saved);
         return saved;
@@ -58,6 +72,24 @@ public class TrainingService {
         return trainingRepository.findByTeamIdOrderByDateDesc(teamId);
     }
 
+    public Field assignTeam(String fieldId, String teamId) {
+        verifyTeam(teamId);
+        Field field = getField(fieldId);
+        if (field.getTeamId() != null && !field.getTeamId().equals(teamId))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Field is already assigned to another team");
+        field.setTeamId(teamId);
+        return fieldRepository.save(field);
+    }
+
+    public Field unassignTeam(String fieldId, String teamId) {
+        Field field = getField(fieldId);
+        if (!teamId.equals(field.getTeamId())) return field;
+        if (!trainingRepository.findByFieldIdOrderByDateDesc(fieldId).isEmpty())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A field with training sessions cannot be unassigned");
+        field.setTeamId(null);
+        return fieldRepository.save(field);
+    }
+
     public Field assignBuilder(String fieldId, String builderId) {
         Field field = getField(fieldId);
         if (field.getBuilderId() != null && !field.getBuilderId().equals(builderId))
@@ -70,5 +102,16 @@ public class TrainingService {
         Field field = getField(fieldId);
         if (builderId.equals(field.getBuilderId())) field.setBuilderId(null);
         return fieldRepository.save(field);
+    }
+
+    private void verifyTeam(String teamId) {
+        try {
+            JsonNode team = clients.build().get().uri(teamUrl + "/team/{id}", teamId).retrieve().body(JsonNode.class);
+            if (team == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Team not found");
+        } catch (ResponseStatusException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Team service could not verify the team", exception);
+        }
     }
 }
