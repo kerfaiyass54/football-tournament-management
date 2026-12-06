@@ -31,4 +31,7 @@ public class Injury {
     private BigDecimal cureCost;
     @Column(name = "cure_started_at")
     private Instant cureStartedAt;
+
+    @Column(name = "source_event_id", unique = true, length = 128)
+    private String sourceEventId;
 }
