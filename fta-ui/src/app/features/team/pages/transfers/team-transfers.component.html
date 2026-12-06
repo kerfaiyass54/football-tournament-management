@@ -81,7 +81,7 @@
           ><input
             [(ngModel)]="search"
             (ngModelChange)="page = 1"
-            placeholder="Search player or ID…"
+            placeholder="Search player or nationality…"
             aria-label="Search transfer records"
         /></label>
         <select
@@ -121,8 +121,7 @@
                     }}</span><span
                       ><strong>{{ transfer.playerName }}</strong
                       ><small
-                        >{{ transfer.playerNationality }} ·
-                        {{ transfer.playerId }}</small
+                         >{{ transfer.playerNationality || transfer.playerPosition || "Player" }}</small
                       ></span
                     >
                   </div>
@@ -130,8 +129,7 @@
                 <td>
                   <strong>{{
                     transfer.transferFee | currency: transfer.currency
-                  }}</strong><small class="subline"
-                    >Ref. {{ transfer.id }}</small
+                  }}</strong><small class="subline">Transfer offer</small
                   >
                 </td>
                 <td>{{ transfer.transferDate | date: "mediumDate" }}</td>

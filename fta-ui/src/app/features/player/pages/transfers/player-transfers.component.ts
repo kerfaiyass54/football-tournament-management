@@ -27,7 +27,7 @@ export class PlayerTransfersComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      const id = params.get("id");
+      const id = params.get("id") ?? this.route.snapshot.queryParamMap.get("playerId");
       if (id) {
         this.playerId = id;
         this.loadTransfers();
@@ -38,7 +38,7 @@ export class PlayerTransfersComponent implements OnInit {
   loadTransfers(): void {
     const id = this.playerId.trim();
     if (!id) {
-      this.error = "Enter your player record ID to load transfer offers.";
+      this.error = "Open this page from your player profile to load its transfer offers.";
       return;
     }
     this.loading = true;
@@ -50,7 +50,7 @@ export class PlayerTransfersComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-        this.error = "Unable to load transfer offers for this player ID.";
+        this.error = "Unable to load transfer offers for the selected player profile.";
       },
     });
   }
@@ -97,6 +97,6 @@ export class PlayerTransfersComponent implements OnInit {
   }
 
   statusLabel(status: PlayerTransferStatus): string {
-    return status.charAt(0) + status.slice(1).toLowerCase();
+    return status.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
   }
 }
