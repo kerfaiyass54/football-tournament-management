@@ -3,7 +3,7 @@ import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { forkJoin, of } from "rxjs";
-import { catchError, map } from "rxjs/operators";
+import { catchError } from "rxjs/operators";
 import { ActorIdentityService } from "../../../../shared/services/actor-identity.service";
 import { ManagerTeamWorkspace, ManagerWorkspaceApi } from "../../core/manager-workspace.api";
 
@@ -130,4 +130,8 @@ export class ManagerNewsComponent implements OnInit {
 
   get recentTransfers(): number { return this.transferCount; }
   get currentInjuries(): number { return this.injuryCount; }
+
+  labelStatus(value: string): string {
+    return value.toLowerCase().split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+  }
 }
