@@ -19,6 +19,7 @@ public class TournamentOrchestrator {
     private final TeamDistributionAgent distributionAgent;
     private final FixtureGenerationAgent fixtureAgent;
     private final KafkaDrawAgentClient drawAgentClient;
+    private final TournamentFixtureEventPublisher fixtureEventPublisher;
     private final RestClient.Builder clients;
 
     @Value("${services.tournament.url:http://localhost:8056}")
@@ -90,22 +91,22 @@ public class TournamentOrchestrator {
                 .retrieve()
                 .toBodilessEntity();
 
-        List<JsonNode> savedMatches = new ArrayList<>();
-        for (FixtureGenerationAgent.Fixture fixture : fixtures) {
-            savedMatches.add(createMatch(tournamentId, fixture));
-        }
-
+        List<FixtureGenerationAgent.Fixture> allFixtures = new ArrayList<>(fixtures);
         if (knockoutQualifiers > 0) {
             LocalDate lastGroupDate = fixtures.stream()
                     .map(FixtureGenerationAgent.Fixture::date)
                     .max(LocalDate::compareTo)
                     .orElse(startDate);
-            List<FixtureGenerationAgent.Fixture> knockout = fixtureAgent.knockoutBracket(
-                    knockoutQualifiers, lastGroupDate.plusDays(3), fixtures.size() + 1, referees, stadiumIds);
-            for (FixtureGenerationAgent.Fixture fixture : knockout) {
-                savedMatches.add(createMatch(tournamentId, fixture));
-            }
+            allFixtures.addAll(fixtureAgent.knockoutBracket(
+                    knockoutQualifiers, lastGroupDate.plusDays(3), fixtures.size() + 1, referees, stadiumIds));
         }
+
+        JsonNode existingMatches = clients.baseUrl(matchUrl).build()
+                .get().uri("/matches/tournament/{id}", tournamentId).retrieve().body(JsonNode.class);
+        int expectedCount = (existingMatches != null && existingMatches.isArray() ? existingMatches.size() : 0)
+                + allFixtures.size();
+        fixtureEventPublisher.publish(tournamentId, allFixtures);
+        List<JsonNode> savedMatches = awaitGeneratedMatches(tournamentId, expectedCount);
 
         return Map.of(
                 "tournamentId", tournamentId,
@@ -184,25 +185,25 @@ public class TournamentOrchestrator {
         return fixtures;
     }
 
-    private JsonNode createMatch(String tournamentId, FixtureGenerationAgent.Fixture fixture) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("date", fixture.date());
-        body.put("time", fixture.time());
-        body.put("type", "OFFICIAL");
-        body.put("tournamentId", tournamentId);
-        body.put("homeTeamId", fixture.homeTeamId());
-        body.put("awayTeamId", fixture.awayTeamId());
-        body.put("refereeId", fixture.refereeId());
-        body.put("stadiumId", fixture.stadiumId());
-        body.put("round", fixture.round());
-        body.put("matchNumber", fixture.matchNumber());
-        return clients.baseUrl(matchUrl)
-                .build()
-                .post()
-                .uri("/matches")
-                .body(body)
-                .retrieve()
-                .body(JsonNode.class);
+    private List<JsonNode> awaitGeneratedMatches(String tournamentId, int expectedCount) {
+        for (int attempt = 0; attempt < 40; attempt++) {
+            JsonNode matches = clients.baseUrl(matchUrl).build()
+                    .get().uri("/matches/tournament/{id}", tournamentId).retrieve().body(JsonNode.class);
+            if (matches != null && matches.isArray() && matches.size() >= expectedCount) {
+                List<JsonNode> result = new ArrayList<>();
+                matches.forEach(result::add);
+                return result;
+            }
+            try {
+                Thread.sleep(250);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "Waiting for Match service fixture consumption was interrupted", exception);
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT,
+                "Match service did not consume the generated tournament fixtures in time");
     }
 
     private List<String> loadReferees() {
