@@ -10,7 +10,7 @@ import {
 @Injectable({ providedIn: "root" })
 export class TeamDetailsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "http://localhost:8054/team";
+  private readonly baseUrl = "/proxy-team/team";
 
   getTeams(): Observable<TeamPage<TeamSummary>> {
     return this.http.get<TeamPage<TeamSummary>>(
