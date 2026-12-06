@@ -2,7 +2,7 @@ CREATE TABLE user_accounts (
     id BIGSERIAL PRIMARY KEY,
     keycloak_id VARCHAR(64) NOT NULL UNIQUE,
     username VARCHAR(120) NOT NULL UNIQUE,
-    email VARCHAR(254) NOT NULL UNIQUE,
+    email VARCHAR(254) UNIQUE,
     first_name VARCHAR(120),
     last_name VARCHAR(120),
     actor_type VARCHAR(40),
