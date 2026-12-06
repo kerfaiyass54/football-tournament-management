@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8110}
+spring:
+  application:
+    name: user-management-service
+  datasource:
+    url: ${USER_DB_URL:jdbc:postgresql://localhost:5433/user_management}
+    username: ${USER_DB_USERNAME:admin}
+    password: ${USER_DB_PASSWORD:admin}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:7080/realms/football-app}
+app:
+  keycloak:
+    base-url: ${KEYCLOAK_BASE_URL:http://localhost:7080}
+    realm: ${KEYCLOAK_REALM:football-app}
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:user-management-admin}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:change-me}
+  kafka:
+    user-events-topic: identity.user-events
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    enabled: ${EUREKA_ENABLED:false}
