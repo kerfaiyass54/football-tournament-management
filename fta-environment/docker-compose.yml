@@ -13,7 +13,9 @@ services:
       - "7443:7443"
     networks:
       - env_network
-    command: ["start-dev", "--http-port", "7080", "--https-port", "7443"]
+    volumes:
+      - ./keycloak/football-app-realm.json:/opt/keycloak/data/import/football-app-realm.json:ro
+    command: ["start-dev", "--http-port", "7080", "--https-port", "7443", "--import-realm"]
 
   postgresql:
     container_name: ms_pg_sql
@@ -328,3 +330,28 @@ volumes:
   pgadmin:
   kafka_data:
   player_rating_models:
+  user-management:
+    build:
+      context: ../fta-backend/user-management
+      dockerfile: Dockerfile
+    depends_on:
+      - postgresql
+      - kafka
+      - keycloak
+    environment:
+      SERVER_PORT: 8110
+      USER_DB_URL: jdbc:postgresql://postgresql:5432/user_management
+      USER_DB_USERNAME: admin
+      USER_DB_PASSWORD: admin
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KEYCLOAK_BASE_URL: http://keycloak:7080
+      KEYCLOAK_ISSUER_URI: http://localhost:7080/realms/football-app
+      KEYCLOAK_REALM: football-app
+      KEYCLOAK_ADMIN_CLIENT_ID: user-management-admin
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-change-me}
+      EUREKA_ENABLED: "false"
+    ports:
+      - "8110:8110"
+    networks:
+      - env_network
+    restart: unless-stopped
