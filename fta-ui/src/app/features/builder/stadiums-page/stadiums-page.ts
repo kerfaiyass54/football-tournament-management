@@ -34,7 +34,7 @@ export class StadiumsPage implements OnInit {
   ngOnInit(): void {
     this.builderId = Number(this.route.snapshot.queryParamMap.get("builderId"));
     if (!Number.isInteger(this.builderId) || this.builderId <= 0) {
-      this.loading = false; this.error = "Open stadium management with a valid builderId query parameter."; return;
+      this.loading = false; this.error = "Open stadium management from your builder workspace to load your assigned facilities."; return;
     }
     this.loadStadiums();
   }
