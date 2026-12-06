@@ -137,6 +137,21 @@ public class TeamService {
         return updated.getBudget();
     }
 
+    public void addManagerCareer(String teamId, String managerId, String careerId) {
+        Team team = requireTeam(teamId);
+        if (team.getManagerIds() == null) team.setManagerIds(new java.util.ArrayList<>());
+        if (team.getCareerIds() == null) team.setCareerIds(new java.util.ArrayList<>());
+        if (!team.getManagerIds().contains(managerId)) team.getManagerIds().add(managerId);
+        if (!team.getCareerIds().contains(careerId)) team.getCareerIds().add(careerId);
+        teamRepository.save(team);
+    }
+
+    public void removeManager(String teamId, String managerId) {
+        Team team = requireTeam(teamId);
+        if (team.getManagerIds() != null && team.getManagerIds().remove(managerId))
+            teamRepository.save(team);
+    }
+
     public TeamStatistics statistics(String id) {
         Team team = requireTeam(id);
         return new TeamStatistics(
