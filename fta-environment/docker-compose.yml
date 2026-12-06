@@ -435,7 +435,7 @@ services:
       tournament-statistics-agent:
         condition: service_healthy
       ai-explainer:
-        condition: service_started
+        condition: service_healthy
       platform-analytics:
         condition: service_healthy
     environment:
