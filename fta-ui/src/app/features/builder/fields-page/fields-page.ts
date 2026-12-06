@@ -27,7 +27,7 @@ export class FieldsPage implements OnInit {
   search = "";
   pendingId = "";
   newCity = "";
-  creating = false;
+  creating = false;\n  deletePendingId = "";
 
   ngOnInit(): void {
     this.builderId = Number(this.actorIdentity.resolve("builder", this.route.snapshot.queryParamMap.get("builderId")));
@@ -92,7 +92,7 @@ export class FieldsPage implements OnInit {
     });
   }
 
-  private loadFieldsOnly(): void {
+  requestDelete(field: FieldRecord): void { this.deletePendingId = field.id; }\n  cancelDelete(): void { this.deletePendingId = ""; }\n  deleteField(field: FieldRecord): void {\n    if (this.pendingId) return;\n    this.pendingId = field.id; this.error = ""; this.success = "";\n    const remove = () => this.api.deleteField(field.id).subscribe({\n      next: () => { this.pendingId = ""; this.deletePendingId = ""; this.success = `Training field in ${field.city} deleted.`; this.load(); },\n      error: () => { this.pendingId = ""; this.deletePendingId = ""; this.error = "Field could not be deleted. It may still be referenced by training records."; }\n    });\n    if (this.isLinked(field)) this.api.unlinkField(this.builderId, field.id).subscribe({\n      next: ids => { this.linkedIds = new Set(ids ?? []); remove(); },\n      error: () => { this.pendingId = ""; this.error = "Field could not be unlinked before deletion."; }\n    }); else remove();\n  }\n\n  private loadFieldsOnly(): void {
     this.api.fields().subscribe({ next: (fields) => this.fields = (fields as FieldRecord[]) ?? [] });
   }
 }
