@@ -1,11 +1,12 @@
 <div class="team-page admin-entity-page">
   <section class="page-heading">
-    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / ORGANIZERS</div><h1>Organizers<span>.</span></h1><p class="page-subtitle">Organizer microservice · competition operators</p></div>
-    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} organizers</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div>
+    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / ORGANIZERS</div><h1>Organizers<span>.</span></h1><p class="page-subtitle">Organizers microservice · live registry</p></div>
+    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} organizers</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button><button class="btn-primary" type="button" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Organizer</button></div>
   </section>
   @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
   <section class="panel-card">
     <div class="panel-heading"><div><span class="eyebrow">LIVE SERVICE DATA</span><h3>Organizers directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
-    <app-paginated-table [columns]="columns" [rows]="organizers" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowAction)="remove($any($event))" />
+    <app-paginated-table [columns]="columns" [rows]="organizers" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowEdit)="edit($event)" (rowDelete)="remove($event)" />
   </section>
+  <app-admin-record-editor [open]="editorOpen" [title]="editingId === null ? 'Create Organizer' : 'Edit Organizer'" [fields]="editorFields" [value]="editorValue" [saving]="saving" (save)="saveRecord($event)" (cancel)="editorOpen = false" />
 </div>
