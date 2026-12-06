@@ -31,7 +31,7 @@ export class OperationsPage implements OnInit {
 
   ngOnInit(): void {
     this.builderId = Number(this.route.snapshot.queryParamMap.get("builderId"));
-    if (!Number.isInteger(this.builderId) || this.builderId <= 0) { this.loading = false; this.error = "Open operations management with a valid builderId query parameter."; return; }
+    if (!Number.isInteger(this.builderId) || this.builderId <= 0) { this.loading = false; this.error = "Open operations management from your builder workspace to manage your assigned venues."; return; }
     this.loadData();
   }
 
