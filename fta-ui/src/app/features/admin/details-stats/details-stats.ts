@@ -1,5 +1,4 @@
 import { Component, OnInit, inject } from "@angular/core";
-import { AdminWorkspaceApi } from "../core/admin-workspace.api";
 import { AiWorkspaceApi, PlatformAnalyticsOverview } from "../../../shared/services/ai-workspace.api";
 
 @Component({
@@ -9,30 +8,27 @@ import { AiWorkspaceApi, PlatformAnalyticsOverview } from "../../../shared/servi
   styleUrl: "./details-stats.css",
 })
 export class DetailsStats implements OnInit {
-  private readonly api = inject(AdminWorkspaceApi);
   private readonly aiApi = inject(AiWorkspaceApi);
 
-  loading = false;
   analyticsLoading = false;
-  error = "";
   analyticsError = "";
   explanation = "";
   explaining = false;
   overview: PlatformAnalyticsOverview | null = null;
 
   readonly metrics = [
-    { label: "Users", value: "—", note: "Platform accounts", icon: "bi-people" },
-    { label: "Players", value: "—", note: "Registered player records", icon: "bi-person" },
-    { label: "Teams", value: "—", note: "Registered clubs", icon: "bi-shield" },
-    { label: "Managers", value: "—", note: "Registered managers", icon: "bi-person-badge" },
-    { label: "Referees", value: "—", note: "Registered officials", icon: "bi-whistle" },
-    { label: "Tournaments", value: "—", note: "Competition records", icon: "bi-trophy" },
-    { label: "Matches", value: "—", note: "Scheduled and completed", icon: "bi-calendar-event" },
-    { label: "Supporters", value: "—", note: "Supporter records", icon: "bi-people" },
-    { label: "Stadiums", value: "—", note: "Registered venues", icon: "bi-building" },
-    { label: "Builders", value: "—", note: "Facility providers", icon: "bi-cone-striped" },
-    { label: "Locations", value: "—", note: "Registered locations", icon: "bi-geo-alt" },
-    { label: "Organizers", value: "—", note: "Competition organizers", icon: "bi-calendar2-event" },
+    { label: "Users", service: "users", value: "—", note: "Platform accounts", icon: "bi-people" },
+    { label: "Players", service: "players", value: "—", note: "Registered player records", icon: "bi-person" },
+    { label: "Teams", service: "teams", value: "—", note: "Registered clubs", icon: "bi-shield" },
+    { label: "Managers", service: "managers", value: "—", note: "Registered managers", icon: "bi-person-badge" },
+    { label: "Referees", service: "referees", value: "—", note: "Registered officials", icon: "bi-whistle" },
+    { label: "Tournaments", service: "tournaments", value: "—", note: "Competition records", icon: "bi-trophy" },
+    { label: "Matches", service: "matches", value: "—", note: "Scheduled and completed", icon: "bi-calendar-event" },
+    { label: "Supporters", service: "supporters", value: "—", note: "Supporter records", icon: "bi-people" },
+    { label: "Stadiums", service: "stadiums", value: "—", note: "Registered venues", icon: "bi-building" },
+    { label: "Builders", service: "builders", value: "—", note: "Facility providers", icon: "bi-cone-striped" },
+    { label: "Locations", service: "locations", value: "—", note: "Registered locations", icon: "bi-geo-alt" },
+    { label: "Organizers", service: "organizers", value: "—", note: "Competition organizers", icon: "bi-calendar2-event" },
   ];
 
   ngOnInit(): void {
@@ -40,29 +36,22 @@ export class DetailsStats implements OnInit {
   }
 
   load(): void {
-    this.loading = true;
     this.analyticsLoading = true;
-    this.error = "";
     this.analyticsError = "";
     this.explanation = "";
-
-    this.api.stats().subscribe({
-      next: (stats) => {
-        for (const metric of this.metrics) {
-          const value = stats[metric.label.toLowerCase()];
-          metric.value = value === undefined || value < 0 ? "Unavailable" : value.toLocaleString();
-        }
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-        this.error = "Admin statistics could not be loaded. Check that the Admin service is running.";
-      },
-    });
 
     this.aiApi.platformOverview().subscribe({
       next: (overview) => {
         this.overview = overview;
+        const byService = new Map(overview.services.map((service) => [service.service, service]));
+        for (const metric of this.metrics) {
+          const service = byService.get(metric.service);
+          metric.value = !service?.configured
+            ? "Not configured"
+            : !service.available || service.entity_count === null
+              ? "Unavailable"
+              : service.entity_count.toLocaleString();
+        }
         this.analyticsLoading = false;
       },
       error: () => {
