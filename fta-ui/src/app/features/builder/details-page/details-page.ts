@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ActorIdentityService } from "../../../shared/services/actor-identity.service";
+import { ActorIdentityService } from "../../../shared/services/actor-identity.service";
 import { BuilderWorkspaceApi, BuilderDetailsResponse } from "../core/builder-workspace.api";
 
 @Component({
@@ -12,6 +13,7 @@ import { BuilderWorkspaceApi, BuilderDetailsResponse } from "../core/builder-wor
 export class DetailsPage implements OnInit {
   private readonly api = inject(BuilderWorkspaceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly actorIdentity = inject(ActorIdentityService);
   private readonly actorIdentity = inject(ActorIdentityService);
   loading = false;
   error = "";
@@ -38,7 +40,7 @@ export class DetailsPage implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
-      const id = Number(this.actorIdentity.resolve("builder", params.get("builderId")));
+      const id = Number(this.actorIdentity.resolve("builder", this.actorIdentity.resolve("builder", params.get("builderId"))));
       if (!Number.isInteger(id) || id <= 0) {
         this.error = "Open this page from your builder workspace to view your profile and assigned facilities.";
         return;
