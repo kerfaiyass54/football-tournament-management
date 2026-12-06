@@ -1,5 +1,6 @@
 package com.kerfaiyassine.train.controllers;
 
+import com.kerfaiyassine.train.dtos.TrainingCompletionRequest;
 import com.kerfaiyassine.train.entities.Field;
 import com.kerfaiyassine.train.entities.Training;
 import com.kerfaiyassine.train.services.TrainingService;
@@ -40,6 +41,12 @@ public class TrainingController {
     @PostMapping("/trainings")
     public ResponseEntity<Training> createTraining(@Valid @RequestBody Training training) {
         return ResponseEntity.status(HttpStatus.CREATED).body(trainingService.createTraining(training));
+    }
+
+    @PatchMapping("/trainings/{trainingId}/complete")
+    public ResponseEntity<Training> completeTraining(
+            @PathVariable String trainingId, @Valid @RequestBody TrainingCompletionRequest request) {
+        return ResponseEntity.ok(trainingService.completeTraining(trainingId, request));
     }
 
     @GetMapping("/trainings/fields/{fieldId}")
