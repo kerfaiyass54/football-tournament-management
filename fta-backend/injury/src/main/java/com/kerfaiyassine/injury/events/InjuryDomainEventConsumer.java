@@ -18,11 +18,11 @@ public class InjuryDomainEventConsumer {
     private final InjuryService injuryService;
 
     @KafkaListener(topics = "${app.kafka.topics.match-events:match.events.raw}",
-            groupId = "${app.kafka.consumer-group:injury-service}")
+            groupId = "${app.kafka.match-injury-group:injury-service-match-events}")
     public void onMatchEvent(String payload) {
         try {
             JsonNode event = objectMapper.readTree(payload);
-            if (!"INJURY".equalsIgnoreCase(event.path("type").asText())
+            if (!("INJURY".equalsIgnoreCase(event.path("type").asText()) || "INJURY_STOPPAGE".equalsIgnoreCase(event.path("type").asText()))
                     || !"CONFIRMED".equalsIgnoreCase(event.path("decision").asText())) return;
             JsonNode metadata = event.path("metadata");
             record(event.path("eventId").asText(), event.path("playerId").asText(),
@@ -36,7 +36,7 @@ public class InjuryDomainEventConsumer {
     }
 
     @KafkaListener(topics = "${app.kafka.topics.training-schedule:training.schedule.events}",
-            groupId = "${app.kafka.consumer-group:injury-service}")
+            groupId = "${app.kafka.training-injury-group:injury-service-training-events}")
     public void onTrainingEvent(String payload) {
         try {
             JsonNode event = objectMapper.readTree(payload);
