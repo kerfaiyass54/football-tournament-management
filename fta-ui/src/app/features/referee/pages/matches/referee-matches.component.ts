@@ -16,7 +16,7 @@ export class RefereeMatchesComponent implements OnInit {
   error = "";
   ngOnInit(): void {
     const refereeId = this.route.snapshot.queryParamMap.get("refereeId");
-    if (!refereeId) { this.error = "Open match history with a refereeId query parameter."; return; }
+    if (!refereeId) { this.error = "Open match history from your referee workspace to review completed fixtures."; return; }
     this.loading = true;
     this.api.assignedMatches(refereeId).subscribe({
       next: (matches) => { this.matches = (matches ?? []).filter((match) => match.status === "COMPLETED"); this.loading = false; },
