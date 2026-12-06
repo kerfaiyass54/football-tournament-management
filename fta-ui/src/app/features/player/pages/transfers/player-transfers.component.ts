@@ -27,7 +27,7 @@ export class PlayerTransfersComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      const id = params.get("id");
+      const id = params.get("id") ?? this.route.snapshot.queryParamMap.get("playerId");
       if (id) {
         this.playerId = id;
         this.loadTransfers();
@@ -97,6 +97,6 @@ export class PlayerTransfersComponent implements OnInit {
   }
 
   statusLabel(status: PlayerTransferStatus): string {
-    return status.charAt(0) + status.slice(1).toLowerCase();
+    return status.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
   }
 }

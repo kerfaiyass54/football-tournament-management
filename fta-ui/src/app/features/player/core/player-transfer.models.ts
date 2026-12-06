@@ -10,8 +10,7 @@ export type PlayerTransferStatus =
 
 export interface PlayerTransferRecord {
   id: string;
-  playerId: string;
-  teamId: string;
+  teamName: string;
   contractId?: string | null;
   transferDate: string;
   transferFee: number;
