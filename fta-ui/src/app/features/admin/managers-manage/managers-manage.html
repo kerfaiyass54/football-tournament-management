@@ -3,6 +3,7 @@
     <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / MANAGERS</div><h1>Managers<span>.</span></h1><p class="page-subtitle">Managers microservice · live registry</p></div>
     <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} managers</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button><button class="btn-primary" type="button" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Manager</button></div>
   </section>
+  <section class="stats-strip"><article class="mini-stat" *ngFor="let item of statusStats"><small>{{ item.status }}</small><strong>{{ item.count === null ? "—" : item.count }}</strong></article></section>
   @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
   <section class="panel-card">
     <div class="panel-heading"><div><span class="eyebrow">LIVE SERVICE DATA</span><h3>Managers directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
