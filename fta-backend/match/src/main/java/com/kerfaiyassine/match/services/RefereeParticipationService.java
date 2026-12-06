@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.kerfaiyassine.match.dtos.RefereeParticipationRequest;
 import com.kerfaiyassine.match.entities.*;
 import com.kerfaiyassine.match.repositories.MatchRepository;
+import com.kerfaiyassine.match.repositories.MatchEventRepository;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class RefereeParticipationService {
     private final MatchRepository matches;
+    private final MatchEventRepository matchEvents;
     private final ResultService results;
     private final RestClient.Builder clients;
 
@@ -43,6 +45,8 @@ public class RefereeParticipationService {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Participations can only be recorded during or after the match");
         }
+
+        Map<String, EventStats> eventStats = aggregateConfirmedEvents(matchId);
 
         Map<String, Participation> existingByPlayer = new HashMap<>();
         for (Participation participation : results.matchPlayers(matchId)) {
@@ -81,9 +85,11 @@ public class RefereeParticipationService {
             record.setRefereeId(refereeId);
             record.setMinutesPlayed(request.minutesPlayed());
             record.setRating(request.rating());
-            record.setGoals(request.goals());
-            record.setAssists(request.assists());
-            record.setCards(request.cards());
+            EventStats stats = eventStats.getOrDefault(request.playerId(), EventStats.empty());
+            // Goals, assists and cards come from confirmed referee event records, not duplicate manual counters.
+            record.setGoals(stats.goals());
+            record.setAssists(stats.assists());
+            record.setCards(stats.cards());
             record.setUpdatedAt(now);
 
             if (changed && !isNew) {
@@ -97,6 +103,40 @@ public class RefereeParticipationService {
         // Participation data and its publication state live in the same Mongo document.
         // The scheduled outbox publisher retries until Kafka acknowledges the event.
         return results.addAll(records);
+    }
+
+    private Map<String, EventStats> aggregateConfirmedEvents(String matchId) {
+        Map<String, Integer> goals = new HashMap<>();
+        Map<String, Integer> assists = new HashMap<>();
+        Map<String, List<String>> cards = new HashMap<>();
+        for (MatchEvent event : matchEvents.findByMatchIdOrderBySequenceAsc(matchId)) {
+            if (!"CONFIRMED".equalsIgnoreCase(event.getDecision()) || event.getPlayerId() == null) continue;
+            switch (event.getType().toUpperCase(Locale.ROOT)) {
+                case "GOAL" -> {
+                    goals.merge(event.getPlayerId(), 1, Integer::sum);
+                    if (event.getRelatedPlayerId() != null && !event.getRelatedPlayerId().isBlank())
+                        assists.merge(event.getRelatedPlayerId(), 1, Integer::sum);
+                }
+                case "YELLOW_CARD", "RED_CARD" ->
+                        cards.computeIfAbsent(event.getPlayerId(), ignored -> new ArrayList<>())
+                                .add(event.getType().toUpperCase(Locale.ROOT));
+                default -> { }
+            }
+        }
+        Set<String> playerIds = new HashSet<>();
+        playerIds.addAll(goals.keySet());
+        playerIds.addAll(assists.keySet());
+        playerIds.addAll(cards.keySet());
+        Map<String, EventStats> result = new HashMap<>();
+        for (String playerId : playerIds) {
+            result.put(playerId, new EventStats(goals.getOrDefault(playerId, 0),
+                    assists.getOrDefault(playerId, 0), List.copyOf(cards.getOrDefault(playerId, List.of()))));
+        }
+        return result;
+    }
+
+    private record EventStats(int goals, int assists, List<String> cards) {
+        private static EventStats empty() { return new EventStats(0, 0, List.of()); }
     }
 
     private String validatePlayerTeam(String playerId, Match match) {
