@@ -20,7 +20,7 @@ public class MatchAgentEventConsumer {
     private final MongoTemplate mongoTemplate;
 
     @KafkaListener(topics = "${app.kafka.topics.match-events-enriched:match.events.enriched}",
-            groupId = "${app.kafka.agent-events-group:match-service-agent-events}")
+            groupId = "${app.kafka.match-enrichment-group:match-service-enrichment}")
     public void consumeEnrichedEvent(String raw) {
         try {
             JsonNode event = objectMapper.readTree(raw);
@@ -39,7 +39,7 @@ public class MatchAgentEventConsumer {
     }
 
     @KafkaListener(topics = "${app.kafka.topics.player-ratings:player.ratings.calculated}",
-            groupId = "${app.kafka.agent-events-group:match-service-agent-events}")
+            groupId = "${app.kafka.player-rating-group:match-service-player-ratings}")
     public void consumePlayerRating(String raw) {
         try {
             JsonNode event = objectMapper.readTree(raw);
