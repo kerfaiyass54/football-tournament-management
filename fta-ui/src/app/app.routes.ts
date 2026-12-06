@@ -1,10 +1,12 @@
 import { Routes } from "@angular/router";
 import { authGuard } from "./core/auth/auth.guard";
 import { LoginComponent } from "./features/auth/login.component";
+import { ForbiddenComponent } from "./features/auth/forbidden.component";
 
 export const routes: Routes = [
   { path: "", pathMatch: "full", redirectTo: "login" },
   { path: "login", component: LoginComponent },
+  { path: "forbidden", component: ForbiddenComponent },
   {
     path: "team",
     canActivate: [authGuard],
