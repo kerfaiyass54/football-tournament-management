@@ -6,7 +6,7 @@ import { Operation, OperationRequest, OperationStatus, OperationVerification, Pa
 @Injectable({ providedIn: "root" })
 export class StadiumService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = "http://localhost:8059/stadiums";
+  private readonly baseUrl = "/proxy-stadium/stadiums";
 
   getStadiums(page = 0, size = 100, city = ""): Observable<PageResponse<Stadium>> {
     let params = new HttpParams().set("page", page).set("size", size);
