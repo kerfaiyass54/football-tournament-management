@@ -1,1 +1,11 @@
-<div class="team-page"><section class="page-heading"><div><div class="eyebrow">OFFICIALS REGISTRY / ADMIN</div><h1>Referee <span>management.</span></h1><p class="page-subtitle">Live referee records. The current referee DTO does not expose ratings or match totals.</p></div><span class="subtle-count">{{total}} referees</span></section>@if(error){<p class="admin-error">{{error}}</p>}@if(loading){<p>Loading…</p>}<section class="panel-card"><div class="panel-heading"><h3>Referee directory</h3><button class="admin-btn" (click)="load()">Refresh</button></div><div class="table-wrap"><table class="team-table"><thead><tr><th>NAME</th><th>NATIONALITY</th><th>ORGANIZER</th><th></th></tr></thead><tbody>@for(r of referees;track r.id){<tr><td>{{r.name}}</td><td>{{r.region}}</td><td>Assigned</td><td><button class="admin-btn danger small" (click)="remove(r)">Delete</button></td></tr>}@empty{<tr><td colspan="4">No records.</td></tr>}</tbody></table></div><div class="admin-pagination"><span>Page {{page+1}} / {{totalPages||1}}</span><button class="admin-btn small" [disabled]="page===0" (click)="previous()">Previous</button><button class="admin-btn small" [disabled]="page+1>=totalPages" (click)="next()">Next</button></div></section></div>
+<div class="team-page admin-entity-page">
+  <section class="page-heading">
+    <div><div class="eyebrow"><span class="eyebrow-line"></span> ADMIN / REFEREES</div><h1>Referees<span>.</span></h1><p class="page-subtitle">Referee microservice · officials registry</p></div>
+    <div class="page-heading-actions"><span class="subtle-count">{{ total | number }} referees</span><button class="btn-quiet" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div>
+  </section>
+  @if (error) { <p class="admin-error" role="alert">{{ error }}</p> }
+  <section class="panel-card">
+    <div class="panel-heading"><div><span class="eyebrow">LIVE SERVICE DATA</span><h3>Referees directory</h3></div><span class="health-summary">Page {{ page + 1 }} / {{ totalPages || 1 }}</span></div>
+    <app-paginated-table [columns]="columns" [rows]="referees" [page]="page" [totalPages]="totalPages" [totalElements]="total" [loading]="loading" [showActions]="true" (pageChange)="goToPage($event)" (rowAction)="remove($any($event))" />
+  </section>
+</div>
