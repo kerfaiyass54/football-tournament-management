@@ -267,7 +267,7 @@
     let resultDoc = null;
     if (completed) {
       resultDoc = {
-        _id: resultId, matchId: matchId, tournamentId: tournament.id,
+        _id: resultId, matchId: matchId, tournamentId: tournament._id,
         homeTeamId: homeTeamId, awayTeamId: awayTeamId,
         homeGoals: homeGoals, awayGoals: awayGoals,
         winnerTeamId: homeGoals === awayGoals ? null : (homeGoals > awayGoals ? homeTeamId : awayTeamId)
@@ -303,7 +303,7 @@
         const occurredAt = new Date(matchTime.getTime() + minute * 60000);
         matchEvents.push({
           _id: id("78", eventCounter), sequence: localEventSequence, matchId: matchId,
-          tournamentId: tournament.id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
+          tournamentId: tournament._id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
           teamId: teamId || null, playerId: playerId || null, relatedPlayerId: null,
           type: type, period: minute <= 45 ? "FIRST_HALF" : "SECOND_HALF",
           description: description, refereeId: refereeId, decision: null, minute: minute, addedTime: 0,
@@ -324,7 +324,7 @@
       eventCounter++;
       matchEvents.push({
         _id: id("78", eventCounter), sequence: 1, matchId: matchId,
-        tournamentId: tournament.id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
+        tournamentId: tournament._id, homeTeamId: homeTeamId, awayTeamId: awayTeamId,
         teamId: null, playerId: null, relatedPlayerId: null,
         type: postponed ? "MATCH_POSTPONED" : "MATCH_SCHEDULED", period: "PRE_MATCH",
         description: postponed ? "Fixture postponed pending a revised date" : "Official fixture scheduled",
