@@ -1,5 +1,79 @@
+server:
+  port: ${SERVER_PORT:8080}
 spring:
   config:
     import: optional:configserver:http://localhost:8888
   application:
     name: gateway-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:7080/realms/football-app}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:7080/realms/football-app/protocol/openid-connect/certs}
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: organizer
+              uri: ${ORGANIZER_URL:http://localhost:8084}
+              predicates: [Path=/api/organizer/**]
+              filters: [StripPrefix=2]
+            - id: tournament
+              uri: ${TOURNAMENT_URL:http://localhost:8056}
+              predicates: [Path=/api/tournament/**]
+              filters: [StripPrefix=2]
+            - id: team
+              uri: ${TEAM_URL:http://localhost:8054}
+              predicates: [Path=/api/team/**]
+              filters: [StripPrefix=2]
+            - id: referee
+              uri: ${REFEREE_URL:http://localhost:8100}
+              predicates: [Path=/api/referee/**]
+              filters: [StripPrefix=2]
+            - id: match
+              uri: ${MATCH_URL:http://localhost:8057}
+              predicates: [Path=/api/match/**]
+              filters: [StripPrefix=2]
+            - id: player
+              uri: ${PLAYER_URL:http://localhost:8051}
+              predicates: [Path=/api/player/**]
+              filters: [StripPrefix=2]
+            - id: manager
+              uri: ${MANAGER_URL:http://localhost:8052}
+              predicates: [Path=/api/manager/**]
+              filters: [StripPrefix=2]
+            - id: builder
+              uri: ${BUILDER_URL:http://localhost:8053}
+              predicates: [Path=/api/builder/**]
+              filters: [StripPrefix=2]
+            - id: supporter
+              uri: ${SUPPORTER_URL:http://localhost:8091}
+              predicates: [Path=/api/supporter/**]
+              filters: [StripPrefix=2]
+            - id: ticket
+              uri: ${TICKET_URL:http://localhost:8058}
+              predicates: [Path=/api/ticket/**]
+              filters: [StripPrefix=2]
+            - id: stadium
+              uri: ${STADIUM_URL:http://localhost:8059}
+              predicates: [Path=/api/stadium/**]
+              filters: [StripPrefix=2]
+            - id: training
+              uri: ${TRAINING_URL:http://localhost:8040}
+              predicates: [Path=/api/training/**]
+              filters: [StripPrefix=2]
+            - id: injury
+              uri: ${INJURY_URL:http://localhost:8090}
+              predicates: [Path=/api/injury/**]
+              filters: [StripPrefix=2]
+            - id: user-management
+              uri: ${USER_MANAGEMENT_URL:http://localhost:8110}
+              predicates: [Path=/api/identity/**]
+              filters: [StripPrefix=2]
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    enabled: ${EUREKA_ENABLED:false}
