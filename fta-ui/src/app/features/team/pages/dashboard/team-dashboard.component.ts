@@ -6,16 +6,10 @@ import { forkJoin } from "rxjs";
 import { RevealDirective } from "../../shared/reveal.directive";
 import { TeamScheduleService } from "../../core/team-schedule.service";
 import { TeamDetailsService } from "../../core/team-details.service";
+import { MatchScheduleItem, TeamScheduleResponse } from "../../core/team-schedule.models";
 import {
-  MatchScheduleItem,
-  TeamScheduleResponse,
-} from "../../core/team-schedule.models";
-import {
-  MatchResultSummary,
-  PlayerMatchPerformance,
-  PlayerPerformanceSummary,
-  TeamDetailsResponse,
-  TeamPerformanceStatistics,
+  MatchResultSummary, PlayerMatchPerformance, PlayerPerformanceDetails,
+  PlayerPerformanceSummary, TeamDetailsResponse, TeamPerformanceStatistics,
   TeamSummary,
 } from "../../core/team-details.models";
 
@@ -29,7 +23,6 @@ import {
 export class TeamDashboardComponent implements OnInit {
   private readonly detailsService = inject(TeamDetailsService);
   private readonly scheduleService = inject(TeamScheduleService);
-
   teams: TeamSummary[] = [];
   selectedTeamId = "";
   details: TeamDetailsResponse | null = null;
@@ -43,14 +36,10 @@ export class TeamDashboardComponent implements OnInit {
       next: (page) => {
         this.teams = page.content ?? [];
         this.loadingTeams = false;
-        const firstTeam = this.teams[0];
-        if (firstTeam) this.selectTeam(firstTeam.id);
+        if (this.teams[0]) this.selectTeam(this.teams[0].id);
         else this.error = "No teams are available yet.";
       },
-      error: () => {
-        this.loadingTeams = false;
-        this.error = "Unable to load teams. Check that the Team service is running.";
-      },
+      error: () => { this.loadingTeams = false; this.error = "Unable to load teams. Check that the Team service is running."; },
     });
   }
 
@@ -61,31 +50,20 @@ export class TeamDashboardComponent implements OnInit {
     this.error = "";
     this.details = null;
     this.schedule = null;
-
     const now = new Date();
     const from = this.dateKey(new Date(now.getFullYear(), now.getMonth(), 1));
     const to = this.dateKey(new Date(now.getFullYear(), now.getMonth() + 1, 0));
-
     forkJoin({
       details: this.detailsService.getDetails(teamId),
       schedule: this.scheduleService.getSchedule(teamId, from, to),
     }).subscribe({
-      next: ({ details, schedule }) => {
-        this.details = details;
-        this.schedule = schedule;
-        this.loadingDetails = false;
-      },
-      error: () => {
-        this.loadingDetails = false;
-        this.error = "Unable to load this team's overview. Please check the Team, Match and statistics services.";
-      },
+      next: ({ details, schedule }) => { this.details = details; this.schedule = schedule; this.loadingDetails = false; },
+      error: () => { this.loadingDetails = false; this.error = "Unable to load this team's overview. Please check the Team, Match and statistics services."; },
     });
   }
 
   get team(): TeamSummary | null { return this.details?.team ?? null; }
-  get clubStats() { return this.details?.clubStatistics ?? null; }
   get performance(): TeamPerformanceStatistics | null { return this.details?.performanceStatistics ?? null; }
-
   get winRate(): number {
     const stats = this.performance;
     if (stats?.matchesPlayed) return Math.round(((stats.wins ?? 0) / stats.matchesPlayed) * 100);
@@ -93,41 +71,37 @@ export class TeamDashboardComponent implements OnInit {
     const wins = results.filter((result) => this.resultLabel(result) === "Win").length;
     return results.length ? Math.round((wins / results.length) * 100) : 0;
   }
-
   get goalsFor(): number {
     if (this.performance) return this.performance.goalsFor ?? 0;
     return (this.details?.matchResults ?? []).reduce((total, result) =>
-      total + (result.homeTeamId === this.team?.id ? result.homeGoals : result.awayGoals), 0);
+      total + (result.homeTeamName === this.team?.name ? result.homeGoals : result.awayGoals), 0);
   }
-
   get goalsAgainst(): number {
     if (this.performance) return this.performance.goalsAgainst ?? 0;
     return (this.details?.matchResults ?? []).reduce((total, result) =>
-      total + (result.homeTeamId === this.team?.id ? result.awayGoals : result.homeGoals), 0);
+      total + (result.homeTeamName === this.team?.name ? result.awayGoals : result.homeGoals), 0);
   }
-
-  get recentResults(): MatchResultSummary[] {
-    return [...(this.details?.matchResults ?? [])].slice(0, 8);
-  }
+  get recentResults(): MatchResultSummary[] { return [...(this.details?.matchResults ?? [])].slice(0, 8); }
 
   get playerRows(): PlayerPerformanceSummary[] {
-    return Object.entries(this.details?.playerPerformances ?? {})
-      .map(([playerId, performances]) => {
-        const totals = performances.reduce((acc, item: PlayerMatchPerformance) => ({
-          minutes: acc.minutes + (item.minutesPlayed ?? 0),
-          rating: acc.rating + (item.rating ?? 0),
-          goals: acc.goals + (item.goals ?? 0),
-          assists: acc.assists + (item.assists ?? 0),
-          cards: acc.cards + (item.cards?.length ?? 0),
-        }), { minutes: 0, rating: 0, goals: 0, assists: 0, cards: 0 });
-        const appearances = performances.length;
-        return {
-          playerId, appearances, minutesPlayed: totals.minutes,
-          averageRating: appearances ? totals.rating / appearances : 0,
-          goals: totals.goals, assists: totals.assists, cards: totals.cards,
-        };
-      })
-      .sort((a, b) => b.averageRating - a.averageRating);
+    return (this.details?.playerPerformances ?? []).map((player: PlayerPerformanceDetails) => {
+      const performances = player.performances ?? [];
+      const totals = performances.reduce((acc, item: PlayerMatchPerformance) => ({
+        minutes: acc.minutes + (item.minutesPlayed ?? 0),
+        rating: acc.rating + (item.rating ?? 0),
+        goals: acc.goals + (item.goals ?? 0),
+        assists: acc.assists + (item.assists ?? 0),
+        cards: acc.cards + (item.cards?.length ?? 0),
+      }), { minutes: 0, rating: 0, goals: 0, assists: 0, cards: 0 });
+      const appearances = performances.length;
+      return {
+        playerName: player.playerName,
+        appearances,
+        minutesPlayed: totals.minutes,
+        averageRating: appearances ? totals.rating / appearances : 0,
+        goals: totals.goals, assists: totals.assists, cards: totals.cards,
+      };
+    }).sort((a, b) => b.averageRating - a.averageRating);
   }
 
   get upcomingMatches(): MatchScheduleItem[] {
@@ -137,24 +111,26 @@ export class TeamDashboardComponent implements OnInit {
       .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""))
       .slice(0, 5);
   }
-
   resultLabel(result: MatchResultSummary): string {
-    if (!this.team || !result.winnerTeamId) return "Draw";
-    return result.winnerTeamId === this.team.id ? "Win" : "Loss";
+    if (!this.team || !result.winnerTeamName) return "Draw";
+    return result.winnerTeamName === this.team.name ? "Win" : "Loss";
   }
   resultClass(result: MatchResultSummary): string { return this.resultLabel(result).toLowerCase(); }
   scoreForTeam(result: MatchResultSummary): string {
     if (!this.team) return "—";
-    return result.homeTeamId === this.team.id
+    return result.homeTeamName === this.team.name
       ? `${result.homeGoals} – ${result.awayGoals}`
       : `${result.awayGoals} – ${result.homeGoals}`;
   }
-  opponentId(result: MatchResultSummary): string {
-    if (!this.team) return "Opponent";
-    return result.homeTeamId === this.team.id ? result.awayTeamId : result.homeTeamId;
+  opponentName(result: MatchResultSummary): string {
+    if (!this.team) return "Opponent details unavailable";
+    return result.homeTeamName === this.team.name
+      ? result.awayTeamName || "Opponent details unavailable"
+      : result.homeTeamName || "Opponent details unavailable";
   }
   opponent(match: MatchScheduleItem): string {
-    return match.homeTeamId === this.selectedTeamId ? match.awayTeamId : match.homeTeamId;
+    if (match.homeTeamId === this.selectedTeamId) return match.awayTeamName || "Opponent details unavailable";
+    return match.homeTeamName || "Opponent details unavailable";
   }
   venue(match: MatchScheduleItem): string {
     return match.homeTeamId === this.selectedTeamId ? "Home" : "Away";
