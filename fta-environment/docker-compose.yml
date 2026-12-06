@@ -170,8 +170,8 @@ services:
       MONGODB_DATABASE: football_match_ai
       KAFKA_CONSUMER_ENABLED: "true"
       KAFKA_MAX_PROCESS_ATTEMPTS: 3
-    ports:
-      - "8030:8030"
+    expose:
+      - "8030"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8030/health', timeout=3)"]
       interval: 15s
@@ -204,8 +204,8 @@ services:
       KAFKA_MAX_PROCESS_ATTEMPTS: 3
     volumes:
       - player_rating_models:/models
-    ports:
-      - "8031:8031"
+    expose:
+      - "8031"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8031/health', timeout=3)"]
       interval: 15s
@@ -232,8 +232,8 @@ services:
       MONGODB_DATABASE: football_match_ai
       KAFKA_CONSUMER_ENABLED: "true"
       KAFKA_MAX_PROCESS_ATTEMPTS: 3
-    ports:
-      - "8032:8032"
+    expose:
+      - "8032"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8032/health', timeout=3)"]
       interval: 15s
@@ -255,8 +255,8 @@ services:
       TOURNAMENT_DRAW_RESULT_TOPIC: tournament.draw.completed
       TOURNAMENT_DRAW_DLQ_TOPIC: tournament.draw.dlq
       KAFKA_MAX_PROCESS_ATTEMPTS: 3
-    ports:
-      - "8121:8121"
+    expose:
+      - "8121"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8121/health', timeout=3)"]
       interval: 15s
@@ -277,8 +277,8 @@ services:
       ALLOWED_ORIGINS: ${TOURNAMENT_STATISTICS_ALLOWED_ORIGINS:-http://localhost:4200}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    ports:
-      - "8033:8033"
+    expose:
+      - "8033"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8033/health', timeout=3)"]
       interval: 15s
@@ -293,8 +293,13 @@ services:
       context: ../fta-ai/ai_explainer
     environment:
       ALLOWED_ORIGINS: ${AI_EXPLAINER_ALLOWED_ORIGINS:-http://localhost:4200}
-    ports:
-      - "8021:8021"
+    expose:
+      - "8021"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8021/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - env_network
     restart: unless-stopped
@@ -319,8 +324,8 @@ services:
       ADMIN_BEARER_TOKEN: ${ADMIN_BEARER_TOKEN:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    ports:
-      - "8020:8020"
+    expose:
+      - "8020"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8020/health', timeout=3)"]
       interval: 15s
@@ -410,8 +415,8 @@ services:
       KEYCLOAK_ADMIN_CLIENT_ID: user-management-admin
       KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-change-me}
       EUREKA_ENABLED: "false"
-    ports:
-      - "8110:8110"
+    expose:
+      - "8110"
     networks:
       - env_network
     restart: unless-stopped
@@ -425,6 +430,14 @@ services:
         condition: service_started
       user-management:
         condition: service_started
+      team-statistics-agent:
+        condition: service_healthy
+      tournament-statistics-agent:
+        condition: service_healthy
+      ai-explainer:
+        condition: service_started
+      platform-analytics:
+        condition: service_healthy
     environment:
       SERVER_PORT: 8080
       SPRING_CONFIG_IMPORT: optional:configserver:http://host.docker.internal:8888
@@ -443,10 +456,10 @@ services:
       STADIUM_URL: http://host.docker.internal:8059
       TRAINING_URL: http://host.docker.internal:8040
       INJURY_URL: http://host.docker.internal:8090
-      PLATFORM_ANALYTICS_URL: http://host.docker.internal:8020
-      AI_EXPLAINER_URL: http://host.docker.internal:8021
-      TOURNAMENT_STATISTICS_AGENT_URL: http://host.docker.internal:8033
-      TEAM_STATISTICS_AGENT_URL: http://host.docker.internal:8032
+      PLATFORM_ANALYTICS_URL: http://platform-analytics:8020
+      AI_EXPLAINER_URL: http://ai-explainer:8021
+      TOURNAMENT_STATISTICS_AGENT_URL: http://tournament-statistics-agent:8033
+      TEAM_STATISTICS_AGENT_URL: http://team-statistics-agent:8032
       USER_MANAGEMENT_URL: http://user-management:8110
       EUREKA_ENABLED: "false"
     ports:
