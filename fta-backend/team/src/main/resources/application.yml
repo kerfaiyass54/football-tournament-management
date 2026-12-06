@@ -17,3 +17,4 @@ app:
       match-schedule: match.schedule.events
       training-schedule: training.schedule.events
       player-events: player.events
+      identity-users: identity.user-events
