@@ -521,7 +521,7 @@
   matchDb.participations.createIndex({ matchId: 1 });
   matchDb.participations.createIndex({ playerId: 1 });
   matchDb.match_events.createIndex({ matchId: 1, sequence: 1 });
-  ticketDb.tickets.createIndex({ matchId: 1 }, { unique: true });
+  ticketDb.tickets.createIndex({ matchId: 1 });
   ticketDb.buyings.createIndex({ supporterId: 1, date: -1 });
 
   const teamRows = teamDb.teams.find().toArray();
