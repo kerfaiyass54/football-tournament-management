@@ -18,6 +18,10 @@ export interface PlayerTraining { id:string; date:string; duration:number; exerc
 export interface PlayerTournament { id:string; name:string; type:string; format:string; nbrTeams:number; dateStart:string; dateEnd:string; regulations:string; organizerId:number|null; teamIds:string[]; groupIds:string[]; status:string; }
 export interface PlayerInjury { id:number; dateOfInjury:string; duration:number; type:string; playerId:string; status:string; cureCost:number|null; cureStartedAt:string|null; }
 export interface PlayerPage<T> { content:T[]; totalElements:number; totalPages:number; number:number; size:number; }
+export interface PlayerRosterItem {id:string;name:string;number:number;position:string;nationality:string;status:string;situation:string;ability:number|null;}
+export interface PlayerRosterResponse {players:PlayerRosterItem[];injuriesByPlayer:Record<string,unknown[]>;totalPlayers:number;injuredPlayers:number;availablePlayers:number;unavailableSources:string[];}
+export interface PlayerManagerItem {id?:string;name:string;nationality?:string;status?:string;}
+export interface PlayerManagersResponse {managers:PlayerManagerItem[];unavailableSources:string[];}
 export interface TeamDetails { team:PlayerTeam; clubStatistics:{players:number;managers:number;contracts:number;transfers:number;careers:number}; matchResults:unknown[]; tournaments:unknown[]; playerPerformances:unknown[]; performanceStatistics:unknown; unavailableSources:string[]; }
 
 @Injectable({providedIn:"root"})
@@ -41,6 +45,8 @@ export class PlayerWorkspaceApi {
  signContract(playerId:string,contractId:string):Observable<any>{return this.http.patch(`${this.contractUrl}/${encodeURIComponent(contractId)}/players/${encodeURIComponent(playerId)}/sign`,{});}
  team(teamId:string):Observable<PlayerTeam>{return this.http.get<PlayerTeam>(`${this.teamUrl}/${encodeURIComponent(teamId)}`);}
  teamDetails(teamId:string):Observable<TeamDetails>{return this.http.get<TeamDetails>(`${this.teamUrl}/${encodeURIComponent(teamId)}/details`);}
+ teamRoster(teamId:string):Observable<PlayerRosterResponse>{return this.http.get<PlayerRosterResponse>(`${this.teamUrl}/${encodeURIComponent(teamId)}/roster`);}
+ teamManagers(teamId:string):Observable<PlayerManagersResponse>{return this.http.get<PlayerManagersResponse>(`${this.teamUrl}/${encodeURIComponent(teamId)}/managers`);}
  teams():Observable<PlayerPage<PlayerTeam>>{return this.http.get<PlayerPage<PlayerTeam>>(this.teamUrl,{params:new HttpParams().set("page","0").set("size","100").set("sort","name,asc")});}
  transfers(playerId:string):Observable<PlayerTransfer[]>{return this.http.get<PlayerTransfer[]>(`${this.transfersUrl}/players/${encodeURIComponent(playerId)}`);}
  decideTransfer(transferId:string,playerId:string,accepted:boolean):Observable<unknown>{return this.http.patch(`${this.transfersUrl}/${encodeURIComponent(transferId)}/player-decision`,{playerId,accepted});}
