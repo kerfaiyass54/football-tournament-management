@@ -20,7 +20,7 @@ class InjuryEventPublisherTest {
     void enqueuePersistsTheEventInsteadOfPublishingBeforeCommit() {
         @SuppressWarnings("unchecked")
         KafkaTemplate<String, String> kafkaTemplate = mock(KafkaTemplate.class);
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
         InjuryOutboxRepository outboxRepository = mock(InjuryOutboxRepository.class);
         InjuryEventPublisher publisher = new InjuryEventPublisher(
                 kafkaTemplate, objectMapper, outboxRepository, "player.injuries.events");
