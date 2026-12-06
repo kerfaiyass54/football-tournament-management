@@ -11,11 +11,20 @@
   const upsert = (database, collectionName, documents) => {
     if (!database.getCollectionNames().includes(collectionName)) database.createCollection(collectionName);
     const collection = database.getCollection(collectionName);
+    print("Upserting " + database.getName() + "." + collectionName + " (" + documents.length + " documents)");
     for (let start = 0; start < documents.length; start += 500) {
       const batch = documents.slice(start, start + 500);
-      if (batch.length) collection.bulkWrite(batch.map(document => ({
-        replaceOne: { filter: { _id: document._id }, replacement: document, upsert: true }
-      })), { ordered: true });
+      if (batch.length) {
+        try {
+          collection.bulkWrite(batch.map(document => ({
+            replaceOne: { filter: { _id: document._id }, replacement: document, upsert: true }
+          })), { ordered: true });
+        } catch (error) {
+          print("Bulk upsert failed for " + database.getName() + "." + collectionName + " at offset " + start);
+          print(error.stack || error);
+          throw error;
+        }
+      }
     }
   };
 
