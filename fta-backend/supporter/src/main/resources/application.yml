@@ -3,6 +3,16 @@ spring:
     import: optional:configserver:http://localhost:8888
   application:
     name: supporter-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+app:
+  kafka:
+    topics:
+      identity-users: identity.user-events
 
 services:
   match:
