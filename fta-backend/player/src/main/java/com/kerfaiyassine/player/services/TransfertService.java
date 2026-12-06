@@ -189,6 +189,10 @@ public class TransfertService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Player not found"));
             player.setTeamId(teamId);
             playerRepository.save(player);
+            contractRepository.findByTransferId(transferId).ifPresent(contract -> {
+                contract.setContractStatus(ContractStatus.REMAINING);
+                contractRepository.save(contract);
+            });
             var cachedPlayer = cacheManager.getCache("players");
             if (cachedPlayer != null) cachedPlayer.evict(player.getId());
             var cachedPages = cacheManager.getCache("players_pages");
