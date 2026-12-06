@@ -46,7 +46,8 @@ if [[ -n "${FTA_BOOTSTRAP_ADMIN_PASSWORD:-}" ]]; then
   ADMIN_EMAIL="${FTA_BOOTSTRAP_ADMIN_EMAIL:-platform-admin@example.local}"
   if ! "$KC/kcadm.sh" get users -r football-app -q "username=$ADMIN_USERNAME" --fields username | grep -q "$ADMIN_USERNAME"; then
     "$KC/kcadm.sh" create users -r football-app \
-      -s "username=$ADMIN_USERNAME" -s "email=$ADMIN_EMAIL" -s enabled=true
+      -s "username=$ADMIN_USERNAME" -s "email=$ADMIN_EMAIL" -s enabled=true \
+      -s 'attributes.actorType=["ADMIN"]' -s 'attributes.actorReferenceId=["platform"]'
   fi
   "$KC/kcadm.sh" set-password -r football-app --username "$ADMIN_USERNAME" \
     --new-password "$FTA_BOOTSTRAP_ADMIN_PASSWORD" --temporary
