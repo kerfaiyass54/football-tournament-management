@@ -82,6 +82,7 @@ async def team_snapshot(client: httpx.AsyncClient, team_id: str, standings: dict
 
     played = int(standings.get("wins", 0) or 0) + int(standings.get("draws", 0) or 0) + int(standings.get("losses", 0) or 0)
     return {
+        "teamId": team_id,
         "name": team_result.get("name", "Team unavailable"),
         "city": team_result.get("city"),
         "ranking": standings.get("ranking", team_result.get("ranking")),
@@ -178,6 +179,7 @@ async def tournament_statistics(tournament_id: str) -> dict[str, Any]:
         insights.append(f"{unavailable_team_count} team profile(s) could not be enriched from their owning services.")
 
     return {
+        "tournamentId": tournament_id,
         "name": tournament.get("name"),
         "type": tournament.get("type"),
         "format": tournament.get("format"),

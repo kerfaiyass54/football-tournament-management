@@ -1,0 +1,7 @@
+D:\projects\football-tournament-management\fta-backend\admin\src\main\java\com\kerfaiyassine\admin\AdminApplication.java
+D:\projects\football-tournament-management\fta-backend\admin\src\main\java\com\kerfaiyassine\admin\config\SecurityConfig.java
+D:\projects\football-tournament-management\fta-backend\admin\src\main\java\com\kerfaiyassine\admin\controllers\AdminController.java
+D:\projects\football-tournament-management\fta-backend\admin\src\main\java\com\kerfaiyassine\admin\dtos\CreateAdminUserRequest.java
+D:\projects\football-tournament-management\fta-backend\admin\src\main\java\com\kerfaiyassine\admin\dtos\UpdateUserRolesRequest.java
+D:\projects\football-tournament-management\fta-backend\admin\src\main\java\com\kerfaiyassine\admin\services\AdminPlatformService.java
+D:\projects\football-tournament-management\fta-backend\admin\src\main\java\com\kerfaiyassine\admin\services\KeycloakAdminService.java

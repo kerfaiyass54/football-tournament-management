@@ -42,7 +42,7 @@ public class TeamScheduleService {
     private String trainServiceUrl;
     @Value("${services.stadium.base-url:http://localhost:8059}")
     private String stadiumServiceUrl;
-    @Value("${services.referee.base-url:http://localhost:8055}")
+    @Value("${services.referee.base-url:http://localhost:8100}")
     private String refereeServiceUrl;
 
     public TeamScheduleResponse getSchedule(String teamId, LocalDate from, LocalDate to) {

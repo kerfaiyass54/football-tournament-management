@@ -13,11 +13,11 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
 services:
   tournament-statistics:
-    url: ${TOURNAMENT_STATISTICS_URL:http://localhost:8120}
+    url: ${TOURNAMENT_STATISTICS_URL:http://localhost:8033}
   team:
     url: ${TEAM_SERVICE_URL:http://localhost:8054}
   referee:
-    url: ${REFEREE_SERVICE_URL:http://localhost:8058}
+    url: ${REFEREE_SERVICE_URL:http://localhost:8100}
 app:
   draw-agent:
     enabled: true

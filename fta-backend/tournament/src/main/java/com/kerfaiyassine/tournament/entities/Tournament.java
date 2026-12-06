@@ -1,14 +1,15 @@
 package com.kerfaiyassine.tournament.entities;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 import java.time.LocalDate;
 import java.util.*;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 @Document(collection="tournaments")
 public class Tournament {
- @Id private String id;
+ @MongoId(FieldType.STRING) private String id;
  @NotBlank @Size(max=120) private String name;
  @NotBlank @Size(max=50) private String type;
  @NotNull private TournamentFormat format;

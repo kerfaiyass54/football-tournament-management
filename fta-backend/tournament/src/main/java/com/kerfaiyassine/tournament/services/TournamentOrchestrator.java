@@ -29,7 +29,7 @@ public class TournamentOrchestrator {
     @Value("${services.match.url:http://localhost:8057}")
     private String matchUrl;
 
-    @Value("${services.referee.url:http://localhost:8058}")
+    @Value("${services.referee.url:http://localhost:8100}")
     private String refereeUrl;
 
     @Value("${services.team.url:http://localhost:8054}")

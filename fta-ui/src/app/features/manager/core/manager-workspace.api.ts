@@ -1,8 +1,8 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
-export interface ManagerDetailsResponse { id: string; name: string; yearOfBirth: number; nationality: string; status: string; careerStatus: string; teamNames: string[]; }
-export interface ManagerTeamWorkspace { teamId: string; teamName: string; city: string; players: { id: string; name: string; number: number; position: string; age: number; nationality: string; situation: string; ability: number }[]; }
+export interface ManagerDetailsResponse { id: string; name: string; yearOfBirth: number | null; nationality: string; status: string; careerStatus: string; teamNames: string[]; }
+export interface ManagerTeamWorkspace { teamId: string; teamName: string; city: string; players: { id: string; name: string; number: number | null; position: string; age: number | null; nationality: string; situation: string; ability: number | null }[]; }
 export interface TeamLineupResponse { teamId: string; teamName: string; matchId: string; formation: string; startingPlayers: { id: string; name: string; number: number; position: string }[]; benchPlayers: { id: string; name: string; number: number; position: string }[]; updatedAt: string; }
 @Injectable({ providedIn: "root" })
 export class ManagerWorkspaceApi {

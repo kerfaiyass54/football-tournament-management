@@ -1,6 +1,8 @@
+import asyncio
 from datetime import date
 from decimal import Decimal
 
+import main
 from main import _amount, _count, classify_tournament
 
 
@@ -29,3 +31,41 @@ def test_count_supports_numbers_and_collections():
 def test_amount_normalizes_currency_and_separators():
     assert _amount("€1,250.50") == Decimal("1250.50")
     assert _amount(None) == Decimal("0")
+
+
+def test_tournament_statistics_includes_entity_ids(monkeypatch):
+    class FakeClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+    async def fake_get_json(_client, url):
+        if url.endswith("/tournaments/tournament-1"):
+            return {
+                "id": "tournament-1",
+                "name": "Test Cup",
+                "type": "CUP",
+                "format": "GROUPS",
+                "status": "PUBLISHED",
+                "dateStart": "2030-06-01",
+                "dateEnd": "2030-06-20",
+                "nbrTeams": 2,
+                "teamIds": ["team-1"],
+            }
+        if url.endswith("/tournaments/tournament-1/standings"):
+            return []
+        if url.endswith("/team/team-1"):
+            return {"id": "team-1", "name": "Test FC", "budget": "1000"}
+        if url.endswith("/team/team-1/statistics"):
+            return {"players": 1, "managers": 0, "contracts": 0}
+        raise AssertionError(f"Unexpected service request: {url}")
+
+    monkeypatch.setattr(main.httpx, "AsyncClient", lambda **_kwargs: FakeClient())
+    monkeypatch.setattr(main, "get_json", fake_get_json)
+
+    result = asyncio.run(main.tournament_statistics("tournament-1"))
+
+    assert result["tournamentId"] == "tournament-1"
+    assert result["teams"][0]["teamId"] == "team-1"

@@ -13,7 +13,7 @@ export interface TeamPage<T> {
 export interface ManagerSummary {
   id: string;
   name: string;
-  yearOfBirth: number;
+  yearOfBirth: number | null;
   status: string;
   nationality: string;
 }

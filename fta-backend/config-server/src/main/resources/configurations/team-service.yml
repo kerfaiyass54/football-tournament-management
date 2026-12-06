@@ -23,5 +23,9 @@ services:
     base-url: ${STADIUM_SERVICE_URL:http://localhost:8059}
   tournament:
     url: ${TOURNAMENT_SERVICE_URL:http://localhost:8056}
+  referee:
+    base-url: ${REFEREE_SERVICE_URL:http://localhost:8100}
+  organizer:
+    url: ${ORGANIZER_SERVICE_URL:http://localhost:8084}
   team-statistics:
-    url: ${TEAM_STATISTICS_URL:http://localhost:8113}
+    url: ${TEAM_STATISTICS_URL:http://localhost:8032}

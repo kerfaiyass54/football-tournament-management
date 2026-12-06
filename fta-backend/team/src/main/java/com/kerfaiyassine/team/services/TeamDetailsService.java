@@ -24,12 +24,12 @@ public class TeamDetailsService {
     private final ObjectMapper objectMapper;
     @Value("\u0024{services.match.url:http://localhost:8057}") private String matchServiceUrl;
     @Value("\u0024{services.tournament.url:http://localhost:8056}") private String tournamentServiceUrl;
-    @Value("\u0024{services.team-statistics.url:http://localhost:8113}") private String teamStatisticsUrl;
+    @Value("\u0024{services.team-statistics.url:http://localhost:8032}") private String teamStatisticsUrl;
     @Value("\u0024{services.player.url:http://localhost:8051}") private String playerServiceUrl;
     @Value("\u0024{services.manager.url:http://localhost:8052}") private String managerServiceUrl;
     @Value("\u0024{services.stadium.url:http://localhost:8059}") private String stadiumServiceUrl;
     @Value("\u0024{services.team.url:http://localhost:8054}") private String teamServiceUrl;
-    @Value("\u0024{services.organizer.url:http://localhost:8053}") private String organizerServiceUrl;
+    @Value("\u0024{services.organizer.url:http://localhost:8084}") private String organizerServiceUrl;
 
     public TeamDetailsResponse getDetails(String teamId) {
         TeamDTO team = teamService.get(teamId);

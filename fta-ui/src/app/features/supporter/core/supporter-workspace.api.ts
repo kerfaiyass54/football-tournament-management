@@ -1,7 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable, switchMap } from "rxjs";
-export interface SupporterDetailsResponse { id: string; name: string; age: number; nationality: string; locationId: string | null; locationName: string; locationStreet: string; locationNumber: number | null; continent: string; }
+export interface SupporterDetailsResponse { id: string; name: string; age: number | null; nationality: string; locationId: string | null; locationName: string; locationStreet: string; locationNumber: number | null; continent: string; }
 export interface SupporterLocation { id: string; city: string; street: string; number: number; continent: string; }
 export interface SupporterMatchRecord { id: string; homeTeamName: string; awayTeamName: string; tournamentName: string; venueName: string; date: string; time: string; status: string; }
 export interface SupporterTournamentRecord { id: string; name: string; format: string; status: string; dateStart: string; dateEnd: string; teamCount: number; organizerName: string; }

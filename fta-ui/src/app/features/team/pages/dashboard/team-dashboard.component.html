@@ -26,12 +26,12 @@
         <div>
           <span class="eyebrow">OFFICIAL CLUB PROFILE</span>
           <h2>{{ data.team.name }}</h2>
-          <p><i class="bi bi-geo-alt"></i> {{ data.team.city }} <span>·</span> Founded {{ data.team.establishYear }}</p>
+          <p><i class="bi bi-geo-alt"></i> {{ data.team.city }} <span>·</span> Founded {{ data.team.establishYear ?? "—" }}</p>
         </div>
       </div>
       <div class="club-meta">
         <span class="status-chip">{{ label(data.team.status) }}</span>
-        <div><small>LEAGUE RANK</small><strong>#{{ data.team.ranking }}</strong></div>
+        <div><small>LEAGUE RANK</small><strong>#{{ data.team.ranking ?? "—" }}</strong></div>
         <div><small>REGISTERED</small><strong>{{ data.team.creationDate | date:"MMM yyyy" }}</strong></div>
       </div>
     </section>

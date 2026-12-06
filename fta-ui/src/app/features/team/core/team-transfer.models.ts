@@ -15,7 +15,7 @@ export interface PlayerCandidate {
   name: string;
   nationality: string;
   position: string;
-  ability: number;
+  ability: number | null;
   marketValue: number;
   teamId?: string | null;
   number?: number;

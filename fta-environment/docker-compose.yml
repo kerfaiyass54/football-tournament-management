@@ -130,11 +130,12 @@ services:
       kafka:
         condition: service_healthy
     entrypoint: ["/bin/bash", "-c"]
-    command: |
-      set -e
-      for topic in match.events.raw match.events.enriched match.events.raw.dlq player.rating.dlq team.statistics.dlq match.participations.recorded player.ratings.calculated match.statistics.calculated match.result.recorded match.schedule.events player.events player.injuries.events training.schedule.events match.participations.recorded.dlq tournament.draw.requests tournament.draw.completed tournament.draw.dlq; do
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic "$topic" --partitions 3 --replication-factor 1
-      done
+    command:
+      - |
+        set -e
+        for topic in match.events.raw match.events.enriched match.events.raw.dlq player.rating.dlq team.statistics.dlq match.participations.recorded player.ratings.calculated match.statistics.calculated match.result.recorded match.schedule.events player.events player.injuries.events training.schedule.events match.participations.recorded.dlq tournament.draw.requests tournament.draw.completed tournament.draw.dlq; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --create --if-not-exists --topic "$$topic" --partitions 3 --replication-factor 1
+        done
     networks:
       - env_network
     restart: "no"

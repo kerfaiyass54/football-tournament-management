@@ -1,12 +1,13 @@
 package com.kerfaiyassine.tournament.entities;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 @Document(collection="group_inclusions")
 public class GroupInclude {
- @Id private String id;
+ @MongoId(FieldType.STRING) private String id;
  @Builder.Default @NotNull @Min(0) private Integer points=0;
  @NotNull @Min(1) private Integer ranking;
  @Builder.Default private Integer goalsFor=0;

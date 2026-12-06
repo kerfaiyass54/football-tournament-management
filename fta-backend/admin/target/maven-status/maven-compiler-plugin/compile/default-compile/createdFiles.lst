@@ -1,0 +1,7 @@
+com\kerfaiyassine\admin\config\SecurityConfig.class
+com\kerfaiyassine\admin\dtos\CreateAdminUserRequest.class
+com\kerfaiyassine\admin\dtos\UpdateUserRolesRequest.class
+com\kerfaiyassine\admin\services\AdminPlatformService.class
+com\kerfaiyassine\admin\services\KeycloakAdminService.class
+com\kerfaiyassine\admin\AdminApplication.class
+com\kerfaiyassine\admin\controllers\AdminController.class

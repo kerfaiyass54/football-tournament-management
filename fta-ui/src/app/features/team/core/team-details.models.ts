@@ -3,13 +3,13 @@ export interface TeamSummary {
   id: string;
   name: string;
   city: string;
-  ranking: number;
+  ranking: number | null;
   creationDate: string;
   color1: string;
   color2: string;
   status: string;
-  establishYear: number;
-  budget: number;
+  establishYear: number | null;
+  budget: number | null;
   stadiumName: string | null;
   playerNames: string[];
   managerNames: string[];

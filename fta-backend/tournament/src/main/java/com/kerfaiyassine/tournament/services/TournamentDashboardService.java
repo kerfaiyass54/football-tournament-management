@@ -23,7 +23,7 @@ public class TournamentDashboardService {
     private final RestClient.Builder restClientBuilder;
     private final ObjectMapper objectMapper;
 
-    @Value("${services.tournament-statistics.url:http://localhost:8120}")
+    @Value("${services.tournament-statistics.url:http://localhost:8033}")
     private String statisticsAgentUrl;
 
     public TournamentDashboardResponse getDashboard() {

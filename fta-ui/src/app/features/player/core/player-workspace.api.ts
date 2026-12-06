@@ -5,11 +5,11 @@ import { PlayerTransferRecord } from "./player-transfer.models";
 
 export interface PlayerDetailsResponse {
   id: string; name: string; number: number; age: number; nationality: string;
-  position: string; ability: number; situation: string; marketValue: number;
+  position: string; ability: number | null; situation: string; marketValue: number;
   height: number; weight: number; status: string; teamName: string;
 }
 export interface PlayerTimelineEntry { id: string; kind: string; date: string; time: string; title: string; subtitle: string; status: string; }
-export interface PlayerCareerResponse { playerName: string; teamName: string; statistics: PlayerStatisticsResponse; matches: { id: string; date: string; time: string; opponentName: string; tournamentName: string; minutesPlayed: number; rating: number; goals: number; assists: number }[]; }
+export interface PlayerCareerResponse { playerName: string; teamName: string; statistics: PlayerStatisticsResponse; matches: { id: string; date: string; time: string; opponentName: string; tournamentName: string; minutesPlayed: number | null; rating: number | null; goals: number | null; assists: number | null }[]; }
 export interface PlayerStatisticsResponse {
   appearances: number; goals: number; assists: number; minutesPlayed: number; averageRating: number;
 }

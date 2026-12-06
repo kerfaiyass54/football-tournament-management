@@ -2,7 +2,7 @@ export interface TournamentTeamStatistics {
   teamId: string;
   name: string;
   city?: string;
-  ranking?: number;
+  ranking?: number | null;
   points: number;
   played: number;
   wins: number;
@@ -15,6 +15,7 @@ export interface TournamentTeamStatistics {
   contracts: number;
   budget: string;
   stadiumId?: string;
+  stadiumName?: string;
 }
 
 export interface TournamentDashboardItem {
