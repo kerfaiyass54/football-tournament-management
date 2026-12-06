@@ -3111,3 +3111,92 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* High-specificity alignment for actor shells with legacy per-feature colors. */
+.admin-app { --lime:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+.team-app { --lime:#b8f56a; --team-lime:#b8f56a; --team-mint:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+.player-app { --lime:#b8f56a; --player-lime:#b8f56a; --player-mint:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+.supporter-shell { --lime:#b8f56a; --fta-teal:#b8f56a; --fta-cyan:#d9ff91; }
+
+.admin-app .admin-topbar,
+.team-app .team-topbar,
+.player-app .player-topbar,
+.supporter-shell .supporter-topbar {
+  border-color: rgba(230,242,235,.09);
+  background: rgba(9,15,18,.86);
+}
+
+.admin-app .admin-sidebar,
+.team-app .team-sidebar,
+.player-app .player-sidebar,
+.supporter-shell .supporter-sidebar {
+  border-color: rgba(230,242,235,.08);
+  background: rgba(12,20,22,.86);
+}
+
+.admin-app .admin-nav a.active,
+.team-app .team-nav a.active,
+.player-app .player-sidebar nav a.active,
+.supporter-shell .supporter-sidebar nav a.active {
+  border-color: rgba(184,245,106,.2);
+  background: linear-gradient(90deg,rgba(184,245,106,.13),rgba(184,245,106,.025));
+  color: #dfff9b;
+  box-shadow: inset 3px 0 #b8f56a;
+}
+
+.admin-app .admin-nav a:hover,
+.team-app .team-nav a:hover,
+.player-app .player-sidebar nav a:hover,
+.supporter-shell .supporter-sidebar nav a:hover {
+  border-color: rgba(184,245,106,.13);
+  background: rgba(184,245,106,.055);
+  color: #f4f8ef;
+}
+
+.admin-app .brand-mark,
+.team-app .brand-mark,
+.player-app .player-mark,
+.supporter-shell .supporter-mark {
+  background: linear-gradient(145deg,#dcff8a,#83d34f);
+  color: #14200d;
+  box-shadow: 0 8px 26px rgba(184,245,106,.2);
+}
+
+.admin-app main :is(.stat-card,.panel-card,.admin-card,.admin-panel,.admin-stat-card),
+.team-app main :is(.stat-card,.panel-card,.metric-card,.glass-panel,.data-card,.entity-card),
+.player-app main :is(.manager-stat,.manager-card,.player-card,.stat-card,.panel-card),
+.supporter-shell main :is(.supporter-stat,.supporter-card,.stat-card,.panel-card,.entity-card) {
+  border-color: rgba(230,242,235,.09);
+  background: linear-gradient(145deg,rgba(25,38,37,.96),rgba(15,24,26,.98));
+}
+
+.admin-app main :is(.stat-card,.panel-card,.admin-card,.admin-panel,.admin-stat-card):hover,
+.team-app main :is(.stat-card,.panel-card,.metric-card,.glass-panel,.data-card,.entity-card):hover,
+.player-app main :is(.manager-stat,.manager-card,.player-card,.stat-card,.panel-card):hover,
+.supporter-shell main :is(.supporter-stat,.supporter-card,.stat-card,.panel-card,.entity-card):hover {
+  border-color: rgba(184,245,106,.26);
+  box-shadow: 0 22px 52px rgba(0,0,0,.27),0 0 24px rgba(184,245,106,.035);
+}
+
+.admin-app main :is(.eyebrow,.page-eyebrow,.section-kicker),
+.team-app main :is(.eyebrow,.page-eyebrow,.section-kicker),
+.player-app main :is(.manager-eyebrow,.eyebrow,.section-kicker),
+.supporter-shell main :is(.eyebrow,.page-eyebrow,.section-kicker) {
+  color: #c9ef91;
+}
+
+.admin-app main :is(button,.btn,.btn-accent,.primary-action),
+.team-app main :is(button,.btn,.btn-accent,.primary-action),
+.player-app main :is(button,.btn,.manager-btn.primary,.primary-action),
+.supporter-shell main :is(button,.btn,.supporter-btn.primary,.primary-action) {
+  font-family: "Manrope", sans-serif;
+}
+
+.admin-app main :is(input,select,textarea,.form-control,.form-select):focus,
+.team-app main :is(input,select,textarea,.form-control,.form-select):focus,
+.player-app main :is(input,select,textarea,.form-control,.form-select):focus,
+.supporter-shell main :is(input,select,textarea,.form-control,.form-select):focus {
+  border-color: rgba(184,245,106,.65);
+  box-shadow: 0 0 0 4px rgba(184,245,106,.1);
+}
