@@ -195,6 +195,10 @@ public class TransfertService {
             if (cachedNationality != null) cachedNationality.clear();
             transfer.setStatus(TransfertStatus.COMPLETED);
         } else {
+            contractRepository.findByTransferId(transferId).ifPresent(contract -> {
+                contract.setContractStatus(ContractStatus.TERMINATED);
+                contractRepository.save(contract);
+            });
             transfer.setStatus(TransfertStatus.CANCELLED);
         }
         return transfertRepository.save(transfer);
