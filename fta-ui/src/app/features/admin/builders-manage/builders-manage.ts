@@ -22,6 +22,10 @@ export class BuildersManage implements OnInit {
   ];
   private readonly api = inject(AdminWorkspaceApi);
   builders: any[] = [];
+  structureCount: number | null = null;
+  turfCount: number | null = null;
+  yearRange: { minYear: number; maxYear: number } | null = null;
+  commonNationality = "";
   loading = false;
   saving = false;
   error = "";
@@ -32,7 +36,13 @@ export class BuildersManage implements OnInit {
   editingId: number | null = null;
   editorValue: Record<string, unknown> = {name:"",nationality:"",expertise:"STRUCTURE",yearEstablished:new Date().getFullYear(),price:1};
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.load(); this.loadStats(); }
+  loadStats(): void {
+    this.api.builderExpertiseStats("STRUCTURE").subscribe({ next: (stats) => this.structureCount = stats.numberOfBuilders, error: () => this.structureCount = null });
+    this.api.builderExpertiseStats("TURF").subscribe({ next: (stats) => this.turfCount = stats.numberOfBuilders, error: () => this.turfCount = null });
+    this.api.builderAgeRange().subscribe({ next: (range) => this.yearRange = range, error: () => this.yearRange = null });
+    this.api.mostCommonBuilderNationality().subscribe({ next: (nationality) => this.commonNationality = nationality, error: () => this.commonNationality = "" });
+  }
   load(): void {
     this.loading = true;
     this.error = "";
