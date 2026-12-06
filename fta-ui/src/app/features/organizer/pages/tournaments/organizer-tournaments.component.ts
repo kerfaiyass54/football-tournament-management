@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from "@angular/core";
+import { forkJoin } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { OrganizerDialogComponent } from "../../shared/organizer-dialog.component";
@@ -45,6 +46,10 @@ export class OrganizerTournamentsComponent implements OnInit {
   statisticsLoading = false;
   statisticsError = "";
   formStep = 1;
+  selectedTournamentDetails: any = null;
+  selectedTournamentFixtures: any[] = [];
+  detailLoading = false;
+  detailError = "";
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
@@ -122,6 +127,19 @@ export class OrganizerTournamentsComponent implements OnInit {
   }
 
   previousFormStep(): void { this.formStep = Math.max(1, this.formStep - 1); }
+
+  viewTournament(tournament: OrganizerTournament): void {
+    this.detailLoading = true;
+    this.detailError = "";
+    this.selectedTournamentDetails = null;
+    this.selectedTournamentFixtures = [];
+    forkJoin({ details: this.api.tournament(tournament.id), fixtures: this.api.fixtures(tournament.id) }).subscribe({
+      next: ({ details, fixtures }) => { this.selectedTournamentDetails = details; this.selectedTournamentFixtures = fixtures as any[]; this.detailLoading = false; },
+      error: () => { this.detailLoading = false; this.detailError = "Tournament details or fixtures could not be loaded from their services."; },
+    });
+  }
+
+  closeTournamentDetails(): void { this.selectedTournamentDetails = null; this.selectedTournamentFixtures = []; this.detailError = ""; }
 
   save(): void {
     if (!this.organizerId || !this.draft.name.trim() || this.saving) return;
