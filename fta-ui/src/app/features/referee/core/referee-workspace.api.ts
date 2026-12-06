@@ -1,6 +1,7 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
+import { API_CONFIG } from "../../../shared/config/api.config";
 
 export interface RefereeMatchDetails {
   id: string;
@@ -38,8 +39,8 @@ export interface RefereeEventRequest {
 @Injectable({ providedIn: "root" })
 export class RefereeWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly matchUrl = "/proxy-match";
-  private readonly refereeUrl = "/proxy-referee/referee";
+  private readonly matchUrl = API_CONFIG.services.match;
+  private readonly refereeUrl = API_CONFIG.services.referee;
 
   assignedMatches(refereeId: string): Observable<RefereeMatchDetails[]> {
     return this.http.get<RefereeMatchDetails[]>(
