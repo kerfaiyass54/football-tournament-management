@@ -4,7 +4,7 @@
   @if (successMessage) { <p class="alert success"><i class="bi bi-check-circle"></i>{{ successMessage }}<button type="button" (click)="successMessage = ''" aria-label="Dismiss"><i class="bi bi-x"></i></button></p> }
   @if (showStadiumForm) { <app-stadium-form [stadium]="editingStadium" (saved)="onStadiumSaved($event)" (cancelled)="showStadiumForm = false"></app-stadium-form> }
   <section class="stats-grid">
-    <article class="stat-card"><span class="stat-icon lime"><i class="bi bi-building"></i></span><small>REGISTERED STADIUMS</small><strong>{{ stadiums.length }}</strong></article>
+    <article class="stat-card"><span class="stat-icon lime"><i class="bi bi-building"></i></span><small>REGISTERED STADIUMS</small><strong>{{ linkedIds.size }}</strong></article>
     <article class="stat-card"><span class="stat-icon cyan"><i class="bi bi-people"></i></span><small>TEAM ASSIGNMENTS</small><strong>{{ assignedCount }}</strong></article>
     <article class="stat-card"><span class="stat-icon violet"><i class="bi bi-person-arms-up"></i></span><small>TOTAL CAPACITY</small><strong>{{ totalCapacity | number }}</strong></article>
     <article class="stat-card"><span class="stat-icon orange"><i class="bi bi-clipboard2-pulse"></i></span><small>SELECTED ACTIVE OPS</small><strong>{{ activeOperations }}</strong></article>
@@ -17,9 +17,9 @@
       @else { <div class="table-wrap"><table class="team-table"><thead><tr><th>STADIUM</th><th>CITY</th><th>CAPACITY</th><th>ASSIGNMENT</th><th>ACTIONS</th></tr></thead><tbody>
         @for (stadium of filteredStadiums; track stadium.id) {
           <tr [class.selected-row]="selectedStadium?.id === stadium.id" (click)="selectStadium(stadium)">
-            <td><div class="table-person"><span class="table-avatar"><i class="bi bi-building"></i></span><div><b>{{ stadium.name }}</b><small>{{ stadium.id }}</small></div></div></td><td>{{ stadium.city }}</td><td>{{ stadium.capacity | number }}</td>
-            <td><span class="assignment-pill" [class.assigned]="stadium.teamId">{{ stadium.teamId ? "Assigned" : "Unassigned" }}</span></td>
-            <td><div class="row-actions"><button type="button" (click)="$event.stopPropagation(); openEditForm(stadium)" aria-label="Edit stadium"><i class="bi bi-pencil"></i></button><button type="button" (click)="$event.stopPropagation(); requestDelete(stadium)" aria-label="Delete stadium"><i class="bi bi-trash3"></i></button></div>
+            <td><div class="table-person"><span class="table-avatar"><i class="bi bi-building"></i></span><div><b>{{ stadium.name }}</b><small>{{ stadium.city }}</small></div></div></td><td>{{ stadium.city }}</td><td>{{ stadium.capacity | number }}</td>
+            <td><span class="assignment-pill" [class.assigned]="isLinked(stadium)">{{ isLinked(stadium) ? "Linked to builder" : "Available" }}</span></td>
+            <td><div class="row-actions"><button type="button" (click)="$event.stopPropagation(); toggleLink(stadium)" [disabled]="pendingLinkId===stadium.id">{{pendingLinkId===stadium.id ? "Saving…" : isLinked(stadium) ? "Unlink" : "Link"}}</button><button type="button" (click)="$event.stopPropagation(); openEditForm(stadium)" aria-label="Edit stadium"><i class="bi bi-pencil"></i></button><button type="button" (click)="$event.stopPropagation(); requestDelete(stadium)" aria-label="Delete stadium"><i class="bi bi-trash3"></i></button></div>
               @if (deletePendingId === stadium.id) { <div class="delete-confirm" (click)="$event.stopPropagation()"><small>Delete this stadium?</small><button type="button" (click)="deleteStadium(stadium)">Confirm</button><button type="button" (click)="cancelDelete()">Cancel</button></div> }
             </td>
           </tr>
@@ -34,7 +34,7 @@
           <section class="verification-card" [class.ready]="check.readyForUse" [class.not-ready]="!check.readyForUse">
             <div class="verification-top"><span><i [class]="check.readyForUse ? 'bi bi-check-circle-fill' : 'bi bi-exclamation-triangle-fill'"></i> BACKEND VERIFICATION</span><strong>{{ check.readyForUse ? "READY" : "REVIEW" }}</strong></div><p>{{ check.message }}</p>
             <div class="verification-metrics"><span>{{ check.totalOperations }} total</span><span>{{ check.planned }} planned</span><span>{{ check.inProgress }} active</span><span>{{ check.completed }} completed</span></div>
-            @if (check.overlappingOperationIds.length) { <small class="conflict-note">Conflicting operations: {{ check.overlappingOperationIds.join(", ") }}</small> }
+            @if (check.overlappingOperationIds.length) { <small class="conflict-note">{{ check.overlappingOperationIds.length }} overlapping operations require review</small> }
           </section>
         }
         @if (showOperationForm) { <app-operation-form [stadiumId]="stadium.id" (saved)="onOperationSaved()" (cancelled)="showOperationForm = false"></app-operation-form> }
@@ -44,7 +44,7 @@
           @for (operation of operations; track operation.id) {
             <article class="operation-card"><div class="operation-top"><span class="operation-type">{{ statusLabel(operation.type) }}</span><span class="status-pill" [class]="operation.status.toLowerCase()">{{ statusLabel(operation.status) }}</span></div>
               <h4>{{ operation.name }}</h4><p>{{ operation.description || "No additional description" }}</p><div class="operation-time"><i class="bi bi-clock"></i>{{ operation.startTime | date:"medium" }} — {{ operation.endTime | date:"shortTime" }}</div>
-              @if (nextStatus(operation); as next) { <div class="operation-actions"><button type="button" (click)="changeStatus(operation, next)">{{ next === "IN_PROGRESS" ? "Start operation" : "Mark completed" }}</button><button type="button" class="cancel-operation" (click)="changeStatus(operation, 'CANCELLED')">Cancel</button></div> }
+              @if (nextStatus(operation); as next) { <div class="operation-actions"><button type="button" (click)="changeStatus(operation, next)">{{ next === "IN_PROGRESS" ? "Start operation" : "Mark completed" }}</button><button type="button" class="cancel-operation" (click)="changeStatus(operation, 'CANCELLED')">{{operation.status === "PLANNED" ? "Refuse operation" : "Cancel operation"}}</button></div> }
             </article>
           } @empty { <div class="empty-state"><i class="bi bi-clipboard2-check"></i><strong>No operations yet</strong><small>Create a work order for this stadium.</small></div> }
         </div> }

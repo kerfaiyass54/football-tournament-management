@@ -1,6 +1,7 @@
 package com.kerfaiyassine.player.controllers;
 
 import com.kerfaiyassine.player.dtos.TransfertCreateRequest;
+import com.kerfaiyassine.player.dtos.PlayerTransferResponse;
 import com.kerfaiyassine.player.dtos.TeamTransferDecisionRequest;
 import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.entities.Transfert;
@@ -36,8 +37,8 @@ public class TransfertController {
     }
 
     @GetMapping("/players/{playerId}")
-    public List<Transfert> findByPlayer(@PathVariable String playerId) {
-        return transfertService.findForPlayer(playerId);
+    public List<PlayerTransferResponse> findByPlayer(@PathVariable String playerId) {
+        return transfertService.findPlayerOfferDetails(playerId);
     }
 
     @GetMapping("/teams/{teamId}")

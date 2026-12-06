@@ -180,8 +180,8 @@ export class TeamScheduleComponent implements OnInit {
   }
   opponent(match: MatchScheduleItem): string {
     return match.homeTeamId === this.selectedTeamId
-      ? match.awayTeamId
-      : match.homeTeamId;
+      ? (match.awayTeamName || "Opponent details unavailable")
+      : (match.homeTeamName || "Opponent details unavailable");
   }
   matchTitle(match: MatchScheduleItem): string {
     return match.homeTeamId === this.selectedTeamId
