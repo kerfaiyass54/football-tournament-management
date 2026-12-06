@@ -11,10 +11,10 @@ export interface FixtureGenerationRequest {
 @Injectable({ providedIn: "root" })
 export class OrganizerWorkspaceApi {
   private readonly http = inject(HttpClient);
-  private readonly tournamentUrl = "http://localhost:8056/tournaments";
-  private readonly matchUrl = "http://localhost:8057/matches";
-  private readonly participationUrl = "http://localhost:8057/participations";
-  private readonly teamUrl = "http://localhost:8054/team";
+  private readonly tournamentUrl = "/proxy-tournament/tournaments";
+  private readonly matchUrl = "/proxy-match/matches";
+  private readonly participationUrl = "/proxy-match/participations";
+  private readonly teamUrl = "/proxy-team/team";
 
   tournaments(): Observable<unknown[]> {
     return this.http.get<unknown[]>(this.tournamentUrl);
@@ -26,10 +26,10 @@ export class OrganizerWorkspaceApi {
     return this.http.patch(`${this.tournamentUrl}/${encodeURIComponent(id)}/cancel`, {});
   }
   stadiums(): Observable<any> {
-    return this.http.get("http://localhost:8059/stadiums", { params: { page: 0, size: 100 } });
+    return this.http.get("/proxy-stadium/stadiums", { params: { page: 0, size: 100 } });
   }
   referees(): Observable<any> {
-    return this.http.get("http://localhost:8100/referee", { params: { page: 0, size: 100 } });
+    return this.http.get("/proxy-referee/referee", { params: { page: 0, size: 100 } });
   }
   tournament(id: string): Observable<unknown> {
     return this.http.get<unknown>(`${this.tournamentUrl}/${encodeURIComponent(id)}`);
