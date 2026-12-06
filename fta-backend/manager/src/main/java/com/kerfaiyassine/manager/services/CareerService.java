@@ -109,9 +109,16 @@ public class CareerService {
             if (manager.getTeamIds() == null) manager.setTeamIds(new ArrayList<>());
             if (!manager.getTeamIds().contains(career.getTeamId())) manager.getTeamIds().add(career.getTeamId());
         } else if (status == CareerStatus.FINISHED) {
-            callTeamService("DELETE", "/team/{teamId}/managers/{managerId}",
-                    career.getTeamId(), null, managerId);
-            if (manager.getTeamIds() != null) manager.getTeamIds().remove(career.getTeamId());
+            boolean anotherActiveCareerForTeam = careerRepository.findByManagerIdOrderByYearStartDesc(managerId)
+                    .stream()
+                    .anyMatch(other -> !career.getId().equals(other.getId())
+                            && career.getTeamId().equals(other.getTeamId())
+                            && other.getStatus() == CareerStatus.ACCEPTED);
+            if (!anotherActiveCareerForTeam) {
+                callTeamService("DELETE", "/team/{teamId}/managers/{managerId}",
+                        career.getTeamId(), null, managerId);
+                if (manager.getTeamIds() != null) manager.getTeamIds().remove(career.getTeamId());
+            }
         }
         career.setStatus(status);
         Career saved = careerRepository.save(career);
