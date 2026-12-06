@@ -23,6 +23,7 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:7080/realms/football-app}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:7080/realms/football-app/protocol/openid-connect/certs}
 app:
   keycloak:
     base-url: ${KEYCLOAK_BASE_URL:http://localhost:7080}
