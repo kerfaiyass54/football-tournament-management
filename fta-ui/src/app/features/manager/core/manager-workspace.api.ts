@@ -27,6 +27,5 @@ export class ManagerWorkspaceApi {
   lineup(teamId: string, matchId: string): Observable<TeamLineupResponse> { return this.http.get<TeamLineupResponse>(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/matches/${encodeURIComponent(matchId)}/lineup`); }
   saveLineup(teamId: string, matchId: string, request: { formation: string; startingPlayerIds: string[]; benchPlayerIds: string[] }): Observable<TeamLineupResponse> { return this.http.put<TeamLineupResponse>(`${API_CONFIG.services.team}/${encodeURIComponent(teamId)}/matches/${encodeURIComponent(matchId)}/lineup`, request); }
   releasePlayer(playerId: string): Observable<void> { return this.http.patch<void>(`${API_CONFIG.services.player}/${encodeURIComponent(playerId)}/release`, {}); }
-  respondToOffer(managerId: string, offerId: string, decision: "ACCEPTED" | "REJECTED"): Observable<unknown> { return this.http.patch(`${this.managerUrl}/offers/${encodeURIComponent(offerId)}/managers/${encodeURIComponent(managerId)}/decision`, {}, { params: new HttpParams().set("decision", decision) }); }
   assignTraining(training: unknown): Observable<unknown> { return this.http.post(`${this.trainUrl}/trainings`, training); }
 }
