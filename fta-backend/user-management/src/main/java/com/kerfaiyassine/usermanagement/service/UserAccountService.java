@@ -177,11 +177,11 @@ public class UserAccountService {
         } catch (Exception failure) {
             throw new IllegalStateException("Unable to serialize synchronized roles", failure);
         }
+        if (user.getDeletedAt() != null) { user.setDeletedAt(null); changed = true; }
         if (changed) user.setVersion(user.getVersion() + 1);
         user.setKeycloakId(Objects.toString(remote.get("id")));
         if (user.getCreatedAt() == null) user.setCreatedAt(Instant.now());
         if (user.getUpdatedAt() == null) user.setUpdatedAt(Instant.now());
-        if (user.getDeletedAt() != null) { user.setDeletedAt(null); changed = true; }
         return changed;
     }
 
