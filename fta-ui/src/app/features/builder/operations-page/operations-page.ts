@@ -1,10 +1,12 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { ActivatedRoute } from "@angular/router";
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { OperationFormComponent } from "../stadiums-page/operation-form.component";
 import { StadiumService } from "../core/stadium.service";
+import { BuilderWorkspaceApi } from "../core/builder-workspace.api";
 import { Operation, OperationStatus, OperationVerification, Stadium } from "../core/stadium.models";
 
 interface WorkOrder extends Operation { stadiumName: string; }
@@ -12,6 +14,9 @@ interface WorkOrder extends Operation { stadiumName: string; }
 @Component({ selector: "app-builder-operations-page", standalone: true, imports: [CommonModule, FormsModule, OperationFormComponent], templateUrl: "./operations-page.html", styleUrl: "./operations-page.css" })
 export class OperationsPage implements OnInit {
   private readonly stadiumService = inject(StadiumService);
+  private readonly api = inject(BuilderWorkspaceApi);
+  private readonly route = inject(ActivatedRoute);
+  builderId = 0;
   stadiums: Stadium[] = [];
   workOrders: WorkOrder[] = [];
   selectedStadiumId = "";
@@ -24,14 +29,21 @@ export class OperationsPage implements OnInit {
   error = "";
   successMessage = "";
 
-  ngOnInit(): void { this.loadData(); }
+  ngOnInit(): void {
+    this.builderId = Number(this.route.snapshot.queryParamMap.get("builderId"));
+    if (!Number.isInteger(this.builderId) || this.builderId <= 0) { this.loading = false; this.error = "Open operations management from your builder workspace to manage your assigned venues."; return; }
+    this.loadData();
+  }
 
   loadData(): void {
-    this.loading = true;
-    this.error = "";
-    this.stadiumService.getStadiums(0, 100).subscribe({
-      next: (page) => {
-        this.stadiums = page.content ?? [];
+    this.loading = true; this.error = "";
+    forkJoin({
+      page: this.stadiumService.getStadiums(0, 100),
+      linked: this.api.linkedStadiums(this.builderId),
+    }).subscribe({
+      next: ({ page, linked }) => {
+        const linkedIds = new Set(linked ?? []);
+        this.stadiums = (page.content ?? []).filter((stadium) => linkedIds.has(stadium.id));
         if (!this.selectedStadiumId || !this.stadiums.some((stadium) => stadium.id === this.selectedStadiumId)) {
           this.selectedStadiumId = this.stadiums[0]?.id ?? "";
         }
@@ -51,7 +63,7 @@ export class OperationsPage implements OnInit {
           error: () => { this.loading = false; this.error = "Unable to aggregate stadium operations."; },
         });
       },
-      error: () => { this.loading = false; this.error = "Unable to load stadium records."; },
+      error: () => { this.loading = false; this.error = "Builder facility links or stadium records could not be loaded."; },
     });
   }
 

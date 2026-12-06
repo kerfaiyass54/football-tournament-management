@@ -1,0 +1,11 @@
+package com.kerfaiyassine.match.controllers;
+import com.kerfaiyassine.match.dtos.TeamMatchDetailsResponse;
+import com.kerfaiyassine.match.services.TeamMatchQueryService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+@RestController @RequestMapping("/matches/team") @RequiredArgsConstructor @CrossOrigin
+public class TeamMatchDetailsController {
+ private final TeamMatchQueryService service;
+ @GetMapping("/{teamId}/details") public List<TeamMatchDetailsResponse> byTeam(@PathVariable String teamId){return service.byTeam(teamId);}
+}

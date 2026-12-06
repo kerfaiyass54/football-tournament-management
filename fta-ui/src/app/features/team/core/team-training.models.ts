@@ -19,6 +19,7 @@ export interface TeamTrainingSession {
   exerciseType: string;
   teamId: string;
   fieldId: string;
+  fieldName?: string;
 }
 
 export interface TeamTrainingStatistics {

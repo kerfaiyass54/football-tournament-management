@@ -1,6 +1,6 @@
 <div class="supporter-shell">
   <header class="supporter-topbar">
-    <a class="supporter-brand" routerLink="/supporter"
+    <a class="supporter-brand" routerLink="/supporter" queryParamsHandling="preserve"
       ><span class="supporter-mark">S</span
       ><span>TOUCHLINE <small>SUPPORTER HUB</small></span></a
     >
@@ -13,13 +13,14 @@
     <aside class="supporter-sidebar">
       <div class="supporter-nav-label">SUPPORTER SPACE</div>
       <nav>
-        <a routerLink="/supporter/details" routerLinkActive="active"
+        <a routerLink="/supporter/details" queryParamsHandling="preserve" routerLinkActive="active"
           ><i class="bi bi-person-badge"></i> Details & location</a
-        ><a routerLink="/supporter/tournaments" routerLinkActive="active"
+        ><a routerLink="/supporter/tournaments" queryParamsHandling="preserve" routerLinkActive="active"
           ><i class="bi bi-trophy"></i> Tournaments</a
-        ><a routerLink="/supporter/teams" routerLinkActive="active"
+        ><a routerLink="/supporter/matches" queryParamsHandling="preserve" routerLinkActive="active"><i class="bi bi-calendar-event"></i> Matches</a>
+        <a routerLink="/supporter/teams" queryParamsHandling="preserve" routerLinkActive="active"
           ><i class="bi bi-shield"></i> Teams & players</a
-        ><a routerLink="/supporter/tickets" routerLinkActive="active"
+        ><a routerLink="/supporter/tickets" queryParamsHandling="preserve" routerLinkActive="active"
           ><i class="bi bi-ticket-perforated"></i> Ticket marketplace</a
         >
       </nav>

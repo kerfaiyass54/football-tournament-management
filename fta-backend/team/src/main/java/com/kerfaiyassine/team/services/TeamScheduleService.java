@@ -1,6 +1,7 @@
 package com.kerfaiyassine.team.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kerfaiyassine.team.dto.TeamDTO;
 import com.kerfaiyassine.team.dto.TeamScheduleResponse;
@@ -39,6 +40,10 @@ public class TeamScheduleService {
     private String matchServiceUrl;
     @Value("${services.train.base-url:http://localhost:8040}")
     private String trainServiceUrl;
+    @Value("${services.stadium.base-url:http://localhost:8059}")
+    private String stadiumServiceUrl;
+    @Value("${services.referee.base-url:http://localhost:8055}")
+    private String refereeServiceUrl;
 
     public TeamScheduleResponse getSchedule(String teamId, LocalDate from, LocalDate to) {
         TeamDTO team = teamService.get(teamId);
@@ -48,9 +53,11 @@ public class TeamScheduleService {
 
         List<String> unavailable = new ArrayList<>();
         List<JsonNode> matches = fetchMatches(teamId, unavailable).stream()
-                .filter(item -> inRange(item.path("date").asText(), rangeStart, rangeEnd)).toList();
+                .filter(item -> inRange(item.path("date").asText(), rangeStart, rangeEnd))
+                .map(item -> enrichMatch(item, unavailable)).toList();
         List<JsonNode> trainings = fetchTrainings(teamId, unavailable).stream()
-                .filter(item -> inRange(item.path("date").asText(), rangeStart, rangeEnd)).toList();
+                .filter(item -> inRange(item.path("date").asText(), rangeStart, rangeEnd))
+                .map(item -> enrichTraining(item, unavailable)).toList();
 
         Set<String> completedMatchIds = matches.stream()
                 .filter(item -> "COMPLETED".equalsIgnoreCase(item.path("status").asText()))
@@ -95,6 +102,74 @@ public class TeamScheduleService {
             return mongoTemplate.find(Query.query(Criteria.where("teamId").is(teamId)),
                     Document.class, TRAINING_SNAPSHOTS).stream()
                     .map(document -> objectMapper.<JsonNode>valueToTree(document)).toList();
+        }
+    }
+
+    /**
+     * Keep relationship IDs for internal operations, but add display labels so
+     * clients never need to render foreign keys as human-readable data.
+     */
+    private JsonNode enrichMatch(JsonNode value, List<String> unavailable) {
+        if (!(value instanceof ObjectNode node)) return value;
+        addTeamName(node, "homeTeamId", "homeTeamName", unavailable);
+        addTeamName(node, "awayTeamId", "awayTeamName", unavailable);
+        addRemoteName(node, "stadiumId", "stadiumName", stadiumServiceUrl, "/stadiums/{id}", "Venue details unavailable", unavailable);
+        addRemoteName(node, "refereeId", "refereeName", refereeServiceUrl, "/referee/{id}", "Referee not assigned", unavailable);
+        return node;
+    }
+
+    private JsonNode enrichTraining(JsonNode value, List<String> unavailable) {
+        if (!(value instanceof ObjectNode node)) return value;
+        JsonNode fieldId = node.get("fieldId");
+        if (fieldId == null || fieldId.isNull() || fieldId.asText().isBlank()) {
+            node.put("fieldName", "Training field not assigned");
+            return node;
+        }
+        try {
+            JsonNode field = restClientBuilder.baseUrl(trainServiceUrl).build().get()
+                    .uri("/fields/{id}", fieldId.asText()).retrieve().body(JsonNode.class);
+            String city = field == null ? null : field.path("city").asText(null);
+            node.put("fieldName", city == null || city.isBlank()
+                    ? "Training field" : city + " training field");
+        } catch (Exception exception) {
+            node.put("fieldName", "Training field details unavailable");
+            unavailable.add("training-field-names");
+            log.debug("Unable to resolve training field display name: {}", exception.getMessage());
+        }
+        return node;
+    }
+
+    private void addTeamName(ObjectNode node, String idField, String nameField, List<String> unavailable) {
+        JsonNode id = node.get(idField);
+        if (id == null || id.isNull() || id.asText().isBlank()) {
+            node.put(nameField, "Team not assigned");
+            return;
+        }
+        try {
+            node.put(nameField, teamService.get(id.asText()).getName());
+        } catch (Exception exception) {
+            node.put(nameField, "Team details unavailable");
+            unavailable.add("team-names");
+            log.debug("Unable to resolve team display name: {}", exception.getMessage());
+        }
+    }
+
+    private void addRemoteName(ObjectNode node, String idField, String nameField,
+                               String baseUrl, String path, String fallback, List<String> unavailable) {
+        JsonNode id = node.get(idField);
+        if (id == null || id.isNull() || id.asText().isBlank()) {
+            node.put(nameField, fallback);
+            return;
+        }
+        try {
+            JsonNode response = restClientBuilder.baseUrl(baseUrl).build().get()
+                    .uri(path, id.asText()).retrieve().body(JsonNode.class);
+            String name = response == null ? null : response.path("name").asText(null);
+            node.put(nameField, name == null || name.isBlank() ? fallback : name);
+        } catch (Exception exception) {
+            node.put(nameField, fallback);
+            unavailable.add(nameField.replace("Name", "-names").toLowerCase());
+            log.debug("Unable to resolve {}: {}", nameField, exception.getMessage());
         }
     }
 

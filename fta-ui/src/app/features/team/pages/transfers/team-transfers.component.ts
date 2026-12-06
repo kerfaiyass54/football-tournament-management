@@ -88,7 +88,7 @@ export class TeamTransfersComponent implements OnInit {
       (transfer) =>
         (!query ||
           transfer.playerName.toLowerCase().includes(query) ||
-          transfer.playerId.toLowerCase().includes(query)) &&
+          (transfer.playerNationality ?? "").toLowerCase().includes(query)) &&
         (this.statusFilter === "ALL" || transfer.status === this.statusFilter),
     );
   }
@@ -136,7 +136,7 @@ export class TeamTransfersComponent implements OnInit {
   }
 
   statusLabel(status: TransferStatus): string {
-    return status.charAt(0) + status.slice(1).toLowerCase();
+    return status.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()).join(" ");
   }
 
   decide(transfer: TeamTransferRecord, action: "PAY" | "CLOSE"): void {
