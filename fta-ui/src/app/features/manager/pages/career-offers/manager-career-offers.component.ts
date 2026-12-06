@@ -32,7 +32,7 @@ export class ManagerCareerOffersComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       this.managerId = params.get("managerId") ?? "";
-      if (!this.managerId) { this.error = "Open this page with a managerId query parameter."; return; }
+      if (!this.managerId) { this.error = "Open this page from your manager profile to view career history and incoming offers."; return; }
       this.load();
     });
   }
