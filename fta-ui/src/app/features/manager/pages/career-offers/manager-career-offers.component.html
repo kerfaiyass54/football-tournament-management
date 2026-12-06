@@ -8,8 +8,8 @@
 @if (error) { <p class="manager-error" role="alert">{{ error }}</p> }
 <section class="manager-stats">
   <article class="manager-stat"><small>CAREER RECORDS</small><strong>{{ careers.length }}</strong><em>Persisted career history</em></article>
-  <article class="manager-stat"><small>OPEN REQUESTS</small><strong>{{ requests.filter(r => r.status === 'ASKED' || r.status === 'PENDING').length }}</strong><em>Awaiting your decision</em></article>
-  <article class="manager-stat"><small>RENEWABLE RECORDS</small><strong>{{ careers.filter(r => r.renewable).length }}</strong><em>Marked renewable</em></article>
+  <article class="manager-stat"><small>OPEN REQUESTS</small><strong>{{ openRequestsCount }}</strong><em>Awaiting your decision</em></article>
+  <article class="manager-stat"><small>RENEWABLE RECORDS</small><strong>{{ renewableCareerCount }}</strong><em>Marked renewable</em></article>
 </section>
 
 <section class="manager-card">
