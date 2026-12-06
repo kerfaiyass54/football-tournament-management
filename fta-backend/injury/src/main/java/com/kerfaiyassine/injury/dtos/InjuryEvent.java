@@ -1,5 +1,6 @@
 package com.kerfaiyassine.injury.dtos;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -11,4 +12,6 @@ public record InjuryEvent(
         LocalDate dateOfInjury,
         Integer duration,
         String injuryType,
+        String status,
+        BigDecimal cureCost,
         Instant occurredAt) {}
