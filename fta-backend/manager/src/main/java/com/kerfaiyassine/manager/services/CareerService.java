@@ -75,6 +75,13 @@ public class CareerService {
         return careerRepository.findByManagerIdOrderByYearStartDesc(managerId);
     }
 
+    public List<Career> historyByManager(String managerId) {
+        return findByManager(managerId).stream()
+                .filter(career -> career.getStatus() == CareerStatus.ACCEPTED
+                        || career.getStatus() == CareerStatus.FINISHED)
+                .toList();
+    }
+
     public List<Career> findByTeam(String teamId) {
         return careerRepository.findByTeamIdOrderByYearStartDesc(teamId);
     }
