@@ -355,3 +355,37 @@ volumes:
     networks:
       - env_network
     restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ../fta-backend/gateway
+      dockerfile: Dockerfile
+    depends_on:
+      - keycloak
+    environment:
+      SERVER_PORT: 8080
+      SPRING_CONFIG_IMPORT: optional:configserver:http://host.docker.internal:8888
+      KEYCLOAK_ISSUER_URI: http://localhost:7080/realms/football-app
+      KEYCLOAK_JWK_SET_URI: http://keycloak:7080/realms/football-app/protocol/openid-connect/certs
+      ORGANIZER_URL: http://host.docker.internal:8084
+      TOURNAMENT_URL: http://host.docker.internal:8056
+      TEAM_URL: http://host.docker.internal:8054
+      REFEREE_URL: http://host.docker.internal:8100
+      MATCH_URL: http://host.docker.internal:8057
+      PLAYER_URL: http://host.docker.internal:8051
+      MANAGER_URL: http://host.docker.internal:8052
+      BUILDER_URL: http://host.docker.internal:8053
+      SUPPORTER_URL: http://host.docker.internal:8091
+      TICKET_URL: http://host.docker.internal:8058
+      STADIUM_URL: http://host.docker.internal:8059
+      TRAINING_URL: http://host.docker.internal:8040
+      INJURY_URL: http://host.docker.internal:8090
+      USER_MANAGEMENT_URL: http://user-management:8110
+      EUREKA_ENABLED: "false"
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - env_network
+    restart: unless-stopped
