@@ -1,57 +1,11 @@
 <div class="team-page">
-  <section class="page-heading">
-    <div>
-      <div class="eyebrow"><span class="eyebrow-line"></span> BUILDER WORKSPACE / PROFILE</div>
-      <h1>Builder overview<span>.</span></h1>
-      <p class="page-subtitle">Profile information and linked facilities returned by the Builder service.</p>
-    </div>
-    <span class="status-pill status-available">{{ profile.status }}</span>
-  </section>
-
-  @if (loading) { <section class="panel-card"><p>Loading builder profile…</p></section> }
-  @if (error) { <section class="panel-card"><p role="alert">{{ error }}</p></section> }
-
-  <section class="hero-match">
-    <div class="hero-noise"></div>
-    <div class="hero-match-copy">
-      <span class="match-kicker"><i class="bi bi-cone-striped"></i> BUILDER PROFILE</span>
-      <h2>{{ profile.name || "Builder profile" }}<br /><span>infrastructure services.</span></h2>
-      <p>{{ profile.expertise || "Expertise not provided" }} · {{ profile.region || "Nationality not provided" }}</p>
-      <div class="match-meta">
-        <span><i class="bi bi-calendar-check"></i> Established {{ profile.yearEstablished || "Year not provided" }}</span>
-        <span><i class="bi bi-currency-euro"></i> Registered price {{ profile.price }}</span>
-      </div>
-    </div>
-    <div class="match-versus">
-      <div class="versus-team">
-        <span class="versus-crest"><i class="bi bi-buildings"></i></span>
-        <b>BUILDER</b>
-      </div>
-    </div>
-  </section>
-
-  <section class="stats-grid">
-    @for (metric of metrics; track metric.label) {
-      <article class="stat-card">
-        <div class="stat-top">{{ metric.label }} <span class="stat-icon lime"><i [class]="'bi ' + metric.icon"></i></span></div>
-        <strong>{{ metric.value }}</strong><small>{{ metric.note }}</small>
-      </article>
-    }
-  </section>
-
+  <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> BUILDER WORKSPACE / PROFILE</div><h1>Builder overview<span>.</span></h1><p class="page-subtitle">Professional profile, operating history and assigned infrastructure portfolio.</p></div><span class="status-pill status-available">{{profile.status}}</span></section>
+  @if(loading){<section class="panel-card"><p>Loading builder profile…</p></section>}
+  @if(error){<section class="panel-card"><p role="alert">{{error}}</p></section>}
+  <section class="hero-match"><div class="hero-noise"></div><div class="hero-match-copy"><span class="match-kicker"><i class="bi bi-cone-striped"></i> BUILDER PROFILE</span><h2>{{profile.name||"Builder profile"}}<br/><span>infrastructure services.</span></h2><p>{{profile.expertise||"Expertise not provided"}} · {{profile.region||"Nationality not provided"}}</p><div class="match-meta"><span><i class="bi bi-calendar-check"></i> Established {{profile.yearEstablished||"Year not provided"}}</span><span><i class="bi bi-currency-euro"></i> Registered price {{profile.price}}</span></div></div><div class="match-versus"><div class="versus-team"><span class="versus-crest"><i class="bi bi-buildings"></i></span><b>BUILDER</b></div></div></section>
+  <section class="stats-grid">@for(metric of metrics;track metric.label){<article class="stat-card"><div class="stat-top">{{metric.label}}<span class="stat-icon lime"><i [class]="'bi '+metric.icon"></i></span></div><strong>{{metric.value}}</strong><small>{{metric.note}}</small></article>}</section>
   <section class="dashboard-columns">
-    <article class="panel-card">
-      <div class="panel-heading"><div><span class="eyebrow">REGISTERED DATA</span><h3>Builder information</h3></div></div>
-      <div class="contract-line"><span>Name</span><b>{{ profile.name || "Not available" }}</b></div>
-      <div class="contract-line"><span>Expertise</span><b>{{ profile.expertise || "Not available" }}</b></div>
-      <div class="contract-line"><span>Nationality</span><b>{{ profile.region || "Not available" }}</b></div>
-      <div class="contract-line"><span>Year established</span><b>{{ profile.yearEstablished || "Not available" }}</b></div>
-      <div class="contract-line"><span>Price</span><b>{{ profile.price }}</b></div>
-    </article>
-    <article class="panel-card">
-      <div class="panel-heading"><div><span class="eyebrow">FACILITY LINKS</span><h3>Assigned portfolio</h3></div></div>
-      <div class="contract-line"><span>Linked stadiums</span><b>{{ metrics[0].value }}</b></div>
-      <p class="page-subtitle">The Builder facility endpoints return linked resource identifiers. The page uses them only to calculate counts and does not display raw IDs as names.</p>
-    </article>
+    <article class="panel-card"><div class="panel-heading"><div><span class="eyebrow">REGISTERED DATA</span><h3>Builder information</h3></div></div><div class="contract-line"><span>Name</span><b>{{profile.name||"Not available"}}</b></div><div class="contract-line"><span>Expertise</span><b>{{profile.expertise||"Not available"}}</b></div><div class="contract-line"><span>Nationality</span><b>{{profile.region||"Not available"}}</b></div><div class="contract-line"><span>Year established</span><b>{{profile.yearEstablished||"Not available"}}</b></div><div class="contract-line"><span>Years active</span><b>{{profile.years}}</b></div><div class="contract-line"><span>Registered price</span><b>{{profile.price}}</b></div></article>
+    <article class="panel-card"><div class="panel-heading"><div><span class="eyebrow">FACILITY LINKS</span><h3>Assigned portfolio</h3></div></div><div class="facility-list"><b>Stadiums</b>@for(name of stadiumNames;track name){<div class="contract-line"><span>{{name}}</span><small>Linked stadium</small></div>}@empty{<p class="page-subtitle">No linked stadium names were returned.</p>}<b class="facility-subhead">Training fields</b>@for(name of fieldNames;track name){<div class="contract-line"><span>{{name}}</span><small>Linked field</small></div>}@empty{<p class="page-subtitle">No linked training fields were returned.</p>}</div></article>
   </section>
 </div>

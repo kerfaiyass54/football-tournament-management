@@ -28,6 +28,7 @@ export class FieldsPage implements OnInit {
   pendingId = "";
   newCity = "";
   creating = false;
+  deletePendingId = "";
 
   ngOnInit(): void {
     this.builderId = Number(this.actorIdentity.resolve("builder", this.route.snapshot.queryParamMap.get("builderId")));
@@ -90,6 +91,21 @@ export class FieldsPage implements OnInit {
       },
       error: () => { this.creating = false; this.error = "Training field could not be created by the Train service."; },
     });
+  }
+
+  requestDelete(field: FieldRecord): void { this.deletePendingId = field.id; }
+  cancelDelete(): void { this.deletePendingId = ""; }
+  deleteField(field: FieldRecord): void {
+    if (this.pendingId) return;
+    this.pendingId = field.id; this.error = ""; this.success = "";
+    const remove = () => this.api.deleteField(field.id).subscribe({
+      next: () => { this.pendingId = ""; this.deletePendingId = ""; this.success = `Training field in ${field.city} deleted.`; this.load(); },
+      error: () => { this.pendingId = ""; this.deletePendingId = ""; this.error = "Field could not be deleted. It may still be referenced by training records."; }
+    });
+    if (this.isLinked(field)) this.api.unlinkField(this.builderId, field.id).subscribe({
+      next: ids => { this.linkedIds = new Set(ids ?? []); remove(); },
+      error: () => { this.pendingId = ""; this.error = "Field could not be unlinked before deletion."; }
+    }); else remove();
   }
 
   private loadFieldsOnly(): void {

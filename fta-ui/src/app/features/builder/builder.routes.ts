@@ -4,6 +4,7 @@ import { DetailsPage } from "./details-page/details-page";
 import { StadiumsPage } from "./stadiums-page/stadiums-page";
 import { FieldsPage } from "./fields-page/fields-page";
 import { OperationsPage } from "./operations-page/operations-page";
+import { BuilderCalendarPage } from "./calendar-page/calendar-page";
 
 export const BUILDER_ROUTES: Routes = [
   {
@@ -15,6 +16,7 @@ export const BUILDER_ROUTES: Routes = [
       { path: "stadiums", component: StadiumsPage },
       { path: "fields", component: FieldsPage },
       { path: "operations", component: OperationsPage },
+      { path: "calendar", component: BuilderCalendarPage },
       { path: "**", redirectTo: "details" },
     ],
   },

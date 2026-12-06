@@ -18,6 +18,7 @@ export class BuilderWorkspaceApi {
   unlinkStadium(builderId: number, stadiumId: string): Observable<string[]> { return this.http.delete<string[]>(`${this.builderUrl}/${builderId}/facilities/stadiums/${encodeURIComponent(stadiumId)}`); }
   fields(city?: string): Observable<unknown[]> { let params = new HttpParams(); if (city) params = params.set("city", city); return this.http.get<unknown[]>(`${this.trainUrl}/fields`, { params }); }
   createField(request: unknown): Observable<unknown> { return this.http.post(`${this.trainUrl}/fields`, request); }
+  deleteField(fieldId: string): Observable<void> { return this.http.delete<void>(`${this.trainUrl}/fields/${encodeURIComponent(fieldId)}`); }
   linkedFields(builderId: number): Observable<string[]> { return this.http.get<string[]>(`${this.builderUrl}/${builderId}/facilities/fields`); }
   linkField(builderId: number, fieldId: string): Observable<string[]> { return this.http.post<string[]>(`${this.builderUrl}/${builderId}/facilities/fields/${encodeURIComponent(fieldId)}`, {}); }
   unlinkField(builderId: number, fieldId: string): Observable<string[]> { return this.http.delete<string[]>(`${this.builderUrl}/${builderId}/facilities/fields/${encodeURIComponent(fieldId)}`); }
