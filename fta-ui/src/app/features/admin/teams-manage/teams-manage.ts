@@ -1,44 +1,13 @@
-import { Component } from "@angular/core";
-@Component({
-  selector: "app-teams-manage",
-  standalone: true,
-  templateUrl: "./teams-manage.html",
-  styleUrl: "./teams-manage.css",
-})
-export class TeamsManage {
-  readonly teams = [
-    {
-      id: "TEAM-001",
-      name: "Stuttgart United",
-      city: "Stuttgart",
-      rank: 3,
-      players: 26,
-      manager: "Julian Meyer",
-      stadium: "Neckar Arena",
-      budget: "€24.5M",
-      status: "Active",
-    },
-    {
-      id: "TEAM-002",
-      name: "Riverside FC",
-      city: "Esslingen",
-      rank: 5,
-      players: 24,
-      manager: "Oliver Brandt",
-      stadium: "Riverside Ground",
-      budget: "€18.2M",
-      status: "Active",
-    },
-    {
-      id: "TEAM-003",
-      name: "Northside Athletic",
-      city: "Ludwigsburg",
-      rank: 8,
-      players: 22,
-      manager: "Thomas Keller",
-      stadium: "North Park",
-      budget: "€12.8M",
-      status: "Pending",
-    },
-  ];
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
+import { AdminWorkspaceApi, TeamRecord } from "../core/admin-workspace.api";
+@Component({ selector:"app-teams-manage", standalone:true, imports:[CommonModule], templateUrl:"./teams-manage.html", styleUrl:"./teams-manage.css" })
+export class TeamsManage implements OnInit {
+ private readonly api=inject(AdminWorkspaceApi);
+ teams:Array<{id:string;name:string;city:string;rank:string;players:number;manager:string;stadium:string;budget:string;status:string}>=[];
+ loading=false;error="";total=0;page=0;totalPages=0;
+ ngOnInit():void{this.load();}
+ load():void{this.loading=true;this.error="";this.api.teams(this.page,20).subscribe({next:r=>{this.teams=(r.content??[]).map((t:TeamRecord)=>({id:t.id,name:t.name,city:t.city,rank:t.ranking==null?"—":String(t.ranking),players:t.playerIds?.length??0,manager:t.managerIds?.length?"Assigned":"—",stadium:t.stadiumId?"Assigned":"—",budget:t.budget==null?"—":new Intl.NumberFormat("en",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(t.budget),status:t.status}));this.total=r.totalElements??this.teams.length;this.totalPages=r.totalPages??1;this.loading=false;},error:()=>{this.error="Team service is unavailable. Check the configured Team service URL.";this.loading=false;}});}
+ remove(t:{id:string;name:string}):void{if(!confirm("Delete team "+t.name+"?"))return;this.api.deleteTeam(t.id).subscribe({next:()=>this.load(),error:()=>this.error="Team could not be deleted."});}
+ previous():void{if(this.page>0){this.page--;this.load();}} next():void{if(this.page+1<this.totalPages){this.page++;this.load();}}
 }

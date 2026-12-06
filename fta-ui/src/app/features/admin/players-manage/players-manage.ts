@@ -1,51 +1,13 @@
-import { Component } from "@angular/core";
-@Component({
-  selector: "app-players-manage",
-  standalone: true,
-  templateUrl: "./players-manage.html",
-  styleUrl: "./players-manage.css",
-})
-export class PlayersManage {
-  readonly players = [
-    {
-      id: "PLY-024",
-      name: "Alex Morgan",
-      position: "Forward",
-      nationality: "German",
-      team: "Stuttgart United",
-      ability: 86,
-      value: "€18.5M",
-      status: "Available",
-    },
-    {
-      id: "PLY-011",
-      name: "Jordan Mitchell",
-      position: "Midfielder",
-      nationality: "English",
-      team: "Stuttgart United",
-      ability: 82,
-      value: "€12.0M",
-      status: "Available",
-    },
-    {
-      id: "PLY-036",
-      name: "Daniel Lewis",
-      position: "Defender",
-      nationality: "German",
-      team: "Northside Athletic",
-      ability: 78,
-      value: "€7.2M",
-      status: "Injured",
-    },
-    {
-      id: "PLY-052",
-      name: "Marco Silva",
-      position: "Goalkeeper",
-      nationality: "Portuguese",
-      team: "Riverside FC",
-      ability: 80,
-      value: "€8.4M",
-      status: "Suspended",
-    },
-  ];
+import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
+import { AdminWorkspaceApi, PlayerRecord } from "../core/admin-workspace.api";
+@Component({ selector:"app-players-manage", standalone:true, imports:[CommonModule], templateUrl:"./players-manage.html", styleUrl:"./players-manage.css" })
+export class PlayersManage implements OnInit {
+ private readonly api=inject(AdminWorkspaceApi);
+ players:Array<{id:string;name:string;position:string;nationality:string;team:string;ability:number;value:string;status:string}>=[];
+ loading=false;error="";total=0;page=0;totalPages=0;
+ ngOnInit():void{this.load();}
+ load():void{this.loading=true;this.error="";this.api.players(this.page,20).subscribe({next:r=>{this.players=(r.content??[]).map((p:PlayerRecord)=>({id:p.id,name:p.name,position:p.position,nationality:p.nationality,team:p.teamId?"Assigned":"—",ability:p.ability??0,value:new Intl.NumberFormat("en",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(p.marketValue??0),status:p.status}));this.total=r.totalElements??this.players.length;this.totalPages=r.totalPages??1;this.loading=false;},error:()=>{this.error="Player service is unavailable. Check the configured Player service URL.";this.loading=false;}});}
+ remove(p:{id:string;name:string}):void{if(!confirm("Delete player "+p.name+"?"))return;this.api.deletePlayer(p.id).subscribe({next:()=>this.load(),error:()=>this.error="Player could not be deleted."});}
+ previous():void{if(this.page>0){this.page--;this.load();}} next():void{if(this.page+1<this.totalPages){this.page++;this.load();}}
 }
