@@ -13,5 +13,5 @@ export const authGuard: CanActivateFn = async route => {
   const roles = (route.data["roles"] as string[] | undefined) ?? [];
   return roles.length === 0 || auth.hasAnyRole(roles)
     ? true
-    : router.createUrlTree(["/login"]);
+    : router.createUrlTree(["/forbidden"]);
 };
