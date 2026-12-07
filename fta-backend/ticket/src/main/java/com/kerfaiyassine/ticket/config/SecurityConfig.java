@@ -27,7 +27,9 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                .anyRequest().hasAnyRole("SUPPORTER", "PLAYER", "TEAM", "ADMIN"))
+                .requestMatchers(HttpMethod.GET, "/tickets/**").hasAnyRole("SUPPORTER", "ORGANIZER", "PLAYER", "TEAM", "ADMIN")
+                .requestMatchers(HttpMethod.HEAD, "/tickets/**").hasAnyRole("SUPPORTER", "ORGANIZER", "PLAYER", "TEAM", "ADMIN")
+                .anyRequest().hasAnyRole("SUPPORTER", "ADMIN"))
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(realmRoles())))
             .build();
     }

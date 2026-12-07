@@ -19,3 +19,11 @@ def test_all_platform_domains_have_collection_routes():
     for service in ("users", "builders", "teams", "players", "organizers", "referees",
                     "managers", "supporters", "locations", "tournaments", "matches", "stadiums"):
         assert service in ENTITY_PATHS
+
+
+def test_forwards_the_calling_admin_token_to_upstream_services():
+    from app.upstream import _headers
+
+    assert _headers("teams", "Bearer admin-access-token") == {
+        "Authorization": "Bearer admin-access-token"
+    }

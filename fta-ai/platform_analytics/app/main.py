@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
@@ -24,8 +24,8 @@ async def health() -> dict[str, str]:
 
 
 @app.get(f"{settings.api_prefix}/analytics/overview", response_model=AnalyticsOverview, tags=["analytics"])
-async def analytics_overview() -> AnalyticsOverview:
-    metrics = await collect_overview()
+async def analytics_overview(request: Request) -> AnalyticsOverview:
+    metrics = await collect_overview(request.headers.get("Authorization"))
     configured = [metric for metric in metrics if metric.configured]
     available = [metric for metric in configured if metric.available]
     total = sum(metric.entity_count or 0 for metric in available)
@@ -41,6 +41,7 @@ async def analytics_overview() -> AnalyticsOverview:
 @app.get(f"{settings.api_prefix}/analytics/entities/{{service}}", response_model=EntityPage, tags=["analytics"])
 async def analytics_entities(
     service: str,
+    request: Request,
     page: int = Query(default=0, ge=0),
     size: int = Query(default=20, ge=1, le=100),
 ) -> EntityPage:
@@ -49,7 +50,7 @@ async def analytics_entities(
     if not SERVICE_URLS[service]:
         raise HTTPException(status_code=503, detail=f"{service} service URL is not configured")
     try:
-        return await fetch_entity_page(service, page, size)
+        return await fetch_entity_page(service, page, size, request.headers.get("Authorization"))
     except httpx.HTTPStatusError as exc:
         raise HTTPException(status_code=502, detail=f"Upstream {service} service returned {exc.response.status_code}") from exc
     except httpx.HTTPError as exc:

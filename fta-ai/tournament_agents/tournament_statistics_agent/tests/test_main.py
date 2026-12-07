@@ -41,7 +41,10 @@ def test_tournament_statistics_includes_entity_ids(monkeypatch):
         async def __aexit__(self, *_args):
             return None
 
-    async def fake_get_json(_client, url):
+    forwarded_headers = []
+
+    async def fake_get_json(_client, url, authorization=None):
+        forwarded_headers.append(authorization)
         if url.endswith("/tournaments/tournament-1"):
             return {
                 "id": "tournament-1",
@@ -65,7 +68,12 @@ def test_tournament_statistics_includes_entity_ids(monkeypatch):
     monkeypatch.setattr(main.httpx, "AsyncClient", lambda **_kwargs: FakeClient())
     monkeypatch.setattr(main, "get_json", fake_get_json)
 
-    result = asyncio.run(main.tournament_statistics("tournament-1"))
+    class FakeRequest:
+        headers = {"Authorization": "Bearer organizer-access-token"}
+
+    result = asyncio.run(main.tournament_statistics("tournament-1", FakeRequest()))
 
     assert result["tournamentId"] == "tournament-1"
     assert result["teams"][0]["teamId"] == "team-1"
+    assert forwarded_headers
+    assert all(value == "Bearer organizer-access-token" for value in forwarded_headers)
