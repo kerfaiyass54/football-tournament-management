@@ -3,6 +3,12 @@ spring:
     import: optional:configserver:http://localhost:8888
   application:
     name: player-service
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: redis
   security:
     oauth2:
       resourceserver:
