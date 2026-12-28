@@ -2,6 +2,7 @@ package com.kerfaiyassine.referee.services;
 
 import com.kerfaiyassine.referee.dtos.RefereeDTO;
 import com.kerfaiyassine.referee.entities.Referee;
+import com.kerfaiyassine.referee.events.RoleProfileEventPublisher;
 import com.kerfaiyassine.referee.repositories.RefereeRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -16,9 +17,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class RefereeService {
 
     private final RefereeRepository refereeRepository;
+    private final RoleProfileEventPublisher roleProfileEvents;
 
-    public RefereeService(RefereeRepository refereeRepository) {
+    public RefereeService(RefereeRepository refereeRepository, RoleProfileEventPublisher roleProfileEvents) {
         this.refereeRepository = refereeRepository;
+        this.roleProfileEvents = roleProfileEvents;
     }
 
     public RefereeDTO mapToDTO(Referee referee) {
@@ -37,7 +40,9 @@ public class RefereeService {
         referee1.setId(referee.getId());
         referee1.setName(referee.getName());
         referee1.setNationality(referee.getNationality());
-        return mapToDTO(refereeRepository.save(referee1));
+        Referee saved = refereeRepository.save(referee1);
+        roleProfileEvents.publish(saved.getId().toString(), saved.getName());
+        return mapToDTO(saved);
     }
 
     @Cacheable(value = "referees_name", key = "#name")
@@ -64,7 +69,9 @@ public class RefereeService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Referee not found"));
         referee.setName(request.getName());
         referee.setNationality(request.getNationality());
-        return mapToDTO(refereeRepository.save(referee));
+        Referee saved = refereeRepository.save(referee);
+        roleProfileEvents.publish(saved.getId().toString(), saved.getName());
+        return mapToDTO(saved);
     }
 
     @CacheEvict(
