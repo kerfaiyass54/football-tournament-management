@@ -31,6 +31,47 @@ public class UserAccountService {
         this.mapper = mapper;
     }
 
+
+    /**
+     * Applies a profile change emitted by a role-owned service to an already
+     * provisioned identity. Account provisioning remains owned by User Management.
+     */
+    @Transactional
+    public void applyRoleServiceProfile(String sourceService, String actorReferenceId, String name, String requestedRole) {
+        String role = RoleCatalog.requireRole(requestedRole);
+        String expectedSource = role.toLowerCase(Locale.ROOT);
+        if (!expectedSource.equals(sourceService == null ? "" : sourceService.trim().toLowerCase(Locale.ROOT))) {
+            throw new IllegalArgumentException("Role does not match the publishing service");
+        }
+        if (actorReferenceId == null || actorReferenceId.isBlank() || name == null || name.isBlank()) {
+            throw new IllegalArgumentException("actorReferenceId and name are required");
+        }
+        UserAccount user = users.findByActorTypeAndActorReferenceId(role, actorReferenceId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "No provisioned identity is linked to " + role + ":" + actorReferenceId));
+
+        String normalizedName = name.trim().replaceAll("\\s+", " ");
+        int separator = normalizedName.indexOf(' ');
+        String firstName = separator < 0 ? normalizedName : normalizedName.substring(0, separator);
+        String lastName = separator < 0 ? "" : normalizedName.substring(separator + 1);
+        List<String> currentRoles = readRoles(user);
+        List<String> roles = RoleCatalog.requestedRoles(currentRoles, role);
+        boolean changed = !Objects.equals(user.getFirstName(), firstName)
+                || !Objects.equals(user.getLastName(), lastName)
+                || !currentRoles.contains(role);
+        if (!changed) return;
+
+        Map<String, Object> representation = keycloak.getUser(user.getKeycloakId());
+        representation.put("firstName", firstName);
+        representation.put("lastName", lastName);
+        keycloak.updateUser(user.getKeycloakId(), representation);
+        keycloak.replaceRealmRoles(user.getKeycloakId(), roles);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setRoles(writeRoles(roles));
+        saveAndPublish(user, "USER_PROFILE_UPDATED_FROM_" + role);
+    }
+
     @Transactional
     public UserAccount create(UserAccountRequest request) {
         String actorType = RoleCatalog.requireRole(request.actorType());
