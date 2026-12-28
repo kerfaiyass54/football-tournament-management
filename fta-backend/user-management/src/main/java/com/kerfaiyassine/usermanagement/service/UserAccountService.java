@@ -124,6 +124,8 @@ public class UserAccountService {
         user.setActorType(role);
         user.setActorReferenceId(actorReferenceId);
         user.setRoles(writeRoles(roles));
+        // A confirmed identity in Keycloak is no longer treated as a deleted projection.
+        user.setDeletedAt(null);
         saveAndPublish(user, "USER_PROFILE_RECONCILED_FROM_" + role);
     }
 
