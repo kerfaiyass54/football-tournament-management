@@ -36,7 +36,7 @@ For each event, User Management validates the source-service/role pair and recon
 - If the account exists in PostgreSQL and Keycloak, it aligns the profile name, username/email projection, enabled/email-verified state and application roles.
 - If the account is in Keycloak but missing from PostgreSQL, it imports the Keycloak representation into PostgreSQL.
 - If the account is in PostgreSQL but missing from Keycloak, it recreates the Keycloak identity as disabled and retains the application roles. An administrator must safely reset credentials before re-enabling it.
-- If the account is absent from both stores, the event is logged and acknowledged without inventing a login identity. Role-domain models do not currently own login email addresses or credentials, so account provisioning must first happen through User Management.
+- If the account is absent from both stores, the event is stored in PostgreSQL as pending and retried every 30 seconds. It is not discarded; once the identity is provisioned in User Management or appears in Keycloak, the event is reconciled automatically. Role-domain models do not currently own login email addresses or credentials, so the pending event cannot create a new login identity by itself.
 
 After reconciliation, User Management publishes the canonical `identity.user-events` event so the role services can update their local identity projections. The regular Keycloak reconciliation job remains enabled as a second synchronization path.
 
