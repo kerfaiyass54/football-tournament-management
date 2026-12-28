@@ -33,6 +33,8 @@ public class UserAccountService {
 
     @Transactional
     public UserAccount create(UserAccountRequest request) {
+        String actorType = RoleCatalog.requireRole(request.actorType());
+        List<String> roles = RoleCatalog.requestedRoles(request.roles(), actorType);
         Map<String, Object> representation = new LinkedHashMap<>();
         representation.put("username", request.username());
         representation.put("email", request.email());
@@ -45,12 +47,11 @@ public class UserAccountService {
                 "value", request.temporaryPassword(),
                 "temporary", true)));
         representation.put("attributes", Map.of(
-                "actorType", List.of(request.actorType()),
+                "actorType", List.of(actorType),
                 "actorReferenceId", List.of(request.actorReferenceId())));
 
         String keycloakId = keycloak.createUser(representation);
         try {
-            List<String> roles = normalizedRoles(request.roles());
             keycloak.replaceRealmRoles(keycloakId, roles);
             UserAccount user = new UserAccount();
             user.setKeycloakId(keycloakId);
@@ -58,7 +59,7 @@ public class UserAccountService {
             user.setEmail(request.email());
             user.setFirstName(request.firstName());
             user.setLastName(request.lastName());
-            user.setActorType(request.actorType());
+            user.setActorType(actorType);
             user.setActorReferenceId(request.actorReferenceId());
             user.setRoles(mapper.writeValueAsString(roles));
             user = users.saveAndFlush(user);
@@ -73,6 +74,8 @@ public class UserAccountService {
     @Transactional
     public UserAccount update(String keycloakId, UserAccountUpdateRequest request) {
         UserAccount user = activeUser(keycloakId);
+        String actorType = RoleCatalog.requireRole(request.actorType());
+        List<String> roles = RoleCatalog.requestedRoles(readRoles(user), actorType);
         Map<String, Object> representation = keycloak.getUser(keycloakId);
         representation.put("username", request.username());
         representation.put("email", request.email());
@@ -81,17 +84,19 @@ public class UserAccountService {
         Map<String, Object> attributes = representation.get("attributes") instanceof Map<?, ?> existing
                 ? new LinkedHashMap<>((Map<String, Object>) existing)
                 : new LinkedHashMap<>();
-        attributes.put("actorType", List.of(request.actorType()));
+        attributes.put("actorType", List.of(actorType));
         attributes.put("actorReferenceId", List.of(request.actorReferenceId()));
         representation.put("attributes", attributes);
         keycloak.updateUser(keycloakId, representation);
+        keycloak.replaceRealmRoles(keycloakId, roles);
 
         user.setUsername(request.username());
         user.setEmail(request.email());
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
-        user.setActorType(request.actorType());
+        user.setActorType(actorType);
         user.setActorReferenceId(request.actorReferenceId());
+        user.setRoles(writeRoles(roles));
         return saveAndPublish(user, "USER_UPDATED");
     }
 
@@ -106,13 +111,9 @@ public class UserAccountService {
     @Transactional
     public UserAccount setRoles(String keycloakId, List<String> requestedRoles) {
         UserAccount user = activeUser(keycloakId);
-        List<String> roles = normalizedRoles(requestedRoles);
+        List<String> roles = RoleCatalog.requestedRoles(requestedRoles, user.getActorType());
         keycloak.replaceRealmRoles(keycloakId, roles);
-        try {
-            user.setRoles(mapper.writeValueAsString(roles));
-        } catch (Exception failure) {
-            throw new IllegalStateException("Unable to serialize user roles", failure);
-        }
+        user.setRoles(writeRoles(roles));
         return saveAndPublish(user, "USER_ROLES_UPDATED");
     }
 
@@ -171,12 +172,8 @@ public class UserAccountService {
         String actorReferenceId = attribute(attributes, "actorReferenceId");
         changed |= setIfDifferent(user.getActorType(), actorType, user::setActorType);
         changed |= setIfDifferent(user.getActorReferenceId(), actorReferenceId, user::setActorReferenceId);
-        try {
-            String serializedRoles = mapper.writeValueAsString(normalizedRoles(roles));
-            if (!Objects.equals(user.getRoles(), serializedRoles)) { user.setRoles(serializedRoles); changed = true; }
-        } catch (Exception failure) {
-            throw new IllegalStateException("Unable to serialize synchronized roles", failure);
-        }
+        String serializedRoles = writeRoles(RoleCatalog.projectedRoles(roles, actorType));
+        if (!Objects.equals(user.getRoles(), serializedRoles)) { user.setRoles(serializedRoles); changed = true; }
         if (user.getDeletedAt() != null) { user.setDeletedAt(null); changed = true; }
         if (changed) user.setVersion(user.getVersion() + 1);
         user.setKeycloakId(Objects.toString(remote.get("id")));
@@ -196,10 +193,20 @@ public class UserAccountService {
         return value == null ? null : value.toString();
     }
 
-    private List<String> normalizedRoles(List<String> roles) {
-        if (roles == null) return List.of();
-        return roles.stream().filter(Objects::nonNull).map(String::trim)
-                .filter(role -> !role.isBlank()).distinct().sorted().toList();
+    private List<String> readRoles(UserAccount user) {
+        try {
+            return mapper.readValue(user.getRoles(), new TypeReference<List<String>>() {});
+        } catch (Exception failure) {
+            throw new IllegalStateException("Unable to read stored user roles", failure);
+        }
+    }
+
+    private String writeRoles(List<String> roles) {
+        try {
+            return mapper.writeValueAsString(roles);
+        } catch (Exception failure) {
+            throw new IllegalStateException("Unable to serialize user roles", failure);
+        }
     }
 
     private UserAccount activeUser(String keycloakId) {
@@ -229,7 +236,7 @@ public class UserAccountService {
             event.put("actorReferenceId", user.getActorReferenceId());
             event.put("enabled", user.isEnabled());
             event.put("emailVerified", user.isEmailVerified());
-            event.put("roles", mapper.readValue(user.getRoles(), new TypeReference<List<String>>() {}));
+            event.put("roles", readRoles(user));
             event.put("version", user.getVersion());
             event.put("deletedAt", user.getDeletedAt());
             event.put("occurredAt", Instant.now());
