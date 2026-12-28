@@ -17,13 +17,12 @@
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
         </processorPath>
         <module name="ticket" />
         <module name="manager" />
         <module name="match (1)" />
-        <module name="match" />
         <module name="Train (1)" />
+        <module name="match" />
         <module name="injury (1)" />
         <module name="tournament" />
         <module name="team" />
@@ -37,8 +36,8 @@
         <module name="stadium" />
         <module name="injury" />
         <module name="Train" />
-        <module name="player" />
         <module name="ticket (1)" />
+        <module name="player" />
       </profile>
     </annotationProcessing>
   </component>
