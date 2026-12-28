@@ -82,7 +82,9 @@ public class TeamService {
         team.setColor1(request.getColor1());
         team.setColor2(request.getColor2());
         team.setBudget(request.getBudget());
-        return mapToDTO(teamRepository.save(team));
+        Team saved = teamRepository.save(team);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return mapToDTO(saved);
     }
 
     public Page<TeamDTO> getAll(int page, int size, Sort sort) {
