@@ -23,3 +23,24 @@ Event envelope: `eventId`, `eventType`, `keycloakId`, `username`, `email`, `firs
 Set `FTA_BOOTSTRAP_ADMIN_USERNAME`, `FTA_BOOTSTRAP_ADMIN_EMAIL` and `FTA_BOOTSTRAP_ADMIN_PASSWORD` in the uncommitted `fta-environment/.env` file before starting the environment. The Keycloak bootstrap script creates the `ADMIN` realm-role assignment. User Management then imports that account into PostgreSQL during its scheduled reconciliation and publishes the resulting identity event to all domain services. The bootstrap password is temporary and must be changed on first login.
 
 Set `KEYCLOAK_ADMIN_CLIENT_SECRET` to a confidential client secret before enabling account administration. The service must not be exposed publicly; route it through the authenticated gateway.
+
+
+## Role-service profile events
+
+Role services publish profile changes to `identity.user-profile-events`. Each message contains:
+
+```json
+{
+  "eventId": "uuid",
+  "eventType": "ROLE_PROFILE_UPSERTED",
+  "sourceService": "player",
+  "actorReferenceId": "domain-record-id",
+  "name": "Full Name",
+  "role": "PLAYER",
+  "occurredAt": "ISO-8601 timestamp"
+}
+```
+
+The User Management consumer verifies that the role matches the publishing service, locates the already provisioned account by `actorType` + `actorReferenceId`, updates the Keycloak and PostgreSQL profile, and republishes the canonical `identity.user-events` event. All role services publish after their create/update operations.
+
+Role-domain records currently do not own login email addresses or credentials. Therefore, a role profile event updates an identity that has already been provisioned and linked to that service record; it deliberately does not create a Keycloak login from a name alone. Provision the account first through User Management and link its `actorType` and `actorReferenceId`.
