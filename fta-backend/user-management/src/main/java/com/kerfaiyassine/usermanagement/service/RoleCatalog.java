@@ -6,16 +6,16 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
-/**
- * Canonical application roles shared by Keycloak, user management and the
- * identity projection events consumed by domain services.
- */
 public final class RoleCatalog {
     private static final Set<String> ROLES = Set.of(
             "ADMIN", "BUILDER", "MANAGER", "ORGANIZER",
             "PLAYER", "REFEREE", "SUPPORTER", "TEAM");
 
     private RoleCatalog() {}
+
+    public static boolean isApplicationRole(String value) {
+        return value != null && ROLES.contains(value.trim().toUpperCase(Locale.ROOT));
+    }
 
     public static String requireRole(String value) {
         String role = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
@@ -39,15 +39,10 @@ public final class RoleCatalog {
         TreeSet<String> roles = new TreeSet<>();
         if (values != null) {
             for (String value : values) {
-                if (value == null) continue;
-                String candidate = value.trim().toUpperCase(Locale.ROOT);
-                if (ROLES.contains(candidate)) roles.add(candidate);
+                if (isApplicationRole(value)) roles.add(value.trim().toUpperCase(Locale.ROOT));
             }
         }
-        if (actorType != null && !actorType.isBlank()) {
-            String actorRole = actorType.trim().toUpperCase(Locale.ROOT);
-            if (ROLES.contains(actorRole)) roles.add(actorRole);
-        }
+        if (isApplicationRole(actorType)) roles.add(actorType.trim().toUpperCase(Locale.ROOT));
         return List.copyOf(roles);
     }
 }
