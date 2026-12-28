@@ -85,7 +85,9 @@ public class SupporterService {
                 .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
         apply(supporter, request);
-        return toDto(supporterRepository.save(supporter));
+        Supporter saved = supporterRepository.save(supporter);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return toDto(saved);
     }
 
     public SupporterDTO assignLocation(String id, String locationId) {
