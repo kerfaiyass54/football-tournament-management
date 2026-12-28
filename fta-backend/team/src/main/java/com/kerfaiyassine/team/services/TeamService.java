@@ -2,6 +2,7 @@ package com.kerfaiyassine.team.services;
 
 import com.kerfaiyassine.team.dto.*;
 import com.kerfaiyassine.team.entities.Team;
+import com.kerfaiyassine.team.events.RoleProfileEventPublisher;
 import com.kerfaiyassine.team.enums.TeamStatus;
 import com.kerfaiyassine.team.repositories.TeamRepository;
 import java.math.BigDecimal;
@@ -23,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class TeamService {
     private final TeamRepository teamRepository;
     private final MongoTemplate mongoTemplate;
+    private final RoleProfileEventPublisher roleProfileEvents;
 
     public TeamDTO mapToDTO(Team team) {
         return TeamDTO.builder()
@@ -63,7 +65,9 @@ public class TeamService {
                 .status(TeamStatus.CAN_PLAY)
                 .budget(request.getBudget())
                 .build();
-        return mapToDTO(teamRepository.save(team));
+        Team saved = teamRepository.save(team);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return mapToDTO(saved);
     }
 
     public TeamDTO get(String id) {
