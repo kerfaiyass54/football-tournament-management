@@ -60,7 +60,9 @@ public class ManagerService {
         manager.setName(request.getName());
         manager.setYearOfBirth(request.getYearOfBirth());
         manager.setNationality(request.getNationality());
-        return mapToDTO(managerRepository.save(manager));
+        Manager saved = managerRepository.save(manager);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return mapToDTO(saved);
     }
 
     @CacheEvict(
