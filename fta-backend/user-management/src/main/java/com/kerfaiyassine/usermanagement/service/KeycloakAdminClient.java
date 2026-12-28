@@ -7,6 +7,7 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.HttpClientErrorException;
 
 @Component
 public class KeycloakAdminClient {
@@ -77,6 +78,33 @@ public class KeycloakAdminClient {
     public Map<String, Object> getUser(String id) {
         return authorizedGet("/admin/realms/" + realm + "/users/" + id)
                 .retrieve().body(Map.class);
+    }
+
+    public Optional<Map<String, Object>> findUserById(String id) {
+        try {
+            return Optional.ofNullable(getUser(id));
+        } catch (HttpClientErrorException.NotFound missing) {
+            return Optional.empty();
+        }
+    }
+
+    /** Finds the Keycloak identity carrying the role-service actor attributes. */
+    public Optional<Map<String, Object>> findUserByActorReference(String actorType, String actorReferenceId) {
+        return listUsers().stream()
+                .filter(user -> {
+                    Map<?, ?> attributes = user.get("attributes") instanceof Map<?, ?> map ? map : Map.of();
+                    return actorType.equals(attribute(attributes, "actorType"))
+                            && actorReferenceId.equals(attribute(attributes, "actorReferenceId"));
+                })
+                .findFirst();
+    }
+
+    private String attribute(Map<?, ?> attributes, String name) {
+        Object value = attributes.get(name);
+        if (value instanceof Collection<?> values) {
+            return values.stream().findFirst().map(Object::toString).orElse(null);
+        }
+        return value == null ? null : value.toString();
     }
 
     public List<Map<String, Object>> listUsers() {

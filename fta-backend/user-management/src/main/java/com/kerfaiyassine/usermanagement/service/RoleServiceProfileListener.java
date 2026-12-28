@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import java.util.NoSuchElementException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
@@ -12,30 +12,42 @@ import org.springframework.stereotype.Component;
 public class RoleServiceProfileListener {
     private static final Logger log = LoggerFactory.getLogger(RoleServiceProfileListener.class);
     private final ObjectMapper mapper;
-    private final UserAccountService users;
+    private final RoleProfileEventReconciliationService reconciliation;
+    private final KafkaInfrastructureVerifier kafkaVerifier;
+    private final String topic;
 
-    public RoleServiceProfileListener(ObjectMapper mapper, UserAccountService users) {
+    public RoleServiceProfileListener(
+            ObjectMapper mapper,
+            RoleProfileEventReconciliationService reconciliation,
+            KafkaInfrastructureVerifier kafkaVerifier,
+            @Value("${app.kafka.user-profile-topic:identity.user-profile-events}") String topic) {
         this.mapper = mapper;
-        this.users = users;
+        this.reconciliation = reconciliation;
+        this.kafkaVerifier = kafkaVerifier;
+        this.topic = topic;
     }
 
     @KafkaListener(
             topics = "${app.kafka.user-profile-topic:identity.user-profile-events}",
             groupId = "${spring.application.name}-role-profile-consumer")
     public void consume(String payload) throws Exception {
+        // Receiving this callback proves a record reached the consumer; this admin
+        // check additionally verifies broker connectivity and topic metadata.
+        kafkaVerifier.verifyTopic(topic);
+
         JsonNode event = mapper.readTree(payload);
-        if (event == null || event.isNull()) {
-            throw new IllegalArgumentException("Empty role profile event");
+        if (event == null || event.isNull() || !event.isObject()) {
+            throw new IllegalArgumentException("Role profile event must be a JSON object");
         }
-        try {
-            users.applyRoleServiceProfile(
-                    event.path("sourceService").asText(),
-                    event.path("actorReferenceId").asText(),
-                    event.path("name").asText(),
-                    event.path("role").asText());
-        } catch (NoSuchElementException missingIdentity) {
-            log.warn("Received role profile for an account not yet provisioned: {}:{}",
-                    event.path("role").asText(), event.path("actorReferenceId").asText());
-        }
+        String eventId = event.path("eventId").asText("");
+        if (eventId.isBlank()) throw new IllegalArgumentException("Role profile eventId is required");
+
+        String sourceService = event.path("sourceService").asText("");
+        String actorReferenceId = event.path("actorReferenceId").asText("");
+        String name = event.path("name").asText("");
+        String role = event.path("role").asText("");
+
+        reconciliation.accept(eventId, sourceService, actorReferenceId, name, role, payload);
+        log.info("Accepted identity event {} for {}:{}", eventId, role, actorReferenceId);
     }
 }

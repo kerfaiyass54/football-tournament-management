@@ -25,22 +25,19 @@ Set `FTA_BOOTSTRAP_ADMIN_USERNAME`, `FTA_BOOTSTRAP_ADMIN_EMAIL` and `FTA_BOOTSTR
 Set `KEYCLOAK_ADMIN_CLIENT_SECRET` to a confidential client secret before enabling account administration. The service must not be exposed publicly; route it through the authenticated gateway.
 
 
-## Role-service profile events
+## Role-service profile events and three-way reconciliation
 
-Role services publish profile changes to `identity.user-profile-events`. Each message contains:
+Builder, Manager, Organizer, Player, Referee, Supporter and Team publish versioned profile events to `identity.user-profile-events` after create/update operations. The event includes `eventId`, `schemaVersion`, `eventType`, `sourceService`, `actorReferenceId`, `name`, `profile.name`, `role` and `occurredAt`. Producers wait for the Kafka broker acknowledgement and fail the publishing operation if the message cannot be acknowledged.
 
-```json
-{
-  "eventId": "uuid",
-  "eventType": "ROLE_PROFILE_UPSERTED",
-  "sourceService": "player",
-  "actorReferenceId": "domain-record-id",
-  "name": "Full Name",
-  "role": "PLAYER",
-  "occurredAt": "ISO-8601 timestamp"
-}
-```
+Before processing a message, User Management verifies broker connectivity and that the configured topic exists. A scheduled health check performs the same broker/topic check every 60 seconds by default.
 
-The User Management consumer verifies that the role matches the publishing service, locates the already provisioned account by `actorType` + `actorReferenceId`, updates the Keycloak and PostgreSQL profile, and republishes the canonical `identity.user-events` event. All role services publish after their create/update operations.
+For each event, User Management validates the source-service/role pair and reconciles the actor reference against both identity stores:
 
-Role-domain records currently do not own login email addresses or credentials. Therefore, a role profile event updates an identity that has already been provisioned and linked to that service record; it deliberately does not create a Keycloak login from a name alone. Provision the account first through User Management and link its `actorType` and `actorReferenceId`.
+- If the account exists in PostgreSQL and Keycloak, it aligns the profile name, username/email projection, enabled/email-verified state and application roles.
+- If the account is in Keycloak but missing from PostgreSQL, it imports the Keycloak representation into PostgreSQL.
+- If the account is in PostgreSQL but missing from Keycloak, it recreates the Keycloak identity as disabled and retains the application roles. An administrator must safely reset credentials before re-enabling it.
+- If the account is absent from both stores, the event is stored in PostgreSQL as pending and retried every 30 seconds. It is not discarded; once the identity is provisioned in User Management or appears in Keycloak, the event is reconciled automatically. Role-domain models do not currently own login email addresses or credentials, so the pending event cannot create a new login identity by itself.
+
+After reconciliation, User Management publishes the canonical `identity.user-events` event so the role services can update their local identity projections. The regular Keycloak reconciliation job remains enabled as a second synchronization path.
+
+The role services currently expose a display name and domain-record ID, not login email or username. Those identity fields remain sourced from User Management/Keycloak; add them to the role-domain models before expecting role services to publish them.

@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,21 +33,20 @@ public class RoleProfileEventPublisher {
         if (actorReferenceId == null || actorReferenceId.isBlank() || name == null || name.isBlank()) return;
         Map<String, Object> event = new LinkedHashMap<>();
         event.put("eventId", UUID.randomUUID().toString());
+        event.put("schemaVersion", 1);
         event.put("eventType", "ROLE_PROFILE_UPSERTED");
         event.put("sourceService", "player");
         event.put("actorReferenceId", actorReferenceId);
         event.put("name", name);
+        event.put("profile", Map.of("name", name));
         event.put("role", "PLAYER");
         event.put("occurredAt", Instant.now().toString());
         try {
-            kafka.send(topic, actorReferenceId, mapper.writeValueAsString(event))
-                    .whenComplete((result, failure) -> {
-                        if (failure != null) {
-                            log.error("Failed to publish identity profile for player {}", actorReferenceId, failure);
-                        }
-                    });
-        } catch (JsonProcessingException failure) {
-            throw new IllegalStateException("Unable to serialize role profile event", failure);
+            kafka.send(topic, actorReferenceId, mapper.writeValueAsString(event)).get(10, TimeUnit.SECONDS);
+            log.debug("Published player identity profile for {}", actorReferenceId);
+        } catch (Exception failure) {
+            log.error("Failed to publish identity profile for player {}", actorReferenceId, failure);
+            throw new IllegalStateException("Unable to publish role profile event to Kafka", failure);
         }
     }
 }
