@@ -81,7 +81,9 @@ public class BuilderService {
         builder.setExpertise(request.getExpertise());
         builder.setYearEstablished(request.getYearEstablished());
         builder.setPrice(request.getPrice());
-        return mapToDTO(builderRepository.save(builder));
+        Builder saved = builderRepository.save(builder);
+        roleProfileEvents.publish(saved.getId().toString(), saved.getName());
+        return mapToDTO(saved);
     }
 
     @Cacheable(value = "builders", key = "#id")
