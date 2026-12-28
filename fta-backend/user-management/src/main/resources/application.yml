@@ -36,7 +36,8 @@ app:
     client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:change-me}
     reconciliation-delay-ms: ${KEYCLOAK_RECONCILIATION_DELAY_MS:60000}
   kafka:
-    user-events-topic: identity.user-events\n    user-profile-topic: identity.user-profile-events
+    user-events-topic: identity.user-events
+    user-profile-topic: identity.user-profile-events
     outbox-poll-ms: 1000
 eureka:
   client:

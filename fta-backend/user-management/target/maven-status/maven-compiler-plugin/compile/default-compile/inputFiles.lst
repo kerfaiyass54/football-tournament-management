@@ -1,0 +1,17 @@
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\api\UserAccountController.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\api\UserAccountRequest.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\api\UserAccountUpdateRequest.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\api\UserRolesRequest.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\config\RestClientConfig.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\config\SecurityConfig.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\model\UserAccount.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\model\UserEventOutbox.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\repository\UserAccountRepository.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\repository\UserEventOutboxRepository.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\service\KeycloakAdminClient.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\service\KeycloakReconciliationJob.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\service\RoleCatalog.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\service\RoleServiceProfileListener.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\service\UserAccountService.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\service\UserEventOutboxPublisher.java
+D:\projects\football-tournament-management\fta-backend\user-management\src\main\java\com\kerfaiyassine\usermanagement\UserManagementApplication.java

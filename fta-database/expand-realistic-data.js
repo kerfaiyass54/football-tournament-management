@@ -183,7 +183,8 @@
         renewable: playerNumber % 4 !== 0, contractType: isTransferPlayer ? "TRANSFER" : "PLAYING",
         contractStatus: "REMAINING", teamId: teamId, playerId: playerId,
         price: Math.round((ability * 450000 + 1500000) / 1000) * 1000,
-        salary: 800000 + ability * 42000, transferId: transferId
+        salary: 800000 + ability * 42000,
+        ...(transferId ? { transferId: transferId } : {})
       });
 
       if (isTransferPlayer) {
