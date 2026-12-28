@@ -5,5 +5,6 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount,Long> {
-    Optional<UserAccount> findByKeycloakId(String keycloakId);\n    Optional<UserAccount> findByActorTypeAndActorReferenceId(String actorType, String actorReferenceId);
+    Optional<UserAccount> findByKeycloakId(String keycloakId);
+    Optional<UserAccount> findByActorTypeAndActorReferenceId(String actorType, String actorReferenceId);
 }
