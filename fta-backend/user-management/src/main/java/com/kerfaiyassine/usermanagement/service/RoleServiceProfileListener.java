@@ -2,7 +2,6 @@ package com.kerfaiyassine.usermanagement.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,17 +12,17 @@ import org.springframework.stereotype.Component;
 public class RoleServiceProfileListener {
     private static final Logger log = LoggerFactory.getLogger(RoleServiceProfileListener.class);
     private final ObjectMapper mapper;
-    private final UserAccountService users;
+    private final RoleProfileEventReconciliationService reconciliation;
     private final KafkaInfrastructureVerifier kafkaVerifier;
     private final String topic;
 
     public RoleServiceProfileListener(
             ObjectMapper mapper,
-            UserAccountService users,
+            RoleProfileEventReconciliationService reconciliation,
             KafkaInfrastructureVerifier kafkaVerifier,
             @Value("${app.kafka.user-profile-topic:identity.user-profile-events}") String topic) {
         this.mapper = mapper;
-        this.users = users;
+        this.reconciliation = reconciliation;
         this.kafkaVerifier = kafkaVerifier;
         this.topic = topic;
     }
@@ -48,14 +47,7 @@ public class RoleServiceProfileListener {
         String name = event.path("name").asText("");
         String role = event.path("role").asText("");
 
-        try {
-            users.synchronizeRoleServiceProfile(sourceService, actorReferenceId, name, role);
-            log.info("Reconciled identity event {} for {}:{}", eventId, role, actorReferenceId);
-        } catch (NoSuchElementException missingEverywhere) {
-            // Role-domain services do not own login email/credentials. Keep this event
-            // visible for operations rather than inventing an account from a name.
-            log.warn("Cannot provision identity from role profile event {}: {}",
-                    eventId, missingEverywhere.getMessage());
-        }
+        reconciliation.accept(eventId, sourceService, actorReferenceId, name, role, payload);
+        log.info("Accepted identity event {} for {}:{}", eventId, role, actorReferenceId);
     }
 }
