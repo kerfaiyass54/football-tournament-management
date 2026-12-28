@@ -2,6 +2,7 @@ package com.kerfaiyassine.organizer.services;
 
 import com.kerfaiyassine.organizer.dtos.OrganizerDTO;
 import com.kerfaiyassine.organizer.entities.Organizer;
+import com.kerfaiyassine.organizer.events.RoleProfileEventPublisher;
 import com.kerfaiyassine.organizer.repositories.OrganizerRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -18,9 +19,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class OrganizerService {
 
     private final OrganizerRepository organizerRepository;
+    private final RoleProfileEventPublisher roleProfileEvents;
 
-    public OrganizerService(OrganizerRepository organizerRepository) {
+    public OrganizerService(OrganizerRepository organizerRepository, RoleProfileEventPublisher roleProfileEvents) {
         this.organizerRepository = organizerRepository;
+        this.roleProfileEvents = roleProfileEvents;
     }
 
     public OrganizerDTO mapToDTO(Organizer organizer) {
@@ -36,7 +39,9 @@ public class OrganizerService {
     public Organizer addNewOrganizer(String name) {
         Organizer organizer = new Organizer();
         organizer.setName(name);
-        return organizerRepository.save(organizer);
+        Organizer saved = organizerRepository.save(organizer);
+        roleProfileEvents.publish(saved.getId().toString(), saved.getName());
+        return saved;
     }
 
     @CacheEvict(
@@ -47,7 +52,8 @@ public class OrganizerService {
                 .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organizer not found"));
         organizer.setName(name);
-        organizerRepository.save(organizer);
+        Organizer saved = organizerRepository.save(organizer);
+        roleProfileEvents.publish(saved.getId().toString(), saved.getName());
     }
 
     @Cacheable(value = "builders", key = "#id")
