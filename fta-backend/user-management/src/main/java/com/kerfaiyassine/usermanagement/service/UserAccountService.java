@@ -91,6 +91,9 @@ public class UserAccountService {
                 if (user.isEnabled() != remoteEnabled) user.setEnabled(remoteEnabled);
                 boolean remoteEmailVerified = Boolean.TRUE.equals(remote.get("emailVerified"));
                 if (user.isEmailVerified() != remoteEmailVerified) user.setEmailVerified(remoteEmailVerified);
+                List<String> remoteRoles = RoleCatalog.requestedRoles(
+                        keycloak.realmRoles(remoteId), role);
+                user.setRoles(writeRoles(remoteRoles));
             }
         }
 
