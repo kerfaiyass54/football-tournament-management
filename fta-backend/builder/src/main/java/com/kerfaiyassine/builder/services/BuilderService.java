@@ -4,6 +4,7 @@ import com.kerfaiyassine.builder.DTOs.BuilderDTO;
 import com.kerfaiyassine.builder.DTOs.ExpertiseStats;
 import com.kerfaiyassine.builder.DTOs.YearsMaxMin;
 import com.kerfaiyassine.builder.entities.Builder;
+import com.kerfaiyassine.builder.events.RoleProfileEventPublisher;
 import com.kerfaiyassine.builder.enums.Expertise;
 import com.kerfaiyassine.builder.repositories.BuilderRepository;
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class BuilderService {
     private final BuilderRepository builderRepository;
+    private final RoleProfileEventPublisher roleProfileEvents;
 
     public BuilderDTO mapToDTO(Builder builder) {
         BuilderDTO dto = new BuilderDTO();
@@ -54,7 +56,9 @@ public class BuilderService {
         builder.setPrice(request.getPrice());
         builder.setNationality(request.getNationality());
         builder.setYearEstablished(request.getYearEstablished());
-        return mapToDTO(builderRepository.save(builder));
+        Builder saved = builderRepository.save(builder);
+        roleProfileEvents.publish(saved.getId().toString(), saved.getName());
+        return mapToDTO(saved);
     }
 
     @CacheEvict(
