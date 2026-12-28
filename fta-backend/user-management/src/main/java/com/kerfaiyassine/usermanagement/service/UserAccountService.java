@@ -85,8 +85,12 @@ public class UserAccountService {
                 String remoteId = Objects.toString(remote.get("id"), "");
                 if (remoteId.isBlank()) throw new IllegalStateException("Keycloak returned a user without an ID");
                 user.setKeycloakId(remoteId);
+                setIfDifferent(user.getUsername(), Objects.toString(remote.get("username"), null), user::setUsername);
+                setIfDifferent(user.getEmail(), Objects.toString(remote.get("email"), null), user::setEmail);
                 boolean remoteEnabled = Boolean.TRUE.equals(remote.get("enabled"));
                 if (user.isEnabled() != remoteEnabled) user.setEnabled(remoteEnabled);
+                boolean remoteEmailVerified = Boolean.TRUE.equals(remote.get("emailVerified"));
+                if (user.isEmailVerified() != remoteEmailVerified) user.setEmailVerified(remoteEmailVerified);
             }
         }
 
