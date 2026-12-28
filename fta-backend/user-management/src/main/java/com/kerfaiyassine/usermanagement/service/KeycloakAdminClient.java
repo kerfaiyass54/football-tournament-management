@@ -87,13 +87,9 @@ public class KeycloakAdminClient {
             List<Map<String, Object>> page = authorizedGet(
                     "/admin/realms/" + realm + "/users?first=" + first + "&max=" + pageSize)
                     .retrieve().body(List.class);
-            if (page == null || page.isEmpty()) {
-                break;
-            }
+            if (page == null || page.isEmpty()) break;
             users.addAll(page);
-            if (page.size() < pageSize) {
-                break;
-            }
+            if (page.size() < pageSize) break;
             first += pageSize;
         }
         return users;
@@ -136,12 +132,16 @@ public class KeycloakAdminClient {
         List<Map<String, Object>> current = authorizedGet(
                 "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm")
                 .retrieve().body(List.class);
-        if (current != null && !current.isEmpty()) {
+        List<Map<String, Object>> applicationRoles = current == null ? List.of()
+                : current.stream()
+                    .filter(role -> RoleCatalog.isApplicationRole(Objects.toString(role.get("name"), null)))
+                    .toList();
+        if (!applicationRoles.isEmpty()) {
             client.method(HttpMethod.DELETE)
                     .uri("/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(current)
+                    .body(applicationRoles)
                     .retrieve().toBodilessEntity();
         }
         if (roleNames == null || roleNames.isEmpty()) return;
