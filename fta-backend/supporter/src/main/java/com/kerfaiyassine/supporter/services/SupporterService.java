@@ -3,6 +3,7 @@ package com.kerfaiyassine.supporter.services;
 import com.kerfaiyassine.supporter.DTOs.SupporterDTO;
 import com.kerfaiyassine.supporter.entities.Location;
 import com.kerfaiyassine.supporter.entities.Supporter;
+import com.kerfaiyassine.supporter.events.RoleProfileEventPublisher;
 import com.kerfaiyassine.supporter.repositories.LocationRepository;
 import com.kerfaiyassine.supporter.repositories.SupporterRepository;
 import java.util.List;
@@ -16,10 +17,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class SupporterService {
     private final SupporterRepository supporterRepository;
     private final LocationRepository locationRepository;
+    private final RoleProfileEventPublisher roleProfileEvents;
 
-    public SupporterService(SupporterRepository supporterRepository, LocationRepository locationRepository) {
+    public SupporterService(SupporterRepository supporterRepository, LocationRepository locationRepository, RoleProfileEventPublisher roleProfileEvents) {
         this.supporterRepository = supporterRepository;
         this.locationRepository = locationRepository;
+        this.roleProfileEvents = roleProfileEvents;
     }
 
     private SupporterDTO toDto(Supporter supporter) {
@@ -35,7 +38,9 @@ public class SupporterService {
     public SupporterDTO create(SupporterDTO request) {
         Supporter supporter = new Supporter();
         apply(supporter, request);
-        return toDto(supporterRepository.save(supporter));
+        Supporter saved = supporterRepository.save(supporter);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return toDto(saved);
     }
 
     public SupporterDTO get(String id) {
@@ -80,7 +85,9 @@ public class SupporterService {
                 .findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Supporter not found"));
         apply(supporter, request);
-        return toDto(supporterRepository.save(supporter));
+        Supporter saved = supporterRepository.save(supporter);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return toDto(saved);
     }
 
     public SupporterDTO assignLocation(String id, String locationId) {

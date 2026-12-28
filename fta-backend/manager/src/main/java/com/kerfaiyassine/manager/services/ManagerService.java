@@ -4,6 +4,7 @@ import com.kerfaiyassine.manager.dtos.ManagerCreationDTO;
 import com.kerfaiyassine.manager.dtos.ManagerDTO;
 import com.kerfaiyassine.manager.dtos.ManagerStatusDTO;
 import com.kerfaiyassine.manager.entities.Manager;
+import com.kerfaiyassine.manager.events.RoleProfileEventPublisher;
 import com.kerfaiyassine.manager.enums.ManagerStatus;
 import com.kerfaiyassine.manager.repositories.ManagerRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ManagerService {
     private final ManagerRepository managerRepository;
+    private final RoleProfileEventPublisher roleProfileEvents;
 
     private ManagerDTO mapToDTO(Manager manager) {
         return new ManagerDTO(
@@ -42,7 +44,9 @@ public class ManagerService {
                 .status(ManagerStatus.FREE)
                 .careerStatus("AVAILABLE")
                 .build();
-        return mapToDTO(managerRepository.save(manager));
+        Manager saved = managerRepository.save(manager);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return mapToDTO(saved);
     }
 
     @CacheEvict(
@@ -56,7 +60,9 @@ public class ManagerService {
         manager.setName(request.getName());
         manager.setYearOfBirth(request.getYearOfBirth());
         manager.setNationality(request.getNationality());
-        return mapToDTO(managerRepository.save(manager));
+        Manager saved = managerRepository.save(manager);
+        roleProfileEvents.publish(saved.getId(), saved.getName());
+        return mapToDTO(saved);
     }
 
     @CacheEvict(

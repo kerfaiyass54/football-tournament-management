@@ -5,6 +5,7 @@ import com.kerfaiyassine.player.entities.Player;
 import com.kerfaiyassine.player.enums.PlayerSituation;
 import com.kerfaiyassine.player.enums.PlayerStatus;
 import com.kerfaiyassine.player.events.PlayerEventPublisher;
+import com.kerfaiyassine.player.events.RoleProfileEventPublisher;
 import com.kerfaiyassine.player.repositories.PlayerRepository;
 import java.util.List;
 import java.util.Objects;
@@ -24,10 +25,12 @@ public class PlayerService {
 
     private final PlayerRepository playerRepository;
     private final PlayerEventPublisher playerEventPublisher;
+    private final RoleProfileEventPublisher roleProfileEvents;
 
-    public PlayerService(PlayerRepository playerRepository, PlayerEventPublisher playerEventPublisher) {
+    public PlayerService(PlayerRepository playerRepository, PlayerEventPublisher playerEventPublisher, RoleProfileEventPublisher roleProfileEvents) {
         this.playerRepository = playerRepository;
         this.playerEventPublisher = playerEventPublisher;
+        this.roleProfileEvents = roleProfileEvents;
     }
 
     // ------------------ MAPPING ------------------
@@ -76,6 +79,7 @@ public class PlayerService {
 
         Player playerSaved = playerRepository.save(player);
         playerEventPublisher.publish("PLAYER_CREATED", playerSaved);
+        roleProfileEvents.publish(playerSaved.getId(), playerSaved.getName());
         return mapToDTO(playerSaved);
     }
 
@@ -145,6 +149,7 @@ public class PlayerService {
 
         Player updated = playerRepository.save(player);
         playerEventPublisher.publish("PLAYER_UPDATED", updated);
+        roleProfileEvents.publish(updated.getId(), updated.getName());
         return mapToDTO(updated);
     }
 
