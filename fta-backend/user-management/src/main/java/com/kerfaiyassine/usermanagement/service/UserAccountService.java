@@ -33,11 +33,13 @@ public class UserAccountService {
 
 
     /**
-     * Applies a profile change emitted by a role-owned service to an already
-     * provisioned identity. Account provisioning remains owned by User Management.
+     * Reconciles a role-service profile against both identity stores.
+     * The role service is not allowed to provision credentials; an identity must
+     * already exist in either User Management or Keycloak.
      */
     @Transactional
-    public void applyRoleServiceProfile(String sourceService, String actorReferenceId, String name, String requestedRole) {
+    public void synchronizeRoleServiceProfile(
+            String sourceService, String actorReferenceId, String name, String requestedRole) {
         String role = RoleCatalog.requireRole(requestedRole);
         String expectedSource = role.toLowerCase(Locale.ROOT);
         if (!expectedSource.equals(sourceService == null ? "" : sourceService.trim().toLowerCase(Locale.ROOT))) {
@@ -46,30 +48,80 @@ public class UserAccountService {
         if (actorReferenceId == null || actorReferenceId.isBlank() || name == null || name.isBlank()) {
             throw new IllegalArgumentException("actorReferenceId and name are required");
         }
-        UserAccount user = users.findByActorTypeAndActorReferenceId(role, actorReferenceId)
-                .orElseThrow(() -> new NoSuchElementException(
-                        "No provisioned identity is linked to " + role + ":" + actorReferenceId));
+
+        Optional<Map<String, Object>> keycloakMatch =
+                keycloak.findUserByActorReference(role, actorReferenceId);
+        UserAccount user = users.findByActorTypeAndActorReferenceId(role, actorReferenceId).orElse(null);
+
+        if (user == null) {
+            Map<String, Object> remote = keycloakMatch.orElseThrow(() ->
+                    new NoSuchElementException("Identity is absent from both User Management DB and Keycloak for "
+                            + role + ":" + actorReferenceId));
+            user = new UserAccount();
+            applyRemoteRepresentation(user, remote, keycloak.realmRoles(Objects.toString(remote.get("id"))));
+            user = users.saveAndFlush(user);
+        } else {
+            Optional<Map<String, Object>> remoteMatch = keycloakMatch.isPresent()
+                    ? keycloakMatch
+                    : keycloak.findUserById(user.getKeycloakId());
+            if (remoteMatch.isEmpty()) {
+                Map<String, Object> replacement = new LinkedHashMap<>();
+                replacement.put("username", user.getUsername());
+                replacement.put("email", user.getEmail());
+                replacement.put("firstName", user.getFirstName());
+                replacement.put("lastName", user.getLastName());
+                replacement.put("enabled", false);
+                replacement.put("emailVerified", user.isEmailVerified());
+                replacement.put("attributes", Map.of(
+                        "actorType", List.of(role),
+                        "actorReferenceId", List.of(actorReferenceId)));
+                String replacementId = keycloak.createUser(replacement);
+                user.setKeycloakId(replacementId);
+                keycloak.replaceRealmRoles(replacementId, readRoles(user));
+                // A recreated identity is disabled until its credentials are reset safely.
+                user.setEnabled(false);
+            } else {
+                Map<String, Object> remote = remoteMatch.get();
+                String remoteId = Objects.toString(remote.get("id"), "");
+                if (remoteId.isBlank()) throw new IllegalStateException("Keycloak returned a user without an ID");
+                user.setKeycloakId(remoteId);
+                setIfDifferent(user.getUsername(), Objects.toString(remote.get("username"), null), user::setUsername);
+                setIfDifferent(user.getEmail(), Objects.toString(remote.get("email"), null), user::setEmail);
+                boolean remoteEnabled = Boolean.TRUE.equals(remote.get("enabled"));
+                if (user.isEnabled() != remoteEnabled) user.setEnabled(remoteEnabled);
+                boolean remoteEmailVerified = Boolean.TRUE.equals(remote.get("emailVerified"));
+                if (user.isEmailVerified() != remoteEmailVerified) user.setEmailVerified(remoteEmailVerified);
+            }
+        }
 
         String normalizedName = name.trim().replaceAll("\\s+", " ");
         int separator = normalizedName.indexOf(' ');
         String firstName = separator < 0 ? normalizedName : normalizedName.substring(0, separator);
         String lastName = separator < 0 ? "" : normalizedName.substring(separator + 1);
-        List<String> currentRoles = readRoles(user);
-        List<String> roles = RoleCatalog.requestedRoles(currentRoles, role);
-        boolean changed = !Objects.equals(user.getFirstName(), firstName)
-                || !Objects.equals(user.getLastName(), lastName)
-                || !currentRoles.contains(role);
-        if (!changed) return;
+        List<String> roles = RoleCatalog.requestedRoles(readRoles(user), role);
 
-        Map<String, Object> representation = keycloak.getUser(user.getKeycloakId());
+        Optional<Map<String, Object>> currentRemote = keycloak.findUserById(user.getKeycloakId());
+        if (currentRemote.isEmpty()) {
+            throw new IllegalStateException("Keycloak identity could not be verified after reconciliation");
+        }
+        Map<String, Object> representation = currentRemote.get();
         representation.put("firstName", firstName);
         representation.put("lastName", lastName);
+        Map<String, Object> attributes = representation.get("attributes") instanceof Map<?, ?> existing
+                ? new LinkedHashMap<>((Map<String, Object>) existing)
+                : new LinkedHashMap<>();
+        attributes.put("actorType", List.of(role));
+        attributes.put("actorReferenceId", List.of(actorReferenceId));
+        representation.put("attributes", attributes);
         keycloak.updateUser(user.getKeycloakId(), representation);
         keycloak.replaceRealmRoles(user.getKeycloakId(), roles);
+
         user.setFirstName(firstName);
         user.setLastName(lastName);
+        user.setActorType(role);
+        user.setActorReferenceId(actorReferenceId);
         user.setRoles(writeRoles(roles));
-        saveAndPublish(user, "USER_PROFILE_UPDATED_FROM_" + role);
+        saveAndPublish(user, "USER_PROFILE_RECONCILED_FROM_" + role);
     }
 
     @Transactional
